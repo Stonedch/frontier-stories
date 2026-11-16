@@ -10,6 +10,11 @@
 			"texture": "res://assets/sprites/items/tools/wrench/icon.png"
 		},
 		{
+			"type": "HoverOutline",
+			"color": "#ff0000",
+			"width": 1
+		},
+		{
 			"type": "Description",
 			"text": "entity.wrench.description"
 		}

@@ -10,5 +10,13 @@
 	{
 		"type": "Transform",
 		"script": "res://scripts/components/transform_component.gd"
+	},
+	{
+		"type": "PersonalData",
+		"script": "res://scripts/components/personal_data_component.gd"
+	},
+	{
+		"type": "HoverOutline",
+		"script": "res://scripts/components/hover_outline_component.gd"
 	}
 ]

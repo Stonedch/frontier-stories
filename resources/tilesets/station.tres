@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://bwkm0wt2nix2g" path="res://assets/tiles/floors/steel/tile.png" id="1_b3boq"]
 [ext_resource type="Texture2D" uid="uid://drf0ugv3g6ug" path="res://assets/tiles/walls/steel/atlas.png" id="2_63n8o"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_idb8b"]
-resource_name = "Стальной пол"
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_b3boq"]
+resource_name = "tile.steel_floor.name"
 texture = ExtResource("1_b3boq")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
@@ -13,8 +13,8 @@ metadata/name_key = "tile.steel_floor.name"
 metadata/description_key = "tile.steel_floor.description"
 metadata/prototype_id = "SteelFloor"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_kbyjw"]
-resource_name = "Стальная стена"
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_63n8o"]
+resource_name = "tile.steel_wall.name"
 texture = ExtResource("2_63n8o")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
@@ -450,9 +450,9 @@ metadata/terrain_set = 0
 tile_size = Vector2i(32, 32)
 physics_layer_0/collision_layer = 1
 terrain_set_0/mode = 0
-terrain_set_0/terrain_0/name = "Стальная стена"
+terrain_set_0/terrain_0/name = "tile.steel_wall.name"
 terrain_set_0/terrain_0/color = Color(0.4392157, 0.5019608, 0.5647059, 1)
 custom_data_layer_0/name = "prototype_id"
 custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_idb8b")
-sources/1 = SubResource("TileSetAtlasSource_kbyjw")
+sources/0 = SubResource("TileSetAtlasSource_b3boq")
+sources/1 = SubResource("TileSetAtlasSource_63n8o")

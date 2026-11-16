@@ -37,6 +37,9 @@ func shutdown() -> void:
 	for id in _sprites.keys():
 		_remove_sprite(id)
 
+func get_sprite(entity_id: int) -> Sprite2D:
+	return _sprites.get(entity_id)
+
 func _remove_sprite(id: int) -> void:
 	var sprite := _sprites[id]
 	if is_instance_valid(sprite):

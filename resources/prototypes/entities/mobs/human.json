@@ -1,0 +1,28 @@
+{
+  "id": "Human",
+  "name": "entity.human.name",
+  "components": [
+	{
+	  "type": "HoverOutline",
+	  "color": "#ff0000",
+	  "width": 1
+	},
+	{
+	  "type": "PersonalData",
+	  "first_name": "Иван",
+	  "last_name": "Петров",
+	  "age": 30
+	},
+	{
+	  "type": "Transform"
+	},
+	{
+	  "type": "Sprite",
+	  "texture": "res://assets/sprites/mobs/human/full.png"
+	},
+	{
+	  "type": "Description",
+	  "text": "entity.human.description"
+	}
+  ]
+}
