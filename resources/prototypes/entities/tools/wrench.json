@@ -3,6 +3,13 @@
 	"name": "entity.wrench.name",
 	"components": [
 		{
+			"type": "Transform"
+		},
+		{
+			"type": "Sprite",
+			"texture": "res://assets/sprites/tools/wrench.png"
+		},
+		{
 			"type": "Description",
 			"text": "entity.wrench.description"
 		}

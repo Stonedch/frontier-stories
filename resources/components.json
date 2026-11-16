@@ -2,5 +2,13 @@
 	{
 		"type": "Description",
 		"script": "res://scripts/components/description_component.gd"
+	},
+	{
+		"type": "Sprite",
+		"script": "res://scripts/components/sprite_component.gd"
+	},
+	{
+		"type": "Transform",
+		"script": "res://scripts/components/transform_component.gd"
 	}
 ]

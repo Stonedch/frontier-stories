@@ -5,9 +5,12 @@
 
 [node name="Main" type="Node2D" unique_id=1969517139]
 
+[node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
+script = ExtResource("2_ecs")
+prototypes = NodePath("../PrototypeController")
+render_root = NodePath("../World")
+
 [node name="PrototypeController" type="Node" parent="." unique_id=789903435]
 script = ExtResource("3_prototypes")
 
-[node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes")]
-script = ExtResource("2_ecs")
-prototypes = NodePath("../PrototypeController")
+[node name="World" type="Node2D" parent="." unique_id=635879579]

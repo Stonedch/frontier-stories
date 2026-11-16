@@ -2,10 +2,16 @@ class_name ECSController
 extends Node
 
 const PrototypeControllerScript = preload("res://scripts/prototypes/prototype_controller.gd")
+const SpriteSystemScript = preload("res://scripts/systems/sprite_system.gd")
 
 var entities: EntityManager = EntityManager.new()
 var systems: Array[System] = []
 @export var prototypes: PrototypeControllerScript
+@export var render_root: Node2D
+
+func _ready() -> void:
+	if render_root != null:
+		systems.append(SpriteSystemScript.new(entities, render_root))
 
 func spawn(prototype_id: String) -> Entity:
 	if prototypes == null:
@@ -16,3 +22,8 @@ func spawn(prototype_id: String) -> Entity:
 func _process(delta: float) -> void:
 	for system in systems:
 		system.update(delta)
+
+func _exit_tree() -> void:
+	for system in systems:
+		system.shutdown()
+	systems.clear()
