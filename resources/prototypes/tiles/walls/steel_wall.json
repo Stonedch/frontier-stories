@@ -1,0 +1,18 @@
+{
+  "id": "SteelWall",
+  "name": "tile.steel_wall.name",
+  "description": "tile.steel_wall.description",
+  "source_id": 1,
+  "texture": "res://assets/tiles/walls/steel/atlas.png",
+  "collision": true,
+  "autotile": {
+	"type": "wall_corners",
+	"corner_textures": {
+	  "0": "res://assets/tiles/walls/steel/wall0.png",
+	  "1": "res://assets/tiles/walls/steel/wall1.png",
+	  "2": "res://assets/tiles/walls/steel/wall2.png",
+	  "5": "res://assets/tiles/walls/steel/wall5.png",
+	  "6": "res://assets/tiles/walls/steel/wall6.png"
+	}
+  }
+}

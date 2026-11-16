@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vehtcdsftt0n"
-path="res://.godot/imported/wrench.png-53be4c15fe0864e9f1de028940a27532.ctex"
+uid="uid://drf0ugv3g6ug"
+path="res://.godot/imported/atlas.png-20115b0a965c85435406eab2f3661821.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/tools/wrench.png"
-dest_files=["res://.godot/imported/wrench.png-53be4c15fe0864e9f1de028940a27532.ctex"]
+source_file="res://assets/tiles/walls/steel/atlas.png"
+dest_files=["res://.godot/imported/atlas.png-20115b0a965c85435406eab2f3661821.ctex"]
 
 [params]
 

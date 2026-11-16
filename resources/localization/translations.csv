@@ -1,3 +1,7 @@
 keys,en,ru
 entity.wrench.name,Wrench,Гаечный ключ
 entity.wrench.description,A tool for assembly and disassembly.,Инструмент для сборки и разборки.
+tile.steel_floor.name,Steel floor,Стальной пол
+tile.steel_floor.description,A floor made of steel tiles.,Пол из стальных плит.
+tile.steel_wall.name,Steel wall,Стальная стена
+tile.steel_wall.description,A sturdy wall made of steel.,Прочная стена из стали.

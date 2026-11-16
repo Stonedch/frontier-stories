@@ -1,6 +1,8 @@
 class_name PrototypeManager
 extends RefCounted
 
+const Reader = preload("res://scripts/prototypes/prototype_reader.gd")
+
 var last_error: String = ""
 var _components: Dictionary[String, Script] = {}
 var _prototypes: Dictionary[String, Dictionary] = {}
@@ -70,26 +72,14 @@ func load_directory(path: String = "res://resources/prototypes/entities") -> Err
 	return OK
 
 func load_file(path: String) -> Error:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return _fail("Cannot read prototype: %s" % path)
-	var json := JSON.new()
-	if json.parse(file.get_as_text()) != OK:
-		return _fail("%s:%d: %s" % [path, json.get_error_line(), json.get_error_message()])
-	if not json.data is Dictionary:
-		return _fail("%s: expected one prototype object" % path)
-	var data: Dictionary = json.data
-	var id = data.get("id")
-	if not id is String or id.strip_edges().is_empty():
-		return _fail("%s: 'id' must be a nonempty string" % path)
+	var reader := Reader.new()
+	var data := reader.read_file(path)
+	if data.is_empty():
+		return _fail(reader.last_error)
+	var id: String = data.id
 	var context := "%s [%s]" % [path, id]
 	if _prototypes.has(id):
 		return _fail("%s: duplicate ID, already loaded from %s" % [context, _sources[id]])
-	for key in data:
-		if key not in ["id", "name", "components"]:
-			return _fail("%s: unknown field '%s'" % [context, key])
-	if not data.get("name", id) is String or not data.get("components") is Array:
-		return _fail("%s: expected string 'name' and array 'components'" % context)
 	if _build_components(data.components, context) == null:
 		return ERR_INVALID_DATA
 	_prototypes[id] = data.duplicate(true)

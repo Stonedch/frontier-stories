@@ -29,7 +29,8 @@ folder_colors={
 "res://assets/": "green",
 "res://resources/": "orange",
 "res://scenes/": "pink",
-"res://scripts/": "blue"
+"res://scripts/": "blue",
+"res://tools/": "purple"
 }
 
 [internationalization]

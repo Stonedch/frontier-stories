@@ -7,7 +7,7 @@
 		},
 		{
 			"type": "Sprite",
-			"texture": "res://assets/sprites/tools/wrench.png"
+			"texture": "res://assets/sprites/items/tools/wrench/icon.png"
 		},
 		{
 			"type": "Description",
