@@ -31,6 +31,10 @@ folder_colors={
 "res://scripts/": "blue"
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://resources/localization/translations.en.translation", "res://resources/localization/translations.ru.translation")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

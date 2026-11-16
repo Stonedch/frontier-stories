@@ -1,10 +1,10 @@
 {
 	"id": "Wrench",
-	"name": "Гаечный ключ",
+	"name": "entity.wrench.name",
 	"components": [
 		{
 			"type": "Description",
-			"text": "Инструмент для сборки и разборки."
+			"text": "entity.wrench.description"
 		}
 	]
 }

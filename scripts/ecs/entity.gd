@@ -4,6 +4,7 @@ extends RefCounted
 signal component_changed(key: String)
 
 var id: int
+# Translation key, or a literal name for entities named at runtime.
 var name: String
 var prototype_id: String = ""
 var _components: Dictionary[String, Component] = {}
@@ -14,6 +15,9 @@ var components: Dictionary[String, Component]:
 func _init(entity_id: int, entity_name: String = "Entity") -> void:
 	id = entity_id
 	name = entity_name
+
+func get_display_name() -> String:
+	return TranslationServer.translate(name)
 
 func add_component(component: Component) -> void:
 	var key: String = component.get_script().resource_path

@@ -3,6 +3,9 @@ extends Component
 
 var text: String = ""
 
+func get_text() -> String:
+	return TranslationServer.translate(text)
+
 func configure(data: Dictionary) -> Error:
 	for key in data:
 		if key != "text":
