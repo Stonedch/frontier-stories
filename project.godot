@@ -11,7 +11,8 @@ config_version=5
 [application]
 
 config/name="Godot Station"
-config/version="0.1.0"
+config/version="0.2.0"
+run/main_scene="uid://bb2uk4pk34tmy"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -21,6 +22,13 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[file_customization]
+
+folder_colors={
+"res://scenes/": "pink",
+"res://scripts/": "blue"
+}
 
 [physics]
 

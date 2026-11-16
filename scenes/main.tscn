@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bb2uk4pk34tmy"]
+
+[ext_resource type="Script" uid="uid://n5u7xi2io465" path="res://scripts/scenes/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://btjaxee7l06e0" path="res://scripts/ecs/ecs_controller.gd" id="2_ecs"]
+
+[node name="Main" type="Node2D" unique_id=1969517139]
+script = ExtResource("1_main")
+
+[node name="ECSController" type="Node" parent="." unique_id=220677119]
+script = ExtResource("2_ecs")
