@@ -5,6 +5,7 @@ signal component_changed(key: String)
 
 var id: int
 var name: String
+var prototype_id: String = ""
 var _components: Dictionary[String, Component] = {}
 var components: Dictionary[String, Component]:
 	get:

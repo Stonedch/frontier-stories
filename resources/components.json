@@ -1,0 +1,6 @@
+[
+	{
+		"type": "Description",
+		"script": "res://scripts/components/description_component.gd"
+	}
+]
