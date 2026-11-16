@@ -3,6 +3,12 @@
   "name": "entity.human.name",
   "components": [
 	{
+	  "type": "PathMovement",
+	  "speed": 96,
+	  "radius": 6,
+	  "collision_mask": 1
+	},
+	{
 	  "type": "HoverOutline",
 	  "color": "#ff0000",
 	  "width": 1
@@ -18,7 +24,9 @@
 	},
 	{
 	  "type": "Sprite",
-	  "texture": "res://assets/sprites/mobs/human/full.png"
+	  "texture": "res://assets/sprites/mobs/human/directions.png",
+	  "frame_size": [32, 32],
+	  "direction_frames": {"south": 0, "north": 1, "east": 2, "west": 3}
 	},
 	{
 	  "type": "Description",

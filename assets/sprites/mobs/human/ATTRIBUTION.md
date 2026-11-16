@@ -1,5 +1,11 @@
 # Human
 
+`directions.png` is an unmodified copy of the ready-made four-direction sheet
+`Resources/Textures/Template/Humanoid/human.png` from Space Station 14 (Corvax).
+Its companion YAML is preserved as `directions_source.yml`. It is used directly;
+the character is not assembled from body parts. The upstream README states the
+default asset license as CC BY-SA 3.0 unless otherwise specified.
+
 `full.png` copied without modification from Space Station 14 (Corvax):
 `Resources/Textures/Mobs/Species/Human/parts.rsi/full.png`.
 

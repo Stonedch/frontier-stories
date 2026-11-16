@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bo1s7laldeavc" path="res://scripts/maps/map_controller.gd" id="4_maps"]
 [ext_resource type="PackedScene" uid="uid://dn42jcg58poiv" path="res://scenes/maps/dev_station.tscn" id="5_map"]
 [ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="6_camera"]
+[ext_resource type="Script" path="res://scripts/navigation/route_controller.gd" id="7_route"]
 
 [node name="Main" type="Node2D" unique_id=1969517139]
 
@@ -30,3 +31,9 @@ zoom = Vector2(1.5, 1.5)
 script = ExtResource("6_camera")
 ecs = NodePath("../../ECSController")
 target_prototype_id = "Human"
+
+[node name="RouteController" type="Node2D" parent="World" node_paths=PackedStringArray("ecs", "camera", "maps")]
+script = ExtResource("7_route")
+ecs = NodePath("../../ECSController")
+camera = NodePath("../Camera2D")
+maps = NodePath("../../MapController")

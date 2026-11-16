@@ -23,6 +23,7 @@ func update(_delta: float) -> void:
 			var new_sprite := Sprite2D.new()
 			new_sprite.name = "Entity_%d" % entity.id
 			new_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			new_sprite.z_index = 1
 			_root.add_child(new_sprite)
 			_sprites[entity.id] = new_sprite
 		var sprite := _sprites[entity.id]

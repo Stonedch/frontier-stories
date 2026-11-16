@@ -9,5 +9,8 @@ func _init(manager: EntityManager) -> void:
 func update(_delta: float) -> void:
 	pass
 
+func physics_update(_delta: float) -> void:
+	pass
+
 func shutdown() -> void:
 	pass

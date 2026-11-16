@@ -83,6 +83,9 @@ func unload_map() -> void:
 	if had_map:
 		map_unloaded.emit()
 
+func get_map() -> Node2D:
+	return _map
+
 func _collect_markers(node: Node, result: Array[Node]) -> void:
 	if node is Marker:
 		result.append(node)

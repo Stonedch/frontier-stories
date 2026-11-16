@@ -43,6 +43,19 @@ func refresh_preview() -> void:
 					var path = component.get("texture")
 					if path is String and ResourceLoader.exists(path, "Texture2D"):
 						texture = load(path) as Texture2D
+						var size = component.get("frame_size")
+						var frames = component.get("direction_frames")
+						if size is Array and size.size() == 2 and frames is Dictionary:
+							var frame_size := Vector2i(int(size[0]), int(size[1]))
+							if frame_size.x > 0 and frame_size.y > 0 and texture != null:
+								var columns := floori(float(texture.get_width()) / frame_size.x)
+								var rows := floori(float(texture.get_height()) / frame_size.y)
+								var frame: int = int(frames.get(component.get("direction", "south"), 0))
+								if columns > 0 and frame >= 0 and frame < columns * rows:
+									var preview := AtlasTexture.new()
+									preview.atlas = texture
+									preview.region = Rect2(Vector2(Vector2i(frame % columns, floori(float(frame) / columns)) * frame_size), Vector2(frame_size))
+									texture = preview
 					break
 			if texture == null:
 				_preview_error = "Prototype '%s' has no valid Sprite texture." % prototype_id

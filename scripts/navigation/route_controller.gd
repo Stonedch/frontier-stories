@@ -1,0 +1,167 @@
+class_name RouteController
+extends Node2D
+
+const ECS = preload("res://scripts/ecs/ecs_controller.gd")
+const Camera = preload("res://scripts/render/entity_camera.gd")
+const Maps = preload("res://scripts/maps/map_controller.gd")
+const Transform = preload("res://scripts/components/transform_component.gd")
+const Pathfinder = preload("res://scripts/navigation/grid_pathfinder.gd")
+const Movement = preload("res://scripts/components/path_movement_component.gd")
+
+@export var ecs: ECS
+@export var camera: Camera
+@export var maps: Maps
+@export_range(0.1, 16.0, 0.5) var agent_radius: float = 6.0
+@export_flags_2d_physics var collision_mask: int = 1
+
+var has_target: bool = false
+var target_position: Vector2
+var path_points := PackedVector2Array()
+var route_available: bool = false
+var last_error: String = ""
+
+var _pathfinder := Pathfinder.new()
+var _pending: bool = false
+var _last_entity_id: int = -1
+var _last_start := Vector2.INF
+var _last_canvas := Transform2D.IDENTITY
+var _last_global := Transform2D.IDENTITY
+
+func _ready() -> void:
+	if maps != null:
+		maps.map_loaded.connect(_on_map_loaded)
+		maps.map_unloaded.connect(clear_route)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("set_route_target"):
+		set_target(get_global_mouse_position())
+		get_viewport().set_input_as_handled()
+
+func set_target(global_point: Vector2) -> void:
+	if not global_point.is_finite() or not is_instance_valid(maps):
+		return
+	var center := _pathfinder.get_tile_center(maps.get_map(), global_point)
+	if not center.is_finite():
+		clear_route()
+		return
+	_stop_motion()
+	target_position = to_local(center)
+	has_target = true
+	_pending = true
+	path_points.clear()
+	route_available = false
+	queue_redraw()
+
+func clear_route() -> void:
+	_stop_motion()
+	has_target = false
+	_pending = false
+	path_points.clear()
+	route_available = false
+	last_error = ""
+	_last_entity_id = -1
+	_last_start = Vector2.INF
+	queue_redraw()
+
+func _physics_process(_delta: float) -> void:
+	if not has_target:
+		return
+	if not is_instance_valid(ecs) or not is_instance_valid(camera) or not is_instance_valid(maps):
+		clear_route()
+		return
+	var entity := ecs.entities.get_entity(camera.target_entity_id)
+	var transform := entity.get_component(Transform) as Transform if entity != null else null
+	if transform == null:
+		_stop_motion()
+		path_points.clear()
+		route_available = false
+		_last_entity_id = -1
+		queue_redraw()
+		return
+	var movement := entity.get_component(Movement) as Movement
+	var driven := movement != null and (movement.is_moving() or (movement.arrived and transform.position.is_equal_approx(movement.expected_position)))
+	if entity.id != _last_entity_id:
+		_stop_motion()
+	if entity.id != _last_entity_id or (not driven and not transform.position.is_equal_approx(_last_start)) or global_transform != _last_global:
+		_pending = true
+	if movement != null and movement.blocked:
+		_pending = true
+	if not _pending:
+		if movement != null:
+			_sync_movement_path(transform, movement)
+		_last_start = transform.position
+		return
+	var map := maps.get_map()
+	if not is_instance_valid(map):
+		clear_route()
+		return
+	_watch_layers(map)
+	var body_radius := movement.radius if movement != null else agent_radius
+	var mask := movement.collision_mask if movement != null else collision_mask
+	var radius := body_radius * maxf(ecs.render_root.global_transform.x.length(), ecs.render_root.global_transform.y.length())
+	var global_path := _pathfinder.find_path(map, ecs.render_root.to_global(transform.position), to_global(target_position), radius, mask)
+	path_points.clear()
+	for point in global_path:
+		path_points.append(to_local(point))
+	route_available = not path_points.is_empty()
+	last_error = _pathfinder.last_error
+	if movement != null:
+		var entity_path := PackedVector2Array()
+		for point in global_path:
+			entity_path.append(ecs.render_root.to_local(point))
+		movement.follow_path(entity_path)
+	_last_entity_id = entity.id
+	_last_start = transform.position
+	_last_global = global_transform
+	_pending = false
+	queue_redraw()
+
+func _stop_motion() -> void:
+	if not is_instance_valid(ecs):
+		return
+	var entity := ecs.entities.get_entity(_last_entity_id)
+	if entity != null:
+		var movement := entity.get_component(Movement) as Movement
+		if movement != null:
+			movement.stop()
+
+func _sync_movement_path(transform: Transform, movement: Movement) -> void:
+	if not route_available:
+		return
+	var remaining := PackedVector2Array([to_local(ecs.render_root.to_global(transform.position))])
+	for index in range(movement.next_point, movement.path.size()):
+		remaining.append(to_local(ecs.render_root.to_global(movement.path[index])))
+	if remaining != path_points:
+		path_points = remaining
+		queue_redraw()
+
+func _process(_delta: float) -> void:
+	var canvas := get_global_transform_with_canvas()
+	if has_target and canvas != _last_canvas:
+		_last_canvas = canvas
+		queue_redraw()
+
+func _draw() -> void:
+	if not has_target:
+		return
+	var canvas := get_global_transform_with_canvas()
+	var screen_scale := maxf(0.01, minf(canvas.x.length(), canvas.y.length()))
+	var width := 1.0 / screen_scale
+	if path_points.size() >= 2:
+		draw_polyline(path_points, Color(0.2, 0.8, 0.3, 0.3), width, true)
+	var size := 4.0 / screen_scale
+	var marker_color := Color(0.2, 0.8, 0.3, 0.5)
+	draw_line(target_position + Vector2(-size, -size), target_position + Vector2(size, size), marker_color, width, true)
+	draw_line(target_position + Vector2(-size, size), target_position + Vector2(size, -size), marker_color, width, true)
+
+func _watch_layers(node: Node) -> void:
+	if node is TileMapLayer and not node.changed.is_connected(_invalidate):
+		node.changed.connect(_invalidate)
+	for child in node.get_children():
+		_watch_layers(child)
+
+func _invalidate() -> void:
+	_pending = has_target
+
+func _on_map_loaded(_map: Node2D) -> void:
+	clear_route()
