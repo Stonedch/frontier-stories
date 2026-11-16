@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://c5dtkbrgrmsoo" path="res://scripts/prototypes/prototype_controller.gd" id="3_prototypes"]
 [ext_resource type="Script" uid="uid://bo1s7laldeavc" path="res://scripts/maps/map_controller.gd" id="4_maps"]
 [ext_resource type="PackedScene" uid="uid://dn42jcg58poiv" path="res://scenes/maps/dev_station.tscn" id="5_map"]
+[ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="6_camera"]
 
 [node name="Main" type="Node2D" unique_id=1969517139]
 
@@ -22,6 +23,10 @@ map_scene = ExtResource("5_map")
 
 [node name="World" type="Node2D" parent="." unique_id=635879579]
 
-[node name="Camera2D" type="Camera2D" parent="World" unique_id=43669222]
+[node name="Camera2D" type="Camera2D" parent="World" unique_id=43669222 node_paths=PackedStringArray("ecs")]
+process_priority = -10
 position = Vector2(320, 192)
 zoom = Vector2(1.5, 1.5)
+script = ExtResource("6_camera")
+ecs = NodePath("../../ECSController")
+target_prototype_id = "Human"

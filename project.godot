@@ -33,6 +33,17 @@ folder_colors={
 "res://tools/": "purple"
 }
 
+[input]
+
+camera_zoom_in={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"button_index":4)]
+}
+camera_zoom_out={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"button_index":5)]
+}
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://resources/localization/translations.en.translation", "res://resources/localization/translations.ru.translation")
