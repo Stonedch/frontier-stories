@@ -37,7 +37,7 @@ func physics_update(delta: float) -> void:
 			continue
 		var target := movement.path[movement.next_point]
 		var direction := target - transform.position
-		var next := transform.position.move_toward(target, movement.speed * delta)
+		var next := transform.position.move_toward(target, transform.speed * delta)
 		var global_start := _root.to_global(transform.position)
 		_shape.radius = movement.radius * maxf(_root.global_transform.x.length(), _root.global_transform.y.length())
 		_query.collision_mask = movement.collision_mask
