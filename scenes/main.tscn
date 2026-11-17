@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="6_camera"]
 [ext_resource type="Script" path="res://scripts/navigation/route_controller.gd" id="7_route"]
 
+[ext_resource type="Script" path="res://scripts/debug/debug_overlay.gd" id="8_debug"]
+
 [node name="Main" type="Node2D" unique_id=1969517139]
 
 [node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
@@ -37,3 +39,15 @@ script = ExtResource("7_route")
 ecs = NodePath("../../ECSController")
 camera = NodePath("../Camera2D")
 maps = NodePath("../../MapController")
+
+[node name="DebugUI" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="DebugOverlay" type="VBoxContainer" parent="DebugUI" node_paths=PackedStringArray("ecs", "maps", "camera")]
+offset_left = 8.0
+offset_top = 8.0
+mouse_filter = 2
+script = ExtResource("8_debug")
+ecs = NodePath("../../ECSController")
+maps = NodePath("../../MapController")
+camera = NodePath("../../World/Camera2D")

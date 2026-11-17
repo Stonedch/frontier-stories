@@ -61,6 +61,11 @@ set_route_target={
 ]
 }
 
+toggle_debug_monitors={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194334)]
+}
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://resources/localization/translations.en.translation", "res://resources/localization/translations.ru.translation")
