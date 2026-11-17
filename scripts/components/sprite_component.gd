@@ -66,5 +66,9 @@ func configure(data: Dictionary) -> Error:
 	direction = initial_direction
 	return OK
 
+# UI portraits use a fixed facing independently of movement.
+func get_direction_texture(facing: String = "south") -> Texture2D:
+	return _direction_textures.get(facing, texture)
+
 func _is_integer(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value == floor(float(value))

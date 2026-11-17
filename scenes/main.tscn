@@ -11,6 +11,8 @@
 
 [ext_resource type="Script" path="res://scripts/debug/debug_console.gd" id="9_console"]
 
+[ext_resource type="Script" path="res://scripts/ui/squad_bar.gd" id="10_squad"]
+
 [node name="Main" type="Node2D" unique_id=1969517139]
 
 [node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
@@ -66,5 +68,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_console")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="SquadBar" type="MarginContainer" parent="HUD" node_paths=PackedStringArray("ecs")]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("10_squad")
+ecs = NodePath("../../ECSController")
 
 [connection signal="bottom_changed" from="ConsoleUI/DebugConsole" to="DebugUI/DebugOverlay" method="set_console_bottom"]
