@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-uniform vec4 outline_color : source_color = vec4(1.0, 0.0, 0.0, 1.0);
+uniform vec4 outline_color : source_color = vec4(0.94, 0.93, 0.86, 0.85);
 uniform int outline_width : hint_range(1, 4) = 1;
 varying vec4 sprite_modulate;
 
