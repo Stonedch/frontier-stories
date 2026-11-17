@@ -8,6 +8,9 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 const Pathfinder = preload("res://scripts/navigation/grid_pathfinder.gd")
 const Movement = preload("res://scripts/components/path_movement_component.gd")
 
+const ROUTE_COLOR := Color(0.94, 0.93, 0.86, 0.85)
+const ROUTE_OUTLINE_COLOR := Color(0.08, 0.08, 0.07, 0.45)
+
 @export var ecs: ECS
 @export var camera: Camera
 @export var maps: Maps
@@ -146,13 +149,11 @@ func _draw() -> void:
 		return
 	var canvas := get_global_transform_with_canvas()
 	var screen_scale := maxf(0.01, minf(canvas.x.length(), canvas.y.length()))
-	var width := 1.0 / screen_scale
+	var width := 1.5 / screen_scale
+	var outline_width := 3.5 / screen_scale
 	if path_points.size() >= 2:
-		draw_polyline(path_points, Color(0.2, 0.8, 0.3, 0.3), width, true)
-	var size := 4.0 / screen_scale
-	var marker_color := Color(0.2, 0.8, 0.3, 0.5)
-	draw_line(target_position + Vector2(-size, -size), target_position + Vector2(size, size), marker_color, width, true)
-	draw_line(target_position + Vector2(-size, size), target_position + Vector2(size, -size), marker_color, width, true)
+		draw_polyline(path_points, ROUTE_OUTLINE_COLOR, outline_width, true)
+		draw_polyline(path_points, ROUTE_COLOR, width, true)
 
 func _watch_layers(node: Node) -> void:
 	if node is TileMapLayer and not node.changed.is_connected(_invalidate):
