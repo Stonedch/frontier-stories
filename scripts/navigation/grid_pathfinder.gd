@@ -1,6 +1,8 @@
 class_name GridPathfinder
 extends RefCounted
 
+const MAX_SEARCH_CELLS := 65536
+
 var last_error: String = ""
 var _reference: TileMapLayer
 var _walkable: Dictionary[Vector2i, bool] = {}
@@ -22,7 +24,7 @@ func get_tile_center(map: Node2D, global_point: Vector2) -> Vector2:
 		var cell := layer.local_to_map(layer.to_local(global_point))
 		if layer.get_cell_source_id(cell) >= 0:
 			return layer.to_global(layer.map_to_local(cell))
-	# Empty cells still belong to the map grid and can receive an unreachable marker.
+	# Empty space uses the same grid as the station.
 	if fallback != null:
 		var cell := fallback.local_to_map(fallback.to_local(global_point))
 		return fallback.to_global(fallback.map_to_local(cell))
@@ -48,14 +50,13 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 	for layer in layers:
 		if not layer.enabled or layer.tile_set == null:
 			continue
-		layer.update_internals()
-		var cell := layer.local_to_map(layer.to_local(start))
-		var data := layer.get_cell_tile_data(cell)
-		if data != null and not _has_collision(layer, data):
-			_reference = layer
-			break
+		_reference = layer
+		break
 	if _reference == null:
-		return _fail("The route origin is not on a floor tile")
+		return _fail("The map has no navigation grid")
+	var start_cell := _reference.local_to_map(_reference.to_local(start))
+	var goal_cell := _reference.local_to_map(_reference.to_local(goal))
+	var bounds := Rect2i(start_cell, Vector2i.ONE).expand(goal_cell)
 	var blocked: Dictionary[Vector2i, bool] = {}
 	for layer in layers:
 		if not layer.enabled or layer.tile_set == null:
@@ -70,17 +71,25 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 			# Support aligned layers, including translated/rotated map scenes.
 			if not point.is_equal_approx(_center(grid_cell)):
 				continue
+			bounds = bounds.expand(grid_cell)
 			if _has_collision(layer, data):
 				blocked[grid_cell] = true
-			else:
-				_walkable[grid_cell] = true
-	for cell in _walkable.keys():
-		if blocked.has(cell) or not _point_clear(_center(cell)):
-			_walkable.erase(cell)
-	var start_cell := _reference.local_to_map(_reference.to_local(start))
-	var goal_cell := _reference.local_to_map(_reference.to_local(goal))
+	# Include open space around the station and both endpoints. Padding gives
+	# agents room to pass around exterior walls without an unbounded graph.
+	var tile_size := Vector2(_reference.tile_set.tile_size)
+	var cell_width := (_reference.global_transform.x * tile_size.x).length()
+	var cell_height := (_reference.global_transform.y * tile_size.y).length()
+	var padding := maxi(2, ceili(radius / maxf(0.01, minf(cell_width, cell_height))) + 1)
+	bounds = bounds.grow(padding)
+	if float(bounds.size.x) * float(bounds.size.y) > MAX_SEARCH_CELLS:
+		return _fail("The route exceeds the navigation search limit")
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var cell := Vector2i(x, y)
+			if not blocked.has(cell) and _point_clear(_center(cell)):
+				_walkable[cell] = true
 	if not _walkable.has(start_cell) or not _walkable.has(goal_cell):
-		return _fail("The origin or destination is blocked or outside the floor")
+		return _fail("The origin or destination is blocked")
 	if not _point_clear(start) or not _point_clear(goal):
 		return _fail("The origin or destination overlaps a collision shape")
 	var graph := AStar2D.new()
@@ -113,7 +122,7 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 func can_travel(from: Vector2, to: Vector2) -> bool:
 	if not is_instance_valid(_reference) or _query == null:
 		return false
-	return _on_floor(from, to) and _point_clear(from) and _point_clear(to) and _motion_clear(from, to)
+	return _point_clear(from) and _point_clear(to) and _motion_clear(from, to)
 
 func _point_clear(point: Vector2) -> bool:
 	_query.transform = Transform2D(0, point)
@@ -138,48 +147,13 @@ func _has_collision(layer: TileMapLayer, data: TileData) -> bool:
 				return true
 	return false
 
-func _on_floor(from: Vector2, to: Vector2) -> bool:
-	# Supercover grid traversal: do not connect across holes, including a corner
-	# shared with an empty cell. Physics casts alone cannot detect missing floors.
-	var size := Vector2(_reference.tile_set.tile_size)
-	var origin := _reference.map_to_local(Vector2i.ZERO) - size * 0.5
-	var a := (_reference.to_local(from) - origin) / size
-	var b := (_reference.to_local(to) - origin) / size
-	var cell := Vector2i(floori(a.x), floori(a.y))
-	var end := Vector2i(floori(b.x), floori(b.y))
-	var delta := b - a
-	var step := Vector2i(int(signf(delta.x)), int(signf(delta.y)))
-	var interval := Vector2(INF if step.x == 0 else absf(1.0 / delta.x), INF if step.y == 0 else absf(1.0 / delta.y))
-	var next := Vector2(INF, INF)
-	if step.x != 0:
-		next.x = (cell.x + (1 if step.x > 0 else 0) - a.x) / delta.x
-	if step.y != 0:
-		next.y = (cell.y + (1 if step.y > 0 else 0) - a.y) / delta.y
-	if not _walkable.has(cell):
-		return false
-	while cell != end:
-		if is_equal_approx(next.x, next.y):
-			if not _walkable.has(cell + Vector2i(step.x, 0)) or not _walkable.has(cell + Vector2i(0, step.y)):
-				return false
-			cell += step
-			next += interval
-		elif next.x < next.y:
-			cell.x += step.x
-			next.x += interval.x
-		else:
-			cell.y += step.y
-			next.y += interval.y
-		if not _walkable.has(cell):
-			return false
-	return true
-
 func _axis_connection(from: Vector2, to: Vector2) -> PackedVector2Array:
 	if from.is_equal_approx(to):
 		return PackedVector2Array([from])
 	if _same_axis(from, to) and can_travel(from, to):
 		return PackedVector2Array([from, to])
 	# Exact clicks need not be at a tile center. Use a checked right-angle
-	# connector inside the endpoint tile, keeping the cross at the clicked point.
+	# connector inside the endpoint tile.
 	var a := _reference.to_local(from)
 	var b := _reference.to_local(to)
 	for local_bend in [Vector2(b.x, a.y), Vector2(a.x, b.y)]:
