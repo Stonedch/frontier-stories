@@ -492,3 +492,4 @@ prototype_id = "Wrench"
 position = Vector2(-51, 9)
 texture = SubResource("AtlasTexture_0ebgv")
 prototype_id = "Human"
+squad_member = true

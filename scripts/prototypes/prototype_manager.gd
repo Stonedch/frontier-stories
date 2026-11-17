@@ -87,6 +87,17 @@ func load_file(path: String) -> Error:
 	last_error = ""
 	return OK
 
+func get_prototype(id: String) -> Dictionary:
+	return _prototypes.get(id, {}).duplicate(true)
+
+func get_all_prototypes() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var ids := _prototypes.keys()
+	ids.sort()
+	for id in ids:
+		result.append(_prototypes[id].duplicate(true))
+	return result
+
 func spawn(id: String, entities: EntityManager) -> Entity:
 	if not _prototypes.has(id):
 		_fail("Unknown prototype: '%s'" % id)

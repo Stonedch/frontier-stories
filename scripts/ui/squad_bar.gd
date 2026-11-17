@@ -4,6 +4,7 @@ extends MarginContainer
 signal unit_focus_requested(entity_id: int)
 
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
+const SquadMember = preload("res://scripts/components/squad_member_component.gd")
 const PersonalData = preload("res://scripts/components/personal_data_component.gd")
 const Sprite = preload("res://scripts/components/sprite_component.gd")
 const ACCENT := Color(0.94, 0.93, 0.86, 0.85)
@@ -34,14 +35,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var active: Dictionary[int, bool] = {}
 	if is_instance_valid(ecs):
-		for entity in ecs.entities.get_entities_with(PersonalData):
+		for entity in ecs.entities.get_entities_with(SquadMember):
 			var appearance := entity.get_component(Sprite) as Sprite
-			if appearance == null or appearance.texture == null:
+			var data := entity.get_component(PersonalData) as PersonalData
+			if data == null or appearance == null or appearance.texture == null:
 				continue
 			active[entity.id] = true
 			if not _cells.has(entity.id):
 				_add_cell(entity.id)
-			var data := entity.get_component(PersonalData) as PersonalData
 			var cell := _cells[entity.id]
 			var front := appearance.get_direction_texture("south")
 			if cell.source != front:

@@ -290,3 +290,10 @@ func close_frontmost() -> bool:
 			window.close_requested.emit()
 			return true
 	return false
+
+func show_near(screen_position: Vector2) -> void:
+	var viewport_size := get_tree().root.get_visible_rect().size
+	var maximum := (viewport_size - Vector2(size)).max(Vector2.ZERO)
+	position = Vector2i((screen_position + Vector2(12, 12)).clamp(Vector2.ZERO, maximum))
+	show()
+	bring_to_front()

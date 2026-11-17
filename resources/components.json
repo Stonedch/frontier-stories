@@ -1,5 +1,9 @@
 [
 	{
+		"type": "SquadMember",
+		"script": "res://scripts/components/squad_member_component.gd"
+	},
+	{
 		"type": "Description",
 		"script": "res://scripts/components/description_component.gd"
 	},

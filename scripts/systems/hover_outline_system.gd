@@ -29,20 +29,9 @@ func update(_delta: float) -> void:
 	update_hover(_root.get_global_mouse_position())
 
 func update_hover(world_position: Vector2) -> void:
-	var selected: Sprite2D
-	var outline: Outline
-	for entity in entities.get_entities_with(Outline):
-		var sprite := _renderer.get_sprite(entity.id)
-		if not is_instance_valid(sprite) or not sprite.is_visible_in_tree() or sprite.modulate.a <= 0.0:
-			continue
-		var point := sprite.to_local(world_position)
-		if not sprite.get_rect().has_point(point) or not sprite.is_pixel_opaque(point):
-			continue
-		if selected != null:
-			if sprite.z_index < selected.z_index or (sprite.z_index == selected.z_index and sprite.get_index() < selected.get_index()):
-				continue
-		selected = sprite
-		outline = entity.get_component(Outline) as Outline
+	var entity := _renderer.pick_entity(world_position, Outline)
+	var selected := _renderer.get_sprite(entity.id) if entity != null else null
+	var outline := entity.get_component(Outline) as Outline if entity != null else null
 	if selected != _hovered_sprite:
 		_clear_hover()
 		if selected != null:

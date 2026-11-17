@@ -1,9 +1,12 @@
 class_name MapController
 extends Node
 
+const SquadMember = preload("res://scripts/components/squad_member_component.gd")
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
 const Marker = preload("res://scripts/maps/entity_marker.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
+const Walls = preload("res://scripts/maps/wall_layer.gd")
+const Patterns = preload("res://scripts/maps/wall_patterns.gd")
 const TileLayer = preload("res://scripts/maps/prototype_tile_layer.gd")
 
 signal map_loaded(map: Node2D)
@@ -57,6 +60,8 @@ func load_map(scene: PackedScene) -> Error:
 			_rollback(candidate, created)
 			return _fail("Marker '%s': cannot spawn '%s'" % [marker_name, prototype_id])
 		created.append(entity.id)
+		if marker.squad_member:
+			entity.add_component(SquadMember.new())
 		var transform := entity.get_component(Transform) as Transform
 		if transform == null:
 			_rollback(candidate, created)
@@ -87,6 +92,94 @@ func unload_map() -> void:
 
 func get_map() -> Node2D:
 	return _map
+
+func spawn_entity_at(prototype_id: String, global_point: Vector2) -> Entity:
+	if not is_instance_valid(_map) or not global_point.is_finite():
+		return null
+	var entity := ecs.spawn(prototype_id)
+	if entity == null:
+		return null
+	var transform := entity.get_component(Transform) as Transform
+	if transform == null:
+		ecs.entities.delete_entity(entity.id)
+		_fail("Spawned entities require a Transform component")
+		return null
+	# Developer spawns are not recruited into the squad automatically.
+	if entity.has_component(SquadMember):
+		entity.remove_component(SquadMember)
+	transform.position = ecs.render_root.to_local(global_point)
+	_spawned_ids.append(entity.id)
+	return entity
+
+func get_placement_layer(category: StringName, create: bool = false) -> TileMapLayer:
+	if not is_instance_valid(_map) or category not in [&"floors", &"walls"]:
+		return null
+	var layer := _find_placement_layer(_map, category == &"walls")
+	if layer != null or not create:
+		return layer
+	var reference := _find_placement_layer(_map, category != &"walls")
+	layer = Walls.new() if category == &"walls" else TileLayer.new()
+	layer.name = "Walls" if category == &"walls" else "Floor"
+	layer.tile_set = ecs.prototypes.tile_set
+	layer.z_index = -1 if category == &"walls" else -2
+	if reference != null:
+		layer.transform = _map.global_transform.affine_inverse() * reference.global_transform
+	_map.add_child(layer)
+	return layer
+
+func place_tile(prototype_id: String, category: StringName, global_point: Vector2) -> bool:
+	if not global_point.is_finite():
+		return false
+	var data: Dictionary = {}
+	for candidate in ecs.prototypes.get_tile_prototypes(category):
+		if candidate.id == prototype_id:
+			data = candidate
+			break
+	if data.is_empty():
+		return false
+	var layer := get_placement_layer(category, true)
+	if layer == null or not layer.tile_set.has_source(data.source_id):
+		return false
+	var cell := layer.local_to_map(layer.to_local(global_point))
+	var atlas := Patterns.atlas_coords(Patterns.mask_at(layer, cell, data.source_id)) if data.has("autotile") else Vector2i.ZERO
+	layer.set_cell(cell, data.source_id, atlas)
+	if layer is Walls:
+		layer.update_connections()
+	GameLog.info("MapController", "Placed %s at %s" % [prototype_id, cell])
+	return true
+
+func remove_entity(entity_id: int) -> bool:
+	if not ecs.entities.has_entity(entity_id):
+		return false
+	ecs.entities.delete_entity(entity_id)
+	_spawned_ids.erase(entity_id)
+	return true
+
+func erase_tile(category: StringName, global_point: Vector2) -> bool:
+	if not global_point.is_finite():
+		return false
+	var layer := get_placement_layer(category)
+	if layer == null:
+		return false
+	var cell := layer.local_to_map(layer.to_local(global_point))
+	if layer.get_cell_source_id(cell) < 0:
+		return false
+	layer.erase_cell(cell)
+	if layer is Walls:
+		layer.update_connections()
+	# Godot may omit changed for erase_cell; notify navigation explicitly.
+	layer.changed.emit()
+	GameLog.info("MapController", "Removed %s tile at %s" % [category, cell])
+	return true
+
+func _find_placement_layer(node: Node, walls: bool) -> TileMapLayer:
+	if node is TileLayer and (node is Walls) == walls and node.enabled and node.tile_set != null:
+		return node
+	for child in node.get_children():
+		var found := _find_placement_layer(child, walls)
+		if found != null:
+			return found
+	return null
 
 func _collect_markers(node: Node, result: Array[Node]) -> void:
 	if node is Marker:

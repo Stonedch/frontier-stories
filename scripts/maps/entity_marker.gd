@@ -4,6 +4,8 @@ extends Sprite2D
 
 const Reader = preload("res://scripts/prototypes/prototype_reader.gd")
 
+@export var squad_member: bool = false
+
 @export var prototype_id: String = "":
 	set(value):
 		prototype_id = value

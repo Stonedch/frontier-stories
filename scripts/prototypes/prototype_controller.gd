@@ -31,6 +31,15 @@ func _ready() -> void:
 	if initialized:
 		GameLog.info("PrototypeController", "Entity and tile prototypes initialized")
 
+func get_entity_prototype(id: String) -> Dictionary:
+	return _manager.get_prototype(id)
+
+func get_entity_prototypes() -> Array[Dictionary]:
+	return _manager.get_all_prototypes()
+
+func get_tile_prototypes(category: String = "") -> Array[Dictionary]:
+	return _tile_manager.get_all_prototypes(category)
+
 func get_tile_prototype(id: String) -> Dictionary:
 	return _tile_manager.get_prototype(id)
 

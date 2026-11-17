@@ -20,6 +20,10 @@
 
 [ext_resource type="Script" path="res://scripts/ui/actions_menu.gd" id="14_actions_menu"]
 
+[ext_resource type="Script" path="res://scripts/ui/world_interaction_controller.gd" id="15_interaction"]
+
+[ext_resource type="Script" path="res://scripts/development/placement_controller.gd" id="16_placement"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_bottom_bar"]
 bg_color = Color(0.12, 0.13, 0.14, 0.98)
 border_width_top = 1
@@ -58,6 +62,11 @@ target_prototype_id = "Human"
 script = ExtResource("7_route")
 ecs = NodePath("../../ECSController")
 camera = NodePath("../Camera2D")
+maps = NodePath("../../MapController")
+
+[node name="PlacementController" type="Node2D" parent="World" node_paths=PackedStringArray("ecs", "maps")]
+script = ExtResource("16_placement")
+ecs = NodePath("../../ECSController")
 maps = NodePath("../../MapController")
 
 [node name="DebugUI" type="CanvasLayer" parent="."]
@@ -135,5 +144,12 @@ route = NodePath("../World/RouteController")
 actions = NodePath("../HUD/ActionBar")
 console = NodePath("../ConsoleUI/DebugConsole")
 profiler = NodePath("../DebugUI/Profiler")
+
+[node name="WorldInteractionController" type="Node" parent="." node_paths=PackedStringArray("ecs", "actions", "maps", "placement")]
+script = ExtResource("15_interaction")
+ecs = NodePath("../ECSController")
+actions = NodePath("../HUD/ActionBar")
+maps = NodePath("../MapController")
+placement = NodePath("../World/PlacementController")
 
 [connection signal="unit_focus_requested" from="HUD/SquadBar" to="World/Camera2D" method="center_on_entity"]

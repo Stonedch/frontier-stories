@@ -21,7 +21,6 @@ func _build_content(body: PanelContainer) -> void:
 	for action_id: StringName in actions.AVAILABLE_ACTIONS:
 		var button := _add_button(column, actions.AVAILABLE_ACTIONS[action_id], "", false, true)
 		button.toggle_mode = true
-		button.custom_minimum_size.y = 32
 		button.add_theme_stylebox_override("hover_pressed", _button_style("", Color("#126128")))
 		button.pressed.connect(actions.toggle_action_visibility.bind(action_id))
 		_buttons[action_id] = button

@@ -8,6 +8,7 @@ const DEFAULT_DIRECTORY := "res://resources/prototypes/tiles"
 var last_error: String = ""
 var _prototypes: Dictionary[String, Dictionary] = {}
 var _source_ids: Dictionary[int, String] = {}
+var _source_paths: Dictionary[String, String] = {}
 
 func load_directory(path: String = DEFAULT_DIRECTORY, validate_textures: bool = true) -> Error:
 	# Stage a full directory before replacing the current registry.
@@ -16,16 +17,22 @@ func load_directory(path: String = DEFAULT_DIRECTORY, validate_textures: bool = 
 		return _fail(pending.last_error)
 	_prototypes = pending._prototypes
 	_source_ids = pending._source_ids
+	_source_paths = pending._source_paths
 	last_error = ""
 	return OK
 
 func get_prototype(id: String) -> Dictionary:
 	return _prototypes.get(id, {}).duplicate(true)
 
-func get_all_prototypes() -> Array[Dictionary]:
+func get_all_prototypes(category: String = "") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for data in _prototypes.values():
-		result.append(data.duplicate(true))
+	var ids := _prototypes.keys()
+	ids.sort()
+	for id in ids:
+		# Tile categories follow the existing floors/walls prototype directories.
+		if not category.is_empty() and not _source_paths[id].get_base_dir().split("/").has(category):
+			continue
+		result.append(_prototypes[id].duplicate(true))
 	return result
 
 func get_display_name(id: String) -> String:
@@ -169,6 +176,7 @@ func _read_file(path: String, validate_textures: bool) -> Error:
 		var required := Vector2(256, 192) if data.has("autotile") else Vector2(32, 32)
 		if texture == null or texture.get_size() != required:
 			return _fail("%s: expected texture size %s" % [context, required])
+	_source_paths[data.id] = path
 	_prototypes[data.id] = data
 	_source_ids[data.source_id] = data.id
 	return OK

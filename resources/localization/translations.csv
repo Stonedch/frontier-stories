@@ -53,3 +53,12 @@ tile.steel_wall.description,A sturdy wall made of steel.,Прочная стен
 Действие HUD 9,HUD action 9,Действие HUD 9
 Действие HUD 10,HUD action 10,Действие HUD 10
 Действия,Actions,Действия
+Осмотр,Examine,Осмотр
+Меню разработчика,Developer menu,Меню разработчика
+Спавн сущностей,Spawn entities,Спавн сущностей
+Спавн тайлов пола,Spawn floor tiles,Спавн тайлов пола
+Спавн тайлов стен,Spawn wall tiles,Спавн тайлов стен
+Нет доступных прототипов,No prototypes available,Нет доступных прототипов
+Удаление сущностей,Remove entities,Удаление сущностей
+Удаление тайлов пола,Remove floor tiles,Удаление тайлов пола
+Удаление тайлов стен,Remove wall tiles,Удаление тайлов стен

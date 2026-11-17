@@ -46,3 +46,22 @@ func _remove_sprite(id: int) -> void:
 	if is_instance_valid(sprite):
 		sprite.free()
 	_sprites.erase(id)
+
+func pick_entity(world_position: Vector2, required_component: Script = null) -> Entity:
+	var selected: Sprite2D
+	var result: Entity
+	for id in _sprites:
+		var entity := entities.get_entity(id)
+		if entity == null or (required_component != null and not entity.has_component(required_component)):
+			continue
+		var sprite := _sprites[id]
+		if not is_instance_valid(sprite) or not sprite.is_visible_in_tree() or sprite.modulate.a <= 0.0:
+			continue
+		var point := sprite.to_local(world_position)
+		if not sprite.get_rect().has_point(point) or not sprite.is_pixel_opaque(point):
+			continue
+		if selected != null and (sprite.z_index < selected.z_index or (sprite.z_index == selected.z_index and sprite.get_index() < selected.get_index())):
+			continue
+		selected = sprite
+		result = entity
+	return result
