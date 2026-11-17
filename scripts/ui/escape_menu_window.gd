@@ -1,5 +1,7 @@
 extends "res://scripts/ui/game_window.gd"
 
+var console_window: Window
+var profiler_window: Window
 var _settings: Window
 
 func _configure_window() -> void:
@@ -22,6 +24,10 @@ func _build_content(body: PanelContainer) -> void:
 	_add_separator(column)
 	var settings := _add_button(column, "Настройки", "", false, true)
 	settings.pressed.connect(_settings.open)
+	var console := _add_button(column, "Консоль", "OpenLeft", false, true)
+	console.pressed.connect(console_window.open)
+	var profiler := _add_button(column, "Профайлер", "OpenRight", false, true)
+	profiler.pressed.connect(profiler_window.open)
 	_add_separator(column)
 	_add_button(column, "Отключиться", "OpenLeft", true)
 	var quit := _add_button(column, "Выйти", "OpenRight", true, true)

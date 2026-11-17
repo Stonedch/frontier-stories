@@ -11,7 +11,6 @@ func _configure_window() -> void:
 	min_size = Vector2i(440, 300)
 	preferred_size = Vector2i(640, 440)
 	close_requested.connect(close_window)
-	window_input.connect(_on_window_input)
 
 func _build_content(body: PanelContainer) -> void:
 	var background := body.get_theme_stylebox("panel").duplicate() as StyleBox
@@ -83,13 +82,6 @@ func close_window() -> void:
 	if menu_audio != null:
 		menu_audio.play_click()
 	hide()
-
-func _on_window_input(event: InputEvent) -> void:
-	if event.has_meta("binding_captured"):
-		return
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
-		set_input_as_handled()
-		close_window()
 
 func _page_contents(page: Control) -> VBoxContainer:
 	var scroll := ScrollContainer.new()

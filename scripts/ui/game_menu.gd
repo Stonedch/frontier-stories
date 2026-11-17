@@ -3,6 +3,9 @@ extends Button
 
 signal toggled_menu(opened: bool)
 
+@export var console_window: Window
+@export var profiler_window: Window
+
 var _window: Window
 var _icon: TextureRect
 var _audio: Node
@@ -18,10 +21,11 @@ func _ready() -> void:
 	pressed.connect(toggle_menu)
 	_window = preload("res://scripts/ui/escape_menu_window.gd").new()
 	_window.menu_audio = _audio
+	_window.console_window = console_window
+	_window.profiler_window = profiler_window
 	_window.visible = false
 	add_child(_window)
 	_window.close_requested.connect(close_menu)
-	_window.window_input.connect(_on_window_input)
 
 func _build_button() -> void:
 	custom_minimum_size = Vector2(42, 42)
@@ -80,12 +84,6 @@ func close_menu() -> void:
 	set_pressed_no_signal(false)
 	toggled_menu.emit(false)
 
-func _on_window_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
-		_window.set_input_as_handled()
-		if not _window.close_settings():
-			close_menu()
-
 func _input(event: InputEvent) -> void:
 	if _window != null and _window.handle_parent_input(event):
 		get_viewport().set_input_as_handled()
@@ -93,5 +91,5 @@ func _input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		if not _window.close_settings():
+		if not _window.close_frontmost():
 			toggle_menu()

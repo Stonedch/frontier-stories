@@ -6,6 +6,7 @@ const FONT = preload("res://assets/ui/game_menu/NotoSans-Regular.ttf")
 const BOLD_FONT = preload("res://assets/ui/game_menu/NotoSans-Bold.ttf")
 # Exactly one window owns a drag, even when the pointer crosses other windows.
 static var _capture_owner: Window
+static var _window_order: Array[Window] = []
 var _dragging := false
 var _drag_origin := Vector2i.ZERO
 var menu_audio: Node
@@ -18,6 +19,10 @@ var preferred_size := Vector2i.ZERO
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_window_order.append(self)
+	if menu_audio == null:
+		menu_audio = preload("res://scripts/ui/menu_audio.gd").new()
+		add_child(menu_audio)
 	borderless = true
 	# Custom border handles own resizing; disable the engine's competing handles.
 	unresizable = true
@@ -172,6 +177,7 @@ func _update_drag(pointer: Vector2) -> void:
 
 func _exit_tree() -> void:
 	_end_drag()
+	_window_order.erase(self)
 
 func _resize_by(delta: Vector2i) -> void:
 	var next_position := _resize_origin.position
@@ -253,11 +259,17 @@ func _drag_header(event: InputEvent) -> void:
 
 func bring_to_front() -> void:
 	if visible:
+		_window_order.erase(self)
+		_window_order.append(self)
 		grab_focus()
 
 func _on_window_interaction(event: InputEvent) -> void:
 	if GameSettings.capture_event(event):
 		set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		set_input_as_handled()
+		close_requested.emit()
 		return
 	# A captured drag may pass over this window while resizing another one.
 	if _route_drag_input(event, Vector2(position)):
@@ -270,3 +282,11 @@ func show_centered() -> void:
 	position = Vector2i((get_tree().root.get_visible_rect().size - Vector2(size)) * 0.5)
 	show()
 	bring_to_front()
+
+func close_frontmost() -> bool:
+	for index in range(_window_order.size() - 1, -1, -1):
+		var window := _window_order[index]
+		if is_instance_valid(window) and window.visible:
+			window.close_requested.emit()
+			return true
+	return false

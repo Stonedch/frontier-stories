@@ -113,13 +113,6 @@ func _add_monitor(id: String, color: Color) -> void:
 	_labels[id] = label
 	_panels[id] = panel
 
-func _input(event: InputEvent) -> void:
-	if GameSettings.is_rebinding():
-		return
-	if event.is_action_pressed("toggle_debug_monitors") and not event.is_echo():
-		set_overlay_visible(not visible)
-		get_viewport().set_input_as_handled()
-
 func set_overlay_visible(enabled: bool) -> void:
 	visible = enabled
 	set_process(enabled)
@@ -196,10 +189,11 @@ func _refresh_monitors() -> void:
 func _refresh_coordinates() -> void:
 	if not _panels["coords"].visible:
 		return
-	var mouse_screen := get_viewport().get_mouse_position()
-	var mouse_world := get_viewport().get_canvas_transform().affine_inverse() * mouse_screen
+	var viewport := camera.get_viewport() if is_instance_valid(camera) else get_tree().root
+	var mouse_screen := viewport.get_mouse_position()
+	var mouse_world := viewport.get_canvas_transform().affine_inverse() * mouse_screen
 	var text := "Positioning Debug\nScreen: %s | Mouse: %s\nMouse world: %s\nTile: %s" % [
-		get_viewport_rect().size, mouse_screen, _format_position(mouse_world), _tile_text(mouse_world)
+		viewport.get_visible_rect().size, mouse_screen, _format_position(mouse_world), _tile_text(mouse_world)
 	]
 	var entity: Entity
 	if is_instance_valid(ecs) and is_instance_valid(camera):
@@ -251,6 +245,3 @@ func _memory_text(bytes: float) -> String:
 
 func _format_position(value: Vector2) -> String:
 	return "(%.1f, %.1f)" % [value.x, value.y]
-
-func set_console_bottom(bottom: float) -> void:
-	offset_top = bottom + 8.0

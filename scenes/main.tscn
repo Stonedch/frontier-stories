@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="6_camera"]
 [ext_resource type="Script" path="res://scripts/navigation/route_controller.gd" id="7_route"]
 
-[ext_resource type="Script" path="res://scripts/debug/debug_overlay.gd" id="8_debug"]
+[ext_resource type="Script" path="res://scripts/debug/profiler_window.gd" id="8_debug"]
 
 [ext_resource type="Script" path="res://scripts/debug/debug_console.gd" id="9_console"]
 
@@ -59,10 +59,8 @@ maps = NodePath("../../MapController")
 [node name="DebugUI" type="CanvasLayer" parent="."]
 layer = 100
 
-[node name="DebugOverlay" type="VBoxContainer" parent="DebugUI" node_paths=PackedStringArray("ecs", "maps", "camera")]
-offset_left = 8.0
-offset_top = 8.0
-mouse_filter = 2
+[node name="Profiler" type="Window" parent="DebugUI" node_paths=PackedStringArray("ecs", "maps", "camera")]
+visible = false
 script = ExtResource("8_debug")
 ecs = NodePath("../../ECSController")
 maps = NodePath("../../MapController")
@@ -71,14 +69,8 @@ camera = NodePath("../../World/Camera2D")
 [node name="ConsoleUI" type="CanvasLayer" parent="."]
 layer = 101
 
-[node name="DebugConsole" type="Control" parent="ConsoleUI"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="DebugConsole" type="Window" parent="ConsoleUI"]
+visible = false
 script = ExtResource("9_console")
 
 [node name="HUD" type="CanvasLayer" parent="."]
@@ -114,17 +106,18 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="GameMenu" type="Button" parent="MenuUI/BottomBar/Row"]
+[node name="GameMenu" type="Button" parent="MenuUI/BottomBar/Row" node_paths=PackedStringArray("console_window", "profiler_window")]
 layout_mode = 2
 toggle_mode = true
 script = ExtResource("11_menu")
+console_window = NodePath("../../../../ConsoleUI/DebugConsole")
+profiler_window = NodePath("../../../../DebugUI/Profiler")
 
-[node name="HUDController" type="Node" parent="." node_paths=PackedStringArray("camera", "route", "console")]
+[node name="HUDController" type="Node" parent="." node_paths=PackedStringArray("camera", "route", "console", "profiler")]
 script = ExtResource("12_hud")
 camera = NodePath("../World/Camera2D")
 route = NodePath("../World/RouteController")
 console = NodePath("../ConsoleUI/DebugConsole")
-
-[connection signal="bottom_changed" from="ConsoleUI/DebugConsole" to="DebugUI/DebugOverlay" method="set_console_bottom"]
+profiler = NodePath("../DebugUI/Profiler")
 
 [connection signal="unit_focus_requested" from="HUD/SquadBar" to="World/Camera2D" method="center_on_entity"]
