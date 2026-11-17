@@ -67,5 +67,6 @@ func physics_update(delta: float) -> void:
 			movement.arrived = not movement.is_moving()
 
 func _block(movement: Movement) -> void:
+	GameLog.warning("PathMovementSystem", "Movement blocked at %s" % movement.expected_position)
 	movement.stop()
 	movement.blocked = true

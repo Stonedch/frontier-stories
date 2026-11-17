@@ -9,6 +9,8 @@
 
 [ext_resource type="Script" path="res://scripts/debug/debug_overlay.gd" id="8_debug"]
 
+[ext_resource type="Script" path="res://scripts/debug/debug_console.gd" id="9_console"]
+
 [node name="Main" type="Node2D" unique_id=1969517139]
 
 [node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
@@ -51,3 +53,18 @@ script = ExtResource("8_debug")
 ecs = NodePath("../../ECSController")
 maps = NodePath("../../MapController")
 camera = NodePath("../../World/Camera2D")
+
+[node name="ConsoleUI" type="CanvasLayer" parent="."]
+layer = 101
+
+[node name="DebugConsole" type="Control" parent="ConsoleUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_console")
+
+[connection signal="bottom_changed" from="ConsoleUI/DebugConsole" to="DebugUI/DebugOverlay" method="set_console_bottom"]

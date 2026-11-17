@@ -249,3 +249,6 @@ func _memory_text(bytes: float) -> String:
 
 func _format_position(value: Vector2) -> String:
 	return "(%.1f, %.1f)" % [value.x, value.y]
+
+func set_console_bottom(bottom: float) -> void:
+	offset_top = bottom + 8.0

@@ -24,10 +24,12 @@ func _ready() -> void:
 	if _manager.load_directory(prototypes_directory) != OK:
 		return
 	if _tile_manager.load_directory(tile_prototypes_directory) != OK:
-		push_error(_tile_manager.last_error)
+		GameLog.error("PrototypeController", _tile_manager.last_error)
 		return
 	_tile_set = _tile_manager.create_tileset()
 	initialized = _tile_set != null
+	if initialized:
+		GameLog.info("PrototypeController", "Entity and tile prototypes initialized")
 
 func get_tile_prototype(id: String) -> Dictionary:
 	return _tile_manager.get_prototype(id)
@@ -44,6 +46,6 @@ func _notification(what: int) -> void:
 
 func spawn(prototype_id: String, entities: EntityManager) -> Entity:
 	if not initialized:
-		push_error("PrototypeController is not initialized")
+		GameLog.error("PrototypeController", "Cannot spawn: prototypes are not initialized")
 		return null
 	return _manager.spawn(prototype_id, entities)

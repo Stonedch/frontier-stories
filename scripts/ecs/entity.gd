@@ -23,6 +23,7 @@ func add_component(component: Component) -> void:
 	var key: String = component.get_script().resource_path
 	_components[key] = component
 	component_changed.emit(key)
+	GameLog.info("Entity #%d" % id, "Component added: %s" % key.get_file())
 
 func get_component(component_script: Script) -> Component:
 	return _components.get(component_script.resource_path)
@@ -34,3 +35,4 @@ func remove_component(component_script: Script) -> void:
 	var key := component_script.resource_path
 	if _components.erase(key):
 		component_changed.emit(key)
+		GameLog.info("Entity #%d" % id, "Component removed: %s" % key.get_file())

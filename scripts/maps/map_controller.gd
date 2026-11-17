@@ -69,6 +69,7 @@ func load_map(scene: PackedScene) -> Error:
 	_spawned_ids = created
 	last_error = ""
 	map_loaded.emit(_map)
+	GameLog.info("MapController", "Loaded %s: %d entities" % [scene.resource_path, created.size()])
 	return OK
 
 func unload_map() -> void:
@@ -82,6 +83,7 @@ func unload_map() -> void:
 	_map = null
 	if had_map:
 		map_unloaded.emit()
+		GameLog.info("MapController", "Map unloaded")
 
 func get_map() -> Node2D:
 	return _map
@@ -108,5 +110,5 @@ func _exit_tree() -> void:
 
 func _fail(message: String) -> Error:
 	last_error = message
-	push_error(message)
+	GameLog.error("MapController", message)
 	return ERR_INVALID_DATA

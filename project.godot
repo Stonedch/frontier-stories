@@ -16,6 +16,10 @@ run/main_scene="uid://bb2uk4pk34tmy"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameLog="*res://scripts/debug/game_log.gd"
+
 [display]
 
 window/size/viewport_width=1280
@@ -64,6 +68,11 @@ set_route_target={
 toggle_debug_monitors={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194334)]
+}
+
+toggle_debug_console={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":96)]
 }
 
 [internationalization]

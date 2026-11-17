@@ -107,7 +107,12 @@ func _physics_process(_delta: float) -> void:
 	for point in global_path:
 		path_points.append(to_local(point))
 	route_available = not path_points.is_empty()
+	var previous_error := last_error
 	last_error = _pathfinder.last_error
+	if not route_available and last_error != previous_error:
+		GameLog.warning("RouteController", last_error)
+	elif route_available:
+		GameLog.info("RouteController", "Route for entity #%d: %d points" % [entity.id, path_points.size()])
 	if movement != null:
 		var entity_path := PackedVector2Array()
 		for point in global_path:

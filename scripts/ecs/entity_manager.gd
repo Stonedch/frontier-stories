@@ -14,11 +14,13 @@ func create_entity(entity_name: String = "Entity") -> Entity:
 	_entities[_next_id] = entity
 	_next_id += 1
 	entity.component_changed.connect(_on_component_changed.bind(entity))
+	GameLog.info("EntityManager", "Created entity #%d (%s)" % [entity.id, entity.name])
 	return entity
 
 func delete_entity(id: int) -> void:
 	var entity := get_entity(id)
 	if entity == null:
+		GameLog.warning("EntityManager", "Cannot delete missing entity #%d" % id)
 		return
 	entity.component_changed.disconnect(_on_component_changed.bind(entity))
 	for key in entity.components:
@@ -26,6 +28,7 @@ func delete_entity(id: int) -> void:
 		_queries.erase(key)
 	_entities.erase(id)
 	entity_deleted.emit(id)
+	GameLog.info("EntityManager", "Deleted entity #%d (%s)" % [id, entity.name])
 
 func _on_component_changed(key: String, entity: Entity) -> void:
 	if not _indices.has(key):

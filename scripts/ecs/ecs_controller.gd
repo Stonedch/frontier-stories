@@ -20,9 +20,12 @@ func _ready() -> void:
 
 func spawn(prototype_id: String) -> Entity:
 	if prototypes == null:
-		push_error("ECSController requires a PrototypeController to spawn entities")
+		GameLog.error("ECSController", "A PrototypeController is required to spawn entities")
 		return null
-	return prototypes.spawn(prototype_id, entities)
+	var entity := prototypes.spawn(prototype_id, entities)
+	if entity != null:
+		GameLog.info("ECSController", "Spawned %s as entity #%d" % [prototype_id, entity.id])
+	return entity
 
 func _process(delta: float) -> void:
 	for system in systems:
@@ -34,5 +37,6 @@ func _physics_process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	for system in systems:
+		GameLog.info("ECSController", "Stopping %s" % system.get_script().get_global_name())
 		system.shutdown()
 	systems.clear()
