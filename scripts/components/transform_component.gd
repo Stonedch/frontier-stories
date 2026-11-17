@@ -7,7 +7,7 @@ var rotation: float = 0.0
 
 func configure(data: Dictionary) -> Error:
 	for key in data:
-		if key not in ["position", "rotation"]:
+		if key not in ["position", "rotation", "speed"]:
 			return ERR_INVALID_DATA
 	var coordinates = data.get("position", [0, 0])
 	if not coordinates is Array or coordinates.size() != 2:

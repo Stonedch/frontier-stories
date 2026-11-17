@@ -29,7 +29,7 @@ func update(_delta: float) -> void:
 		var sprite := _sprites[entity.id]
 		sprite.texture = appearance.texture
 		sprite.position = transform.position
-		sprite.rotation = transform.rotation
+		sprite.rotation_degrees = transform.rotation
 	for id in _sprites.keys():
 		if not active.has(id):
 			_remove_sprite(id)
