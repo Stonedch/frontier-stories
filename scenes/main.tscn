@@ -89,13 +89,14 @@ script = ExtResource("9_console")
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="SquadBar" type="MarginContainer" parent="HUD" node_paths=PackedStringArray("ecs")]
+[node name="SquadBar" type="MarginContainer" parent="HUD" node_paths=PackedStringArray("ecs", "camera")]
 anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
+camera = NodePath("../../World/Camera2D")
 
 [node name="ActionBar" type="VBoxContainer" parent="HUD"]
 offset_left = 6.0

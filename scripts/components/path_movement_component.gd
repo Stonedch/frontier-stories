@@ -44,3 +44,6 @@ func configure(data: Dictionary) -> Error:
 	radius = new_radius
 	collision_mask = int(mask)
 	return OK
+
+func get_configuration() -> Dictionary:
+	return {"speed": speed, "radius": radius, "collision_mask": collision_mask}

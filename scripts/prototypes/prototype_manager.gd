@@ -87,6 +87,14 @@ func load_file(path: String) -> Error:
 	last_error = ""
 	return OK
 
+func get_component_types() -> PackedStringArray:
+	var types := PackedStringArray(_components.keys())
+	types.sort()
+	return types
+
+func get_component_script(type: String) -> Script:
+	return _components.get(type)
+
 func get_prototype(id: String) -> Dictionary:
 	return _prototypes.get(id, {}).duplicate(true)
 

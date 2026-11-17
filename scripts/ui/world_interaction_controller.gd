@@ -26,6 +26,7 @@ func _ready() -> void:
 	_examine.visible = false
 	add_child(_examine)
 	_developer = preload("res://scripts/ui/developer_window.gd").new()
+	_developer.ecs = ecs
 	_developer.prototypes = ecs.prototypes
 	_developer.visible = false
 	add_child(_developer)
@@ -74,7 +75,7 @@ func _on_entity_deleted(entity_id: int) -> void:
 	if _examine.entity_id == entity_id:
 		_examine.hide()
 	if _developer.entity_id == entity_id:
-		_developer.entity_id = -1
+		_developer.set_entity_context(-1)
 
 func _on_developer_menu_requested(entity_id: int, screen_position: Vector2) -> void:
 	if GameSettings.developer_mode and (entity_id < 0 or ecs.entities.has_entity(entity_id)):

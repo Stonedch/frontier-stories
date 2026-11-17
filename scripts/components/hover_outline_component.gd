@@ -21,3 +21,6 @@ func configure(data: Dictionary) -> Error:
 	color = Color.html(html) if data.has("color") else DEFAULT_COLOR
 	width = int(pixels)
 	return OK
+
+func get_configuration() -> Dictionary:
+	return {"color": color.to_html(), "width": width}

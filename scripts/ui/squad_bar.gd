@@ -3,6 +3,7 @@ extends MarginContainer
 
 signal unit_focus_requested(entity_id: int)
 
+const Camera = preload("res://scripts/render/entity_camera.gd")
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
 const SquadMember = preload("res://scripts/components/squad_member_component.gd")
 const PersonalData = preload("res://scripts/components/personal_data_component.gd")
@@ -10,12 +11,26 @@ const Sprite = preload("res://scripts/components/sprite_component.gd")
 const ACCENT := Color(0.94, 0.93, 0.86, 0.85)
 
 @export var ecs: ECS
+@export var camera: Camera
 
+var _normal_style: StyleBoxFlat
+var _selected_style: StyleBoxFlat
 var _row: HBoxContainer
 var _cells: Dictionary[int, Dictionary] = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_normal_style = StyleBoxFlat.new()
+	_normal_style.bg_color = Color(0.22, 0.24, 0.25, 0.9)
+	_normal_style.border_color = Color(0.09, 0.10, 0.11, 0.95)
+	_normal_style.set_border_width_all(1)
+	_normal_style.set_content_margin_all(1)
+	_selected_style = _normal_style.duplicate() as StyleBoxFlat
+	_selected_style.bg_color = Color(0.32, 0.34, 0.32, 0.95)
+	_selected_style.border_color = ACCENT
+	_selected_style.set_border_width_all(2)
+	if camera != null:
+		camera.target_entity_changed.connect(_update_selection)
 	add_theme_constant_override("margin_left", 12)
 	add_theme_constant_override("margin_right", 12)
 	add_theme_constant_override("margin_top", 6)
@@ -38,28 +53,24 @@ func _process(_delta: float) -> void:
 		for entity in ecs.entities.get_entities_with(SquadMember):
 			var appearance := entity.get_component(Sprite) as Sprite
 			var data := entity.get_component(PersonalData) as PersonalData
-			if data == null or appearance == null or appearance.texture == null:
-				continue
 			active[entity.id] = true
 			if not _cells.has(entity.id):
 				_add_cell(entity.id)
 			var cell := _cells[entity.id]
-			var front := appearance.get_direction_texture("south")
+			var front := appearance.get_direction_texture("south") if appearance != null else null
 			if cell.source != front:
-				var crop := AtlasTexture.new()
-				crop.atlas = front
-				crop.region = Rect2(0, 0, front.get_width(), front.get_height() * 0.5)
-				crop.filter_clip = true
-				cell.portrait.texture = crop
+				cell.portrait.texture = front
 				cell.source = front
-			cell.label.text = data.first_name
-			cell.panel.tooltip_text = data.first_name
+			var display_name: String = data.first_name if data != null and not data.first_name.is_empty() else entity.name
+			cell.label.text = display_name
+			cell.panel.tooltip_text = display_name
 	for id in _cells.keys():
 		if not active.has(id):
 			var contents: Control = _cells[id].contents
 			_row.remove_child(contents)
 			contents.queue_free()
 			_cells.erase(id)
+	_update_selection(camera.target_entity_id if is_instance_valid(camera) else -1)
 
 func _add_cell(id: int) -> void:
 	var contents := VBoxContainer.new()
@@ -72,16 +83,11 @@ func _add_cell(id: int) -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel.custom_minimum_size = Vector2(52, 56)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.22, 0.24, 0.25, 0.9)
-	style.border_color = Color(0.09, 0.10, 0.11, 0.95)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(1)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", _normal_style)
 	contents.add_child(panel)
 	var portrait := TextureRect.new()
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(portrait)
@@ -97,9 +103,17 @@ func _add_cell(id: int) -> void:
 	contents.add_child(label)
 	_row.add_child(contents)
 	_cells[id] = {"contents": contents, "panel": panel, "portrait": portrait,
-		"label": label, "source": null}
+		"label": label, "source": null, "selected": false}
 
 func _on_cell_input(event: InputEvent, entity_id: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
 		unit_focus_requested.emit(entity_id)
 		get_viewport().set_input_as_handled()
+
+func _update_selection(entity_id: int) -> void:
+	for id in _cells:
+		var selected := id == entity_id
+		var cell := _cells[id]
+		if cell.selected != selected:
+			cell.panel.add_theme_stylebox_override("panel", _selected_style if selected else _normal_style)
+			cell.selected = selected

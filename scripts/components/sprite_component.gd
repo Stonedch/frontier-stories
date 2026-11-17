@@ -1,6 +1,7 @@
 class_name SpriteComponent
 extends Component
 
+var _configuration: Dictionary = {}
 var texture: Texture2D
 var _direction_textures: Dictionary[String, Texture2D] = {}
 var direction: String = "south":
@@ -61,6 +62,7 @@ func configure(data: Dictionary) -> Error:
 			directional[facing] = _frame_cache[key][int(mapping[facing])]
 	elif data.has("frame_size"):
 		return ERR_INVALID_DATA
+	_configuration = data.duplicate(true)
 	_direction_textures = directional
 	texture = source
 	direction = initial_direction
@@ -72,3 +74,10 @@ func get_direction_texture(facing: String = "south") -> Texture2D:
 
 func _is_integer(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value == floor(float(value))
+
+func get_configuration() -> Dictionary:
+	var result := _configuration.duplicate(true)
+	if not result.has("texture"):
+		result["texture"] = texture.resource_path if texture != null else ""
+	result["direction"] = direction
+	return result

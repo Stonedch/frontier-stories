@@ -31,6 +31,12 @@ func _ready() -> void:
 	if initialized:
 		GameLog.info("PrototypeController", "Entity and tile prototypes initialized")
 
+func get_component_types() -> PackedStringArray:
+	return _manager.get_component_types()
+
+func get_component_script(type: String) -> Script:
+	return _manager.get_component_script(type)
+
 func get_entity_prototype(id: String) -> Dictionary:
 	return _manager.get_prototype(id)
 

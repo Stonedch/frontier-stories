@@ -62,3 +62,21 @@ tile.steel_wall.description,A sturdy wall made of steel.,Прочная стен
 Удаление сущностей,Remove entities,Удаление сущностей
 Удаление тайлов пола,Remove floor tiles,Удаление тайлов пола
 Удаление тайлов стен,Remove wall tiles,Удаление тайлов стен
+Настройки компонентов,Component settings,Настройки компонентов
+Добавить компонент,Add component,Добавить компонент
+Параметры JSON (формат прототипа),JSON parameters (prototype format),Параметры JSON (формат прототипа)
+Выберите компонент,Select a component,Выберите компонент
+Текущее состояние (только просмотр),Runtime state (read only),Текущее состояние (только просмотр)
+Применить,Apply,Применить
+Удалить,Remove,Удалить
+Обновить,Refresh,Обновить
+Настройте параметры и нажмите «Применить».,Set the parameters and click Apply.,Настройте параметры и нажмите «Применить».
+Некорректный JSON: %s,Invalid JSON: %s,Некорректный JSON: %s
+Параметры должны быть JSON-объектом.,Parameters must be a JSON object.,Параметры должны быть JSON-объектом.
+Изменения применены.,Changes applied.,Изменения применены.
+Компонент удалён.,Component removed.,Компонент удалён.
+Сущность недоступна или режим разработчика выключен.,The entity is unavailable or developer mode is off.,Сущность недоступна или режим разработчика выключен.
+Компонент не зарегистрирован.,The component is not registered.,Компонент не зарегистрирован.
+Компонент изменился. Обновите список.,The component changed. Refresh the list.,Компонент изменился. Обновите список.
+Параметры не прошли проверку компонента.,The parameters failed component validation.,Параметры не прошли проверку компонента.
+Не удалось применить параметры компонента.,Could not apply component parameters.,Не удалось применить параметры компонента.

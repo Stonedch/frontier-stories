@@ -99,6 +99,10 @@ func _ready() -> void:
 	_add_resize_handles()
 	visibility_changed.connect(func():
 		_end_drag()
+		if not visible:
+			var owner := gui_get_focus_owner()
+			if owner is LineEdit or owner is TextEdit:
+				owner.release_focus()
 	)
 
 func _configure_window() -> void:
@@ -259,6 +263,11 @@ func _drag_header(event: InputEvent) -> void:
 
 func bring_to_front() -> void:
 	if visible:
+		for other in _window_order:
+			if is_instance_valid(other) and other != self:
+				var owner := other.gui_get_focus_owner()
+				if owner is LineEdit or owner is TextEdit:
+					owner.release_focus()
 		_window_order.erase(self)
 		_window_order.append(self)
 		grab_focus()
@@ -297,3 +306,28 @@ func show_near(screen_position: Vector2) -> void:
 	position = Vector2i((screen_position + Vector2(12, 12)).clamp(Vector2.ZERO, maximum))
 	show()
 	bring_to_front()
+
+static func release_text_focus_outside(screen_position: Vector2) -> void:
+	for window in _window_order:
+		if not is_instance_valid(window) or not window.visible:
+			continue
+		var owner := window.gui_get_focus_owner()
+		if (owner is LineEdit or owner is TextEdit) and not Rect2(Vector2(window.position), Vector2(window.size)).has_point(screen_position):
+			owner.release_focus()
+
+static func route_text_input(event: InputEvent) -> bool:
+	if not event is InputEventKey:
+		return false
+	for index in range(_window_order.size() - 1, -1, -1):
+		var window := _window_order[index]
+		if not is_instance_valid(window) or not window.visible:
+			continue
+		var owner := window.gui_get_focus_owner()
+		if owner is LineEdit or owner is TextEdit:
+			if event.is_action_pressed("ui_cancel") and not event.is_echo():
+				window.close_requested.emit()
+				return true
+			window.push_input(event, true)
+			return true
+		return false
+	return false

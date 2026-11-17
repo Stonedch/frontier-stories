@@ -26,3 +26,6 @@ func configure(data: Dictionary) -> Error:
 	last_name = family_name.strip_edges()
 	age = int(years)
 	return OK
+
+func get_configuration() -> Dictionary:
+	return {"first_name": first_name, "last_name": last_name, "age": age}

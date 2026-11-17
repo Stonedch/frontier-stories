@@ -14,3 +14,6 @@ func configure(data: Dictionary) -> Error:
 		return ERR_INVALID_DATA
 	text = data.get("text", "")
 	return OK
+
+func get_configuration() -> Dictionary:
+	return {"text": text}

@@ -31,6 +31,8 @@ var _last_canvas := Transform2D.IDENTITY
 var _last_global := Transform2D.IDENTITY
 
 func _ready() -> void:
+	if camera != null:
+		camera.target_entity_changed.connect(_on_target_entity_changed)
 	if maps != null:
 		maps.map_loaded.connect(_on_map_loaded)
 		maps.map_unloaded.connect(clear_route)
@@ -41,13 +43,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func set_target(global_point: Vector2) -> void:
-	if not global_point.is_finite() or not is_instance_valid(maps):
+	if not global_point.is_finite() or not is_instance_valid(maps) or not is_instance_valid(camera) or not is_instance_valid(ecs):
+		return
+	var entity := ecs.entities.get_entity(camera.target_entity_id)
+	if entity == null or not entity.has_component(Transform):
 		return
 	var center := _pathfinder.get_tile_center(maps.get_map(), global_point)
 	if not center.is_finite():
 		clear_route()
 		return
 	_stop_motion()
+	# Bind the command before the first physics tick.
+	_last_entity_id = entity.id
+	_last_start = Vector2.INF
 	target_position = to_local(center)
 	has_target = true
 	_pending = true
@@ -55,8 +63,9 @@ func set_target(global_point: Vector2) -> void:
 	route_available = false
 	queue_redraw()
 
-func clear_route() -> void:
-	_stop_motion()
+func clear_route(stop_movement: bool = true) -> void:
+	if stop_movement:
+		_stop_motion()
 	has_target = false
 	_pending = false
 	path_points.clear()
@@ -72,6 +81,9 @@ func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(ecs) or not is_instance_valid(camera) or not is_instance_valid(maps):
 		clear_route()
 		return
+	if camera.target_entity_id != _last_entity_id:
+		_on_target_entity_changed(camera.target_entity_id)
+		return
 	var entity := ecs.entities.get_entity(camera.target_entity_id)
 	var transform := entity.get_component(Transform) as Transform if entity != null else null
 	if transform == null:
@@ -83,9 +95,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var movement := entity.get_component(Movement) as Movement
 	var driven := movement != null and (movement.is_moving() or (movement.arrived and transform.position.is_equal_approx(movement.expected_position)))
-	if entity.id != _last_entity_id:
-		_stop_motion()
-	if entity.id != _last_entity_id or (not driven and not transform.position.is_equal_approx(_last_start)) or global_transform != _last_global:
+	if (not driven and not transform.position.is_equal_approx(_last_start)) or global_transform != _last_global:
 		_pending = true
 	if movement != null and movement.blocked:
 		_pending = true
@@ -122,6 +132,27 @@ func _physics_process(_delta: float) -> void:
 	_last_start = transform.position
 	_last_global = global_transform
 	_pending = false
+	queue_redraw()
+
+func _on_target_entity_changed(entity_id: int) -> void:
+	# Selection changes only the displayed route; other units keep their orders.
+	clear_route(false)
+	if not is_instance_valid(ecs):
+		return
+	var entity := ecs.entities.get_entity(entity_id)
+	if entity == null:
+		return
+	var transform := entity.get_component(Transform) as Transform
+	var movement := entity.get_component(Movement) as Movement
+	if transform == null or movement == null or movement.path.is_empty():
+		return
+	target_position = to_local(ecs.render_root.to_global(movement.path[-1]))
+	has_target = true
+	route_available = true
+	_last_entity_id = entity_id
+	_last_start = transform.position
+	_last_global = global_transform
+	_sync_movement_path(transform, movement)
 	queue_redraw()
 
 func _stop_motion() -> void:

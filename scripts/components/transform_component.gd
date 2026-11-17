@@ -23,3 +23,6 @@ func configure(data: Dictionary) -> Error:
 
 func _is_number(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(float(value))
+
+func get_configuration() -> Dictionary:
+	return {"position": [position.x, position.y], "rotation": rotation}

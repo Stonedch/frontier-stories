@@ -1,6 +1,8 @@
 class_name EntityCamera
 extends Camera2D
 
+signal target_entity_changed(entity_id: int)
+
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 
@@ -16,7 +18,12 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 
 var input_enabled: bool = true
 
-var target_entity_id: int = -1
+var target_entity_id: int = -1:
+	set(value):
+		if target_entity_id == value:
+			return
+		target_entity_id = value
+		target_entity_changed.emit(value)
 var _pan_offset := Vector2.ZERO
 var _offset_entity_id: int = -1
 
@@ -81,10 +88,18 @@ func _follow_target(delta: float = 0.0) -> void:
 		_pan_offset = Vector2.ZERO
 		_offset_entity_id = target_entity_id
 	if entity != null:
-		if input_enabled and get_viewport().gui_get_focus_owner() == null:
+		if input_enabled and get_viewport().gui_get_focus_owner() == null and not _window_text_has_focus():
 			var input := Input.get_vector("camera_pan_left", "camera_pan_right", "camera_pan_up", "camera_pan_down")
 			var world_motion := (input / zoom).rotated(global_rotation)
 			_pan_offset += world_motion * pan_speed * delta
 		_pan_offset = _pan_offset.limit_length(maxf(0.0, max_target_distance))
 		var transform := entity.get_component(Transform) as Transform
 		global_position = ecs.render_root.to_global(transform.position) + _pan_offset
+
+func _window_text_has_focus() -> bool:
+	for window in get_tree().root.get_embedded_subwindows():
+		if window.visible:
+			var owner := window.gui_get_focus_owner()
+			if owner is LineEdit or owner is TextEdit:
+				return true
+	return false
