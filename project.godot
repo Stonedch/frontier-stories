@@ -42,6 +42,57 @@ folder_colors={
 
 [input]
 
+hud_action_1={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":49)]
+}
+
+hud_action_2={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":50)]
+}
+
+hud_action_3={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":51)]
+}
+
+hud_action_4={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":52)]
+}
+
+hud_action_5={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":53)]
+}
+
+hud_action_6={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":54)]
+}
+
+hud_action_7={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":55)]
+}
+
+hud_action_8={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":56)]
+}
+
+hud_action_9={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":57)]
+}
+
+hud_action_10={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":48)]
+}
+
+
 camera_pan_left={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":65)]

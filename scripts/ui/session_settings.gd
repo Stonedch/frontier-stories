@@ -6,7 +6,20 @@ signal bindings_changed
 signal capture_changed(active: bool)
 signal capture_message_changed(message: String)
 
+const HUD_SLOT_COUNT := 10
+
 const CONTROL_ACTIONS := {
+	"hud_action_1": "Действие HUD 1",
+	"hud_action_2": "Действие HUD 2",
+	"hud_action_3": "Действие HUD 3",
+	"hud_action_4": "Действие HUD 4",
+	"hud_action_5": "Действие HUD 5",
+	"hud_action_6": "Действие HUD 6",
+	"hud_action_7": "Действие HUD 7",
+	"hud_action_8": "Действие HUD 8",
+	"hud_action_9": "Действие HUD 9",
+	"hud_action_10": "Действие HUD 10",
+
 	"camera_pan_up": "Камера вверх",
 	"camera_pan_down": "Камера вниз",
 	"camera_pan_left": "Камера влево",
