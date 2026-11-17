@@ -7,3 +7,34 @@ tile.steel_floor.name,Steel floor,Стальной пол
 tile.steel_floor.description,A floor made of steel tiles.,Пол из стальных плит.
 tile.steel_wall.name,Steel wall,Стальная стена
 tile.steel_wall.description,A sturdy wall made of steel.,Прочная стена из стали.
+Общие,General,Общие
+Управление,Controls,Управление
+Видео,Video,Видео
+Звук,Audio,Звук
+Интерфейс,Interface,Интерфейс
+Настройки,Settings,Настройки
+Игровое меню,Game menu,Игровое меню
+Язык,Language,Язык
+Режим разработчика,Developer mode,Режим разработчика
+Сбросить,Reset,Сбросить
+Сохранить,Save,Сохранить
+Камера вверх,Pan camera up,Камера вверх
+Камера вниз,Pan camera down,Камера вниз
+Камера влево,Pan camera left,Камера влево
+Камера вправо,Pan camera right,Камера вправо
+Приблизить камеру,Zoom in,Приблизить камеру
+Отдалить камеру,Zoom out,Отдалить камеру
+Приказать двигаться,Move unit,Приказать двигаться
+Панель отладки,Debug overlay,Панель отладки
+Консоль разработчика,Developer console,Консоль разработчика
+Нажмите клавишу…,Press a key…,Нажмите клавишу…
+Нажмите клавишу или кнопку мыши. Esc — отмена.,Press a key or mouse button. Esc to cancel.,Нажмите клавишу или кнопку мыши. Esc — отмена.
+Уже назначено: %s. Выберите другую клавишу.,Already assigned: %s. Choose another key.,Уже назначено: %s. Выберите другую клавишу.
+Руководство,Guide,Руководство
+Обновления,Updates,Обновления
+Обратная связь,Feedback,Обратная связь
+Отключиться,Disconnect,Отключиться
+Выйти,Quit,Выйти
+Закрыть (Esc),Close (Esc),Закрыть (Esc)
+Открыть меню игры. (Esc),Open game menu. (Esc),Открыть меню игры. (Esc)
+Этот раздел ещё не реализован в GodotStation.,This section is not available yet.,Этот раздел ещё не реализован в GodotStation.

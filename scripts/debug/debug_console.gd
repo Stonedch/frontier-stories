@@ -14,6 +14,7 @@ const LEVEL_COLORS := {
 }
 
 var is_open := false
+var _title: Label
 var _panel: PanelContainer
 var _output: RichTextLabel
 var _animation: Tween
@@ -25,6 +26,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	_build_ui()
+	GameSettings.bindings_changed.connect(_refresh_title)
+	_refresh_title()
 	visible = false
 
 func _build_ui() -> void:
@@ -50,8 +53,8 @@ func _build_ui() -> void:
 	var contents := VBoxContainer.new()
 	contents.add_theme_constant_override("separation", 4)
 	_panel.add_child(contents)
-	var title := Label.new()
-	title.text = "GodotStation logs | INFO / WARNING / ERROR | ~ / Ё / Esc — закрыть"
+	_title = Label.new()
+	var title := _title
 	title.add_theme_color_override("font_color", Color("#aebdce"))
 	title.add_theme_font_size_override("font_size", 12)
 	title.clip_text = true
@@ -67,6 +70,8 @@ func _build_ui() -> void:
 	contents.add_child(_output)
 
 func _input(event: InputEvent) -> void:
+	if GameSettings.is_rebinding():
+		return
 	if event.is_action("toggle_debug_console"):
 		if event.is_pressed() and not event.is_echo():
 			set_open(not is_open)
@@ -117,3 +122,6 @@ func write_line(message: String, color: Color = Color.WHITE) -> void:
 		if _line_count > MAX_LINES:
 			_output.remove_paragraph(0)
 			_line_count -= 1
+
+func _refresh_title() -> void:
+	_title.text = "GodotStation logs | INFO / WARNING / ERROR | %s / Esc — закрыть" % GameSettings.binding_text("toggle_debug_console")

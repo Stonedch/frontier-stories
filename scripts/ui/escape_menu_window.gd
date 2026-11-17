@@ -26,10 +26,6 @@ func _build_content(body: PanelContainer) -> void:
 	_add_button(column, "Отключиться", "OpenLeft", true)
 	var quit := _add_button(column, "Выйти", "OpenRight", true, true)
 	quit.pressed.connect(menu_audio.quit_with_sound)
-	visibility_changed.connect(func():
-		if not visible:
-			_settings.hide()
-	)
 
 func close_settings() -> bool:
 	if _settings != null and _settings.visible:

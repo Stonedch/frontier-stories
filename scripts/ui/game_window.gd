@@ -26,8 +26,8 @@ func _ready() -> void:
 	# Keep keyboard and world mouse commands on the main viewport.
 	# grab_focus() still raises embedded windows with this flag.
 	unfocusable = true
-	_configure_window()
 	window_input.connect(_on_window_interaction)
+	_configure_window()
 	var theme_override := Theme.new()
 	theme_override.default_font = FONT
 	theme_override.default_font_size = 12
@@ -256,6 +256,9 @@ func bring_to_front() -> void:
 		grab_focus()
 
 func _on_window_interaction(event: InputEvent) -> void:
+	if GameSettings.capture_event(event):
+		set_input_as_handled()
+		return
 	# A captured drag may pass over this window while resizing another one.
 	if _route_drag_input(event, Vector2(position)):
 		set_input_as_handled()

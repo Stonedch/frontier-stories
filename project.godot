@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameLog="*res://scripts/debug/game_log.gd"
+GameSettings="*res://scripts/ui/session_settings.gd"
 
 [display]
 

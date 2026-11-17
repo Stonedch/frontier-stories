@@ -114,6 +114,8 @@ func _add_monitor(id: String, color: Color) -> void:
 	_panels[id] = panel
 
 func _input(event: InputEvent) -> void:
+	if GameSettings.is_rebinding():
+		return
 	if event.is_action_pressed("toggle_debug_monitors") and not event.is_echo():
 		set_overlay_visible(not visible)
 		get_viewport().set_input_as_handled()
@@ -150,8 +152,8 @@ func _process(delta: float) -> void:
 		_until_refresh = UPDATE_INTERVAL
 
 func _refresh_monitors() -> void:
-	_set_text("fps", "FPS: %d | Frame: %.2f ms | F3: hide" % [
-		Engine.get_frames_per_second(), _frame_ms
+	_set_text("fps", "FPS: %d | Frame: %.2f ms | %s: hide" % [
+		Engine.get_frames_per_second(), _frame_ms, GameSettings.binding_text("toggle_debug_monitors")
 	])
 	_refresh_coordinates()
 	_set_text("time", "Paused: %s | Tick: %d | Tick rate: %d Hz\nSim: %.2f s | Real: %.2f s | Frame: %d" % [
