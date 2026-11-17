@@ -22,6 +22,8 @@ GameLog="*res://scripts/debug/game_log.gd"
 
 [display]
 
+window/subwindows/embed_subwindows=true
+
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"

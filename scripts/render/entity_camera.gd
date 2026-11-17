@@ -14,6 +14,8 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 @export_range(1.0, 4096.0, 1.0) var pan_speed: float = 1000.0
 @export_range(0.0, 4096.0, 16.0) var max_target_distance: float = 480.0
 
+var input_enabled: bool = true
+
 var target_entity_id: int = -1
 var _pan_offset := Vector2.ZERO
 var _offset_entity_id: int = -1
@@ -30,7 +32,7 @@ func _process(delta: float) -> void:
 	force_update_scroll()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo():
+	if not input_enabled or event.is_echo():
 		return
 	var amount: float = event.factor if event is InputEventMouseButton else 1.0
 	if event.is_action_pressed("camera_zoom_in"):
@@ -79,7 +81,7 @@ func _follow_target(delta: float = 0.0) -> void:
 		_pan_offset = Vector2.ZERO
 		_offset_entity_id = target_entity_id
 	if entity != null:
-		if get_viewport().gui_get_focus_owner() == null:
+		if input_enabled and get_viewport().gui_get_focus_owner() == null:
 			var input := Input.get_vector("camera_pan_left", "camera_pan_right", "camera_pan_up", "camera_pan_down")
 			var world_motion := (input / zoom).rotated(global_rotation)
 			_pan_offset += world_motion * pan_speed * delta

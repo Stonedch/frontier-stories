@@ -13,6 +13,18 @@
 
 [ext_resource type="Script" path="res://scripts/ui/squad_bar.gd" id="10_squad"]
 
+[ext_resource type="Script" path="res://scripts/ui/game_menu.gd" id="11_menu"]
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="12_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bottom_bar"]
+bg_color = Color(0.12, 0.13, 0.14, 0.98)
+border_width_top = 1
+border_color = Color(0.38, 0.39, 0.36, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
 [node name="Main" type="Node2D" unique_id=1969517139]
 
 [node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
@@ -79,6 +91,39 @@ grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
+
+[node name="MenuUI" type="CanvasLayer" parent="."]
+layer = 102
+
+[node name="BottomBar" type="PanelContainer" parent="MenuUI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -42.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_bottom_bar")
+
+[node name="Row" type="HBoxContainer" parent="MenuUI/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Spacer" type="Control" parent="MenuUI/BottomBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="GameMenu" type="Button" parent="MenuUI/BottomBar/Row"]
+layout_mode = 2
+toggle_mode = true
+script = ExtResource("11_menu")
+
+[node name="HUDController" type="Node" parent="." node_paths=PackedStringArray("camera", "route", "console")]
+script = ExtResource("12_hud")
+camera = NodePath("../World/Camera2D")
+route = NodePath("../World/RouteController")
+console = NodePath("../ConsoleUI/DebugConsole")
 
 [connection signal="bottom_changed" from="ConsoleUI/DebugConsole" to="DebugUI/DebugOverlay" method="set_console_bottom"]
 
