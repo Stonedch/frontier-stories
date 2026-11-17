@@ -10,7 +10,13 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 @export_range(0.1, 8.0, 0.1) var max_zoom: float = 4.0
 @export_range(1.01, 2.0, 0.01) var zoom_factor: float = 1.2
 
+# Speed is in screen pixels per second; distance is in world pixels.
+@export_range(1.0, 4096.0, 1.0) var pan_speed: float = 1000.0
+@export_range(0.0, 4096.0, 16.0) var max_target_distance: float = 480.0
+
 var target_entity_id: int = -1
+var _pan_offset := Vector2.ZERO
+var _offset_entity_id: int = -1
 
 func _ready() -> void:
 	max_zoom = maxf(min_zoom, max_zoom)
@@ -19,8 +25,8 @@ func _ready() -> void:
 	make_current()
 	force_update_scroll()
 
-func _process(_delta: float) -> void:
-	_follow_target()
+func _process(delta: float) -> void:
+	_follow_target(delta)
 	force_update_scroll()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,12 +46,28 @@ func set_zoom_level(value: float) -> void:
 	if is_inside_tree():
 		force_update_scroll()
 
-func _follow_target() -> void:
+func center_on_entity(entity_id: int) -> void:
+	if not is_instance_valid(ecs) or not is_instance_valid(ecs.render_root):
+		return
+	var entity := ecs.entities.get_entity(entity_id)
+	var transform := entity.get_component(Transform) as Transform if entity != null else null
+	if transform == null:
+		return
+	target_entity_id = entity_id
+	_offset_entity_id = entity_id
+	_pan_offset = Vector2.ZERO
+	global_position = ecs.render_root.to_global(transform.position)
+	reset_smoothing()
+	force_update_scroll()
+
+func _follow_target(delta: float = 0.0) -> void:
 	if not is_instance_valid(ecs) or not is_instance_valid(ecs.render_root):
 		target_entity_id = -1
+		_offset_entity_id = -1
+		_pan_offset = Vector2.ZERO
 		return
 	var entity := ecs.entities.get_entity(target_entity_id)
-	if entity == null or entity.prototype_id != target_prototype_id or not entity.has_component(Transform):
+	if entity == null or not entity.has_component(Transform):
 		entity = null
 		target_entity_id = -1
 		for candidate in ecs.entities.get_entities_with(Transform):
@@ -53,6 +75,14 @@ func _follow_target() -> void:
 				entity = candidate
 				target_entity_id = entity.id
 				break
+	if target_entity_id != _offset_entity_id:
+		_pan_offset = Vector2.ZERO
+		_offset_entity_id = target_entity_id
 	if entity != null:
+		if get_viewport().gui_get_focus_owner() == null:
+			var input := Input.get_vector("camera_pan_left", "camera_pan_right", "camera_pan_up", "camera_pan_down")
+			var world_motion := (input / zoom).rotated(global_rotation)
+			_pan_offset += world_motion * pan_speed * delta
+		_pan_offset = _pan_offset.limit_length(maxf(0.0, max_target_distance))
 		var transform := entity.get_component(Transform) as Transform
-		global_position = ecs.render_root.to_global(transform.position)
+		global_position = ecs.render_root.to_global(transform.position) + _pan_offset

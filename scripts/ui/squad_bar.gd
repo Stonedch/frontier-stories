@@ -1,6 +1,8 @@
 class_name SquadBar
 extends MarginContainer
 
+signal unit_focus_requested(entity_id: int)
+
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
 const PersonalData = preload("res://scripts/components/personal_data_component.gd")
 const Sprite = preload("res://scripts/components/sprite_component.gd")
@@ -63,9 +65,11 @@ func _add_cell(id: int) -> void:
 	contents.name = "Unit_%d" % id
 	contents.custom_minimum_size.x = 52
 	contents.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contents.mouse_filter = Control.MOUSE_FILTER_STOP
+	contents.gui_input.connect(_on_cell_input.bind(id))
 	contents.add_theme_constant_override("separation", 1)
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel.custom_minimum_size = Vector2(52, 56)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.22, 0.24, 0.25, 0.9)
@@ -93,3 +97,8 @@ func _add_cell(id: int) -> void:
 	_row.add_child(contents)
 	_cells[id] = {"contents": contents, "panel": panel, "portrait": portrait,
 		"label": label, "source": null}
+
+func _on_cell_input(event: InputEvent, entity_id: int) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
+		unit_focus_requested.emit(entity_id)
+		get_viewport().set_input_as_handled()

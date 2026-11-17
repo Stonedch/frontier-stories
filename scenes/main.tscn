@@ -81,3 +81,5 @@ script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
 
 [connection signal="bottom_changed" from="ConsoleUI/DebugConsole" to="DebugUI/DebugOverlay" method="set_console_bottom"]
+
+[connection signal="unit_focus_requested" from="HUD/SquadBar" to="World/Camera2D" method="center_on_entity"]

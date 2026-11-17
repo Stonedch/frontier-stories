@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://vehtcdsftt0n" path="res://assets/sprites/items/tools/wrench/icon.png" id="4_rsgf1"]
 [ext_resource type="Script" uid="uid://deasyas7svi8k" path="res://scripts/maps/wall_layer.gd" id="4_walls"]
 [ext_resource type="Script" uid="uid://bkr6wmjw2vsw" path="res://scripts/maps/prototype_tile_layer.gd" id="5_floor"]
-[ext_resource type="Texture2D" uid="uid://c1imxroxrf7jl" path="res://assets/sprites/mobs/human/full.png" id="8_nlrbc"]
+[ext_resource type="Texture2D" uid="uid://b2ocpxaj1he0d" path="res://assets/sprites/mobs/human/directions.png" id="8_nlrbc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6aiwh"]
 resource_name = "tile.steel_floor.name"
@@ -463,6 +463,10 @@ custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_6aiwh")
 sources/1 = SubResource("TileSetAtlasSource_ugcxh")
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ebgv"]
+atlas = ExtResource("8_nlrbc")
+region = Rect2(0, 0, 32, 32)
+
 [node name="DevStation" type="Node2D" unique_id=1297324943]
 
 [node name="Floor" type="TileMapLayer" parent="." unique_id=396213777]
@@ -486,5 +490,5 @@ prototype_id = "Wrench"
 
 [node name="Human" parent="Entities" unique_id=516238372 instance=ExtResource("1_bq4t5")]
 position = Vector2(-51, 9)
-texture = ExtResource("8_nlrbc")
+texture = SubResource("AtlasTexture_0ebgv")
 prototype_id = "Human"
