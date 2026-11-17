@@ -69,7 +69,7 @@ func toggle_menu() -> void:
 	else:
 		_audio.play_click()
 		set_pressed_no_signal(true)
-		_window.popup_centered()
+		_window.show_centered()
 		toggled_menu.emit(true)
 
 func close_menu() -> void:
@@ -83,7 +83,8 @@ func close_menu() -> void:
 func _on_window_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		_window.set_input_as_handled()
-		close_menu()
+		if not _window.close_settings():
+			close_menu()
 
 func _input(event: InputEvent) -> void:
 	if _window != null and _window.handle_parent_input(event):
@@ -92,4 +93,5 @@ func _input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		toggle_menu()
+		if not _window.close_settings():
+			toggle_menu()
