@@ -9,6 +9,9 @@
 	  "collision_mask": 1
 	},
 	{
+	  "type": "Wandering"
+	},
+	{
 	  "type": "HoverOutline",
 	  "width": 1
 	},

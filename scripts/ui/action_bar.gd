@@ -46,6 +46,9 @@ func _on_mode_toggled(enabled: bool) -> void:
 	_mode_button.tooltip_text = "Боевой режим" if enabled else "Обычный режим"
 	combat_mode_changed.emit(enabled)
 
+func set_combat_enabled(enabled: bool) -> void:
+	_mode_button.button_pressed = enabled
+
 func _visible_texture(source: Texture2D) -> AtlasTexture:
 	var texture := AtlasTexture.new()
 	texture.atlas = source

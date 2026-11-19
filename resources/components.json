@@ -28,6 +28,10 @@
 		"script": "res://scripts/components/hover_outline_component.gd"
 	},
 	{
+		"type": "Wandering",
+		"script": "res://scripts/components/wandering_component.gd"
+	},
+	{
 		"type": "PathMovement",
 		"script": "res://scripts/components/path_movement_component.gd"
 	}

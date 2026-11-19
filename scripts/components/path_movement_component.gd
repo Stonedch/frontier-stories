@@ -8,22 +8,33 @@ var next_point: int = 0
 var expected_position: Vector2
 var blocked: bool = false
 var arrived: bool = false
+var is_wandering := false
+var manual_path_pending := false
+var combat_enabled := false:
+	set(value):
+		combat_enabled = value
+		if value and is_wandering:
+			stop()
 
 func is_moving() -> bool:
 	return next_point < path.size()
 
-func follow_path(points: PackedVector2Array) -> void:
+func follow_path(points: PackedVector2Array, wandering: bool = false) -> void:
 	path = points.duplicate()
 	next_point = 1 if not path.is_empty() else 0
 	expected_position = path[0] if not path.is_empty() else Vector2.ZERO
 	blocked = false
 	arrived = path.size() == 1
+	is_wandering = wandering
+	manual_path_pending = false
 
 func stop() -> void:
 	path.clear()
 	next_point = 0
 	blocked = false
 	arrived = false
+	is_wandering = false
+	manual_path_pending = false
 
 func configure(data: Dictionary) -> Error:
 	for key in data:

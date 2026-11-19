@@ -5,6 +5,7 @@ const PrototypeControllerScript = preload("res://scripts/prototypes/prototype_co
 const SpriteSystemScript = preload("res://scripts/systems/sprite_system.gd")
 const HoverOutlineSystemScript = preload("res://scripts/systems/hover_outline_system.gd")
 const PathMovementSystemScript = preload("res://scripts/systems/path_movement_system.gd")
+const WanderingSystemScript = preload("res://scripts/systems/wandering_system.gd")
 
 var entities: EntityManager = EntityManager.new()
 var systems: Array[System] = []
@@ -12,13 +13,20 @@ var systems: Array[System] = []
 @export var render_root: Node2D
 
 var _sprite_system: SpriteSystemScript
+var _wandering_system: WanderingSystemScript
 
 func _ready() -> void:
 	if render_root != null:
+		_wandering_system = WanderingSystemScript.new(entities, render_root)
+		systems.append(_wandering_system)
 		systems.append(PathMovementSystemScript.new(entities, render_root))
 		_sprite_system = SpriteSystemScript.new(entities, render_root)
 		systems.append(_sprite_system)
 		systems.append(HoverOutlineSystemScript.new(entities, render_root, _sprite_system))
+
+func set_wander_floor(floor_layer: TileMapLayer) -> void:
+	if _wandering_system != null:
+		_wandering_system.floor_layer = floor_layer
 
 func set_sprite_ambient_color(color: Color, light_sampler: Callable = Callable()) -> void:
 	if _sprite_system != null:
@@ -48,3 +56,4 @@ func _exit_tree() -> void:
 		system.shutdown()
 	systems.clear()
 	_sprite_system = null
+	_wandering_system = null

@@ -52,7 +52,12 @@ func set_target(global_point: Vector2) -> void:
 	if not center.is_finite():
 		clear_route()
 		return
-	_stop_motion()
+	if _last_entity_id != entity.id:
+		_stop_motion()
+	var movement := entity.get_component(Movement) as Movement
+	if movement != null:
+		movement.stop()
+		movement.manual_path_pending = true
 	# Bind the command before the first physics tick.
 	_last_entity_id = entity.id
 	_last_start = Vector2.INF
@@ -64,8 +69,7 @@ func set_target(global_point: Vector2) -> void:
 	queue_redraw()
 
 func clear_route(stop_movement: bool = true) -> void:
-	if stop_movement:
-		_stop_motion()
+	_stop_motion(not stop_movement)
 	has_target = false
 	_pending = false
 	path_points.clear()
@@ -94,6 +98,9 @@ func _physics_process(_delta: float) -> void:
 		queue_redraw()
 		return
 	var movement := entity.get_component(Movement) as Movement
+	if movement != null and movement.is_wandering:
+		clear_route(false)
+		return
 	var driven := movement != null and (movement.is_moving() or (movement.arrived and transform.position.is_equal_approx(movement.expected_position)))
 	if (not driven and not transform.position.is_equal_approx(_last_start)) or global_transform != _last_global:
 		_pending = true
@@ -144,7 +151,7 @@ func _on_target_entity_changed(entity_id: int) -> void:
 		return
 	var transform := entity.get_component(Transform) as Transform
 	var movement := entity.get_component(Movement) as Movement
-	if transform == null or movement == null or movement.path.is_empty():
+	if transform == null or movement == null or movement.is_wandering or movement.path.is_empty():
 		return
 	target_position = to_local(ecs.render_root.to_global(movement.path[-1]))
 	has_target = true
@@ -155,13 +162,13 @@ func _on_target_entity_changed(entity_id: int) -> void:
 	_sync_movement_path(transform, movement)
 	queue_redraw()
 
-func _stop_motion() -> void:
+func _stop_motion(pending_only: bool = false) -> void:
 	if not is_instance_valid(ecs):
 		return
 	var entity := ecs.entities.get_entity(_last_entity_id)
 	if entity != null:
 		var movement := entity.get_component(Movement) as Movement
-		if movement != null:
+		if movement != null and (not pending_only or movement.manual_path_pending):
 			movement.stop()
 
 func _sync_movement_path(transform: Transform, movement: Movement) -> void:

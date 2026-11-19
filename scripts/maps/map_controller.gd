@@ -76,7 +76,7 @@ func load_map(scene: PackedScene) -> Error:
 	_spawned_ids = created
 	_breach_lighting = BreachLighting.new(_map.modulate, ecs.entities, ecs.render_root)
 	_map.add_child(_breach_lighting)
-	_refresh_breach_layers()
+	_refresh_map_layers()
 	ecs.set_sprite_ambient_color(_map.modulate, _breach_lighting.color_at)
 	last_error = ""
 	map_loaded.emit(_map)
@@ -90,6 +90,7 @@ func unload_map() -> void:
 			ecs.entities.delete_entity(id)
 		if had_map:
 			ecs.set_sprite_ambient_color(Color.WHITE)
+			ecs.set_wander_floor(null)
 	_spawned_ids.clear()
 	if is_instance_valid(_map):
 		_map.free()
@@ -134,12 +135,14 @@ func get_placement_layer(category: StringName, create: bool = false) -> TileMapL
 	if reference != null:
 		layer.transform = _map.global_transform.affine_inverse() * reference.global_transform
 	_map.add_child(layer)
-	_refresh_breach_layers()
+	_refresh_map_layers()
 	return layer
 
-func _refresh_breach_layers() -> void:
+func _refresh_map_layers() -> void:
+	var floor_layer := get_placement_layer(&"floors")
+	ecs.set_wander_floor(floor_layer)
 	if is_instance_valid(_breach_lighting):
-		_breach_lighting.set_layers(get_placement_layer(&"floors"), get_placement_layer(&"walls"))
+		_breach_lighting.set_layers(floor_layer, get_placement_layer(&"walls"))
 
 func place_tile(prototype_id: String, category: StringName, global_point: Vector2) -> bool:
 	if not global_point.is_finite():

@@ -2,6 +2,9 @@ class_name GridPathfinder
 extends RefCounted
 
 const MAX_SEARCH_CELLS := 65536
+const CARDINAL_DIRECTIONS: Array[Vector2i] = [
+	Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN,
+]
 
 var last_error: String = ""
 var _reference: TileMapLayer
@@ -37,14 +40,7 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 	_reference = null
 	if not is_instance_valid(map) or not start.is_finite() or not goal.is_finite():
 		return _fail("Map or route endpoints are invalid")
-	_collision_mask = collision_mask
-	_space = map.get_world_2d().direct_space_state
-	var shape := CircleShape2D.new()
-	shape.radius = maxf(radius, 0.1)
-	_query = PhysicsShapeQueryParameters2D.new()
-	_query.shape = shape
-	_query.collision_mask = collision_mask
-	_query.collide_with_areas = false
+	_prepare_collision_query(map, radius, collision_mask)
 	var layers: Array[TileMapLayer] = []
 	_collect_layers(map, layers)
 	for layer in layers:
@@ -118,6 +114,62 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 		if not raw[-1].is_equal_approx(point):
 			raw.append(point)
 	return _simplify_cardinal(raw)
+
+func find_wander_path(floor_layer: TileMapLayer, start: Vector2, radius: float, collision_mask: int,
+		min_steps: int, max_steps: int) -> PackedVector2Array:
+	if not is_instance_valid(floor_layer) or not floor_layer.enabled or floor_layer.tile_set == null:
+		return PackedVector2Array()
+	_reference = floor_layer
+	_prepare_collision_query(floor_layer, radius, collision_mask)
+	var origin := floor_layer.local_to_map(floor_layer.to_local(start))
+	if floor_layer.get_cell_source_id(origin) < 0:
+		return PackedVector2Array()
+	var path := _axis_connection(start, _center(origin))
+	if path.is_empty():
+		return path
+
+	var pending: Array[Vector2i] = [origin]
+	var distances: Dictionary[Vector2i, int] = {origin: 0}
+	var parents: Dictionary[Vector2i, Vector2i] = {}
+	var destinations: Array[Vector2i] = []
+	var index := 0
+	while index < pending.size():
+		var cell := pending[index]
+		index += 1
+		var distance := distances[cell]
+		if distance >= min_steps:
+			destinations.append(cell)
+		if distance >= max_steps:
+			continue
+		for direction in CARDINAL_DIRECTIONS:
+			var neighbor := cell + direction
+			if distances.has(neighbor) or floor_layer.get_cell_source_id(neighbor) < 0:
+				continue
+			if not can_travel(_center(cell), _center(neighbor)):
+				continue
+			distances[neighbor] = distance + 1
+			parents[neighbor] = cell
+			pending.append(neighbor)
+	if destinations.is_empty():
+		return PackedVector2Array()
+	var destination: Vector2i = destinations.pick_random()
+	var steps: Array[Vector2i] = []
+	while destination != origin:
+		steps.append(destination)
+		destination = parents[destination]
+	for step in range(steps.size() - 1, -1, -1):
+		path.append(_center(steps[step]))
+	return path
+
+func _prepare_collision_query(node: Node2D, radius: float, collision_mask: int) -> void:
+	_collision_mask = collision_mask
+	_space = node.get_world_2d().direct_space_state
+	var shape := CircleShape2D.new()
+	shape.radius = maxf(radius, 0.1)
+	_query = PhysicsShapeQueryParameters2D.new()
+	_query.shape = shape
+	_query.collision_mask = collision_mask
+	_query.collide_with_areas = false
 
 func can_travel(from: Vector2, to: Vector2) -> bool:
 	if not is_instance_valid(_reference) or _query == null:
