@@ -21,7 +21,8 @@ func _queue_update() -> void:
 	_update_queued = true
 	_update_deferred.call_deferred()
 
-func _update_cells(_coords: Array[Vector2i], forced_cleanup: bool) -> void:
+func _update_cells(coords: Array[Vector2i], forced_cleanup: bool) -> void:
+	super(coords, forced_cleanup)
 	# Godot 4.7 may omit `changed` for erase_cell(); the cell update hook covers it.
 	if not forced_cleanup:
 		_queue_update()

@@ -3,6 +3,7 @@ class_name EntityMarker
 extends Sprite2D
 
 const Reader = preload("res://scripts/prototypes/prototype_reader.gd")
+const LightEmitter = preload("res://scripts/components/light_emitter_component.gd")
 
 @export var squad_member: bool = false
 
@@ -19,6 +20,7 @@ const Reader = preload("res://scripts/prototypes/prototype_reader.gd")
 @export_tool_button("Refresh prototype preview") var refresh_action: Callable = refresh_preview
 
 var _preview_error: String = ""
+var _preview_light: Dictionary = {}
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -32,6 +34,7 @@ func refresh_preview() -> void:
 		return
 	texture = null
 	_preview_error = ""
+	_preview_light = {}
 	if prototype_id.strip_edges().is_empty():
 		_preview_error = "Specify a prototype ID."
 	else:
@@ -41,7 +44,9 @@ func refresh_preview() -> void:
 			_preview_error = reader.last_error
 		else:
 			for component in data.components:
-				if component.type == "Sprite":
+				if component.type == "LightEmitter":
+					_preview_light = LightEmitter.read_settings(component)
+				elif component.type == "Sprite":
 					var path = component.get("texture")
 					if path is String and ResourceLoader.exists(path, "Texture2D"):
 						texture = load(path) as Texture2D
@@ -58,11 +63,13 @@ func refresh_preview() -> void:
 									preview.atlas = texture
 									preview.region = Rect2(Vector2(Vector2i(frame % columns, floori(float(frame) / columns)) * frame_size), Vector2(frame_size))
 									texture = preview
-					break
 			if texture == null:
 				_preview_error = "Prototype '%s' has no valid Sprite texture." % prototype_id
 	update_configuration_warnings()
 	queue_redraw()
+
+func get_preview_light() -> Dictionary:
+	return _preview_light
 
 func _draw() -> void:
 	if Engine.is_editor_hint() and texture == null:

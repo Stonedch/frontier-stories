@@ -4,6 +4,8 @@ extends TileMapLayer
 
 const TilePrototypes = preload("res://scripts/prototypes/tile_prototype_manager.gd")
 
+signal cells_edited
+
 @export_dir var tile_prototypes_directory: String = TilePrototypes.DEFAULT_DIRECTORY
 @export_tool_button("Refresh tile prototypes") var refresh_action: Callable = refresh_prototypes
 
@@ -12,6 +14,10 @@ var _prototype_error: String = ""
 func _enter_tree() -> void:
 	if Engine.is_editor_hint():
 		refresh_prototypes.call_deferred()
+
+func _update_cells(_coords: Array[Vector2i], forced_cleanup: bool) -> void:
+	if Engine.is_editor_hint() and not forced_cleanup:
+		cells_edited.emit()
 
 func refresh_prototypes() -> void:
 	var manager := TilePrototypes.new()

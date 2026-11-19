@@ -1,9 +1,12 @@
+@tool
 extends Node
 
 const LIGHT_SHADER = preload("res://resources/shaders/breach_lighting.gdshader")
 const LightEmitter = preload("res://scripts/components/light_emitter_component.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 const GlassBackdrop = preload("res://scripts/render/glass_backdrop.gd")
+const EntityMarker = preload("res://scripts/maps/entity_marker.gd")
+const PrototypeTileLayer = preload("res://scripts/maps/prototype_tile_layer.gd")
 const EXPOSED_COLOR := Color(0.64, 0.76, 0.93)
 const NO_LAMP_LIGHT := Color(0, 0, 0, 0)
 const LIGHT_RANGE := 8
@@ -26,6 +29,10 @@ var _grid_transform := Transform2D.IDENTITY
 var _material: ShaderMaterial
 var _background_copy: BackBufferCopy
 var _update_queued := false
+var _preview_marker_provider: Callable
+var _preview_markers: Array[EntityMarker] = []
+var _preview_items: Array[CanvasItem] = []
+var _preview_layer_state: Array = []
 
 func _init(ambient: Color, entities: EntityManager, render_root: Node2D) -> void:
 	_ambient = ambient
@@ -36,17 +43,61 @@ func set_layers(floor_layer: TileMapLayer, wall_layer: TileMapLayer) -> void:
 	_floor = floor_layer
 	_walls = wall_layer
 	for layer in [_floor, _walls]:
-		if is_instance_valid(layer) and not layer.changed.is_connected(queue_rebuild):
+		if not is_instance_valid(layer):
+			continue
+		if not layer.changed.is_connected(queue_rebuild):
 			layer.changed.connect(queue_rebuild)
+		if Engine.is_editor_hint() and layer is PrototypeTileLayer:
+			if not layer.cells_edited.is_connected(queue_rebuild):
+				layer.cells_edited.connect(queue_rebuild)
 	queue_rebuild()
 
 func _process(_delta: float) -> void:
+	if Engine.is_editor_hint() and _preview_marker_provider.is_valid():
+		var markers: Array[EntityMarker] = _preview_marker_provider.call()
+		var layer_state: Array = []
+		for layer in [_floor, _walls]:
+			if is_instance_valid(layer):
+				layer_state.append_array([layer.global_transform, layer.enabled])
+		if markers != _preview_markers or _preview_layer_state != layer_state or _ambient != _render_root.modulate:
+			_preview_markers = markers
+			_preview_layer_state = layer_state
+			_ambient = _render_root.modulate
+			queue_rebuild()
 	if _read_emitters() != _emitters:
 		queue_rebuild()
+
+func set_preview_marker_provider(provider: Callable) -> void:
+	_preview_marker_provider = provider
+
+func clear_preview_materials() -> void:
+	_preview_marker_provider = Callable()
+	for item in _preview_items:
+		if is_instance_valid(item):
+			RenderingServer.canvas_item_set_material(item.get_canvas_item(),
+				item.material.get_rid() if item.material != null else RID())
+	_preview_items.clear()
+
+func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		clear_preview_materials()
 
 func _read_emitters() -> Dictionary[int, Dictionary]:
 	var emitters: Dictionary[int, Dictionary] = {}
 	if not is_instance_valid(_floor) or _floor.tile_set == null or not is_instance_valid(_render_root):
+		return emitters
+	if Engine.is_editor_hint():
+		for marker in _preview_markers:
+			if not is_instance_valid(marker):
+				continue
+			var light := marker.get_preview_light()
+			if light.is_empty() or light.intensity <= 0.0:
+				continue
+			emitters[marker.get_instance_id()] = {
+				"cell": _floor.local_to_map(_floor.to_local(marker.global_position)),
+				"radius": light.radius,
+				"color": Color(light.color, light.intensity),
+			}
 		return emitters
 	for entity in _entities.get_entities_with(LightEmitter):
 		var transform := entity.get_component(Transform) as Transform
@@ -91,10 +142,14 @@ func queue_rebuild() -> void:
 
 func _rebuild() -> void:
 	_update_queued = false
+	if Engine.is_editor_hint() and not _preview_marker_provider.is_valid():
+		return
 	_strengths.clear()
 	_local_lights.clear()
 	_emitters = _read_emitters()
-	if not is_instance_valid(_floor) or _floor.tile_set == null:
+	if not is_instance_valid(_floor) or _floor.tile_set == null or not _floor.enabled:
+		if _material != null:
+			_update_material()
 		return
 	var tile_size := Vector2(_floor.tile_set.tile_size)
 	var grid_origin := _floor.map_to_local(Vector2i.ZERO) - tile_size * 0.5
@@ -113,7 +168,7 @@ func _rebuild() -> void:
 		if floor_cells[cell]:
 			glass_floor_cells.append(cell)
 	var light_cells := floor_cells.duplicate()
-	if is_instance_valid(_walls):
+	if is_instance_valid(_walls) and _walls.enabled and _walls.tile_set != null:
 		for cell in _walls.get_used_cells():
 			var floor_cell := Vector2i((_grid_transform * _walls.to_global(_walls.map_to_local(cell))).floor())
 			wall_cells[floor_cell] = true
@@ -134,7 +189,8 @@ func _rebuild() -> void:
 		if floor_cells.has(emitter.cell) and not opaque_walls.has(emitter.cell):
 			_spread_light(emitter.cell, light_cells, opaque_walls, emitter.radius, emitter.color)
 	_update_material()
-	_update_glass_backdrops(glass_floor_cells, glass_wall_cells)
+	if not Engine.is_editor_hint():
+		_update_glass_backdrops(glass_floor_cells, glass_wall_cells)
 
 func _transmits_light(layer: TileMapLayer, cell: Vector2i) -> bool:
 	var source_id := layer.get_cell_source_id(cell)
@@ -261,6 +317,22 @@ func _update_material() -> void:
 	_material.set_shader_parameter("world_to_floor_x", Vector2(_grid_transform.x.x, _grid_transform.y.x))
 	_material.set_shader_parameter("world_to_floor_y", Vector2(_grid_transform.x.y, _grid_transform.y.y))
 	_material.set_shader_parameter("world_to_floor_offset", _grid_transform.origin)
+	if Engine.is_editor_hint():
+		_apply_preview_materials()
+		return
 	for layer in [_floor, _walls]:
 		if is_instance_valid(layer):
 			layer.material = _material
+
+func _apply_preview_materials() -> void:
+	var items: Array[CanvasItem] = []
+	for item in [_floor, _walls] + _preview_markers:
+		if is_instance_valid(item):
+			items.append(item)
+			# Apply to the renderer without writing a generated material into the edited scene.
+			RenderingServer.canvas_item_set_material(item.get_canvas_item(), _material.get_rid())
+	for item in _preview_items:
+		if is_instance_valid(item) and not items.has(item):
+			RenderingServer.canvas_item_set_material(item.get_canvas_item(),
+				item.material.get_rid() if item.material != null else RID())
+	_preview_items = items
