@@ -8,7 +8,7 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 
 @export var ecs: ECS
 @export var target_prototype_id: String = ""
-@export_range(0.1, 8.0, 0.1) var min_zoom: float = 0.5
+@export_range(0.1, 8.0, 0.1) var min_zoom: float = 1.0
 @export_range(0.1, 8.0, 0.1) var max_zoom: float = 4.0
 @export_range(1.01, 2.0, 0.01) var zoom_factor: float = 1.2
 
