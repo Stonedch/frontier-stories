@@ -1,0 +1,21 @@
+{
+	"id": "PassengerJumpsuit",
+	"name": "entity.passenger_jumpsuit.name",
+	"components": [
+		{
+			"type": "Transform"
+		},
+		{
+			"type": "Sprite",
+			"texture": "res://assets/sprites/items/clothing/passenger_jumpsuit/icon.png"
+		},
+		{
+			"type": "HoverOutline",
+			"width": 1
+		},
+		{
+			"type": "Description",
+			"text": "entity.passenger_jumpsuit.description"
+		}
+	]
+}

@@ -1,6 +1,6 @@
 extends GridContainer
 
-signal pda_drop_requested
+signal drop_requested(slot_id: String)
 
 const Camera = preload("res://scripts/render/entity_camera.gd")
 const Movement = preload("res://scripts/components/path_movement_component.gd")
@@ -12,40 +12,30 @@ const PDA = preload("res://assets/ui/hands/pda_slot.png")
 
 const SLOT_SIZE := Vector2(64, 64)
 
-var _pda_icon: TextureRect
-var _pda_menu: PopupMenu
+var _item_icons: Dictionary[String, TextureRect] = {}
+var _drop_menu: PopupMenu
+var _drop_slot := ""
 
 @export var camera: Camera
 @export var menu_button: Button
 
 func _ready() -> void:
+	_drop_menu = PopupMenu.new()
+	_drop_menu.add_item("Выбросить")
+	_drop_menu.id_pressed.connect(func(_id: int): drop_requested.emit(_drop_slot))
+	add_child(_drop_menu, false, Node.INTERNAL_MODE_BACK)
 	_add_empty_slot(preload("res://assets/ui/equipment/head.png"), "inventory.head")
 	_add_empty_slot(preload("res://assets/ui/equipment/glasses.png"), "inventory.glasses")
 	_add_empty_slot(preload("res://assets/ui/equipment/mask.png"), "inventory.mask")
 	_add_empty_slot(preload("res://assets/ui/equipment/ears.png"), "inventory.ears")
 	_add_empty_slot(preload("res://assets/ui/equipment/neck.png"), "inventory.neck")
-	_add_empty_slot(preload("res://assets/ui/equipment/uniform.png"), "inventory.uniform")
+	_add_equipment_slot(preload("res://assets/ui/equipment/uniform.png"), "uniform")
 	_add_empty_slot(preload("res://assets/ui/equipment/suit.png"), "inventory.suit")
 	_add_empty_slot(preload("res://assets/ui/equipment/gloves.png"), "inventory.gloves")
 	_add_empty_slot(preload("res://assets/ui/equipment/shoes.png"), "inventory.shoes")
 	_add_empty_slot(preload("res://assets/ui/equipment/back.png"), "inventory.back")
 	_add_empty_slot(preload("res://assets/ui/equipment/belt.png"), "inventory.belt")
-	var pda_slot := _add_empty_slot(PDA, "inventory.pda")
-	_pda_menu = PopupMenu.new()
-	_pda_menu.add_item("Выбросить")
-	_pda_menu.id_pressed.connect(func(_id: int): pda_drop_requested.emit())
-	pda_slot.add_child(_pda_menu)
-	pda_slot.gui_input.connect(_on_pda_slot_input)
-	_pda_icon = TextureRect.new()
-	_pda_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pda_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_pda_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pda_slot.add_child(_pda_icon)
-	_pda_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_pda_icon.offset_left = 8
-	_pda_icon.offset_top = 8
-	_pda_icon.offset_right = -8
-	_pda_icon.offset_bottom = -8
+	_add_equipment_slot(PDA, "pda")
 	_add_empty_slot(POCKET, "inventory.left_pocket")
 	_add_empty_slot(RIGHT_HAND, "inventory.right_hand")
 	_add_empty_slot(LEFT_HAND, "inventory.left_hand")
@@ -70,16 +60,32 @@ func _add_empty_slot(icon: Texture2D, label: String) -> TextureRect:
 	add_child(slot)
 	return slot
 
-func set_pda_icon(icon: Texture2D) -> void:
-	_pda_menu.hide()
-	_pda_icon.texture = icon
+func _add_equipment_slot(background: Texture2D, slot_id: String) -> void:
+	var slot := _add_empty_slot(background, "inventory." + slot_id)
+	slot.gui_input.connect(_on_equipment_slot_input.bind(slot_id))
+	var item_icon := TextureRect.new()
+	item_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	item_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	item_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	slot.add_child(item_icon)
+	item_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	item_icon.offset_left = 8
+	item_icon.offset_top = 8
+	item_icon.offset_right = -8
+	item_icon.offset_bottom = -8
+	_item_icons[slot_id] = item_icon
 
-func _on_pda_slot_input(event: InputEvent) -> void:
-	if _pda_icon.texture == null or GameSettings.is_rebinding():
+func set_equipment_icon(slot_id: String, icon: Texture2D) -> void:
+	_drop_menu.hide()
+	_item_icons[slot_id].texture = icon
+
+func _on_equipment_slot_input(event: InputEvent, slot_id: String) -> void:
+	if _item_icons[slot_id].texture == null or GameSettings.is_rebinding():
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		_pda_menu.position = Vector2i(get_screen_transform() * get_local_mouse_position())
-		_pda_menu.popup()
+		_drop_slot = slot_id
+		_drop_menu.position = Vector2i(get_screen_transform() * get_local_mouse_position())
+		_drop_menu.popup()
 		accept_event()
 
 func _on_menu_toggled(_opened: bool) -> void:
@@ -92,7 +98,7 @@ func _refresh(entity_id: int) -> void:
 		menu_button.set_pressed_no_signal(false)
 	visible = menu_button.button_pressed
 	if not visible:
-		_pda_menu.hide()
+		_drop_menu.hide()
 
 func _on_entity_deleted(entity_id: int) -> void:
 	if entity_id == camera.target_entity_id:

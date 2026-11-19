@@ -137,3 +137,5 @@ inventory.suit,Outerwear,Верхняя одежда
 inventory.uniform,Jumpsuit,Комбинезон
 inventory.menu,Inventory,Инвентарь
 entity.pda.description,Pocket personal computer.,Карманный персональный компьютер.
+entity.passenger_jumpsuit.name,Passenger jumpsuit,Комбинезон пассажира
+entity.passenger_jumpsuit.description,A grey jumpsuit that reminds you of the good old days.,Серый комбинезон напоминает о старых добрых временах.

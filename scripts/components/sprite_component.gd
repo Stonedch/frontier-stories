@@ -3,6 +3,12 @@ extends Component
 
 var _configuration: Dictionary = {}
 var texture: Texture2D
+var uniform_sheet: Texture2D:
+	set(value):
+		if uniform_sheet != value:
+			uniform_sheet = value
+			_uniform_frames.clear()
+var _uniform_frames: Dictionary[String, AtlasTexture] = {}
 var brightness := 1.0
 var _direction_textures: Dictionary[String, Texture2D] = {}
 var direction: String = "south":
@@ -12,7 +18,20 @@ var direction: String = "south":
 			texture = _direction_textures[value]
 
 const DIRECTIONS := ["south", "north", "east", "west"]
+const UNIFORM_FRAME_SIZE := Vector2(32, 32)
 static var _frame_cache: Dictionary[String, Array] = {}
+
+func get_uniform_texture(facing: String) -> Texture2D:
+	if uniform_sheet == null:
+		return null
+	if not _uniform_frames.has(facing):
+		var index := maxi(0, DIRECTIONS.find(facing))
+		var frame := AtlasTexture.new()
+		frame.atlas = uniform_sheet
+		frame.region = Rect2(Vector2(index % 2, index >> 1) * UNIFORM_FRAME_SIZE, UNIFORM_FRAME_SIZE)
+		frame.filter_clip = true
+		_uniform_frames[facing] = frame
+	return _uniform_frames[facing]
 
 func configure(data: Dictionary) -> Error:
 	for key in data:

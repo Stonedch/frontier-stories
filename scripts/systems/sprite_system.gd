@@ -35,9 +35,23 @@ func update(_delta: float) -> void:
 		sprite.position = transform.position
 		sprite.rotation_degrees = transform.rotation
 		sprite.modulate = light_sampler.call(sprite.global_position) if light_sampler.is_valid() else ambient_color
+		_update_uniform(sprite, appearance)
 	for id in _sprites.keys():
 		if not active.has(id):
 			_remove_sprite(id)
+
+func _update_uniform(sprite: Sprite2D, appearance: Sprite) -> void:
+	var uniform := sprite.get_node_or_null("Uniform") as Sprite2D
+	if appearance.uniform_sheet == null:
+		if uniform != null:
+			uniform.free()
+		return
+	if uniform == null:
+		uniform = Sprite2D.new()
+		uniform.name = "Uniform"
+		sprite.add_child(uniform)
+	uniform.texture = appearance.get_uniform_texture(appearance.direction)
+	uniform.self_modulate = sprite.self_modulate
 
 func shutdown() -> void:
 	for id in _sprites.keys():

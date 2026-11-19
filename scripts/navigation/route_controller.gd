@@ -81,6 +81,7 @@ func clear_route(stop_movement: bool = true) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not has_target:
+		_preview_current_movement()
 		return
 	if not is_instance_valid(ecs) or not is_instance_valid(camera) or not is_instance_valid(maps):
 		clear_route()
@@ -107,7 +108,7 @@ func _physics_process(_delta: float) -> void:
 	if movement != null and movement.blocked:
 		_pending = true
 	if not _pending:
-		if movement != null:
+		if movement != null and route_available:
 			_sync_movement_path(transform, movement)
 		_last_start = transform.position
 		return
@@ -171,9 +172,18 @@ func _stop_motion(pending_only: bool = false) -> void:
 		if movement != null and (not pending_only or movement.manual_path_pending):
 			movement.stop()
 
-func _sync_movement_path(transform: Transform, movement: Movement) -> void:
-	if not route_available:
+func _preview_current_movement() -> void:
+	var entity := ecs.entities.get_entity(camera.target_entity_id) if is_instance_valid(ecs) and is_instance_valid(camera) else null
+	var movement := entity.get_component(Movement) as Movement if entity != null else null
+	var transform := entity.get_component(Transform) as Transform if entity != null else null
+	if transform != null and movement != null and movement.is_moving() and not movement.is_wandering:
+		_sync_movement_path(transform, movement)
 		return
+	if not path_points.is_empty():
+		path_points.clear()
+		queue_redraw()
+
+func _sync_movement_path(transform: Transform, movement: Movement) -> void:
 	var remaining := PackedVector2Array([to_local(ecs.render_root.to_global(transform.position))])
 	for index in range(movement.next_point, movement.path.size()):
 		remaining.append(to_local(ecs.render_root.to_global(movement.path[index])))
@@ -183,20 +193,19 @@ func _sync_movement_path(transform: Transform, movement: Movement) -> void:
 
 func _process(_delta: float) -> void:
 	var canvas := get_global_transform_with_canvas()
-	if has_target and canvas != _last_canvas:
+	if not path_points.is_empty() and canvas != _last_canvas:
 		_last_canvas = canvas
 		queue_redraw()
 
 func _draw() -> void:
-	if not has_target:
+	if path_points.size() < 2:
 		return
 	var canvas := get_global_transform_with_canvas()
 	var screen_scale := maxf(0.01, minf(canvas.x.length(), canvas.y.length()))
 	var width := 1.5 / screen_scale
 	var outline_width := 3.5 / screen_scale
-	if path_points.size() >= 2:
-		draw_polyline(path_points, ROUTE_OUTLINE_COLOR, outline_width, true)
-		draw_polyline(path_points, ROUTE_COLOR, width, true)
+	draw_polyline(path_points, ROUTE_OUTLINE_COLOR, outline_width, true)
+	draw_polyline(path_points, ROUTE_COLOR, width, true)
 
 func _watch_layers(node: Node) -> void:
 	if node is TileMapLayer and not node.changed.is_connected(_invalidate):

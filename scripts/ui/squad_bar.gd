@@ -61,6 +61,9 @@ func _process(_delta: float) -> void:
 			if cell.source != front:
 				cell.portrait.texture = front
 				cell.source = front
+			var uniform := appearance.get_uniform_texture("south") if front != null else null
+			if cell.uniform.texture != uniform:
+				cell.uniform.texture = uniform
 			var display_name: String = data.first_name if data != null and not data.first_name.is_empty() else entity.name
 			cell.label.text = display_name
 			cell.panel.tooltip_text = display_name
@@ -91,6 +94,12 @@ func _add_cell(id: int) -> void:
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(portrait)
+	var uniform := TextureRect.new()
+	uniform.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	uniform.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	uniform.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.add_child(uniform)
+	uniform.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var label := Label.new()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -103,7 +112,7 @@ func _add_cell(id: int) -> void:
 	contents.add_child(label)
 	_row.add_child(contents)
 	_cells[id] = {"contents": contents, "panel": panel, "portrait": portrait,
-		"label": label, "source": null, "selected": false}
+		"uniform": uniform, "label": label, "source": null, "selected": false}
 
 func _on_cell_input(event: InputEvent, entity_id: int) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and event.double_click:
