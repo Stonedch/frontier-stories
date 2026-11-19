@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://dj3h42q6fadxg" path="res://scripts/ui/actions_menu.gd" id="14_actions_menu"]
 [ext_resource type="Script" uid="uid://fcercoyjth6y" path="res://scripts/ui/world_interaction_controller.gd" id="15_interaction"]
 [ext_resource type="Script" uid="uid://d2euakccwwili" path="res://scripts/development/placement_controller.gd" id="16_placement"]
+[ext_resource type="Script" uid="uid://cyyx1tf1f07kq" path="res://scripts/render/space_background.gd" id="17_space"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_bottom_bar"]
 content_margin_left = 0.0
@@ -41,6 +42,9 @@ ecs = NodePath("../ECSController")
 map_scene = ExtResource("5_map")
 
 [node name="World" type="Node2D" parent="." unique_id=635879579]
+
+[node name="SpaceBackground" type="Node2D" parent="World"]
+script = ExtResource("17_space")
 
 [node name="Camera2D" type="Camera2D" parent="World" unique_id=43669222 node_paths=PackedStringArray("ecs")]
 process_priority = -10
