@@ -5,6 +5,7 @@ signal target_entity_changed(entity_id: int)
 
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
+const SHIFT_PAN_MULTIPLIER := 2.0
 
 @export var ecs: ECS
 @export var target_prototype_id: String = ""
@@ -37,7 +38,8 @@ func _process(delta: float) -> void:
 	if input_enabled and get_viewport().gui_get_focus_owner() == null and not _window_text_has_focus():
 		var input := Input.get_vector("camera_pan_left", "camera_pan_right", "camera_pan_up", "camera_pan_down")
 		var world_motion := (input / zoom).rotated(global_rotation)
-		global_position += world_motion * pan_speed * delta
+		var speed := pan_speed * SHIFT_PAN_MULTIPLIER if Input.is_key_pressed(KEY_SHIFT) else pan_speed
+		global_position += world_motion * speed * delta
 	force_update_scroll()
 
 func _unhandled_input(event: InputEvent) -> void:
