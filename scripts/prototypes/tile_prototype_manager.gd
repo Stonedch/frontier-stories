@@ -62,7 +62,10 @@ func create_tileset() -> TileSet:
 	tiles.add_custom_data_layer()
 	tiles.set_custom_data_layer_name(0, "prototype_id")
 	tiles.set_custom_data_layer_type(0, TYPE_STRING)
-	for data in _prototypes.values():
+	var source_ids := _source_ids.keys()
+	source_ids.sort()
+	for source_id in source_ids:
+		var data := _prototypes[_source_ids[source_id]]
 		var source := TileSetAtlasSource.new()
 		source.resource_name = get_display_name(data.id)
 		source.set_meta("name_key", data.get("name", data.id))
@@ -73,6 +76,8 @@ func create_tileset() -> TileSet:
 			return null
 		source.texture_region_size = tiles.tile_size
 		source.set_meta("prototype_id", data.id)
+		if data.get("transmits_light", false):
+			source.set_meta("transmits_light", true)
 		tiles.add_source(source, data.source_id)
 		var terrain_set := -1
 		var masks: Array[int] = [0]
@@ -132,7 +137,8 @@ func _read_file(path: String, validate_textures: bool) -> Error:
 		return _fail("%s: expected one tile prototype object" % path)
 	var data: Dictionary = json.data
 	for key in data:
-		if key not in ["id", "name", "description", "source_id", "texture", "collision", "autotile"]:
+		if key not in ["id", "name", "description", "source_id", "texture", "collision", "autotile",
+				"transmits_light"]:
 			return _fail("%s: unknown tile field '%s'" % [path, key])
 	if not data.get("id") is String or data.id.strip_edges().is_empty():
 		return _fail("%s: expected nonempty string 'id'" % path)
@@ -151,6 +157,8 @@ func _read_file(path: String, validate_textures: bool) -> Error:
 		return _fail("%s: duplicate source_id %d" % [context, data.source_id])
 	if not data.get("collision") is bool:
 		return _fail("%s: 'collision' must be a boolean" % context)
+	if not data.get("transmits_light", false) is bool:
+		return _fail("%s: 'transmits_light' must be a boolean" % context)
 	if not _valid_texture_path(data.get("texture")):
 		return _fail("%s: invalid texture path" % context)
 	if data.has("autotile"):

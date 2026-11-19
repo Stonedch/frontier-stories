@@ -9,6 +9,10 @@ tile.steel_floor.name,Steel floor,Стальной пол
 tile.steel_floor.description,A floor made of steel tiles.,Пол из стальных плит.
 tile.steel_wall.name,Steel wall,Стальная стена
 tile.steel_wall.description,A sturdy wall made of steel.,Прочная стена из стали.
+tile.glass_floor.name,Glass floor,Стеклянный пол
+tile.glass_floor.description,A transparent floor tile.,Прозрачная плитка пола.
+tile.glass_wall.name,Glass wall,Стеклянная стена
+tile.glass_wall.description,A transparent wall panel.,Прозрачная стеновая панель.
 Общие,General,Общие
 Управление,Controls,Управление
 Видео,Video,Видео

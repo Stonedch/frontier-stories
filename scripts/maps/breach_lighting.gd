@@ -3,6 +3,7 @@ extends Node
 const LIGHT_SHADER = preload("res://resources/shaders/breach_lighting.gdshader")
 const LightEmitter = preload("res://scripts/components/light_emitter_component.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
+const GlassBackdrop = preload("res://scripts/render/glass_backdrop.gd")
 const EXPOSED_COLOR := Color(0.64, 0.76, 0.93)
 const NO_LAMP_LIGHT := Color(0, 0, 0, 0)
 const LIGHT_RANGE := 8
@@ -23,6 +24,7 @@ var _strengths: Dictionary[Vector2i, float] = {}
 var _local_lights: Dictionary[Vector2i, Color] = {}
 var _grid_transform := Transform2D.IDENTITY
 var _material: ShaderMaterial
+var _background_copy: BackBufferCopy
 var _update_queued := false
 
 func _init(ambient: Color, entities: EntityManager, render_root: Node2D) -> void:
@@ -101,31 +103,76 @@ func _rebuild() -> void:
 
 	var floor_cells: Dictionary[Vector2i, bool] = {}
 	var wall_cells: Dictionary[Vector2i, bool] = {}
+	var opaque_walls: Dictionary[Vector2i, bool] = {}
 	var wall_rows: Dictionary[int, Vector2i] = {}
 	var wall_columns: Dictionary[int, Vector2i] = {}
+	var glass_floor_cells: Array[Vector2i] = []
+	var glass_wall_cells: Array[Vector2i] = []
 	for cell in _floor.get_used_cells():
-		floor_cells[cell] = true
+		floor_cells[cell] = _transmits_light(_floor, cell)
+		if floor_cells[cell]:
+			glass_floor_cells.append(cell)
+	var light_cells := floor_cells.duplicate()
 	if is_instance_valid(_walls):
 		for cell in _walls.get_used_cells():
 			var floor_cell := Vector2i((_grid_transform * _walls.to_global(_walls.map_to_local(cell))).floor())
 			wall_cells[floor_cell] = true
+			if _transmits_light(_walls, cell):
+				glass_wall_cells.append(cell)
+				if not light_cells.has(floor_cell):
+					light_cells[floor_cell] = false
+				continue
+			opaque_walls[floor_cell] = true
 			_include_in_extent(wall_rows, floor_cell.y, floor_cell.x)
 			_include_in_extent(wall_columns, floor_cell.x, floor_cell.y)
 
-	for cell in floor_cells:
-		if not wall_cells.has(cell) and _is_exposed_to_space(cell, floor_cells, wall_cells, wall_rows, wall_columns):
-			_spread_light(cell, floor_cells, wall_cells)
+	for cell in light_cells:
+		if not opaque_walls.has(cell) and (
+				light_cells[cell] or _is_exposed_to_space(cell, floor_cells, wall_cells, wall_rows, wall_columns)):
+			_spread_light(cell, light_cells, opaque_walls)
 	for emitter in _emitters.values():
-		if floor_cells.has(emitter.cell) and not wall_cells.has(emitter.cell):
-			_spread_light(emitter.cell, floor_cells, wall_cells, emitter.radius, emitter.color)
+		if floor_cells.has(emitter.cell) and not opaque_walls.has(emitter.cell):
+			_spread_light(emitter.cell, light_cells, opaque_walls, emitter.radius, emitter.color)
 	_update_material()
+	_update_glass_backdrops(glass_floor_cells, glass_wall_cells)
+
+func _transmits_light(layer: TileMapLayer, cell: Vector2i) -> bool:
+	var source_id := layer.get_cell_source_id(cell)
+	return layer.tile_set.has_source(source_id) and layer.tile_set.get_source(source_id).get_meta("transmits_light", false)
+
+func _update_glass_backdrops(floor_cells: Array[Vector2i], wall_cells: Array[Vector2i]) -> void:
+	var has_glass := not floor_cells.is_empty() or not wall_cells.is_empty()
+	if has_glass and not is_instance_valid(_background_copy):
+		_background_copy = BackBufferCopy.new()
+		_background_copy.name = "GlassBackgroundCopy"
+		_background_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+		# Capture after the starfield and its dust overlay, before any map tiles.
+		_background_copy.z_as_relative = false
+		_background_copy.z_index = -98
+		get_parent().add_child(_background_copy)
+	if is_instance_valid(_background_copy):
+		_background_copy.visible = has_glass
+	_set_glass_cells(_floor, floor_cells)
+	_set_glass_cells(_walls, wall_cells)
+
+func _set_glass_cells(layer: TileMapLayer, cells: Array[Vector2i]) -> void:
+	if not is_instance_valid(layer):
+		return
+	var backdrop := layer.get_node_or_null(^"GlassBackdrop") as GlassBackdrop
+	if backdrop == null:
+		if cells.is_empty():
+			return
+		backdrop = GlassBackdrop.new(layer)
+		backdrop.name = "GlassBackdrop"
+		layer.add_child(backdrop)
+	backdrop.set_cells(cells)
 
 func _is_exposed_to_space(cell: Vector2i, floors: Dictionary[Vector2i, bool],
 		walls: Dictionary[Vector2i, bool], wall_rows: Dictionary[int, Vector2i],
 		wall_columns: Dictionary[int, Vector2i]) -> bool:
 	for direction in CARDINAL_DIRECTIONS:
 		var neighbor := cell + direction
-		if not floors.has(neighbor) and not walls.has(neighbor):
+		if not walls.has(neighbor) and floors.get(neighbor, true):
 			return true
 
 	# A floor extension must leave any gaps in the hull exposed.
