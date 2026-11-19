@@ -6,6 +6,7 @@ const Movement = preload("res://scripts/components/path_movement_component.gd")
 const PersonalData = preload("res://scripts/components/personal_data_component.gd")
 const Renderer = preload("res://scripts/systems/sprite_system.gd")
 const SpeechBubble = preload("res://scripts/ui/unit_speech_bubble.gd")
+const VoiceSynth = preload("res://scripts/systems/speech_voice_synth.gd")
 
 const PHRASE_COUNT := 20
 const BUBBLE_DURATION := 4.0
@@ -15,6 +16,8 @@ const HEAD_GAP := 3.0
 var _renderer: Renderer
 var _layer: CanvasLayer
 var _bubbles: Dictionary[int, PanelContainer] = {}
+var _players: Dictionary[int, AudioStreamPlayer2D] = {}
+var _voice_synth := VoiceSynth.new()
 
 func _init(manager: EntityManager, render_root: Node2D, renderer: Renderer) -> void:
 	super(manager)
@@ -50,7 +53,7 @@ func update(delta: float) -> void:
 		var bubble := _bubbles.get(entity.id) as PanelContainer
 		if speech.time_remaining <= 0.0:
 			if bubble == null:
-				bubble = _speak(entity, speech)
+				bubble = _speak(entity, speech, sprite)
 				speech.time_remaining = BUBBLE_DURATION
 			else:
 				_remove_bubble(entity.id)
@@ -72,7 +75,7 @@ func _get_bubble_scale(camera: Camera2D) -> float:
 			return minf(camera.zoom.x / max_zoom, 1.0)
 	return 1.0
 
-func _speak(entity: Entity, speech: IdleSpeech) -> PanelContainer:
+func _speak(entity: Entity, speech: IdleSpeech, sprite: Sprite2D) -> PanelContainer:
 	var phrase := randi_range(0, PHRASE_COUNT - 1) if speech.last_phrase < 0 else (
 		(speech.last_phrase + randi_range(1, PHRASE_COUNT - 1)) % PHRASE_COUNT)
 	speech.last_phrase = phrase
@@ -85,6 +88,16 @@ func _speak(entity: Entity, speech: IdleSpeech) -> PanelContainer:
 	bubble.name = "Speaker_%d" % entity.id
 	_layer.add_child(bubble)
 	_bubbles[entity.id] = bubble
+	var stream := _voice_synth.render(message, entity.id)
+	if stream != null:
+		var player := AudioStreamPlayer2D.new()
+		player.name = "SpeechVoice"
+		player.stream = stream
+		player.volume_db = -12.0
+		player.max_distance = 384.0
+		sprite.add_child(player)
+		_players[entity.id] = player
+		player.play()
 	return bubble
 
 func _remove_bubble(id: int) -> void:
@@ -92,8 +105,14 @@ func _remove_bubble(id: int) -> void:
 	if is_instance_valid(bubble):
 		bubble.free()
 	_bubbles.erase(id)
+	var player = _players.get(id)
+	if is_instance_valid(player):
+		player.stop()
+		player.free()
+	_players.erase(id)
 
 func shutdown() -> void:
+	for id in _bubbles.keys():
+		_remove_bubble(id)
 	if is_instance_valid(_layer):
 		_layer.free()
-	_bubbles.clear()
