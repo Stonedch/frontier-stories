@@ -4,6 +4,9 @@ extends System
 const Sprite = preload("res://scripts/components/sprite_component.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 
+var ambient_color := Color.WHITE
+var light_sampler: Callable
+
 var _root: Node2D
 var _sprites: Dictionary[int, Sprite2D] = {}
 
@@ -28,8 +31,10 @@ func update(_delta: float) -> void:
 			_sprites[entity.id] = new_sprite
 		var sprite := _sprites[entity.id]
 		sprite.texture = appearance.texture
+		sprite.self_modulate = Color(appearance.brightness, appearance.brightness, appearance.brightness)
 		sprite.position = transform.position
 		sprite.rotation_degrees = transform.rotation
+		sprite.modulate = light_sampler.call(sprite.global_position) if light_sampler.is_valid() else ambient_color
 	for id in _sprites.keys():
 		if not active.has(id):
 			_remove_sprite(id)

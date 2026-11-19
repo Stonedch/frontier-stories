@@ -8,6 +8,7 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 const Walls = preload("res://scripts/maps/wall_layer.gd")
 const Patterns = preload("res://scripts/maps/wall_patterns.gd")
 const TileLayer = preload("res://scripts/maps/prototype_tile_layer.gd")
+const BreachLighting = preload("res://scripts/maps/breach_lighting.gd")
 
 signal map_loaded(map: Node2D)
 signal map_unloaded
@@ -17,6 +18,7 @@ signal map_unloaded
 
 var last_error: String = ""
 var _map: Node2D
+var _breach_lighting: BreachLighting
 var _spawned_ids: Array[int] = []
 
 func _ready() -> void:
@@ -72,6 +74,10 @@ func load_map(scene: PackedScene) -> Error:
 	unload_map()
 	_map = candidate
 	_spawned_ids = created
+	_breach_lighting = BreachLighting.new(_map.modulate)
+	_map.add_child(_breach_lighting)
+	_refresh_breach_layers()
+	ecs.set_sprite_ambient_color(_map.modulate, _breach_lighting.color_at)
 	last_error = ""
 	map_loaded.emit(_map)
 	GameLog.info("MapController", "Loaded %s: %d entities" % [scene.resource_path, created.size()])
@@ -82,10 +88,13 @@ func unload_map() -> void:
 	if is_instance_valid(ecs):
 		for id in _spawned_ids:
 			ecs.entities.delete_entity(id)
+		if had_map:
+			ecs.set_sprite_ambient_color(Color.WHITE)
 	_spawned_ids.clear()
 	if is_instance_valid(_map):
 		_map.free()
 	_map = null
+	_breach_lighting = null
 	if had_map:
 		map_unloaded.emit()
 		GameLog.info("MapController", "Map unloaded")
@@ -125,7 +134,12 @@ func get_placement_layer(category: StringName, create: bool = false) -> TileMapL
 	if reference != null:
 		layer.transform = _map.global_transform.affine_inverse() * reference.global_transform
 	_map.add_child(layer)
+	_refresh_breach_layers()
 	return layer
+
+func _refresh_breach_layers() -> void:
+	if is_instance_valid(_breach_lighting):
+		_breach_lighting.set_layers(get_placement_layer(&"floors"), get_placement_layer(&"walls"))
 
 func place_tile(prototype_id: String, category: StringName, global_point: Vector2) -> bool:
 	if not global_point.is_finite():
@@ -145,6 +159,8 @@ func place_tile(prototype_id: String, category: StringName, global_point: Vector
 	layer.set_cell(cell, data.source_id, atlas)
 	if layer is Walls:
 		layer.update_connections()
+	if is_instance_valid(_breach_lighting):
+		_breach_lighting.queue_rebuild()
 	GameLog.info("MapController", "Placed %s at %s" % [prototype_id, cell])
 	return true
 

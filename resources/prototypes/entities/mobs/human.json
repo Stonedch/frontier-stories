@@ -23,6 +23,7 @@
 	},
 	{
 	  "type": "Sprite",
+	  "brightness": 0.65,
 	  "texture": "res://assets/sprites/mobs/human/directions.png",
 	  "frame_size": [32, 32],
 	  "direction_frames": {"south": 0, "north": 1, "east": 2, "west": 3}

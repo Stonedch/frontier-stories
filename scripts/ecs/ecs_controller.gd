@@ -11,12 +11,19 @@ var systems: Array[System] = []
 @export var prototypes: PrototypeControllerScript
 @export var render_root: Node2D
 
+var _sprite_system: SpriteSystemScript
+
 func _ready() -> void:
 	if render_root != null:
 		systems.append(PathMovementSystemScript.new(entities, render_root))
-		var renderer := SpriteSystemScript.new(entities, render_root)
-		systems.append(renderer)
-		systems.append(HoverOutlineSystemScript.new(entities, render_root, renderer))
+		_sprite_system = SpriteSystemScript.new(entities, render_root)
+		systems.append(_sprite_system)
+		systems.append(HoverOutlineSystemScript.new(entities, render_root, _sprite_system))
+
+func set_sprite_ambient_color(color: Color, light_sampler: Callable = Callable()) -> void:
+	if _sprite_system != null:
+		_sprite_system.ambient_color = color
+		_sprite_system.light_sampler = light_sampler
 
 func spawn(prototype_id: String) -> Entity:
 	if prototypes == null:
@@ -40,3 +47,4 @@ func _exit_tree() -> void:
 		GameLog.info("ECSController", "Stopping %s" % system.get_script().get_global_name())
 		system.shutdown()
 	systems.clear()
+	_sprite_system = null

@@ -3,6 +3,7 @@ extends Component
 
 var _configuration: Dictionary = {}
 var texture: Texture2D
+var brightness := 1.0
 var _direction_textures: Dictionary[String, Texture2D] = {}
 var direction: String = "south":
 	set(value):
@@ -15,8 +16,11 @@ static var _frame_cache: Dictionary[String, Array] = {}
 
 func configure(data: Dictionary) -> Error:
 	for key in data:
-		if key not in ["texture", "frame_size", "direction_frames", "direction"]:
+		if key not in ["texture", "frame_size", "direction_frames", "direction", "brightness"]:
 			return ERR_INVALID_DATA
+	var brightness_value = data.get("brightness", 1.0)
+	if not (brightness_value is int or brightness_value is float) or not is_finite(float(brightness_value)) or brightness_value < 0.0 or brightness_value > 1.0:
+		return ERR_INVALID_DATA
 	if not data.get("texture") is String:
 		return ERR_INVALID_DATA
 	var path: String = data.texture
@@ -64,6 +68,7 @@ func configure(data: Dictionary) -> Error:
 		return ERR_INVALID_DATA
 	_configuration = data.duplicate(true)
 	_direction_textures = directional
+	brightness = float(brightness_value)
 	texture = source
 	direction = initial_direction
 	return OK
