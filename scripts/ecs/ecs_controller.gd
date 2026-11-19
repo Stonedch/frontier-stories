@@ -7,6 +7,7 @@ const HoverOutlineSystemScript = preload("res://scripts/systems/hover_outline_sy
 const PathMovementSystemScript = preload("res://scripts/systems/path_movement_system.gd")
 const WanderingSystemScript = preload("res://scripts/systems/wandering_system.gd")
 const IdleSpeechSystemScript = preload("res://scripts/systems/idle_speech_system.gd")
+const FootstepSystemScript = preload("res://scripts/systems/footstep_system.gd")
 
 var entities: EntityManager = EntityManager.new()
 var systems: Array[System] = []
@@ -15,20 +16,27 @@ var systems: Array[System] = []
 
 var _sprite_system: SpriteSystemScript
 var _wandering_system: WanderingSystemScript
+var _footstep_system: FootstepSystemScript
 
 func _ready() -> void:
 	if render_root != null:
 		_wandering_system = WanderingSystemScript.new(entities, render_root)
 		systems.append(_wandering_system)
-		systems.append(PathMovementSystemScript.new(entities, render_root))
+		var movement := PathMovementSystemScript.new(entities, render_root)
+		systems.append(movement)
+		_footstep_system = FootstepSystemScript.new(entities)
+		movement.entity_moved.connect(_footstep_system.on_entity_moved)
+		systems.append(_footstep_system)
 		_sprite_system = SpriteSystemScript.new(entities, render_root)
 		systems.append(_sprite_system)
 		systems.append(HoverOutlineSystemScript.new(entities, render_root, _sprite_system))
 		systems.append(IdleSpeechSystemScript.new(entities, render_root, _sprite_system))
 
-func set_wander_floor(floor_layer: TileMapLayer) -> void:
+func set_station_floor(floor_layer: TileMapLayer) -> void:
 	if _wandering_system != null:
 		_wandering_system.floor_layer = floor_layer
+	if _footstep_system != null:
+		_footstep_system.floor_layer = floor_layer
 
 func set_sprite_ambient_color(color: Color, light_sampler: Callable = Callable()) -> void:
 	if _sprite_system != null:
@@ -59,3 +67,4 @@ func _exit_tree() -> void:
 	systems.clear()
 	_sprite_system = null
 	_wandering_system = null
+	_footstep_system = null

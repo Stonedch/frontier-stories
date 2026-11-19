@@ -12,6 +12,9 @@
 	  "type": "Wandering"
 	},
 	{
+	  "type": "Footsteps"
+	},
+	{
 	  "type": "IdleSpeech"
 	},
 	{

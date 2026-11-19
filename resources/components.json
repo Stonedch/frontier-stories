@@ -28,6 +28,10 @@
 		"script": "res://scripts/components/hover_outline_component.gd"
 	},
 	{
+		"type": "Footsteps",
+		"script": "res://scripts/components/footsteps_component.gd"
+	},
+	{
 		"type": "IdleSpeech",
 		"script": "res://scripts/components/idle_speech_component.gd"
 	},

@@ -90,7 +90,7 @@ func unload_map() -> void:
 			ecs.entities.delete_entity(id)
 		if had_map:
 			ecs.set_sprite_ambient_color(Color.WHITE)
-			ecs.set_wander_floor(null)
+			ecs.set_station_floor(null)
 	_spawned_ids.clear()
 	if is_instance_valid(_map):
 		_map.free()
@@ -140,7 +140,7 @@ func get_placement_layer(category: StringName, create: bool = false) -> TileMapL
 
 func _refresh_map_layers() -> void:
 	var floor_layer := get_placement_layer(&"floors")
-	ecs.set_wander_floor(floor_layer)
+	ecs.set_station_floor(floor_layer)
 	if is_instance_valid(_breach_lighting):
 		_breach_lighting.set_layers(floor_layer, get_placement_layer(&"walls"))
 
