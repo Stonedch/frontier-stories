@@ -6,6 +6,7 @@ const SpriteSystemScript = preload("res://scripts/systems/sprite_system.gd")
 const HoverOutlineSystemScript = preload("res://scripts/systems/hover_outline_system.gd")
 const PathMovementSystemScript = preload("res://scripts/systems/path_movement_system.gd")
 const WanderingSystemScript = preload("res://scripts/systems/wandering_system.gd")
+const IdleSpeechSystemScript = preload("res://scripts/systems/idle_speech_system.gd")
 
 var entities: EntityManager = EntityManager.new()
 var systems: Array[System] = []
@@ -23,6 +24,7 @@ func _ready() -> void:
 		_sprite_system = SpriteSystemScript.new(entities, render_root)
 		systems.append(_sprite_system)
 		systems.append(HoverOutlineSystemScript.new(entities, render_root, _sprite_system))
+		systems.append(IdleSpeechSystemScript.new(entities, render_root, _sprite_system))
 
 func set_wander_floor(floor_layer: TileMapLayer) -> void:
 	if _wandering_system != null:

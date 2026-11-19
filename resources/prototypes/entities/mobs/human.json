@@ -12,6 +12,9 @@
 	  "type": "Wandering"
 	},
 	{
+	  "type": "IdleSpeech"
+	},
+	{
 	  "type": "HoverOutline",
 	  "width": 1
 	},

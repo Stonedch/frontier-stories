@@ -3,6 +3,26 @@ entity.wrench.name,Wrench,Гаечный ключ
 entity.wrench.description,A tool for assembly and disassembly.,Инструмент для сборки и разборки.
 entity.human.name,Human,Человек
 entity.human.description,A member of the human species.,Представитель человеческого вида.
+unit.speech.01,Quiet shift.,Тихая смена.
+unit.speech.02,Time for tea.,Пора бы чаю.
+unit.speech.03,Who left the light on?,Кто оставил свет?
+unit.speech.04,The stars look clear.,Звёзды хорошо видно.
+unit.speech.05,Where's my wrench?,Где мой ключ?
+unit.speech.06,All quiet here.,Здесь всё тихо.
+unit.speech.07,The floor's cold.,Пол холодный.
+unit.speech.08,Hope the radio works.,Хоть бы рация работала.
+unit.speech.09,Just stretching my legs.,Ноги разминаю.
+unit.speech.10,The lamp's humming.,Лампа гудит.
+unit.speech.11,Did I lock the airlock?,Я закрыл шлюз?
+unit.speech.12,Nearly break time.,Скоро перерыв.
+unit.speech.13,I could use a snack.,Перекусить бы.
+unit.speech.14,That's a bright planet.,Какая яркая планета.
+unit.speech.15,That light's flickering.,Свет опять мигает.
+unit.speech.16,I think I heard a click.,Слышал щелчок.
+unit.speech.17,The station's quiet today.,На станции сегодня тихо.
+unit.speech.18,One more lap.,Ещё один круг.
+unit.speech.19,I'll check the windows.,Проверю окна.
+unit.speech.20,So far so good.,Пока всё идёт нормально.
 entity.floor_lamp.name,Floor lamp,Напольный прожектор
 entity.floor_lamp.description,A portable light on a stand.,Переносной светильник на стойке.
 tile.steel_floor.name,Steel floor,Стальной пол
