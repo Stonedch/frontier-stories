@@ -12,7 +12,6 @@ const SOLAR_SYSTEM_DRAW_MARGIN := 110.0
 const ASTEROID_GROUP_SIZE := Vector2i(104, 58)
 const ASTEROID_GROUPS_PER_TILE := 6
 const ASTEROID_BELT_SIZE := Vector2i(264, 72)
-const DRIFTING_STATION_SIZE := Vector2i(64, 44)
 const SHUTTLE_SIZE := Vector2i(22, 11)
 const BLUE_STAR_COLOR := Color("#7e86bf")
 const SHOOTING_STAR_TRAIL_PIXELS := 12
@@ -56,7 +55,6 @@ var _shooting_stars: Array[DriftingObject] = []
 var _satellites: Array[DriftingObject] = []
 var _asteroid_groups: Array[DriftingObject] = []
 var _asteroid_belts: Array[DriftingObject] = []
-var _drifting_stations: Array[DriftingObject] = []
 var _shuttles: Array[DriftingObject] = []
 
 class DriftingObject:
@@ -104,7 +102,7 @@ func _ready() -> void:
 	_generate_satellite_paths()
 	_generate_asteroid_groups()
 	_generate_asteroid_belt()
-	_generate_spacecraft()
+	_generate_shuttles()
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -220,17 +218,9 @@ func _generate_asteroid_belt() -> void:
 	belt.texture = ImageTexture.create_from_image(image)
 	_asteroid_belts.append(belt)
 
-func _generate_spacecraft() -> void:
+func _generate_shuttles() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 63823
-	var station_centers := _generate_star_centers(Vector2i(2, 1), 43931)
-	for index in range(station_centers.size()):
-		var station := TexturedDriftingObject.new()
-		station.start = station_centers[index]
-		station.velocity = Vector2(rng.randf_range(-3.4, -2.2), rng.randf_range(0.3, 0.9))
-		station.texture = _generate_station_texture(index == 0)
-		_drifting_stations.append(station)
-
 	var shuttle_centers := _generate_star_centers(Vector2i(2, 2), 57109)
 	for index in range(shuttle_centers.size()):
 		var shuttle := TexturedDriftingObject.new()
@@ -239,60 +229,6 @@ func _generate_spacecraft() -> void:
 		shuttle.velocity = Vector2(direction * rng.randf_range(17.0, 24.0), rng.randf_range(-2.0, 2.0))
 		shuttle.texture = _generate_shuttle_texture(direction < 0.0)
 		_shuttles.append(shuttle)
-
-func _generate_station_texture(ringed: bool) -> Texture2D:
-	var image := Image.create(DRIFTING_STATION_SIZE.x, DRIFTING_STATION_SIZE.y, false, Image.FORMAT_RGBA8)
-	if ringed:
-		_paint_ring_station(image)
-	else:
-		_paint_docking_station(image)
-	return ImageTexture.create_from_image(image)
-
-func _paint_ring_station(image: Image) -> void:
-	var center := Vector2i(32, 22)
-	var axes := Vector2(28, 18)
-	image.fill_rect(Rect2i(7, 20, 50, 5), Color("#404653"))
-	image.fill_rect(Rect2i(29, 7, 6, 30), Color("#404653"))
-	for y in range(-18, 19):
-		for x in range(-28, 29):
-			var offset := Vector2(x, y)
-			var rim := (offset / axes).length()
-			if rim < 0.74 or rim > 1.0:
-				continue
-			var hull := Color("#67747f") if y < 0 else Color("#49545f")
-			if rim >= 0.91 and y < 0:
-				hull = Color("#8e9a9d")
-			image.set_pixelv(center + Vector2i(x, y), hull)
-	for index in range(16):
-		var angle := TAU * (index + 0.5) / 16.0
-		var window := center + Vector2i((Vector2.from_angle(angle) * axes * 0.85).round())
-		image.set_pixelv(window, Color("#a6c6bb"))
-	image.fill_rect(Rect2i(24, 18, 16, 9), Color("#596575"))
-	image.fill_rect(Rect2i(28, 15, 8, 15), Color("#73828b"))
-	image.fill_rect(Rect2i(29, 20, 6, 3), Color("#293743"))
-	image.fill_rect(Rect2i(30, 20, 3, 1), Color("#a6c6bb"))
-
-func _paint_docking_station(image: Image) -> void:
-	var shadow := Color("#484655")
-	var hull := Color("#736975")
-	var edge := Color("#9a8990")
-	image.fill_rect(Rect2i(8, 15, 40, 15), shadow)
-	image.fill_rect(Rect2i(13, 11, 32, 22), hull)
-	image.fill_rect(Rect2i(20, 7, 17, 29), hull)
-	image.fill_rect(Rect2i(22, 5, 12, 4), edge)
-	image.fill_rect(Rect2i(15, 12, 28, 2), edge)
-	image.fill_rect(Rect2i(4, 19, 12, 7), hull)
-	image.fill_rect(Rect2i(37, 20, 17, 6), shadow)
-	image.fill_rect(Rect2i(51, 12, 6, 24), hull)
-	image.fill_rect(Rect2i(55, 12, 6, 5), edge)
-	image.fill_rect(Rect2i(55, 31, 6, 5), edge)
-	image.fill_rect(Rect2i(50, 19, 9, 9), edge)
-	image.fill_rect(Rect2i(16, 19, 18, 5), Color("#343441"))
-	for x in [18, 22, 26, 30]:
-		image.fill_rect(Rect2i(x, 20, 2, 1), Color("#bf9a76"))
-	image.fill_rect(Rect2i(22, 30, 11, 2), shadow)
-	image.set_pixel(59, 14, Color("#c9846b"))
-	image.set_pixel(59, 33, Color("#c9846b"))
 
 func _generate_shuttle_texture(faces_left: bool) -> Texture2D:
 	var image := Image.create(SHUTTLE_SIZE.x, SHUTTLE_SIZE.y, false, Image.FORMAT_RGBA8)
@@ -358,8 +294,6 @@ func _draw() -> void:
 	_draw_drifting_objects(_asteroid_groups, bounds.grow(ASTEROID_GROUP_SIZE.x * 0.5),
 		_draw_textured_object)
 	_draw_drifting_objects(_asteroid_belts, bounds.grow(ASTEROID_BELT_SIZE.x * 0.5),
-		_draw_textured_object)
-	_draw_drifting_objects(_drifting_stations, bounds.grow(DRIFTING_STATION_SIZE.x * 0.5),
 		_draw_textured_object)
 	_draw_drifting_objects(_shuttles, bounds.grow(SHUTTLE_SIZE.x * 0.5),
 		_draw_textured_object)
