@@ -74,7 +74,7 @@ func load_map(scene: PackedScene) -> Error:
 	unload_map()
 	_map = candidate
 	_spawned_ids = created
-	_breach_lighting = BreachLighting.new(_map.modulate)
+	_breach_lighting = BreachLighting.new(_map.modulate, ecs.entities, ecs.render_root)
 	_map.add_child(_breach_lighting)
 	_refresh_breach_layers()
 	ecs.set_sprite_ambient_color(_map.modulate, _breach_lighting.color_at)

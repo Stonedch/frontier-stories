@@ -1,7 +1,10 @@
 extends Node
 
 const LIGHT_SHADER = preload("res://resources/shaders/breach_lighting.gdshader")
+const LightEmitter = preload("res://scripts/components/light_emitter_component.gd")
+const Transform = preload("res://scripts/components/transform_component.gd")
 const EXPOSED_COLOR := Color(0.64, 0.76, 0.93)
+const NO_LAMP_LIGHT := Color(0, 0, 0, 0)
 const LIGHT_RANGE := 8
 const MAX_LIGHT_MAP_SIZE := 1024
 const LIGHT_BLOCKS_PER_TILE := 8.0
@@ -13,13 +16,19 @@ const CARDINAL_DIRECTIONS: Array[Vector2i] = [
 var _floor: TileMapLayer
 var _walls: TileMapLayer
 var _ambient := Color.WHITE
+var _entities: EntityManager
+var _render_root: Node2D
+var _emitters: Dictionary[int, Dictionary] = {}
 var _strengths: Dictionary[Vector2i, float] = {}
+var _local_lights: Dictionary[Vector2i, Color] = {}
 var _grid_transform := Transform2D.IDENTITY
 var _material: ShaderMaterial
 var _update_queued := false
 
-func _init(ambient: Color) -> void:
+func _init(ambient: Color, entities: EntityManager, render_root: Node2D) -> void:
 	_ambient = ambient
+	_entities = entities
+	_render_root = render_root
 
 func set_layers(floor_layer: TileMapLayer, wall_layer: TileMapLayer) -> void:
 	_floor = floor_layer
@@ -28,6 +37,27 @@ func set_layers(floor_layer: TileMapLayer, wall_layer: TileMapLayer) -> void:
 		if is_instance_valid(layer) and not layer.changed.is_connected(queue_rebuild):
 			layer.changed.connect(queue_rebuild)
 	queue_rebuild()
+
+func _process(_delta: float) -> void:
+	if _read_emitters() != _emitters:
+		queue_rebuild()
+
+func _read_emitters() -> Dictionary[int, Dictionary]:
+	var emitters: Dictionary[int, Dictionary] = {}
+	if not is_instance_valid(_floor) or _floor.tile_set == null or not is_instance_valid(_render_root):
+		return emitters
+	for entity in _entities.get_entities_with(LightEmitter):
+		var transform := entity.get_component(Transform) as Transform
+		var light := entity.get_component(LightEmitter) as LightEmitter
+		if transform == null or light.intensity <= 0.0:
+			continue
+		var position := _floor.to_local(_render_root.to_global(transform.position))
+		emitters[entity.id] = {
+			"cell": _floor.local_to_map(position),
+			"radius": light.radius,
+			"color": Color(light.color, light.intensity),
+		}
+	return emitters
 
 func color_at(world_position: Vector2) -> Color:
 	var block := (_grid_transform * world_position * LIGHT_BLOCKS_PER_TILE).floor()
@@ -39,6 +69,16 @@ func color_at(world_position: Vector2) -> Color:
 		_strengths.get(base + Vector2i.ONE, 0.0), offset.x)
 	var exposure := roundf(lerpf(top, bottom, offset.y) * LIGHT_BRIGHTNESS_STEPS) / LIGHT_BRIGHTNESS_STEPS
 	var color := _ambient.lerp(EXPOSED_COLOR, exposure)
+	if not _local_lights.is_empty():
+		var top_lamp: Color = _local_lights.get(base, NO_LAMP_LIGHT)
+		var bottom_lamp: Color = _local_lights.get(base + Vector2i.DOWN, NO_LAMP_LIGHT)
+		top_lamp = top_lamp.lerp(_local_lights.get(base + Vector2i.RIGHT, NO_LAMP_LIGHT), offset.x)
+		bottom_lamp = bottom_lamp.lerp(_local_lights.get(base + Vector2i.ONE, NO_LAMP_LIGHT), offset.x)
+		var lamp := top_lamp.lerp(bottom_lamp, offset.y)
+		if lamp.a > 0.0:
+			var strength := roundf(lamp.a * LIGHT_BRIGHTNESS_STEPS) / LIGHT_BRIGHTNESS_STEPS
+			var lit := _ambient.lerp(Color(lamp.r / lamp.a, lamp.g / lamp.a, lamp.b / lamp.a), strength)
+			color = Color(maxf(color.r, lit.r), maxf(color.g, lit.g), maxf(color.b, lit.b))
 	color.a = _ambient.a
 	return color
 
@@ -50,6 +90,8 @@ func queue_rebuild() -> void:
 func _rebuild() -> void:
 	_update_queued = false
 	_strengths.clear()
+	_local_lights.clear()
+	_emitters = _read_emitters()
 	if not is_instance_valid(_floor) or _floor.tile_set == null:
 		return
 	var tile_size := Vector2(_floor.tile_set.tile_size)
@@ -73,6 +115,9 @@ func _rebuild() -> void:
 	for cell in floor_cells:
 		if not wall_cells.has(cell) and _is_exposed_to_space(cell, floor_cells, wall_cells, wall_rows, wall_columns):
 			_spread_light(cell, floor_cells, wall_cells)
+	for emitter in _emitters.values():
+		if floor_cells.has(emitter.cell) and not wall_cells.has(emitter.cell):
+			_spread_light(emitter.cell, floor_cells, wall_cells, emitter.radius, emitter.color)
 	_update_material()
 
 func _is_exposed_to_space(cell: Vector2i, floors: Dictionary[Vector2i, bool],
@@ -106,15 +151,23 @@ func _include_in_extent(extents: Dictionary[int, Vector2i], key: int, coord: int
 	extents[key] = Vector2i(mini(extent.x, coord), maxi(extent.y, coord))
 
 func _spread_light(opening: Vector2i, floors: Dictionary[Vector2i, bool],
-		walls: Dictionary[Vector2i, bool]) -> void:
+		walls: Dictionary[Vector2i, bool], radius: int = LIGHT_RANGE,
+		emitter: Color = NO_LAMP_LIGHT) -> void:
 	var pending: Array[Vector2i] = [opening]
 	var visited: Dictionary[Vector2i, bool] = {opening: true}
 	var index := 0
 	while index < pending.size():
 		var cell := pending[index]
 		index += 1
-		var falloff := 1.0 - Vector2(cell - opening).length() / LIGHT_RANGE
-		_strengths[cell] = maxf(_strengths.get(cell, 0.0), falloff * falloff)
+		var falloff := 1.0 - Vector2(cell - opening).length() / radius
+		var strength := falloff * falloff
+		if emitter.a > 0.0:
+			strength = minf(1.0, strength * emitter.a)
+			var previous: Color = _local_lights.get(cell, NO_LAMP_LIGHT)
+			if strength > previous.a:
+				_local_lights[cell] = Color(emitter.r * strength, emitter.g * strength, emitter.b * strength, strength)
+		else:
+			_strengths[cell] = maxf(_strengths.get(cell, 0.0), strength)
 		if walls.has(cell):
 			continue
 		for direction in CARDINAL_DIRECTIONS:
@@ -122,7 +175,7 @@ func _spread_light(opening: Vector2i, floors: Dictionary[Vector2i, bool],
 			if visited.has(neighbor):
 				continue
 			visited[neighbor] = true
-			if (neighbor - opening).length_squared() >= LIGHT_RANGE * LIGHT_RANGE:
+			if (neighbor - opening).length_squared() >= radius * radius:
 				continue
 			if floors.has(neighbor) or walls.has(neighbor):
 				pending.append(neighbor)
@@ -131,15 +184,22 @@ func _update_material() -> void:
 	var bounds := Rect2i()
 	for cell in _strengths:
 		bounds = Rect2i(cell, Vector2i.ONE) if not bounds.has_area() else bounds.merge(Rect2i(cell, Vector2i.ONE))
+	for cell in _local_lights:
+		bounds = Rect2i(cell, Vector2i.ONE) if not bounds.has_area() else bounds.merge(Rect2i(cell, Vector2i.ONE))
 	bounds = bounds.grow(1) if bounds.has_area() else Rect2i(Vector2i.ZERO, Vector2i.ONE)
 	var resolution := Vector2i(mini(bounds.size.x, MAX_LIGHT_MAP_SIZE),
 		mini(bounds.size.y, MAX_LIGHT_MAP_SIZE))
 	var image := Image.create(resolution.x, resolution.y, false, Image.FORMAT_R8)
+	var lamps := Image.create(resolution.x, resolution.y, false, Image.FORMAT_RGBA8)
 	var pixel_scale := Vector2(resolution) / Vector2(bounds.size)
 	for cell in _strengths:
 		var pixel := Vector2i((Vector2(cell - bounds.position) * pixel_scale).floor())
 		var strength := maxf(image.get_pixelv(pixel).r, _strengths[cell])
 		image.set_pixelv(pixel, Color(strength, 0, 0))
+	for cell in _local_lights:
+		var pixel := Vector2i((Vector2(cell - bounds.position) * pixel_scale).floor())
+		if _local_lights[cell].a > lamps.get_pixelv(pixel).a:
+			lamps.set_pixelv(pixel, _local_lights[cell])
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = LIGHT_SHADER
@@ -147,6 +207,8 @@ func _update_material() -> void:
 		_material.set_shader_parameter("blocks_per_tile", LIGHT_BLOCKS_PER_TILE)
 		_material.set_shader_parameter("brightness_steps", LIGHT_BRIGHTNESS_STEPS)
 	_material.set_shader_parameter("light_map", ImageTexture.create_from_image(image))
+	_material.set_shader_parameter("lamp_map", ImageTexture.create_from_image(lamps))
+	_material.set_shader_parameter("ambient_color", Vector3(_ambient.r, _ambient.g, _ambient.b))
 	_material.set_shader_parameter("light_map_origin", Vector2(bounds.position))
 	_material.set_shader_parameter("light_map_size", Vector2(bounds.size))
 	_material.set_shader_parameter("world_to_floor_x", Vector2(_grid_transform.x.x, _grid_transform.y.x))

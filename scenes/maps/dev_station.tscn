@@ -8,8 +8,9 @@
 [ext_resource type="Script" uid="uid://deasyas7svi8k" path="res://scripts/maps/wall_layer.gd" id="4_walls"]
 [ext_resource type="Script" uid="uid://bkr6wmjw2vsw" path="res://scripts/maps/prototype_tile_layer.gd" id="5_floor"]
 [ext_resource type="Texture2D" uid="uid://b2ocpxaj1he0d" path="res://assets/sprites/mobs/human/directions.png" id="8_nlrbc"]
+[ext_resource type="Texture2D" uid="uid://4d0tad75u0bb" path="res://assets/sprites/items/lights/floor_lamp/lamp.png" id="9_6aiwh"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6aiwh"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ugcxh"]
 resource_name = "tile.steel_floor.name"
 texture = ExtResource("3_q2epm")
 texture_region_size = Vector2i(32, 32)
@@ -19,7 +20,7 @@ metadata/name_key = "tile.steel_floor.name"
 metadata/description_key = "tile.steel_floor.description"
 metadata/prototype_id = "SteelFloor"
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ugcxh"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5gh0b"]
 resource_name = "tile.steel_wall.name"
 texture = ExtResource("4_nlrbc")
 texture_region_size = Vector2i(32, 32)
@@ -452,7 +453,7 @@ metadata/prototype_id = "SteelWall"
 metadata/wall_connections = true
 metadata/terrain_set = 0
 
-[sub_resource type="TileSet" id="TileSet_5gh0b"]
+[sub_resource type="TileSet" id="TileSet_0ebgv"]
 tile_size = Vector2i(32, 32)
 physics_layer_0/collision_layer = 1
 terrain_set_0/mode = 0
@@ -460,10 +461,10 @@ terrain_set_0/terrain_0/name = "tile.steel_wall.name"
 terrain_set_0/terrain_0/color = Color(0.4392157, 0.5019608, 0.5647059, 1)
 custom_data_layer_0/name = "prototype_id"
 custom_data_layer_0/type = 4
-sources/0 = SubResource("TileSetAtlasSource_6aiwh")
-sources/1 = SubResource("TileSetAtlasSource_ugcxh")
+sources/0 = SubResource("TileSetAtlasSource_ugcxh")
+sources/1 = SubResource("TileSetAtlasSource_5gh0b")
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0ebgv"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ajpit"]
 atlas = ExtResource("8_nlrbc")
 region = Rect2(0, 0, 32, 32)
 
@@ -479,7 +480,7 @@ script = ExtResource("5_floor")
 [node name="Walls" type="TileMapLayer" parent="." unique_id=459686434]
 z_index = -1
 tile_map_data = PackedByteArray("AAD+//7/AQAEAAEAAAAAAP7/AQACAAAAAAABAP7/AQAEAAEAAAD+//3/AQAFAAAAAAD+//z/AQAFAAAAAAABAP3/AQAFAAAAAAABAPz/AQAFAAAAAAABAPv/AQADAAEAAAAAAPv/AQACAAEAAAD///v/AQACAAEAAAD+//v/AQADAAEAAAADAP7/AQACAAAAAAAEAP7/AQAEAAEAAAAEAPv/AQABAAEAAAADAPv/AQACAAEAAAACAPv/AQACAAEAAAAEAPz/AQAFAAAAAAAEAP3/AQAFAAAAAAD9//7/AQACAAAAAAD9//v/AQACAAEAAAD8//v/AQACAAEAAAD7//v/AQADAAAAAAD7//z/AQAFAAAAAAD7//3/AQAFAAAAAAD7//7/AQAFAAAAAAD7////AQAFAAAAAAD7/wAAAQAFAAAAAAD9/wEAAQACAAAAAAD+/wEAAQABAAEAAAD7/wEAAQAFAAAAAAD7/wIAAQAFAAAAAAD7/wMAAQAFAAAAAAD+/wIAAQAFAAAAAAD+/wMAAQAFAAAAAAD+/wQAAQAGAAEAAAD9/wQAAQACAAEAAAD8/wQAAQACAAEAAAD7/wQAAQAGAAAAAAD//wQAAQACAAEAAAAAAAQAAQACAAEAAAABAAQAAQAGAAEAAAACAAQAAQACAAEAAAADAAQAAQACAAEAAAAEAAQAAQAEAAEAAAAEAAMAAQAFAAAAAAAEAAIAAQAFAAAAAAAEAAEAAQABAAEAAAADAAEAAQACAAAAAAABAAEAAQABAAEAAAAAAAEAAQACAAAAAAABAAIAAQAFAAAAAAABAAMAAQAFAAAAAAAHAAYAAQAFAAAAAAAHAAUAAQAFAAAAAAAHAAQAAQAFAAAAAAAHAAMAAQAFAAAAAAAHAAIAAQAFAAAAAAAHAAEAAQABAAAAAAAHAP7/AQAEAAAAAAAHAP3/AQAFAAAAAAAHAPz/AQAFAAAAAAAHAPv/AQAFAAAAAAAHAPr/AQAFAAAAAAAHAPn/AQAFAAAAAAAHAPj/AQADAAEAAAAGAPj/AQACAAEAAAAFAPj/AQACAAEAAAAEAPj/AQACAAEAAAADAPj/AQACAAEAAAACAPj/AQACAAEAAAABAPj/AQACAAEAAAAAAPj/AQACAAEAAAD///j/AQACAAEAAAD+//j/AQACAAEAAAD9//j/AQACAAEAAAD8//j/AQACAAEAAAD7//j/AQACAAEAAAD6//j/AQACAAEAAAD5//j/AQACAAEAAAD4//j/AQADAAAAAAD4//n/AQAFAAAAAAD4//r/AQAFAAAAAAD4//v/AQAFAAAAAAD4//z/AQAFAAAAAAD4//3/AQAFAAAAAAD4//7/AQAFAAAAAAD4////AQAFAAAAAAD4/wAAAQAFAAAAAAD4/wEAAQAFAAAAAAD4/wIAAQAFAAAAAAD4/wMAAQAFAAAAAAD4/wQAAQAFAAAAAAD4/wUAAQAFAAAAAAD4/wYAAQAFAAAAAAD4/wcAAQAGAAAAAAD5/wcAAQACAAEAAAD6/wcAAQACAAEAAAD7/wcAAQACAAEAAAD8/wcAAQACAAEAAAD9/wcAAQACAAEAAAD+/wcAAQACAAEAAAD//wcAAQACAAEAAAAAAAcAAQACAAEAAAABAAcAAQACAAEAAAACAAcAAQACAAEAAAADAAcAAQACAAEAAAAEAAcAAQACAAEAAAAFAAcAAQACAAEAAAAGAAcAAQACAAEAAAAHAAcAAQAGAAEAAAAIAPj/AQACAAEAAAAJAPj/AQACAAEAAAAKAPj/AQACAAEAAAALAPj/AQACAAEAAAAMAPj/AQACAAEAAAANAPj/AQAAAAEAAAARAPj/AQACAAAAAAASAPj/AQACAAEAAAATAPj/AQACAAEAAAAUAPj/AQACAAEAAAAVAPj/AQACAAEAAAAWAPj/AQACAAEAAAAXAPj/AQABAAEAAAAXAPn/AQAFAAAAAAAXAPr/AQAFAAAAAAAXAPv/AQAFAAAAAAAXAPz/AQAFAAAAAAAXAP3/AQAFAAAAAAAXAP7/AQAEAAAAAAAXAAEAAQABAAAAAAAXAAIAAQAFAAAAAAAXAAMAAQAFAAAAAAAXAAQAAQAFAAAAAAAXAAUAAQAFAAAAAAAXAAYAAQAFAAAAAAAXAAcAAQAEAAEAAAAIAAcAAQACAAEAAAAJAAcAAQACAAEAAAAKAAcAAQACAAEAAAALAAcAAQACAAEAAAAMAAcAAQACAAEAAAANAAcAAQAAAAEAAAARAAcAAQACAAAAAAASAAcAAQACAAEAAAATAAcAAQACAAEAAAAUAAcAAQACAAEAAAAVAAcAAQACAAEAAAAWAAcAAQACAAEAAAA=")
-tile_set = SubResource("TileSet_5gh0b")
+tile_set = SubResource("TileSet_0ebgv")
 script = ExtResource("4_walls")
 
 [node name="Entities" type="Node2D" parent="." unique_id=658218915]
@@ -491,6 +492,46 @@ prototype_id = "Wrench"
 
 [node name="Human" parent="Entities" unique_id=516238372 instance=ExtResource("1_bq4t5")]
 position = Vector2(-51, 9)
-texture = SubResource("AtlasTexture_0ebgv")
-prototype_id = "Human"
+texture = SubResource("AtlasTexture_ajpit")
 squad_member = true
+prototype_id = "Human"
+
+[node name="FloorLamp" parent="Entities" unique_id=615462343 instance=ExtResource("1_bq4t5")]
+position = Vector2(77, 73)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp2" parent="Entities" unique_id=1006144361 instance=ExtResource("1_bq4t5")]
+position = Vector2(-59, -138)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp3" parent="Entities" unique_id=1066751525 instance=ExtResource("1_bq4t5")]
+position = Vector2(-292, -7)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp4" parent="Entities" unique_id=287397123 instance=ExtResource("1_bq4t5")]
+position = Vector2(223, -176)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp5" parent="Entities" unique_id=1691306728 instance=ExtResource("1_bq4t5")]
+position = Vector2(-541, 186)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp6" parent="Entities" unique_id=1862738154 instance=ExtResource("1_bq4t5")]
+position = Vector2(-125, 164)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp7" parent="Entities" unique_id=588692143 instance=ExtResource("1_bq4t5")]
+position = Vector2(-647, -197)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"
+
+[node name="FloorLamp8" parent="Entities" unique_id=1762276211 instance=ExtResource("1_bq4t5")]
+position = Vector2(-549, -10)
+texture = ExtResource("9_6aiwh")
+prototype_id = "FloorLamp"

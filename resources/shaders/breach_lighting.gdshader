@@ -1,12 +1,14 @@
 shader_type canvas_item;
 
 uniform sampler2D light_map : filter_linear, repeat_disable;
+uniform sampler2D lamp_map : filter_linear, repeat_disable;
 uniform vec2 world_to_floor_x;
 uniform vec2 world_to_floor_y;
 uniform vec2 world_to_floor_offset;
 uniform vec2 light_map_origin;
 uniform vec2 light_map_size = vec2(1.0);
 uniform vec3 exposed_color;
+uniform vec3 ambient_color;
 uniform float blocks_per_tile;
 uniform float brightness_steps;
 
@@ -24,6 +26,13 @@ void fragment() {
 	if (all(greaterThanEqual(light_map_uv, vec2(0.0))) && all(lessThan(light_map_uv, vec2(1.0)))) {
 		float exposure = texture(light_map, light_map_uv).r;
 		exposure = floor(exposure * brightness_steps + 0.5) / brightness_steps;
-		COLOR.rgb = mix(COLOR.rgb, texture(TEXTURE, UV).rgb * exposed_color, exposure);
+		vec3 tile_color = texture(TEXTURE, UV).rgb;
+		COLOR.rgb = mix(COLOR.rgb, tile_color * exposed_color, exposure);
+		vec4 lamp = texture(lamp_map, light_map_uv);
+		if (lamp.a > 0.0) {
+			float strength = floor(lamp.a * brightness_steps + 0.5) / brightness_steps;
+			vec3 lit = mix(ambient_color, lamp.rgb / lamp.a, strength);
+			COLOR.rgb = max(COLOR.rgb, tile_color * lit);
+		}
 	}
 }

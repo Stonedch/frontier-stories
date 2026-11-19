@@ -3,6 +3,8 @@ entity.wrench.name,Wrench,Гаечный ключ
 entity.wrench.description,A tool for assembly and disassembly.,Инструмент для сборки и разборки.
 entity.human.name,Human,Человек
 entity.human.description,A member of the human species.,Представитель человеческого вида.
+entity.floor_lamp.name,Floor lamp,Напольный прожектор
+entity.floor_lamp.description,A portable light on a stand.,Переносной светильник на стойке.
 tile.steel_floor.name,Steel floor,Стальной пол
 tile.steel_floor.description,A floor made of steel tiles.,Пол из стальных плит.
 tile.steel_wall.name,Steel wall,Стальная стена
