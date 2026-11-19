@@ -9,6 +9,9 @@ const SHOOTING_STAR_TRAIL_PIXELS := 12
 const TWINKLE_UPDATE_INTERVAL := 1.0 / 24.0
 const TWINKLING_STARS_PER_TILE := 28
 const TWINKLE_HIGHLIGHT := Color("#b4bfff")
+const DUST_SIZE := Vector2i(144, 64)
+const DUST_DURATION := 10.0
+const DUST_PARALLAX := 0.94
 const STAR_LAYERS := [
 	{"slowness": 0.996625, "seed": 3472, "mask": 3551, "dim": false},
 	{"slowness": 0.989375, "seed": 3909, "mask": 3551, "dim": true},
@@ -21,6 +24,11 @@ var _last_view_transform := Transform2D.IDENTITY
 var _last_view_rect := Rect2()
 var _twinkle_time := 0.0
 var _twinkle_redraw_elapsed := 0.0
+var _dust_texture: Texture2D
+var _dust_delay := 6.0
+var _dust_remaining := 0.0
+var _dust_origin := Vector2.ZERO
+var _dust_drift := Vector2.ZERO
 var _next_shooting_star: float
 var _shooting_star_remaining := 0.0
 var _shooting_stars: Array[ShootingStar] = []
@@ -68,6 +76,41 @@ func _process(delta: float) -> void:
 		if _next_shooting_star <= 0.0:
 			_start_shooting_stars()
 
+	if _dust_remaining > 0.0:
+		_dust_remaining = maxf(0.0, _dust_remaining - delta)
+	else:
+		_dust_delay -= delta
+		if _dust_delay <= 0.0:
+			_start_dust_cloud()
+
+func _start_dust_cloud() -> void:
+	var view_rect := get_viewport_rect()
+	var screen_to_local := get_global_transform_with_canvas().affine_inverse()
+	var offset := Vector2(randf_range(0.18, 0.72), randf_range(0.18, 0.78)) * view_rect.size
+	var center := screen_to_local * (view_rect.position + offset)
+	var view_center := screen_to_local * view_rect.get_center()
+	_dust_origin = center - view_center * DUST_PARALLAX
+	_dust_drift = Vector2(70.0, randf_range(-24.0, 24.0))
+	_dust_texture = _generate_dust_texture()
+	_dust_remaining = DUST_DURATION
+	_dust_delay = randf_range(14.0, 24.0)
+
+func _generate_dust_texture() -> Texture2D:
+	var image := Image.create(DUST_SIZE.x, DUST_SIZE.y, false, Image.FORMAT_RGBA8)
+	var noise := FastNoiseLite.new()
+	noise.seed = randi()
+	noise.frequency = 0.065
+	var half_size := Vector2(DUST_SIZE) * 0.5
+	var dust_color := Color("#8271b1")
+	for y in range(DUST_SIZE.y):
+		for x in range(DUST_SIZE.x):
+			var offset := (Vector2(x, y) - half_size) / half_size
+			var envelope := maxf(0.0, 1.0 - offset.length_squared())
+			var density := envelope * (0.46 + noise.get_noise_2d(x, y) * 0.95)
+			var opacity := floorf(clampf((density - 0.18) * 0.37, 0.0, 0.24) / 0.04) * 0.04
+			image.set_pixel(x, y, Color(dust_color, opacity))
+	return ImageTexture.create_from_image(image)
+
 func _start_shooting_stars() -> void:
 	var view_rect := get_viewport_rect()
 	var screen_to_local := get_global_transform_with_canvas().affine_inverse()
@@ -105,6 +148,13 @@ func _draw() -> void:
 		draw_texture_rect(texture, Rect2(start, tiles * tile_size), true)
 		if layer.has("twinkling_stars"):
 			_draw_twinkling_stars(layer.twinkling_stars, start, tile_size, bounds)
+		elif _dust_remaining > 0.0:
+			var progress := 1.0 - _dust_remaining / DUST_DURATION
+			var opacity := smoothstep(0.0, 0.25, progress) * (1.0 - smoothstep(0.6, 1.0, progress))
+			var center := _dust_origin + view_center * DUST_PARALLAX + _dust_drift * progress
+			var size := Vector2(DUST_SIZE)
+			draw_texture_rect(_dust_texture, Rect2((center - size * 0.5).floor(), size),
+				false, Color(Color.WHITE, opacity))
 
 	if _shooting_star_remaining > 0.0:
 		var progress := 1.0 - _shooting_star_remaining / SHOOTING_STAR_DURATION
