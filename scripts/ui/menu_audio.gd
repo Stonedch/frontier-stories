@@ -12,6 +12,7 @@ func _ready() -> void:
 func _create_player(stream: AudioStream, gain: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
+	player.bus = &"UI"
 	player.volume_db = linear_to_db(gain)
 	add_child(player)
 	return player

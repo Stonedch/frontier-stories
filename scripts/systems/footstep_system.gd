@@ -60,6 +60,7 @@ func _play_step(local_position: Vector2, glass: bool) -> void:
 	var player := AudioStreamPlayer2D.new()
 	player.name = "Footstep"
 	player.stream = stream
+	player.bus = &"Footsteps"
 	player.position = local_position
 	player.volume_db = sounds[stream]
 	player.pitch_scale = randf_range(0.94, 1.06)

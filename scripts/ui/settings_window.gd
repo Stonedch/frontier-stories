@@ -5,6 +5,8 @@ var _binding_buttons: Dictionary[StringName, Button] = {}
 var _capture_status: Label
 var _language_selector: OptionButton
 var _developer_checkbox: CheckBox
+var _audio_sliders: Dictionary[StringName, HSlider] = {}
+var _audio_values: Dictionary[StringName, Label] = {}
 
 func _configure_window() -> void:
 	title = "Настройки"
@@ -58,10 +60,12 @@ func _build_content(body: PanelContainer) -> void:
 		_tabs.add_child(page)
 	_build_general(_tabs.get_child(0))
 	_build_controls(_tabs.get_child(1))
+	_build_audio(_tabs.get_child(3))
 	_build_interface(_tabs.get_child(4))
 	_build_footer(layout)
 	GameSettings.bindings_changed.connect(_refresh_bindings)
 	GameSettings.binding_drafts_changed.connect(_refresh_bindings)
+	GameSettings.audio_drafts_changed.connect(_refresh_audio)
 	GameSettings.capture_changed.connect(_on_capture_changed)
 	GameSettings.capture_message_changed.connect(func(message: String): _capture_status.text = message)
 	_tabs.tab_changed.connect(func(_index: int): GameSettings.cancel_capture())
@@ -191,6 +195,8 @@ func _reset_current_tab() -> void:
 			_developer_checkbox.set_pressed_no_signal(true)
 		1:
 			GameSettings.reset_bindings()
+		3:
+			GameSettings.reset_audio()
 		4:
 			_select_language(GameSettings.default_language)
 
@@ -200,8 +206,45 @@ func _save_current_tab() -> void:
 			GameSettings.developer_mode = _developer_checkbox.button_pressed
 		1:
 			GameSettings.save_bindings()
+		3:
+			GameSettings.save_audio()
 		4:
 			GameSettings.set_language(_language_selector.get_selected_metadata())
+
+func _build_audio(page: Control) -> void:
+	var column := _page_contents(page)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	for channel: StringName in GameSettings.AUDIO_CHANNELS:
+		var label := Label.new()
+		label.text = GameSettings.AUDIO_CHANNELS[channel]
+		grid.add_child(label)
+
+		var slider := HSlider.new()
+		slider.name = channel
+		slider.max_value = 100.0
+		slider.step = 1.0
+		slider.custom_minimum_size = Vector2(100, 24)
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.value_changed.connect(GameSettings.set_audio_draft.bind(channel))
+		grid.add_child(slider)
+		_audio_sliders[channel] = slider
+
+		var value := Label.new()
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.custom_minimum_size.x = 45.0
+		grid.add_child(value)
+		_audio_values[channel] = value
+	_refresh_audio()
+
+func _refresh_audio() -> void:
+	for channel in _audio_sliders:
+		var value := GameSettings.audio_volume(channel)
+		_audio_sliders[channel].set_value_no_signal(value)
+		_audio_values[channel].text = "%d%%" % roundi(value)
 
 func _build_interface(page: Control) -> void:
 	var column := _page_contents(page)

@@ -5,8 +5,18 @@ signal binding_drafts_changed
 signal bindings_changed
 signal capture_changed(active: bool)
 signal capture_message_changed(message: String)
+signal audio_drafts_changed
 
 const HUD_SLOT_COUNT := 10
+const AUDIO_SETTINGS_PATH := "user://audio_settings.cfg"
+const DEFAULT_AUDIO_VOLUME := 100.0
+const AUDIO_CHANNELS := {
+	&"Master": "Общая громкость",
+	&"Music": "Фоновая музыка",
+	&"Voice": "Реплики",
+	&"Footsteps": "Шаги",
+	&"UI": "Звуки интерфейса",
+}
 
 const CONTROL_ACTIONS := {
 	"hud_action_1": "Действие HUD 1",
@@ -44,12 +54,15 @@ var default_language: String = "en"
 var pending_action: StringName = &""
 var _defaults: Dictionary[StringName, Array] = {}
 var _binding_drafts: Dictionary[StringName, Array] = {}
+var _audio_volumes: Dictionary[StringName, float] = {}
+var _audio_drafts: Dictionary[StringName, float] = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	default_language = current_language()
 	for action: StringName in CONTROL_ACTIONS:
 		_defaults[action] = InputMap.action_get_events(action).duplicate(true)
+	_load_audio()
 	begin_edit()
 
 func is_rebinding() -> bool:
@@ -119,6 +132,53 @@ func begin_edit() -> void:
 	for action: StringName in CONTROL_ACTIONS:
 		_binding_drafts[action] = InputMap.action_get_events(action).duplicate(true)
 	binding_drafts_changed.emit()
+	_audio_drafts = _audio_volumes.duplicate()
+	_apply_audio_drafts()
+
+func audio_volume(channel: StringName) -> float:
+	return _audio_drafts.get(channel, DEFAULT_AUDIO_VOLUME)
+
+func set_audio_draft(value: float, channel: StringName) -> void:
+	if not AUDIO_CHANNELS.has(channel) or not is_finite(value):
+		return
+	_audio_drafts[channel] = clampf(value, 0.0, DEFAULT_AUDIO_VOLUME)
+	_apply_audio_volume(channel, _audio_drafts[channel])
+	audio_drafts_changed.emit()
+
+func reset_audio() -> void:
+	for channel: StringName in AUDIO_CHANNELS:
+		_audio_drafts[channel] = DEFAULT_AUDIO_VOLUME
+	_apply_audio_drafts()
+
+func save_audio() -> void:
+	var config := ConfigFile.new()
+	for channel: StringName in AUDIO_CHANNELS:
+		config.set_value("audio", channel, audio_volume(channel))
+	if config.save(AUDIO_SETTINGS_PATH) == OK:
+		_audio_volumes = _audio_drafts.duplicate()
+	else:
+		GameLog.warning("GameSettings", "Could not save audio settings")
+
+func _load_audio() -> void:
+	var config := ConfigFile.new()
+	config.load(AUDIO_SETTINGS_PATH)
+	for channel: StringName in AUDIO_CHANNELS:
+		var value = config.get_value("audio", channel, DEFAULT_AUDIO_VOLUME)
+		var volume := DEFAULT_AUDIO_VOLUME
+		if (value is int or value is float) and is_finite(float(value)):
+			volume = clampf(float(value), 0.0, DEFAULT_AUDIO_VOLUME)
+		_audio_volumes[channel] = volume
+
+func _apply_audio_drafts() -> void:
+	for channel: StringName in AUDIO_CHANNELS:
+		_apply_audio_volume(channel, audio_volume(channel))
+	audio_drafts_changed.emit()
+
+func _apply_audio_volume(channel: StringName, percent: float) -> void:
+	var bus_index := AudioServer.get_bus_index(channel)
+	if bus_index >= 0:
+		AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(percent / 100.0, 0.0001)))
+		AudioServer.set_bus_mute(bus_index, percent == 0.0)
 
 func reset_bindings() -> void:
 	cancel_capture()

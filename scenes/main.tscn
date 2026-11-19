@@ -51,6 +51,7 @@ process_mode = 3
 stream = SubResource("AudioStreamPlaylist_space")
 volume_db = -15.0
 autoplay = true
+bus = &"Music"
 
 [node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
 script = ExtResource("2_ecs")

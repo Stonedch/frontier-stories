@@ -37,6 +37,11 @@ tile.glass_wall.description,A transparent wall panel.,Прозрачная ст�
 Управление,Controls,Управление
 Видео,Video,Видео
 Звук,Audio,Звук
+Общая громкость,Master volume,Общая громкость
+Фоновая музыка,Background music,Фоновая музыка
+Реплики,Speech,Реплики
+Шаги,Footsteps,Шаги
+Звуки интерфейса,Interface sounds,Звуки интерфейса
 Интерфейс,Interface,Интерфейс
 Настройки,Settings,Настройки
 Игровое меню,Game menu,Игровое меню
