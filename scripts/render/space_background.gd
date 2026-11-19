@@ -4,8 +4,11 @@ extends Node2D
 # SS14 Default: slowness 1 stays with the camera, 0 stays with the world.
 const STARFIELD_SIZE := Vector2i(1920, 1080)
 const SHOOTING_STAR_DURATION := 2.6
-const SHOOTING_STAR_COLOR := Color("#7e86bf")
+const BLUE_STAR_COLOR := Color("#7e86bf")
 const SHOOTING_STAR_TRAIL_PIXELS := 12
+const TWINKLE_UPDATE_INTERVAL := 1.0 / 24.0
+const TWINKLING_STARS_PER_TILE := 28
+const TWINKLE_HIGHLIGHT := Color("#b4bfff")
 const STAR_LAYERS := [
 	{"slowness": 0.996625, "seed": 3472, "mask": 3551, "dim": false},
 	{"slowness": 0.989375, "seed": 3909, "mask": 3551, "dim": true},
@@ -16,6 +19,8 @@ const STAR_LAYERS := [
 var _layers: Array[Dictionary] = []
 var _last_view_transform := Transform2D.IDENTITY
 var _last_view_rect := Rect2()
+var _twinkle_time := 0.0
+var _twinkle_redraw_elapsed := 0.0
 var _next_shooting_star: float
 var _shooting_star_remaining := 0.0
 var _shooting_stars: Array[ShootingStar] = []
@@ -31,11 +36,22 @@ func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_layers.append({"texture": preload("res://assets/backgrounds/space.png"), "slowness": 0.998046875})
 	for config: Dictionary in STAR_LAYERS:
-		_layers.append({"texture": _generate_starfield(config), "slowness": config.slowness})
+		var twinkling_stars: Array[Vector2i] = []
+		_layers.append({
+			"texture": _generate_starfield(config, twinkling_stars),
+			"slowness": config.slowness,
+			"twinkling_stars": twinkling_stars,
+		})
 	_next_shooting_star = randf_range(5.0, 10.0)
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	_twinkle_time += delta
+	_twinkle_redraw_elapsed += delta
+	if _twinkle_redraw_elapsed >= TWINKLE_UPDATE_INTERVAL:
+		_twinkle_redraw_elapsed = fmod(_twinkle_redraw_elapsed, TWINKLE_UPDATE_INTERVAL)
+		queue_redraw()
+
 	# Camera movement, zoom, rotation and viewport resizing all change this view.
 	var view_transform := get_global_transform_with_canvas()
 	var view_rect := get_viewport_rect()
@@ -87,6 +103,8 @@ func _draw() -> void:
 		var start := origin + ((bounds.position - origin) / tile_size).floor() * tile_size
 		var tiles := ((bounds.end - start) / tile_size).ceil() + Vector2.ONE
 		draw_texture_rect(texture, Rect2(start, tiles * tile_size), true)
+		if layer.has("twinkling_stars"):
+			_draw_twinkling_stars(layer.twinkling_stars, start, tile_size, bounds)
 
 	if _shooting_star_remaining > 0.0:
 		var progress := 1.0 - _shooting_star_remaining / SHOOTING_STAR_DURATION
@@ -95,6 +113,24 @@ func _draw() -> void:
 		var opacity := 0.5 * fade_in * fade_out
 		for star in _shooting_stars:
 			_draw_shooting_star(star, progress, opacity)
+
+func _draw_twinkling_stars(stars: Array[Vector2i], start: Vector2, tile_size: Vector2,
+		bounds: Rect2) -> void:
+	var glow_bounds := bounds.grow(1.0)
+	for point in stars:
+		var period := 2.4 + float(point.y % 9) * 0.35
+		var phase := float(point.x) / STARFIELD_SIZE.x
+		var wave := 0.5 + 0.5 * sin(TAU * (_twinkle_time / period + phase))
+		var opacity := 0.75 * wave * wave
+		var glow := Color(BLUE_STAR_COLOR, 0.2 * wave * wave * wave)
+		var pixel := start + Vector2(point)
+		var first := pixel + ((glow_bounds.position - Vector2.ONE - pixel) / tile_size).ceil() * tile_size
+		var repeats := ((glow_bounds.end - first) / tile_size).ceil()
+		for x in range(int(repeats.x)):
+			for y in range(int(repeats.y)):
+				var position_in_tile := first + Vector2(x, y) * tile_size
+				draw_rect(Rect2(position_in_tile - Vector2.ONE, Vector2(3, 3)), glow)
+				draw_rect(Rect2(position_in_tile, Vector2.ONE), Color(TWINKLE_HIGHLIGHT, opacity))
 
 func _draw_shooting_star(star: ShootingStar, progress: float, opacity: float) -> void:
 	if opacity <= 0.0 or star.travel.is_zero_approx():
@@ -107,24 +143,24 @@ func _draw_shooting_star(star: ShootingStar, progress: float, opacity: float) ->
 	for index in range(trail_pixels, 0, -1):
 		var pixel := (head - pixel_step * index).floor()
 		var trail_opacity := opacity * 0.7 * (1.0 - float(index) / (SHOOTING_STAR_TRAIL_PIXELS + 1))
-		draw_rect(Rect2(pixel, Vector2.ONE), Color(SHOOTING_STAR_COLOR, trail_opacity))
-	draw_rect(Rect2(head.floor(), Vector2.ONE), Color(SHOOTING_STAR_COLOR, opacity))
+		draw_rect(Rect2(pixel, Vector2.ONE), Color(BLUE_STAR_COLOR, trail_opacity))
+	draw_rect(Rect2(head.floor(), Vector2.ONE), Color(BLUE_STAR_COLOR, opacity))
 
-func _generate_starfield(config: Dictionary) -> Texture2D:
+func _generate_starfield(config: Dictionary, twinkling_stars: Array[Vector2i]) -> Texture2D:
 	var image := Image.create(STARFIELD_SIZE.x, STARFIELD_SIZE.y, false, Image.FORMAT_RGBA8)
 	image.fill(Color.TRANSPARENT)
 	if config.dim:
 		_paint_stars(image, 1500, config.seed, config.mask, Color("#4b5072"), 0.0, false)
 		_paint_stars(image, 250, config.seed + 2934, config.mask + 2938,
-			Color("#7e86bf"), 0.37, true)
+			BLUE_STAR_COLOR, 0.37, true, twinkling_stars)
 		_paint_stars(image, 15, config.seed + 3748, 0, Color("#ffd363"), 0.0, true)
 	else:
-		_paint_stars(image, 1000, config.seed, config.mask, Color("#7e86bf"), 0.37, true)
+		_paint_stars(image, 1000, config.seed, config.mask, BLUE_STAR_COLOR, 0.37, true, twinkling_stars)
 		_paint_stars(image, 30, config.seed + 6454, 0, Color("#ffd363"), 0.0, true)
 	return ImageTexture.create_from_image(image)
 
 func _paint_stars(image: Image, count: int, star_seed: int, mask_seed: int,
-		color: Color, threshold: float, glow: bool) -> void:
+		color: Color, threshold: float, glow: bool, twinkling_stars: Array[Vector2i] = []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = star_seed
 	var noise := FastNoiseLite.new()
@@ -135,6 +171,7 @@ func _paint_stars(image: Image, count: int, star_seed: int, mask_seed: int,
 	noise.fractal_gain = 0.5
 	noise.fractal_lacunarity = 1.5
 	var remaining := count
+	var twinkle_stride := ceili(float(count) / TWINKLING_STARS_PER_TILE)
 	# A bounded rejection sampler clusters stars using a noise mask, like SS14.
 	for attempt in range(count * 64):
 		if remaining == 0:
@@ -148,6 +185,8 @@ func _paint_stars(image: Image, count: int, star_seed: int, mask_seed: int,
 				continue
 		remaining -= 1
 		var brightness := rng.randf_range(0.2, 1.0)
+		if threshold > 0.0 and remaining % twinkle_stride == 0:
+			twinkling_stars.append(point)
 		if glow:
 			var edge := Color(color.r * 0.35, color.g * 0.35, color.b * 0.35, brightness * 0.6)
 			for x in range(-1, 2):
