@@ -6,6 +6,17 @@ const Renderer = preload("res://scripts/systems/sprite_system.gd")
 const Placement = preload("res://scripts/development/placement_controller.gd")
 const Maps = preload("res://scripts/maps/map_controller.gd")
 
+const Camera = preload("res://scripts/render/entity_camera.gd")
+const Inventory = preload("res://scripts/ui/inventory_bar.gd")
+const Route = preload("res://scripts/navigation/route_controller.gd")
+const Movement = preload("res://scripts/components/path_movement_component.gd")
+const Transform = preload("res://scripts/components/transform_component.gd")
+const Appearance = preload("res://scripts/components/sprite_component.gd")
+const Pathfinder = preload("res://scripts/navigation/grid_pathfinder.gd")
+
+@export var camera: Camera
+@export var inventory: Inventory
+@export var route: Route
 @export var ecs: ECS
 @export var actions: Actions
 @export var maps: Maps
@@ -14,6 +25,10 @@ var _renderer: Renderer
 var _context: Window
 var _examine: Window
 var _developer: Window
+
+var _pda_orders: Dictionary[int, Dictionary] = {}
+var _equipped_pdas: Dictionary[int, Dictionary] = {}
+var _pathfinder := Pathfinder.new()
 
 func _ready() -> void:
 	for system in ecs.systems:
@@ -32,6 +47,9 @@ func _ready() -> void:
 	add_child(_developer)
 	_developer.placement_requested.connect(placement.begin_placement)
 	_developer.removal_requested.connect(placement.begin_removal)
+	_context.use_requested.connect(_on_use_requested)
+	inventory.pda_drop_requested.connect(_on_pda_drop_requested)
+	camera.target_entity_changed.connect(_refresh_pda_icon)
 	_context.examine_requested.connect(_on_examine_requested)
 	_context.developer_menu_requested.connect(_on_developer_menu_requested)
 	GameSettings.developer_mode_changed.connect(func(enabled: bool):
@@ -45,6 +63,9 @@ func _ready() -> void:
 		_context.hide()
 		_examine.hide()
 		_developer.hide()
+		_pda_orders.clear()
+		_equipped_pdas.clear()
+		_refresh_pda_icon(camera.target_entity_id)
 	)
 
 func _input(event: InputEvent) -> void:
@@ -61,7 +82,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var screen_position: Vector2 = event.position if event is InputEventMouse else get_viewport().get_mouse_position()
 	var world_position := get_viewport().get_canvas_transform().affine_inverse() * screen_position
 	var entity := _renderer.pick_entity(world_position) if _renderer != null else null
-	_context.open_for(entity.id if entity != null else -1, screen_position)
+	_context.open_for(entity.id if entity != null else -1, screen_position, _can_pick_up_pda(camera.target_entity_id, entity))
 	get_viewport().set_input_as_handled()
 
 func _on_examine_requested(entity_id: int, screen_position: Vector2) -> void:
@@ -70,6 +91,17 @@ func _on_examine_requested(entity_id: int, screen_position: Vector2) -> void:
 		_examine.show_entity(entity, screen_position)
 
 func _on_entity_deleted(entity_id: int) -> void:
+	_pda_orders.erase(entity_id)
+	if _equipped_pdas.has(entity_id):
+		var equipped: Dictionary = _equipped_pdas[entity_id]
+		_equipped_pdas.erase(entity_id)
+		var item := ecs.entities.get_entity(equipped.item_id)
+		if item != null:
+			item.add_component(equipped.transform)
+	for owner_id in _equipped_pdas.keys():
+		if _equipped_pdas[owner_id].item_id == entity_id:
+			_equipped_pdas.erase(owner_id)
+	_refresh_pda_icon(camera.target_entity_id)
 	if _context.entity_id == entity_id:
 		_context.hide()
 	if _examine.entity_id == entity_id:
@@ -80,3 +112,74 @@ func _on_entity_deleted(entity_id: int) -> void:
 func _on_developer_menu_requested(entity_id: int, screen_position: Vector2) -> void:
 	if GameSettings.developer_mode and (entity_id < 0 or ecs.entities.has_entity(entity_id)):
 		_developer.open_for(entity_id, screen_position)
+
+func _can_pick_up_pda(owner_id: int, item: Entity) -> bool:
+	var owner := ecs.entities.get_entity(owner_id)
+	var movement := owner.get_component(Movement) as Movement if owner != null else null
+	return item != null and item.prototype_id == "PDA" and item.has_component(Transform) and (
+		movement != null and not movement.combat_enabled and owner.has_component(Transform)
+		and not _equipped_pdas.has(owner_id)
+	)
+
+func _on_use_requested(item_id: int) -> void:
+	var owner_id := camera.target_entity_id
+	if not _can_pick_up_pda(owner_id, ecs.entities.get_entity(item_id)):
+		return
+	route.clear_route()
+	_pda_orders[owner_id] = {"item_id": item_id}
+
+func _physics_process(_delta: float) -> void:
+	for owner_id in _pda_orders.keys():
+		var order: Dictionary = _pda_orders[owner_id]
+		var item := ecs.entities.get_entity(order.item_id)
+		if not _can_pick_up_pda(owner_id, item):
+			_pda_orders.erase(owner_id)
+			continue
+		var owner := ecs.entities.get_entity(owner_id)
+		var movement := owner.get_component(Movement) as Movement
+		var origin := owner.get_component(Transform) as Transform
+		var target := item.get_component(Transform) as Transform
+		if not order.has("path"):
+			if movement.manual_path_pending:
+				_pda_orders.erase(owner_id)
+				continue
+			var world := ecs.render_root
+			var scale_factor := maxf(world.global_transform.x.length(), world.global_transform.y.length())
+			var path := _pathfinder.find_path(maps.get_map(), world.to_global(origin.position),
+				world.to_global(target.position), movement.radius * scale_factor, movement.collision_mask)
+			if path.is_empty():
+				GameLog.warning("PDA", _pathfinder.last_error)
+				_pda_orders.erase(owner_id)
+				continue
+			for index in range(path.size()):
+				path[index] = world.to_local(path[index])
+			movement.follow_path(path)
+			order.path = path
+		if movement.path != order.path or movement.manual_path_pending:
+			_pda_orders.erase(owner_id)
+		elif movement.arrived:
+			_pda_orders.erase(owner_id)
+			if origin.position.is_equal_approx(target.position):
+				_equipped_pdas[owner_id] = {"item_id": item.id, "transform": target}
+				item.remove_component(Transform)
+				_refresh_pda_icon(camera.target_entity_id)
+
+func _refresh_pda_icon(owner_id: int) -> void:
+	var equipped: Dictionary = _equipped_pdas.get(owner_id, {})
+	var item := ecs.entities.get_entity(equipped.get("item_id", -1))
+	var appearance := item.get_component(Appearance) as Appearance if item != null else null
+	inventory.set_pda_icon(appearance.texture if appearance != null else null)
+
+func _on_pda_drop_requested() -> void:
+	var owner_id := camera.target_entity_id
+	var equipped: Dictionary = _equipped_pdas.get(owner_id, {})
+	var owner := ecs.entities.get_entity(owner_id)
+	var origin := owner.get_component(Transform) as Transform if owner != null else null
+	var item := ecs.entities.get_entity(equipped.get("item_id", -1))
+	if origin == null or item == null:
+		return
+	var transform: Transform = equipped.transform
+	transform.position = origin.position
+	_equipped_pdas.erase(owner_id)
+	item.add_component(transform)
+	_refresh_pda_icon(owner_id)

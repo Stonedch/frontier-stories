@@ -1,0 +1,21 @@
+{
+	"id": "PDA",
+	"name": "inventory.pda",
+	"components": [
+		{
+			"type": "Transform"
+		},
+		{
+			"type": "Sprite",
+			"texture": "res://assets/sprites/pda/pda.png"
+		},
+		{
+			"type": "HoverOutline",
+			"width": 1
+		},
+		{
+			"type": "Description",
+			"text": "entity.pda.description"
+		}
+	]
+}

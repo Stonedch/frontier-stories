@@ -1,7 +1,9 @@
 extends "res://scripts/ui/game_window.gd"
 
+signal use_requested(entity_id: int)
 signal examine_requested(entity_id: int, screen_position: Vector2)
 signal developer_menu_requested(entity_id: int, screen_position: Vector2)
+var _use_button: Button
 var _developer_button: Button
 var _examine_button: Button
 var _entries: VBoxContainer
@@ -18,6 +20,11 @@ func _build_content(body: PanelContainer) -> void:
 	column.custom_minimum_size.x = 150
 	column.add_theme_constant_override("separation", 4)
 	body.add_child(column)
+	_use_button = _add_button(column, "Использовать", "", false, true)
+	_use_button.pressed.connect(func():
+		hide()
+		use_requested.emit(entity_id)
+	)
 	var examine := _add_button(column, "Осмотр", "", false, true)
 	_examine_button = examine
 	examine.pressed.connect(func():
@@ -48,9 +55,10 @@ func _fit_contents() -> void:
 	if visible:
 		show_near(_anchor)
 
-func open_for(id: int, screen_position: Vector2) -> void:
+func open_for(id: int, screen_position: Vector2, can_use: bool = false) -> void:
 	entity_id = id
 	_anchor = screen_position
+	_use_button.visible = can_use
 	_examine_button.visible = id >= 0
 	_developer_button.visible = GameSettings.developer_mode
 	if not _has_available_actions():

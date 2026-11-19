@@ -119,3 +119,21 @@ tile.glass_wall.description,A transparent wall panel.,Прозрачная ст�
 Компонент изменился. Обновите список.,The component changed. Refresh the list.,Компонент изменился. Обновите список.
 Параметры не прошли проверку компонента.,The parameters failed component validation.,Параметры не прошли проверку компонента.
 Не удалось применить параметры компонента.,Could not apply component parameters.,Не удалось применить параметры компонента.
+inventory.left_pocket,Left pocket,Левый карман
+inventory.right_pocket,Right pocket,Правый карман
+inventory.left_hand,Left hand,Левая рука
+inventory.right_hand,Right hand,Правая рука
+inventory.pda,PDA,КПК
+inventory.back,Back,Спина
+inventory.belt,Belt,Пояс
+inventory.ears,Ears,Уши
+inventory.glasses,Glasses,Очки
+inventory.gloves,Gloves,Перчатки
+inventory.head,Headwear,Головной убор
+inventory.mask,Mask,Маска
+inventory.neck,Neck,Шея
+inventory.shoes,Shoes,Обувь
+inventory.suit,Outerwear,Верхняя одежда
+inventory.uniform,Jumpsuit,Комбинезон
+inventory.menu,Inventory,Инвентарь
+entity.pda.description,Pocket personal computer.,Карманный персональный компьютер.
