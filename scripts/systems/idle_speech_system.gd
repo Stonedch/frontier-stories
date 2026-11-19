@@ -93,7 +93,7 @@ func _speak(entity: Entity, speech: IdleSpeech, sprite: Sprite2D) -> PanelContai
 		var player := AudioStreamPlayer2D.new()
 		player.name = "SpeechVoice"
 		player.stream = stream
-		player.volume_db = -12.0
+		player.volume_db = -12.0 + linear_to_db(0.6)
 		player.max_distance = 384.0
 		sprite.add_child(player)
 		_players[entity.id] = player

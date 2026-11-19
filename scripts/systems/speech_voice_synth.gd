@@ -118,20 +118,27 @@ func _render_letter(samples: PackedFloat32Array, start: int, length: int, letter
 	var fricative := "sfhvzсфхвзшжщцчx".contains(letter)
 	var stop := "bcdgjkpqtxбгдкптцч".contains(letter)
 	var unvoiced := "sfhkptqxсфхшщкптцч".contains(letter)
-	var noise_band := 0.62 if "шжщч".contains(letter) else 0.28
+	var noise_band := 0.30 if "шжщч".contains(letter) else 0.42
 	var phase := 0.0
-	var smoothed_noise := 0.0
+	var upper_noise := 0.0
+	var lower_noise := 0.0
 	for index in range(length):
 		var progress := float(index) / length
-		var envelope := minf(1.0, minf(index / 80.0, (length - index - 1) / 105.0))
-		var phoneme := table[int(phase * TABLE_SIZE)] * (0.25 + 0.18 * sin(PI * progress))
-		var noise := rng.randf_range(-1.0, 1.0)
-		smoothed_noise = lerpf(smoothed_noise, noise, noise_band)
+		var envelope := smoothstep(0.0, 1.0, minf(index / 80.0, (length - index - 1) / 105.0))
+		var table_position := phase * TABLE_SIZE
+		var sample_index := int(table_position)
+		var wave := lerpf(table[sample_index], table[(sample_index + 1) % TABLE_SIZE],
+			table_position - sample_index)
+		var phoneme := wave * (0.25 + 0.18 * sin(PI * progress))
 		var mix := phoneme
-		if fricative and progress < 0.66:
-			mix = phoneme * (0.16 if unvoiced else 0.50) + (noise - smoothed_noise) * 0.21
-		elif stop and progress < 0.28:
-			mix = phoneme * (0.12 if unvoiced else 0.46) + noise * 0.30 * (1.0 - progress / 0.28)
+		var onset_end := 0.66 if fricative else 0.28
+		if (fricative or stop) and progress < onset_end:
+			upper_noise = lerpf(upper_noise, rng.randf_range(-1.0, 1.0), noise_band)
+			lower_noise = lerpf(lower_noise, upper_noise, 0.10)
+			var blend := 1.0 - smoothstep(onset_end * 0.55, onset_end, progress)
+			var gain := 0.15 if fricative else 0.18
+			var consonant := phoneme * (0.2 if unvoiced else 0.55) + (upper_noise - lower_noise) * gain
+			mix = lerpf(phoneme, consonant, blend)
 		samples[start + index] = mix * envelope
 		phase = fposmod(phase + pitch * (1.03 - 0.06 * progress) / SAMPLE_RATE, 1.0)
 
