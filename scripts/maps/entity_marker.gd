@@ -4,6 +4,7 @@ extends Sprite2D
 
 const Reader = preload("res://scripts/prototypes/prototype_reader.gd")
 const LightEmitter = preload("res://scripts/components/light_emitter_component.gd")
+const SpriteAppearance = preload("res://scripts/components/sprite_component.gd")
 
 @export var squad_member: bool = false
 
@@ -59,6 +60,11 @@ func refresh_preview() -> void:
 								var rows := floori(float(texture.get_height()) / frame_size.y)
 								var frame: int = int(frames.get(component.get("direction", "south"), 0))
 								if columns > 0 and frame >= 0 and frame < columns * rows:
+									if component.has("underlay") or component.has("overlay"):
+										var sheet := SpriteAppearance.read_direction_sheet(texture, str(component.get("underlay", "")), str(component.get("overlay", "")))
+										texture = ImageTexture.create_from_image(sheet) if sheet != null else null
+									if texture == null:
+										continue
 									var preview := AtlasTexture.new()
 									preview.atlas = texture
 									preview.region = Rect2(Vector2(Vector2i(frame % columns, floori(float(frame) / columns)) * frame_size), Vector2(frame_size))

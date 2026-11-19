@@ -3,6 +3,14 @@ entity.wrench.name,Wrench,Гаечный ключ
 entity.wrench.description,A tool for assembly and disassembly.,Инструмент для сборки и разборки.
 entity.human.name,Human,Человек
 entity.human.description,A member of the human species.,Представитель человеческого вида.
+entity.reptilian.name,Reptilian,Унатх
+entity.reptilian.description,A scaled reptilian humanoid.,Гуманоид с чешуёй и чертами рептилии.
+entity.vox.name,Vox,Вокс
+entity.vox.description,An avian humanoid with a beak and a tail.,Птицеподобный гуманоид с клювом и хвостом.
+entity.vulpkanin.name,Vulpkanin,Вульпканин
+entity.vulpkanin.description,A canid humanoid with a bushy tail.,Псовый гуманоид с пушистым хвостом.
+entity.tajaran.name,Tajaran,Таяран
+entity.tajaran.description,A feline humanoid with a long tail.,Кошкоподобный гуманоид с длинным хвостом.
 unit.speech.01,Quiet shift.,Тихая смена.
 unit.speech.02,Time for tea.,Пора бы чаю.
 unit.speech.03,Who left the light on?,Кто оставил свет?

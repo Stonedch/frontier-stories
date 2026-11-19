@@ -16,7 +16,7 @@ static var _frame_cache: Dictionary[String, Array] = {}
 
 func configure(data: Dictionary) -> Error:
 	for key in data:
-		if key not in ["texture", "frame_size", "direction_frames", "direction", "brightness"]:
+		if key not in ["texture", "frame_size", "direction_frames", "direction", "brightness", "underlay", "overlay"]:
 			return ERR_INVALID_DATA
 	var brightness_value = data.get("brightness", 1.0)
 	if not (brightness_value is int or brightness_value is float) or not is_finite(float(brightness_value)) or brightness_value < 0.0 or brightness_value > 1.0:
@@ -33,6 +33,9 @@ func configure(data: Dictionary) -> Error:
 	if not initial_direction is String or initial_direction not in DIRECTIONS:
 		return ERR_INVALID_DATA
 	var directional: Dictionary[String, Texture2D] = {}
+	for layer in ["underlay", "overlay"]:
+		if data.has(layer) and (not data[layer] is String or not data[layer].begins_with("res://")):
+			return ERR_INVALID_DATA
 	if data.has("direction_frames"):
 		var size = data.get("frame_size", [32, 32])
 		if not size is Array or size.size() != 2:
@@ -53,9 +56,13 @@ func configure(data: Dictionary) -> Error:
 			if not _is_integer(frame) or frame < 0 or frame >= count:
 				return ERR_INVALID_DATA
 		var key := "%s:%dx%d" % [path, frame_size.x, frame_size.y]
+		var underlay: String = data.get("underlay", "")
+		var overlay: String = data.get("overlay", "")
+		if not underlay.is_empty() or not overlay.is_empty():
+			key = JSON.stringify([key, underlay, overlay])
 		if not _frame_cache.has(key):
-			var image := source.get_image()
-			if image == null or (image.is_compressed() and image.decompress() != OK):
+			var image := read_direction_sheet(source, underlay, overlay)
+			if image == null:
 				return ERR_INVALID_DATA
 			var frames: Array[Texture2D] = []
 			for index in range(count):
@@ -64,7 +71,7 @@ func configure(data: Dictionary) -> Error:
 			_frame_cache[key] = frames
 		for facing in DIRECTIONS:
 			directional[facing] = _frame_cache[key][int(mapping[facing])]
-	elif data.has("frame_size"):
+	elif data.has("frame_size") or data.has("underlay") or data.has("overlay"):
 		return ERR_INVALID_DATA
 	_configuration = data.duplicate(true)
 	_direction_textures = directional
@@ -72,6 +79,32 @@ func configure(data: Dictionary) -> Error:
 	texture = source
 	direction = initial_direction
 	return OK
+
+static func read_direction_sheet(source: Texture2D, underlay: String, overlay: String) -> Image:
+	var body := source.get_image()
+	if body == null or (body.is_compressed() and body.decompress() != OK):
+		return null
+	if underlay.is_empty() and overlay.is_empty():
+		return body
+	body.convert(Image.FORMAT_RGBA8)
+	var sheet := Image.create_empty(body.get_width(), body.get_height(), false, Image.FORMAT_RGBA8)
+	for entry in [underlay, body, overlay]:
+		var layer := body
+		if entry is String:
+			if entry.is_empty():
+				continue
+			if not ResourceLoader.exists(entry, "Texture2D"):
+				return null
+			var layer_texture := load(entry) as Texture2D
+			if layer_texture == null or layer_texture.get_size() != source.get_size():
+				return null
+			layer = layer_texture.get_image()
+			if layer == null or (layer.is_compressed() and layer.decompress() != OK):
+				return null
+			layer.convert(Image.FORMAT_RGBA8)
+		var bounds := layer.get_used_rect()
+		sheet.blend_rect(layer, bounds, bounds.position)
+	return sheet
 
 # UI portraits use a fixed facing independently of movement.
 func get_direction_texture(facing: String = "south") -> Texture2D:
