@@ -1,6 +1,8 @@
 class_name ECSController
 extends Node
 
+signal unit_spoke(speaker: String, message: String)
+
 const PrototypeControllerScript = preload("res://scripts/prototypes/prototype_controller.gd")
 const SpriteSystemScript = preload("res://scripts/systems/sprite_system.gd")
 const HoverOutlineSystemScript = preload("res://scripts/systems/hover_outline_system.gd")
@@ -31,7 +33,9 @@ func _ready() -> void:
 		_sprite_system = SpriteSystemScript.new(entities, render_root)
 		systems.append(_sprite_system)
 		systems.append(HoverOutlineSystemScript.new(entities, render_root, _sprite_system))
-		systems.append(IdleSpeechSystemScript.new(entities, render_root, _sprite_system))
+		var idle_speech := IdleSpeechSystemScript.new(entities, render_root, _sprite_system)
+		idle_speech.unit_spoke.connect(unit_spoke.emit)
+		systems.append(idle_speech)
 
 func set_station_floor(floor_layer: TileMapLayer) -> void:
 	if _movement_system != null:

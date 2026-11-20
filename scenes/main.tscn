@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/ui/inventory_bar.gd" id="23_inventory"]
 
 [ext_resource type="Script" path="res://scripts/ui/bottom_bar_button.gd" id="24_bottom_button"]
+[ext_resource type="Script" path="res://scripts/ui/speech_chat.gd" id="25_speech_chat"]
 
 [sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_space"]
 loop = true
@@ -118,17 +119,30 @@ script = ExtResource("9_console")
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1548062852]
 layer = 10
 
-[node name="SquadBar" type="MarginContainer" parent="HUD" unique_id=1922650812 node_paths=PackedStringArray("ecs", "camera")]
+[node name="SquadBar" type="HFlowContainer" parent="HUD" unique_id=1922650812 node_paths=PackedStringArray("ecs", "camera")]
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 8.0
 offset_top = 8.0
-offset_right = -8.0
+offset_right = -256.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
 camera = NodePath("../../World/Camera2D")
+
+[node name="SpeechChat" type="Panel" parent="HUD" node_paths=PackedStringArray("ecs", "squad_bar")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -248.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 8.0
+grow_horizontal = 0
+script = ExtResource("25_speech_chat")
+ecs = NodePath("../../ECSController")
+squad_bar = NodePath("../SquadBar")
 
 [node name="ActionBar" type="HBoxContainer" parent="HUD" unique_id=1512981115]
 visible = false

@@ -1,6 +1,8 @@
 class_name IdleSpeechSystem
 extends System
 
+signal unit_spoke(speaker: String, message: String)
+
 const IdleSpeech = preload("res://scripts/components/idle_speech_component.gd")
 const Movement = preload("res://scripts/components/path_movement_component.gd")
 const PersonalData = preload("res://scripts/components/personal_data_component.gd")
@@ -53,7 +55,8 @@ func update(delta: float) -> void:
 		var bubble := _bubbles.get(entity.id) as PanelContainer
 		if speech.time_remaining <= 0.0:
 			if bubble == null:
-				bubble = _speak(entity, speech, sprite)
+				var speaker_bounds := sprite.get_global_transform_with_canvas() * sprite.get_rect()
+				bubble = _speak(entity, speech, sprite, viewport_bounds.intersects(speaker_bounds))
 				speech.time_remaining = BUBBLE_DURATION
 			else:
 				_remove_bubble(entity.id)
@@ -75,7 +78,7 @@ func _get_bubble_scale(camera: Camera2D) -> float:
 			return minf(camera.zoom.x / max_zoom, 1.0)
 	return 1.0
 
-func _speak(entity: Entity, speech: IdleSpeech, sprite: Sprite2D) -> PanelContainer:
+func _speak(entity: Entity, speech: IdleSpeech, sprite: Sprite2D, in_camera_view: bool) -> PanelContainer:
 	var phrase := randi_range(0, PHRASE_COUNT - 1) if speech.last_phrase < 0 else (
 		(speech.last_phrase + randi_range(1, PHRASE_COUNT - 1)) % PHRASE_COUNT)
 	speech.last_phrase = phrase
@@ -84,6 +87,8 @@ func _speak(entity: Entity, speech: IdleSpeech, sprite: Sprite2D) -> PanelContai
 	if speaker.is_empty():
 		speaker = entity.get_display_name()
 	var message := TranslationServer.translate("unit.speech.%02d" % (phrase + 1))
+	if in_camera_view:
+		unit_spoke.emit(speaker, message)
 	var bubble := SpeechBubble.new(message, speaker)
 	bubble.name = "Speaker_%d" % entity.id
 	_layer.add_child(bubble)

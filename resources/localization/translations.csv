@@ -144,3 +144,6 @@ construction.error_title,Construction error,Ошибка строительст�
 construction.confirm_error,OK,ОК
 action.flashlight_on,Turn flashlight on,Включить фонарик
 action.flashlight_off,Turn flashlight off,Выключить фонарик
+chat.title,Events,События
+chat.show,Show events,Развернуть события
+chat.hide,Hide events,Свернуть события

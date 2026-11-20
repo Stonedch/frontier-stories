@@ -1,5 +1,5 @@
 class_name SquadBar
-extends MarginContainer
+extends HFlowContainer
 
 signal unit_focus_requested(entity_id: int)
 
@@ -15,7 +15,6 @@ const ACCENT := Color(0.94, 0.93, 0.86, 0.85)
 
 var _normal_style: StyleBoxFlat
 var _selected_style: StyleBoxFlat
-var _row: HBoxContainer
 var _cells: Dictionary[int, Dictionary] = {}
 
 func _ready() -> void:
@@ -31,17 +30,8 @@ func _ready() -> void:
 	_selected_style.set_border_width_all(2)
 	if camera != null:
 		camera.target_entity_changed.connect(_update_selection)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 94
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	add_child(scroll)
-	_row = HBoxContainer.new()
-	_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row.add_theme_constant_override("separation", 8)
-	scroll.add_child(_row)
+	add_theme_constant_override("h_separation", 8)
+	add_theme_constant_override("v_separation", 8)
 
 func _process(_delta: float) -> void:
 	var active: Dictionary[int, bool] = {}
@@ -66,7 +56,7 @@ func _process(_delta: float) -> void:
 	for id in _cells.keys():
 		if not active.has(id):
 			var contents: Control = _cells[id].contents
-			_row.remove_child(contents)
+			remove_child(contents)
 			contents.queue_free()
 			_cells.erase(id)
 	_update_selection(camera.target_entity_id if is_instance_valid(camera) else -1)
@@ -106,7 +96,7 @@ func _add_cell(id: int) -> void:
 	label.add_theme_constant_override("shadow_offset_y", 1)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	contents.add_child(label)
-	_row.add_child(contents)
+	add_child(contents)
 	_cells[id] = {"contents": contents, "panel": panel, "portrait": portrait,
 		"uniform": uniform, "label": label, "source": null, "selected": false}
 
