@@ -147,3 +147,6 @@ action.flashlight_off,Turn flashlight off,Выключить фонарик
 chat.title,Events,События
 chat.show,Show events,Развернуть события
 chat.hide,Hide events,Свернуть события
+guide.title,Guide,Руководство
+guide.show,Show guide,Развернуть руководство
+guide.hide,Hide guide,Свернуть руководство
