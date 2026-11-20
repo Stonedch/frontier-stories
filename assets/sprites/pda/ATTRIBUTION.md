@@ -1,8 +1,9 @@
 # PDA
 
-`pda.png` is an unmodified copy of
-`Resources/Textures/Objects/Devices/pda.rsi/pda.png` from the local Space
-Station 14 checkout (Corvax).
+`pda.png` and `light_overlay.png` are unmodified copies of the same files in
+`Resources/Textures/Objects/Devices/pda.rsi/` from the local Space Station 14
+checkout (Corvax). The action icon uses the PDA sprite alone when unlit and
+layers the flashlight overlay over it when lit.
 
 License: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
 

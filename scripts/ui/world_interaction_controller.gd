@@ -14,6 +14,7 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 const Appearance = preload("res://scripts/components/sprite_component.gd")
 const Pathfinder = preload("res://scripts/navigation/grid_pathfinder.gd")
 const AutoEquipment = preload("res://scripts/components/auto_equipment_component.gd")
+const PdaFlashlight = preload("res://scripts/components/pda_flashlight_component.gd")
 
 @export var camera: Camera
 @export var inventory: Inventory
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_context.use_requested.connect(_on_use_requested)
 	inventory.drop_requested.connect(_on_drop_requested)
 	camera.target_entity_changed.connect(_refresh_equipment_icons)
+	actions.flashlight_toggle_requested.connect(_toggle_pda_flashlight)
 	_context.examine_requested.connect(_on_examine_requested)
 	_context.developer_menu_requested.connect(_on_developer_menu_requested)
 	GameSettings.developer_mode_changed.connect(func(enabled: bool):
@@ -72,6 +74,8 @@ func _ready() -> void:
 		_developer.hide()
 		for owner_id in _equipment_orders.keys():
 			_cancel_equipment_order(owner_id)
+		for owner in ecs.entities.get_entities_with(PdaFlashlight):
+			owner.remove_component(PdaFlashlight)
 		_equipped_items.clear()
 		_dropped_by.clear()
 		_auto_scan_remaining = 0.0
@@ -117,6 +121,8 @@ func _on_entity_deleted(entity_id: int) -> void:
 		for slot_id in slots.keys():
 			if slots[slot_id].item_id == entity_id:
 				slots.erase(slot_id)
+				if slot_id == "pda":
+					ecs.entities.get_entity(owner_id).remove_component(PdaFlashlight)
 				_update_worn_uniform(owner_id, slots)
 	_refresh_equipment_icons(camera.target_entity_id)
 	if _context.entity_id == entity_id:
@@ -279,6 +285,20 @@ func _refresh_equipment_icons(owner_id: int) -> void:
 		var item := ecs.entities.get_entity(equipped.get("item_id", -1))
 		var appearance := item.get_component(Appearance) as Appearance if item != null else null
 		inventory.set_equipment_icon(slot_id, appearance.texture if appearance != null else null)
+	var owner := ecs.entities.get_entity(owner_id)
+	actions.set_flashlight_state(owner != null and slots.has("pda"),
+		owner != null and owner.has_component(PdaFlashlight))
+
+func _toggle_pda_flashlight() -> void:
+	var owner_id := camera.target_entity_id
+	var owner := ecs.entities.get_entity(owner_id)
+	if owner == null or not _equipped_items.get(owner_id, {}).has("pda"):
+		return
+	if owner.has_component(PdaFlashlight):
+		owner.remove_component(PdaFlashlight)
+	else:
+		owner.add_component(PdaFlashlight.new())
+	actions.set_flashlight_state(true, owner.has_component(PdaFlashlight))
 
 func _update_worn_uniform(owner_id: int, slots: Dictionary) -> void:
 	var owner := ecs.entities.get_entity(owner_id)
@@ -298,6 +318,8 @@ func _on_drop_requested(slot_id: String) -> void:
 	var transform: Transform = equipped.transform
 	transform.position = origin.position
 	slots.erase(slot_id)
+	if slot_id == "pda":
+		owner.remove_component(PdaFlashlight)
 	_dropped_by[item.id] = owner_id
 	item.add_component(transform)
 	_update_worn_uniform(owner_id, slots)

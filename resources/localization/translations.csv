@@ -142,3 +142,5 @@ entity.passenger_jumpsuit.description,A grey jumpsuit that reminds you of the go
 construction.shuttle_join_blocked,Construction cannot join two shuttles.,Строительством нельзя соединить два шаттла.
 construction.error_title,Construction error,Ошибка строительства
 construction.confirm_error,OK,ОК
+action.flashlight_on,Turn flashlight on,Включить фонарик
+action.flashlight_off,Turn flashlight off,Выключить фонарик

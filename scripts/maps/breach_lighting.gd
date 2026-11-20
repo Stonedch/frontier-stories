@@ -3,6 +3,7 @@ extends Node
 
 const LIGHT_SHADER = preload("res://resources/shaders/breach_lighting.gdshader")
 const LightEmitter = preload("res://scripts/components/light_emitter_component.gd")
+const PdaFlashlight = preload("res://scripts/components/pda_flashlight_component.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 const GlassBackdrop = preload("res://scripts/render/glass_backdrop.gd")
 const EntityMarker = preload("res://scripts/maps/entity_marker.gd")
@@ -22,7 +23,7 @@ var _walls: TileMapLayer
 var _ambient := Color.WHITE
 var _entities: EntityManager
 var _render_root: Node2D
-var _emitters: Dictionary[int, Dictionary] = {}
+var _emitters: Array[Dictionary] = []
 var _strengths: Dictionary[Vector2i, float] = {}
 var _local_lights: Dictionary[Vector2i, Color] = {}
 var _grid_transform := Transform2D.IDENTITY
@@ -82,8 +83,8 @@ func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		clear_preview_materials()
 
-func _read_emitters() -> Dictionary[int, Dictionary]:
-	var emitters: Dictionary[int, Dictionary] = {}
+func _read_emitters() -> Array[Dictionary]:
+	var emitters: Array[Dictionary] = []
 	if not is_instance_valid(_floor) or _floor.tile_set == null or not is_instance_valid(_render_root):
 		return emitters
 	if Engine.is_editor_hint():
@@ -93,23 +94,25 @@ func _read_emitters() -> Dictionary[int, Dictionary]:
 			var light := marker.get_preview_light()
 			if light.is_empty() or light.intensity <= 0.0:
 				continue
-			emitters[marker.get_instance_id()] = {
+			emitters.append({
 				"cell": _floor.local_to_map(_floor.to_local(marker.global_position)),
 				"radius": light.radius,
 				"color": Color(light.color, light.intensity),
-			}
+			})
 		return emitters
-	for entity in _entities.get_entities_with(LightEmitter):
-		var transform := entity.get_component(Transform) as Transform
-		var light := entity.get_component(LightEmitter) as LightEmitter
-		if transform == null or light.intensity <= 0.0:
-			continue
-		var position := _floor.to_local(_render_root.to_global(transform.position))
-		emitters[entity.id] = {
-			"cell": _floor.local_to_map(position),
-			"radius": light.radius,
-			"color": Color(light.color, light.intensity),
-		}
+	for light_script: Script in [LightEmitter, PdaFlashlight]:
+		for entity in _entities.get_entities_with(light_script):
+			var transform := entity.get_component(Transform) as Transform
+			var light := entity.get_component(light_script) as LightEmitter
+			if transform == null or light.intensity <= 0.0:
+				continue
+			var position := _floor.to_local(_render_root.to_global(transform.position))
+			emitters.append({
+				"cell": _floor.local_to_map(position),
+				"radius": light.radius,
+				"color": Color(light.color, light.intensity),
+				"portable": light_script == PdaFlashlight,
+			})
 	return emitters
 
 func color_at(world_position: Vector2) -> Color:
@@ -185,8 +188,8 @@ func _rebuild() -> void:
 		if not opaque_walls.has(cell) and (
 				light_cells[cell] or _is_exposed_to_space(cell, floor_cells, wall_cells, wall_rows, wall_columns)):
 			_spread_light(cell, light_cells, opaque_walls)
-	for emitter in _emitters.values():
-		if floor_cells.has(emitter.cell) and not opaque_walls.has(emitter.cell):
+	for emitter in _emitters:
+		if (floor_cells.has(emitter.cell) or emitter.get("portable", false)) and not opaque_walls.has(emitter.cell):
 			_spread_light(emitter.cell, light_cells, opaque_walls, emitter.radius, emitter.color)
 	_update_material()
 	if not Engine.is_editor_hint():

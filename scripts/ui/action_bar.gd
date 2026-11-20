@@ -2,9 +2,13 @@ class_name ActionBar
 extends HBoxContainer
 
 signal combat_mode_changed(enabled: bool)
+signal flashlight_toggle_requested
 
 const NORMAL_ICON = preload("res://assets/ui/actions/normal.png")
 const COMBAT_ICON = preload("res://assets/ui/actions/combat.png")
+const PDA_ICON = preload("res://assets/sprites/pda/pda.png")
+const PDA_LIGHT_OVERLAY = preload("res://assets/sprites/pda/light_overlay.png")
+const PDA_SLOT_BACKGROUND = preload("res://assets/ui/actions/pda_slot_background.png")
 const SLOT_SIZE := Vector2(52, 52)
 
 var combat_enabled: bool = false
@@ -12,6 +16,9 @@ var _mode_button: Button
 var _mode_icon: TextureRect
 var _normal_texture: AtlasTexture
 var _combat_texture: AtlasTexture
+var _flashlight_button: Button
+var _flashlight_icon: TextureRect
+var _lit_pda_texture: ImageTexture
 var _end_slot: Panel
 
 func _ready() -> void:
@@ -19,24 +26,32 @@ func _ready() -> void:
 	_normal_texture = _visible_texture(NORMAL_ICON)
 	_combat_texture = _visible_texture(COMBAT_ICON)
 	add_theme_constant_override("separation", 8)
-	_mode_button = Button.new()
-	_mode_button.name = "CombatMode"
-	_mode_button.custom_minimum_size = SLOT_SIZE
+	_mode_button = _add_action_button("CombatMode")
 	_mode_button.toggle_mode = true
-	_mode_button.focus_mode = Control.FOCUS_NONE
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		_mode_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	add_child(_mode_button)
-	_mode_icon = TextureRect.new()
-	_mode_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_mode_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_mode_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_mode_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mode_button.add_child(_mode_icon)
-	_mode_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_enable_action_drag(_mode_button, _mode_icon)
+	_mode_icon = _add_action_icon(_mode_button)
 	_mode_button.toggled.connect(_on_mode_toggled)
 	_on_mode_toggled(false)
+	_flashlight_button = _add_action_button("PdaFlashlight")
+	var background := TextureRect.new()
+	background.texture = PDA_SLOT_BACKGROUND
+	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flashlight_button.add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flashlight_icon = _add_action_icon(_flashlight_button)
+	_flashlight_icon.offset_left = 6.0
+	_flashlight_icon.offset_top = 6.0
+	_flashlight_icon.offset_right = -6.0
+	_flashlight_icon.offset_bottom = -6.0
+	var lit_pda := PDA_ICON.get_image().duplicate() as Image
+	var overlay := PDA_LIGHT_OVERLAY.get_image().duplicate() as Image
+	lit_pda.convert(Image.FORMAT_RGBA8)
+	overlay.convert(Image.FORMAT_RGBA8)
+	lit_pda.blend_rect(overlay, Rect2i(Vector2i.ZERO, overlay.get_size()), Vector2i.ZERO)
+	_lit_pda_texture = ImageTexture.create_from_image(lit_pda)
+	_flashlight_button.pressed.connect(func(): flashlight_toggle_requested.emit())
+	set_flashlight_state(false, false)
 	_end_slot = Panel.new()
 	_end_slot.custom_minimum_size = SLOT_SIZE
 	var style := StyleBoxFlat.new()
@@ -47,6 +62,32 @@ func _ready() -> void:
 	_end_slot.set_drag_forwarding(Callable(), _can_drop_action.bind(_end_slot), _drop_at_end)
 	_end_slot.hide()
 	add_child(_end_slot)
+
+func _add_action_button(button_name: String) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.custom_minimum_size = SLOT_SIZE
+	button.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	add_child(button)
+	return button
+
+func _add_action_icon(button: BaseButton) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(icon)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_enable_action_drag(button, icon)
+	return icon
+
+func set_flashlight_state(available: bool, enabled: bool) -> void:
+	_flashlight_button.visible = available
+	_flashlight_icon.texture = _lit_pda_texture if enabled else PDA_ICON
+	_flashlight_button.tooltip_text = tr("action.flashlight_off" if enabled else "action.flashlight_on")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END and _end_slot != null:
