@@ -9,6 +9,7 @@ const TileLayer = preload("res://scripts/maps/prototype_tile_layer.gd")
 const Walls = preload("res://scripts/maps/wall_layer.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 const Movement = preload("res://scripts/components/path_movement_component.gd")
+const GameClock = preload("res://scripts/time/game_clock.gd")
 
 const DIRECTORY := "user://saves"
 const SAVE_VERSION := 1
@@ -17,6 +18,7 @@ const MAX_FILE_SIZE := 64 * 1024 * 1024
 @export var maps: Maps
 @export var camera: Camera
 @export var interaction: Interaction
+@export var game_clock: GameClock
 
 var last_error := ""
 
@@ -39,6 +41,7 @@ func save_game(save_name: String, file_name := "") -> bool:
 		"map_transform": map.transform, "ambient": map.modulate,
 		"layers": [], "entities": _capture_entities(),
 		"equipment": interaction.get_saved_equipment(),
+		"elapsed_hours": game_clock.elapsed_hours,
 		"camera": {"position": camera.global_position, "zoom": camera.zoom.x, "target": camera.target_entity_id},
 	}
 	_collect_layers(map, map.global_transform.affine_inverse(), state.layers)
@@ -89,6 +92,9 @@ func load_game(file_name: String) -> bool:
 	var state := _read_save(file_name)
 	if state.is_empty() or not state.get("entities") is Array or not state.get("equipment") is Array:
 		return _fail("save.read_failed")
+	var elapsed_hours = state.get("elapsed_hours", 0.0)
+	if not elapsed_hours is float or not is_finite(elapsed_hours) or elapsed_hours < 0.0 or elapsed_hours >= float(1 << 52):
+		return _fail("save.read_failed")
 	var view = state.get("camera")
 	if not view is Dictionary or not view.get("position") is Vector2 or not view.position.is_finite() \
 			or not view.get("zoom") is float or not is_finite(view.zoom) or view.zoom <= 0.0 or not view.get("target") is int:
@@ -111,6 +117,7 @@ func load_game(file_name: String) -> bool:
 	camera.set_zoom_level(view.zoom)
 	camera.reset_smoothing()
 	camera.force_update_scroll()
+	game_clock.restore_elapsed_hours(elapsed_hours)
 	return true
 
 func _read_save(file_name: String, metadata_only := false) -> Dictionary:

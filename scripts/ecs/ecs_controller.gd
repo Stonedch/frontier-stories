@@ -10,11 +10,13 @@ const PathMovementSystemScript = preload("res://scripts/systems/path_movement_sy
 const WanderingSystemScript = preload("res://scripts/systems/wandering_system.gd")
 const IdleSpeechSystemScript = preload("res://scripts/systems/idle_speech_system.gd")
 const FootstepSystemScript = preload("res://scripts/systems/footstep_system.gd")
+const GameClock = preload("res://scripts/time/game_clock.gd")
 
 var entities: EntityManager = EntityManager.new()
 var systems: Array[System] = []
 @export var prototypes: PrototypeControllerScript
 @export var render_root: Node2D
+@export var game_clock: GameClock
 
 var _sprite_system: SpriteSystemScript
 var _movement_system: PathMovementSystemScript
@@ -60,12 +62,22 @@ func spawn(prototype_id: String) -> Entity:
 	return entity
 
 func _process(delta: float) -> void:
+	var simulation_delta := delta * get_simulation_speed()
 	for system in systems:
-		system.update(delta)
+		system.update(simulation_delta)
 
 func _physics_process(delta: float) -> void:
-	for system in systems:
-		system.physics_update(delta)
+	var speed := get_simulation_speed()
+	if speed == 0.0:
+		return
+	var steps := ceili(speed)
+	var simulation_step := delta * speed / steps
+	for index in range(steps):
+		for system in systems:
+			system.physics_update(simulation_step)
+
+func get_simulation_speed() -> float:
+	return game_clock.speed if game_clock != null else 1.0
 
 func _exit_tree() -> void:
 	for system in systems:

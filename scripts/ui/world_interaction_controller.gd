@@ -159,6 +159,9 @@ func _on_use_requested(item_id: int) -> void:
 	_equipment_orders[owner_id] = {"item_id": item_id}
 
 func _physics_process(delta: float) -> void:
+	delta *= ecs.get_simulation_speed()
+	if delta <= 0.0:
+		return
 	for owner_id in _equipment_orders.keys():
 		var order: Dictionary = _equipment_orders[owner_id]
 		var item := ecs.entities.get_entity(order.item_id)

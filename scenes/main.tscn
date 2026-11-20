@@ -26,15 +26,9 @@
 [ext_resource type="Script" path="res://scripts/ui/bottom_bar_button.gd" id="24_bottom_button"]
 [ext_resource type="Script" path="res://scripts/ui/speech_chat.gd" id="25_speech_chat"]
 [ext_resource type="Script" path="res://scripts/saves/session_saves.gd" id="26_session_saves"]
-
-[sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_space"]
-loop = true
-shuffle = true
-fade_time = 0.6
-stream_count = 3
-stream_0 = ExtResource("20_music")
-stream_1 = ExtResource("21_music")
-stream_2 = ExtResource("22_music")
+[ext_resource type="Script" path="res://scripts/time/game_clock.gd" id="27_game_clock"]
+[ext_resource type="Script" path="res://scripts/audio/background_music.gd" id="28_background_music"]
+[ext_resource type="Script" path="res://scripts/ui/station_minimap.gd" id="29_station_minimap"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_background_dust"]
 resource_local_to_scene = true
@@ -53,15 +47,16 @@ border_color = Color(0.38, 0.39, 0.36, 1)
 
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
 process_mode = 3
-stream = SubResource("AudioStreamPlaylist_space")
 volume_db = -15.0
-autoplay = true
 bus = &"Music"
+script = ExtResource("28_background_music")
+tracks = Array[AudioStream]([ExtResource("20_music"), ExtResource("21_music"), ExtResource("22_music")])
 
-[node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root")]
+[node name="ECSController" type="Node" parent="." unique_id=220677119 node_paths=PackedStringArray("prototypes", "render_root", "game_clock")]
 script = ExtResource("2_ecs")
 prototypes = NodePath("../PrototypeController")
 render_root = NodePath("../World")
+game_clock = NodePath("../GameClock")
 
 [node name="PrototypeController" type="Node" parent="." unique_id=789903435]
 script = ExtResource("3_prototypes")
@@ -132,18 +127,35 @@ script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
 camera = NodePath("../../World/Camera2D")
 
-[node name="SpeechChat" type="Panel" parent="HUD" node_paths=PackedStringArray("ecs", "squad_bar")]
+[node name="SpeechChat" type="Panel" parent="HUD" node_paths=PackedStringArray("ecs", "squad_bar", "game_clock", "background_music")]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -248.0
-offset_top = 8.0
+offset_top = 72.0
 offset_right = -8.0
-offset_bottom = 8.0
+offset_bottom = 72.0
 grow_horizontal = 0
 script = ExtResource("25_speech_chat")
 ecs = NodePath("../../ECSController")
 squad_bar = NodePath("../SquadBar")
+game_clock = NodePath("../../GameClock")
+background_music = NodePath("../../BackgroundMusic")
+
+[node name="Minimap" type="Panel" parent="HUD/SpeechChat"]
+anchors_preset = 10
+anchor_right = 1.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="HUD/SpeechChat/Minimap"]
+mouse_filter = 2
+
+[node name="MapCanvas" type="Control" parent="HUD/SpeechChat/Minimap/Rows" node_paths=PackedStringArray("maps", "camera")]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("29_station_minimap")
+maps = NodePath("../../../../../MapController")
+camera = NodePath("../../../../../World/Camera2D")
 
 [node name="ActionBar" type="HBoxContainer" parent="HUD" unique_id=1512981115]
 visible = false
@@ -238,10 +250,14 @@ camera = NodePath("../World/Camera2D")
 inventory = NodePath("../HUD/InventoryBar")
 route = NodePath("../World/RouteController")
 
-[node name="SessionSaves" type="Node" parent="." node_paths=PackedStringArray("maps", "camera", "interaction")]
+[node name="SessionSaves" type="Node" parent="." node_paths=PackedStringArray("maps", "camera", "interaction", "game_clock")]
 script = ExtResource("26_session_saves")
 maps = NodePath("../MapController")
 camera = NodePath("../World/Camera2D")
 interaction = NodePath("../WorldInteractionController")
+game_clock = NodePath("../GameClock")
+
+[node name="GameClock" type="Node" parent="."]
+script = ExtResource("27_game_clock")
 
 [connection signal="unit_focus_requested" from="HUD/SquadBar" to="World/Camera2D" method="center_on_entity"]

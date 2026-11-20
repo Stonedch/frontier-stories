@@ -150,6 +150,21 @@ chat.hide,Hide events,Свернуть события
 guide.title,Guide,Руководство
 guide.show,Show guide,Развернуть руководство
 guide.hide,Hide guide,Свернуть руководство
+player.title,Player,Плеер
+player.show,Show player,Развернуть плеер
+player.hide,Hide player,Свернуть плеер
+player.play,Play music,Воспроизвести музыку
+player.pause,Pause music,Приостановить музыку
+player.previous,Previous track,Предыдущий трек
+player.next,Next track,Следующий трек
+minimap.title,Minimap,Миникарта
+minimap.show,Show minimap,Развернуть миникарту
+minimap.hide,Hide minimap,Свернуть миникарту
+calendar.date,%d · %s · Day %d · %02d h,%d · %s · День %d · %02d ч
+calendar.thaw,Thaw,Оттепель
+calendar.zenith,Zenith,Зенит
+calendar.leaf_fall,Leaf Fall,Листопад
+calendar.long_night,Long Night,Долгая ночь
 save.save,Save game,Сохранить
 save.quick,Quick save,Быстрое сохранение
 save.new_slot,New save,Новое сохранение

@@ -209,6 +209,7 @@ func place_tile(prototype_id: String, category: StringName, global_point: Vector
 	_shuttles.add_cell(reference.local_to_map(reference.to_local(center)), shuttle_id)
 	if layer is Walls:
 		layer.update_connections()
+	layer.changed.emit()
 	if is_instance_valid(_breach_lighting):
 		_breach_lighting.queue_rebuild()
 	GameLog.info("MapController", "Placed %s at %s" % [prototype_id, cell])

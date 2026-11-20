@@ -49,11 +49,11 @@ func update(delta: float) -> void:
 			_remove_bubble(entity.id)
 			continue
 
-		if speech.time_remaining < 0.0:
+		if delta > 0.0 and speech.time_remaining < 0.0:
 			speech.time_remaining = randf_range(8.0, 16.0)
 		speech.time_remaining -= delta
 		var bubble := _bubbles.get(entity.id) as PanelContainer
-		if speech.time_remaining <= 0.0:
+		if delta > 0.0 and speech.time_remaining <= 0.0:
 			if bubble == null:
 				var speaker_bounds := sprite.get_global_transform_with_canvas() * sprite.get_rect()
 				bubble = _speak(entity, speech, sprite, viewport_bounds.intersects(speaker_bounds))

@@ -21,6 +21,7 @@ const AUDIO_CHANNELS := {
 const CONTROL_ACTIONS := {
 	"toggle_inventory": "Инвентарь",
 	"toggle_actions": "Панель действий",
+	"toggle_pause": "Пауза",
 	"hud_action_1": "Действие HUD 1",
 	"hud_action_2": "Действие HUD 2",
 	"hud_action_3": "Действие HUD 3",
