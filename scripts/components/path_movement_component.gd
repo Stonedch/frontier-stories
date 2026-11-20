@@ -9,6 +9,7 @@ var expected_position: Vector2
 var blocked: bool = false
 var arrived: bool = false
 var is_wandering := false
+var is_auto_equipping := false
 var manual_path_pending := false
 var combat_enabled := false:
 	set(value):
@@ -26,6 +27,7 @@ func follow_path(points: PackedVector2Array, wandering: bool = false) -> void:
 	blocked = false
 	arrived = path.size() == 1
 	is_wandering = wandering
+	is_auto_equipping = false
 	manual_path_pending = false
 
 func stop() -> void:
@@ -34,6 +36,7 @@ func stop() -> void:
 	blocked = false
 	arrived = false
 	is_wandering = false
+	is_auto_equipping = false
 	manual_path_pending = false
 
 func configure(data: Dictionary) -> Error:

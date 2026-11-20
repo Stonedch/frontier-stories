@@ -13,6 +13,7 @@ const Movement = preload("res://scripts/components/path_movement_component.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 const Appearance = preload("res://scripts/components/sprite_component.gd")
 const Pathfinder = preload("res://scripts/navigation/grid_pathfinder.gd")
+const AutoEquipment = preload("res://scripts/components/auto_equipment_component.gd")
 
 @export var camera: Camera
 @export var inventory: Inventory
@@ -28,9 +29,12 @@ var _developer: Window
 
 const EQUIPMENT_SLOTS := {"PDA": "pda", "PassengerJumpsuit": "uniform"}
 const PASSENGER_UNIFORM = preload("res://assets/sprites/items/clothing/passenger_jumpsuit/equipped.png")
+const AUTO_SCAN_INTERVAL := 0.5
 
 var _equipment_orders: Dictionary[int, Dictionary] = {}
 var _equipped_items: Dictionary[int, Dictionary] = {}
+var _dropped_by: Dictionary[int, int] = {}
+var _auto_scan_remaining := 0.0
 var _pathfinder := Pathfinder.new()
 
 func _ready() -> void:
@@ -66,8 +70,11 @@ func _ready() -> void:
 		_context.hide()
 		_examine.hide()
 		_developer.hide()
-		_equipment_orders.clear()
+		for owner_id in _equipment_orders.keys():
+			_cancel_equipment_order(owner_id)
 		_equipped_items.clear()
+		_dropped_by.clear()
+		_auto_scan_remaining = 0.0
 		_refresh_equipment_icons(camera.target_entity_id)
 	)
 
@@ -95,6 +102,10 @@ func _on_examine_requested(entity_id: int, screen_position: Vector2) -> void:
 
 func _on_entity_deleted(entity_id: int) -> void:
 	_equipment_orders.erase(entity_id)
+	_dropped_by.erase(entity_id)
+	for item_id in _dropped_by.keys():
+		if _dropped_by[item_id] == entity_id:
+			_dropped_by.erase(item_id)
 	var owned: Dictionary = _equipped_items.get(entity_id, {})
 	_equipped_items.erase(entity_id)
 	for equipped: Dictionary in owned.values():
@@ -135,14 +146,19 @@ func _on_use_requested(item_id: int) -> void:
 	if not _can_equip(owner_id, ecs.entities.get_entity(item_id)):
 		return
 	route.clear_route()
+	for other_id in _equipment_orders.keys():
+		var order := _equipment_orders[other_id]
+		if other_id == owner_id or (order.get("automatic", false) and order.item_id == item_id):
+			_cancel_equipment_order(other_id)
 	_equipment_orders[owner_id] = {"item_id": item_id}
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	for owner_id in _equipment_orders.keys():
 		var order: Dictionary = _equipment_orders[owner_id]
 		var item := ecs.entities.get_entity(order.item_id)
-		if not _can_equip(owner_id, item):
-			_equipment_orders.erase(owner_id)
+		if not _can_equip(owner_id, item) or (order.get("automatic", false)
+				and not ecs.entities.get_entity(owner_id).has_component(AutoEquipment)):
+			_cancel_equipment_order(owner_id)
 			continue
 		var owner := ecs.entities.get_entity(owner_id)
 		var movement := owner.get_component(Movement) as Movement
@@ -152,28 +168,103 @@ func _physics_process(_delta: float) -> void:
 			if movement.manual_path_pending:
 				_equipment_orders.erase(owner_id)
 				continue
-			var world := ecs.render_root
-			var scale_factor := maxf(world.global_transform.x.length(), world.global_transform.y.length())
-			var path := _pathfinder.find_path(maps.get_map(), world.to_global(origin.position),
-				world.to_global(target.position), movement.radius * scale_factor, movement.collision_mask)
+			var path := _find_equipment_path(origin, target, movement)
 			if path.is_empty():
 				GameLog.warning("Equipment", _pathfinder.last_error)
 				_equipment_orders.erase(owner_id)
 				continue
-			for index in range(path.size()):
-				path[index] = world.to_local(path[index])
 			movement.follow_path(path)
 			order.path = path
 		if movement.path != order.path or movement.manual_path_pending:
 			_equipment_orders.erase(owner_id)
+		elif order.get("automatic", false) and not target.position.is_equal_approx(movement.path[-1]):
+			_cancel_equipment_order(owner_id)
 		elif movement.arrived:
 			_equipment_orders.erase(owner_id)
+			if movement.is_auto_equipping:
+				movement.stop()
 			if origin.position.is_equal_approx(target.position):
 				var slots: Dictionary = _equipped_items.get_or_add(owner_id, {})
 				slots[EQUIPMENT_SLOTS[item.prototype_id]] = {"item_id": item.id, "transform": target}
+				_dropped_by.erase(item.id)
 				item.remove_component(Transform)
 				_update_worn_uniform(owner_id, slots)
 				_refresh_equipment_icons(camera.target_entity_id)
+
+	_auto_scan_remaining -= delta
+	if _auto_scan_remaining <= 0.0:
+		_auto_scan_remaining = AUTO_SCAN_INTERVAL
+		_scan_for_equipment()
+
+func _cancel_equipment_order(owner_id: int) -> void:
+	var owner := ecs.entities.get_entity(owner_id)
+	var movement := owner.get_component(Movement) as Movement if owner != null else null
+	if movement != null and movement.is_auto_equipping:
+		movement.stop()
+	_equipment_orders.erase(owner_id)
+
+func _find_equipment_path(origin: Transform, target: Transform, movement: Movement) -> PackedVector2Array:
+	var world := ecs.render_root
+	var scale_factor := maxf(world.global_transform.x.length(), world.global_transform.y.length())
+	var path := _pathfinder.find_path(maps.get_map(), world.to_global(origin.position),
+		world.to_global(target.position), movement.radius * scale_factor, movement.collision_mask)
+	for index in range(path.size()):
+		path[index] = world.to_local(path[index])
+	return path
+
+func _scan_for_equipment() -> void:
+	var grid := maps.get_placement_layer(&"floors")
+	if grid == null or not grid.enabled or grid.tile_set == null:
+		return
+	var to_grid := grid.global_transform.affine_inverse() * ecs.render_root.global_transform
+	var items: Array[Entity] = []
+	var item_cells: Dictionary[int, Vector2i] = {}
+	for item in ecs.entities.get_entities_with(Transform):
+		if EQUIPMENT_SLOTS.has(item.prototype_id):
+			var transform := item.get_component(Transform) as Transform
+			items.append(item)
+			item_cells[item.id] = grid.local_to_map(to_grid * transform.position)
+	if items.is_empty():
+		return
+	var reserved: Dictionary[int, bool] = {}
+	for order in _equipment_orders.values():
+		reserved[order.item_id] = true
+	for owner in ecs.entities.get_entities_with(AutoEquipment):
+		var movement := owner.get_component(Movement) as Movement
+		var origin := owner.get_component(Transform) as Transform
+		if movement == null or origin == null or movement.combat_enabled or movement.manual_path_pending:
+			continue
+		if _equipment_orders.has(owner.id) or (movement.is_moving() and not movement.is_wandering):
+			continue
+		var has_manual_route := owner.id == camera.target_entity_id and route.has_target
+		if has_manual_route and not movement.arrived:
+			continue
+		var cell := grid.local_to_map(to_grid * origin.position)
+		var auto := owner.get_component(AutoEquipment) as AutoEquipment
+		var candidates: Array[Dictionary] = []
+		for item in items:
+			var offset := item_cells[item.id] - cell
+			var distance := absi(offset.x) + absi(offset.y)
+			if distance > auto.radius_tiles:
+				if _dropped_by.get(item.id, -1) == owner.id:
+					_dropped_by.erase(item.id)
+				continue
+			if reserved.has(item.id) or _dropped_by.get(item.id, -1) == owner.id or not _can_equip(owner.id, item):
+				continue
+			candidates.append({"item": item, "distance": distance})
+		candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.distance < b.distance)
+		for candidate in candidates:
+			var item: Entity = candidate.item
+			var path := _find_equipment_path(origin, item.get_component(Transform) as Transform, movement)
+			if path.is_empty():
+				continue
+			if has_manual_route:
+				route.clear_route(false)
+			movement.follow_path(path)
+			movement.is_auto_equipping = true
+			_equipment_orders[owner.id] = {"item_id": item.id, "path": path, "automatic": true}
+			reserved[item.id] = true
+			break
 
 func _refresh_equipment_icons(owner_id: int) -> void:
 	var slots: Dictionary = _equipped_items.get(owner_id, {})
@@ -201,6 +292,7 @@ func _on_drop_requested(slot_id: String) -> void:
 	var transform: Transform = equipped.transform
 	transform.position = origin.position
 	slots.erase(slot_id)
+	_dropped_by[item.id] = owner_id
 	item.add_component(transform)
 	_update_worn_uniform(owner_id, slots)
 	_refresh_equipment_icons(owner_id)

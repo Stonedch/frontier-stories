@@ -152,7 +152,7 @@ func _on_target_entity_changed(entity_id: int) -> void:
 		return
 	var transform := entity.get_component(Transform) as Transform
 	var movement := entity.get_component(Movement) as Movement
-	if transform == null or movement == null or movement.is_wandering or movement.path.is_empty():
+	if transform == null or movement == null or movement.is_wandering or movement.is_auto_equipping or movement.path.is_empty():
 		return
 	target_position = to_local(ecs.render_root.to_global(movement.path[-1]))
 	has_target = true

@@ -9,6 +9,9 @@
 	  "collision_mask": 1
 	},
 	{
+	  "type": "AutoEquipment"
+	},
+	{
 	  "type": "Wandering"
 	},
 	{

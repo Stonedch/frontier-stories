@@ -36,6 +36,10 @@
 		"script": "res://scripts/components/idle_speech_component.gd"
 	},
 	{
+		"type": "AutoEquipment",
+		"script": "res://scripts/components/auto_equipment_component.gd"
+	},
+	{
 		"type": "Wandering",
 		"script": "res://scripts/components/wandering_component.gd"
 	},

@@ -3,6 +3,7 @@
   "name": "entity.vox.name",
   "components": [
     {"type": "PathMovement", "radius": 6, "collision_mask": 1},
+    {"type": "AutoEquipment"},
     {"type": "Wandering"},
     {"type": "Footsteps"},
     {"type": "IdleSpeech"},
