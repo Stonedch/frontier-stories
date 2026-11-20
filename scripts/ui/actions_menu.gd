@@ -2,21 +2,19 @@ extends "res://scripts/ui/bottom_bar_button.gd"
 
 const Actions = preload("res://scripts/ui/action_bar.gd")
 @export var actions: Actions
-
-var _window: Window
+@export var inventory_menu: Button
 
 func _ready() -> void:
 	super._ready()
 	text = "Действия"
-	_window = preload("res://scripts/ui/actions_window.gd").new()
-	_window.actions = actions
-	_window.visible = false
-	add_child(_window)
-	_window.visibility_changed.connect(func(): set_pressed_no_signal(_window.visible))
-	pressed.connect(_toggle_window)
+	inventory_menu.toggled.connect(_on_inventory_toggled)
+	toggled.connect(_on_actions_toggled)
 
-func _toggle_window() -> void:
-	if _window.visible:
-		_window.hide()
-	else:
-		_window.open()
+func _on_actions_toggled(opened: bool) -> void:
+	if opened:
+		inventory_menu.button_pressed = false
+	actions.visible = opened
+
+func _on_inventory_toggled(opened: bool) -> void:
+	if opened:
+		button_pressed = false

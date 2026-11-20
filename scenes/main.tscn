@@ -127,9 +127,16 @@ script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
 camera = NodePath("../../World/Camera2D")
 
-[node name="ActionBar" type="VBoxContainer" parent="HUD" unique_id=1512981115]
-offset_left = 6.0
-offset_top = 6.0
+[node name="ActionBar" type="HBoxContainer" parent="HUD" unique_id=1512981115]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -102.0
+offset_right = 60.0
+offset_bottom = -50.0
+grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("13_actions")
 
@@ -174,10 +181,11 @@ layout_mode = 2
 text = "inventory.menu"
 script = ExtResource("24_bottom_button")
 
-[node name="ActionsMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=1447302955 node_paths=PackedStringArray("actions")]
+[node name="ActionsMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=1447302955 node_paths=PackedStringArray("actions", "inventory_menu")]
 layout_mode = 2
 script = ExtResource("14_actions_menu")
 actions = NodePath("../../../../HUD/ActionBar")
+inventory_menu = NodePath("../InventoryMenu")
 
 [node name="Spacer" type="Control" parent="MenuUI/BottomBar/Row" unique_id=584988290]
 layout_mode = 2
