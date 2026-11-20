@@ -31,9 +31,6 @@ func _ready() -> void:
 	_selected_style.set_border_width_all(2)
 	if camera != null:
 		camera.target_entity_changed.connect(_update_selection)
-	add_theme_constant_override("margin_left", 12)
-	add_theme_constant_override("margin_right", 12)
-	add_theme_constant_override("margin_top", 6)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 94
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -42,7 +39,6 @@ func _ready() -> void:
 	add_child(scroll)
 	_row = HBoxContainer.new()
 	_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.add_theme_constant_override("separation", 8)
 	scroll.add_child(_row)

@@ -121,6 +121,9 @@ layer = 10
 [node name="SquadBar" type="MarginContainer" parent="HUD" unique_id=1922650812 node_paths=PackedStringArray("ecs", "camera")]
 anchors_preset = 10
 anchor_right = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("10_squad")
