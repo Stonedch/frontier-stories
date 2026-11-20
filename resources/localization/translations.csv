@@ -139,3 +139,6 @@ inventory.menu,Inventory,Инвентарь
 entity.pda.description,Pocket personal computer.,Карманный персональный компьютер.
 entity.passenger_jumpsuit.name,Passenger jumpsuit,Комбинезон пассажира
 entity.passenger_jumpsuit.description,A grey jumpsuit that reminds you of the good old days.,Серый комбинезон напоминает о старых добрых временах.
+construction.shuttle_join_blocked,Construction cannot join two shuttles.,Строительством нельзя соединить два шаттла.
+construction.error_title,Construction error,Ошибка строительства
+construction.confirm_error,OK,ОК

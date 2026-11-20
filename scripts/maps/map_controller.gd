@@ -9,6 +9,7 @@ const Walls = preload("res://scripts/maps/wall_layer.gd")
 const Patterns = preload("res://scripts/maps/wall_patterns.gd")
 const TileLayer = preload("res://scripts/maps/prototype_tile_layer.gd")
 const BreachLighting = preload("res://scripts/maps/breach_lighting.gd")
+const ShuttleGrid = preload("res://scripts/maps/shuttle_grid.gd")
 
 signal map_loaded(map: Node2D)
 signal map_unloaded
@@ -20,6 +21,7 @@ var last_error: String = ""
 var _map: Node2D
 var _breach_lighting: BreachLighting
 var _spawned_ids: Array[int] = []
+var _shuttles := ShuttleGrid.new()
 
 func _ready() -> void:
 	if ecs == null or ecs.prototypes == null:
@@ -77,6 +79,7 @@ func load_map(scene: PackedScene) -> Error:
 	_breach_lighting = BreachLighting.new(_map.modulate, ecs.entities, ecs.render_root)
 	_map.add_child(_breach_lighting)
 	_refresh_map_layers()
+	_shuttles.rebuild(_map, _shuttle_reference())
 	ecs.set_sprite_ambient_color(_map.modulate, _breach_lighting.color_at)
 	last_error = ""
 	map_loaded.emit(_map)
@@ -96,12 +99,20 @@ func unload_map() -> void:
 		_map.free()
 	_map = null
 	_breach_lighting = null
+	_shuttles.clear()
 	if had_map:
 		map_unloaded.emit()
 		GameLog.info("MapController", "Map unloaded")
 
 func get_map() -> Node2D:
 	return _map
+
+# IDs describe the current map topology and can change after demolition.
+func get_shuttle_id_at(global_point: Vector2) -> int:
+	var reference := _shuttle_reference()
+	if reference == null or not global_point.is_finite():
+		return ShuttleGrid.EMPTY
+	return _shuttles.get_shuttle_id(reference.local_to_map(reference.to_local(global_point)))
 
 func spawn_entity_at(prototype_id: String, global_point: Vector2) -> Entity:
 	if not is_instance_valid(_map) or not global_point.is_finite():
@@ -145,6 +156,7 @@ func _refresh_map_layers() -> void:
 		_breach_lighting.set_layers(floor_layer, get_placement_layer(&"walls"))
 
 func place_tile(prototype_id: String, category: StringName, global_point: Vector2) -> bool:
+	last_error = ""
 	if not global_point.is_finite():
 		return false
 	var data: Dictionary = {}
@@ -154,12 +166,27 @@ func place_tile(prototype_id: String, category: StringName, global_point: Vector
 			break
 	if data.is_empty():
 		return false
-	var layer := get_placement_layer(category, true)
+	var layer := get_placement_layer(category)
+	var reference := _shuttle_reference()
+	var preview_layer := layer if layer != null else reference
+	var shuttle_id := ShuttleGrid.EMPTY
+	if preview_layer != null:
+		var preview_cell := preview_layer.local_to_map(preview_layer.to_local(global_point))
+		var center := preview_layer.to_global(preview_layer.map_to_local(preview_cell))
+		shuttle_id = _shuttles.get_placement_shuttle(reference.local_to_map(reference.to_local(center)))
+		if shuttle_id == ShuttleGrid.JOIN_BLOCKED:
+			_fail(tr("construction.shuttle_join_blocked"))
+			return false
+	if layer == null:
+		layer = get_placement_layer(category, true)
 	if layer == null or not layer.tile_set.has_source(data.source_id):
 		return false
 	var cell := layer.local_to_map(layer.to_local(global_point))
 	var atlas := Patterns.atlas_coords(Patterns.mask_at(layer, cell, data.source_id)) if data.has("autotile") else Vector2i.ZERO
 	layer.set_cell(cell, data.source_id, atlas)
+	reference = _shuttle_reference()
+	var center := layer.to_global(layer.map_to_local(cell))
+	_shuttles.add_cell(reference.local_to_map(reference.to_local(center)), shuttle_id)
 	if layer is Walls:
 		layer.update_connections()
 	if is_instance_valid(_breach_lighting):
@@ -184,12 +211,17 @@ func erase_tile(category: StringName, global_point: Vector2) -> bool:
 	if layer.get_cell_source_id(cell) < 0:
 		return false
 	layer.erase_cell(cell)
+	_shuttles.rebuild(_map, _shuttle_reference())
 	if layer is Walls:
 		layer.update_connections()
 	# Godot may omit changed for erase_cell; notify navigation explicitly.
 	layer.changed.emit()
 	GameLog.info("MapController", "Removed %s tile at %s" % [category, cell])
 	return true
+
+func _shuttle_reference() -> TileMapLayer:
+	var floor_layer := get_placement_layer(&"floors")
+	return floor_layer if floor_layer != null else get_placement_layer(&"walls")
 
 func _find_placement_layer(node: Node, walls: bool) -> TileMapLayer:
 	if node is TileLayer and (node is Walls) == walls and node.enabled and node.tile_set != null:

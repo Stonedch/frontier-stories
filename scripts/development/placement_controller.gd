@@ -7,6 +7,7 @@ const Sprite = preload("res://scripts/components/sprite_component.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 const Renderer = preload("res://scripts/systems/sprite_system.gd")
 const Patterns = preload("res://scripts/maps/wall_patterns.gd")
+const MessageDialog = preload("res://scripts/ui/message_dialog.gd")
 const PREVIEW_SHADER = preload("res://resources/shaders/placement_preview.gdshader")
 
 @export var ecs: ECS
@@ -23,6 +24,7 @@ var _ghost: Sprite2D
 var _data: Dictionary = {}
 var _tile_texture: AtlasTexture
 var _preview_rotation := 0.0
+var _placement_error: MessageDialog
 
 func _ready() -> void:
 	z_index = 4095
@@ -37,6 +39,9 @@ func _ready() -> void:
 	_ghost.material = material
 	_ghost.hide()
 	add_child(_ghost)
+	_placement_error = MessageDialog.new()
+	_placement_error.visible = false
+	add_child(_placement_error)
 	maps.map_unloaded.connect(cancel)
 	GameSettings.developer_mode_changed.connect(func(enabled: bool):
 		if not enabled:
@@ -137,6 +142,7 @@ func cancel() -> void:
 	prototype_id = ""
 	_data.clear()
 	_ghost.hide()
+	_placement_error.hide()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
@@ -199,7 +205,9 @@ func _paint_to(screen_position: Vector2) -> void:
 	var error := difference.x - difference.y
 	while true:
 		var center := layer.to_global(layer.map_to_local(current)) if layer != null else map.to_global((Vector2(current) + Vector2(0.5, 0.5)) * tile_size)
-		_apply_world(center)
+		if not _apply_world(center) and not removing:
+			_end_paint()
+			return
 		if current == cell:
 			break
 		var twice := 2 * error
@@ -295,7 +303,7 @@ func place_at(screen_position: Vector2) -> bool:
 	return _apply_world(world_position)
 
 func _apply_world(world_position: Vector2) -> bool:
-	if not active or not GameSettings.developer_mode:
+	if not active or not GameSettings.developer_mode or _placement_error.visible:
 		return false
 	if removing:
 		if category == &"entities":
@@ -304,4 +312,8 @@ func _apply_world(world_position: Vector2) -> bool:
 		return maps.erase_tile(category, world_position)
 	if category == &"entities":
 		return maps.spawn_entity_at(prototype_id, world_position) != null
-	return maps.place_tile(prototype_id, category, world_position)
+	if maps.place_tile(prototype_id, category, world_position):
+		return true
+	if not maps.last_error.is_empty():
+		_placement_error.show_message(maps.last_error)
+	return false
