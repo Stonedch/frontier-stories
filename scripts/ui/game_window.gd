@@ -195,7 +195,7 @@ func _resize_by(delta: Vector2i) -> void:
 	position = next_position
 	size = next_size
 
-func _add_button(column: VBoxContainer, caption: String, shape := "", negative := false, available := false) -> Button:
+func _add_button(column: BoxContainer, caption: String, shape := "", negative := false, available := false) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.disabled = not available

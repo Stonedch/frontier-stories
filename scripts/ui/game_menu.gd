@@ -3,8 +3,11 @@ extends Button
 
 signal toggled_menu(opened: bool)
 
+const Saves = preload("res://scripts/saves/session_saves.gd")
+
 @export var console_window: Window
 @export var profiler_window: Window
+@export var saves: Saves
 
 var _window: Window
 var _icon: TextureRect
@@ -23,6 +26,7 @@ func _ready() -> void:
 	_window.menu_audio = _audio
 	_window.console_window = console_window
 	_window.profiler_window = profiler_window
+	_window.saves = saves
 	_window.visible = false
 	add_child(_window)
 	_window.close_requested.connect(close_menu)

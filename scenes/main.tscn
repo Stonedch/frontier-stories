@@ -25,6 +25,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/bottom_bar_button.gd" id="24_bottom_button"]
 [ext_resource type="Script" path="res://scripts/ui/speech_chat.gd" id="25_speech_chat"]
+[ext_resource type="Script" path="res://scripts/saves/session_saves.gd" id="26_session_saves"]
 
 [sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_space"]
 loop = true
@@ -211,12 +212,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="GameMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=637270327 node_paths=PackedStringArray("console_window", "profiler_window")]
+[node name="GameMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=637270327 node_paths=PackedStringArray("console_window", "profiler_window", "saves")]
 layout_mode = 2
 toggle_mode = true
 script = ExtResource("11_menu")
 console_window = NodePath("../../../../ConsoleUI/DebugConsole")
 profiler_window = NodePath("../../../../DebugUI/Profiler")
+saves = NodePath("../../../../SessionSaves")
 
 [node name="HUDController" type="Node" parent="." unique_id=2094888609 node_paths=PackedStringArray("camera", "route", "actions", "console", "profiler")]
 script = ExtResource("12_hud")
@@ -235,5 +237,11 @@ placement = NodePath("../World/PlacementController")
 camera = NodePath("../World/Camera2D")
 inventory = NodePath("../HUD/InventoryBar")
 route = NodePath("../World/RouteController")
+
+[node name="SessionSaves" type="Node" parent="." node_paths=PackedStringArray("maps", "camera", "interaction")]
+script = ExtResource("26_session_saves")
+maps = NodePath("../MapController")
+camera = NodePath("../World/Camera2D")
+interaction = NodePath("../WorldInteractionController")
 
 [connection signal="unit_focus_requested" from="HUD/SquadBar" to="World/Camera2D" method="center_on_entity"]

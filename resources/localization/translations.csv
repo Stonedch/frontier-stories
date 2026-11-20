@@ -150,3 +150,18 @@ chat.hide,Hide events,Свернуть события
 guide.title,Guide,Руководство
 guide.show,Show guide,Развернуть руководство
 guide.hide,Hide guide,Свернуть руководство
+save.save,Save game,Сохранить
+save.quick,Quick save,Быстрое сохранение
+save.new_slot,New save,Новое сохранение
+save.missing,The selected save is no longer available.,Выбранное сохранение больше недоступно.
+save.load,Load game,Загрузить
+save.delete,Delete,Удалить
+save.confirm_delete,Confirm deletion,Подтвердить удаление
+save.delete_prompt,Delete “%s”?,Удалить «%s»?
+save.delete_failed,Could not delete this save.,Не удалось удалить сохранение.
+save.name,Save name,Название сохранения
+save.name_required,Enter a save name.,Введите название сохранения.
+save.no_map,There is no active game to save.,Нет активной игры для сохранения.
+save.empty,No saved games yet.,Сохранений пока нет.
+save.write_failed,Could not write the save file.,Не удалось записать файл сохранения.
+save.read_failed,Could not load this save.,Не удалось загрузить это сохранение.

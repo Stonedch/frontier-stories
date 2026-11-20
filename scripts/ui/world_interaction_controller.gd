@@ -289,6 +289,30 @@ func _refresh_equipment_icons(owner_id: int) -> void:
 	actions.set_flashlight_state(owner != null and slots.has("pda"),
 		owner != null and owner.has_component(PdaFlashlight))
 
+func get_saved_equipment() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for owner_id in _equipped_items:
+		var owner := ecs.entities.get_entity(owner_id)
+		for slot_id in _equipped_items[owner_id]:
+			var equipped: Dictionary = _equipped_items[owner_id][slot_id]
+			result.append({"owner": owner_id, "item": equipped.item_id, "slot": slot_id,
+				"transform": equipped.transform.get_configuration(),
+				"flashlight": slot_id == "pda" and owner.has_component(PdaFlashlight)})
+	return result
+
+func has_equipment_order(owner_id: int) -> bool:
+	return _equipment_orders.has(owner_id)
+
+func restore_saved_equipment(records: Array[Dictionary], ids: Dictionary[int, int]) -> void:
+	for record in records:
+		var owner_id := ids[record.owner]
+		var slots: Dictionary = _equipped_items.get_or_add(owner_id, {})
+		slots[record.slot] = {"item_id": ids[record.item], "transform": record.transform}
+		if record.flashlight:
+			ecs.entities.get_entity(owner_id).add_component(PdaFlashlight.new())
+		_update_worn_uniform(owner_id, slots)
+	_refresh_equipment_icons(camera.target_entity_id)
+
 func _toggle_pda_flashlight() -> void:
 	var owner_id := camera.target_entity_id
 	var owner := ecs.entities.get_entity(owner_id)

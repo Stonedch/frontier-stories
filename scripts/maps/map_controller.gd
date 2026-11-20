@@ -74,6 +74,11 @@ func load_map(scene: PackedScene) -> Error:
 		transform.rotation = relative.get_rotation()
 	# A failed replacement leaves the previous map intact.
 	unload_map()
+	_activate_map(candidate, created)
+	GameLog.info("MapController", "Loaded %s: %d entities" % [scene.resource_path, created.size()])
+	return OK
+
+func _activate_map(candidate: Node2D, created: Array[int]) -> void:
 	_map = candidate
 	_spawned_ids = created
 	_breach_lighting = BreachLighting.new(_map.modulate, ecs.entities, ecs.render_root)
@@ -83,8 +88,23 @@ func load_map(scene: PackedScene) -> Error:
 	ecs.set_sprite_ambient_color(_map.modulate, _breach_lighting.color_at)
 	last_error = ""
 	map_loaded.emit(_map)
-	GameLog.info("MapController", "Loaded %s: %d entities" % [scene.resource_path, created.size()])
-	return OK
+
+func replace_saved_map(candidate: Node2D, records: Array[Dictionary]) -> Dictionary[int, int]:
+	unload_map()
+	for entity in ecs.entities.get_all_entities():
+		ecs.entities.delete_entity(entity.id)
+	ecs.render_root.add_child(candidate)
+	var created: Array[int] = []
+	var ids: Dictionary[int, int] = {}
+	for record in records:
+		var entity := ecs.entities.create_entity(record.name)
+		entity.prototype_id = record.prototype
+		for component: Component in record.components:
+			entity.add_component(component)
+		created.append(entity.id)
+		ids[record.id] = entity.id
+	_activate_map(candidate, created)
+	return ids
 
 func unload_map() -> void:
 	var had_map := is_instance_valid(_map) or not _spawned_ids.is_empty()
