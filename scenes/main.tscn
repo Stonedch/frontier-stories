@@ -183,10 +183,12 @@ theme_override_constants/separation = 0
 layout_mode = 2
 text = "inventory.menu"
 script = ExtResource("24_bottom_button")
+toggle_action = &"toggle_inventory"
 
 [node name="ActionsMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=1447302955 node_paths=PackedStringArray("actions", "inventory_menu")]
 layout_mode = 2
 script = ExtResource("14_actions_menu")
+toggle_action = &"toggle_actions"
 actions = NodePath("../../../../HUD/ActionBar")
 inventory_menu = NodePath("../InventoryMenu")
 

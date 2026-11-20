@@ -1,5 +1,7 @@
 extends Button
 
+@export var toggle_action: StringName
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	toggle_mode = true
@@ -21,3 +23,10 @@ func _ready() -> void:
 		add_theme_stylebox_override(state, style)
 	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	add_theme_color_override("font_color", Color(0.94, 0.93, 0.86, 0.85))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if toggle_action.is_empty() or disabled or not is_visible_in_tree() or GameSettings.is_rebinding():
+		return
+	if event.is_action_pressed(toggle_action, false, true):
+		button_pressed = not button_pressed
+		get_viewport().set_input_as_handled()
