@@ -15,6 +15,7 @@ var systems: Array[System] = []
 @export var render_root: Node2D
 
 var _sprite_system: SpriteSystemScript
+var _movement_system: PathMovementSystemScript
 var _wandering_system: WanderingSystemScript
 var _footstep_system: FootstepSystemScript
 
@@ -22,10 +23,10 @@ func _ready() -> void:
 	if render_root != null:
 		_wandering_system = WanderingSystemScript.new(entities, render_root)
 		systems.append(_wandering_system)
-		var movement := PathMovementSystemScript.new(entities, render_root)
-		systems.append(movement)
+		_movement_system = PathMovementSystemScript.new(entities, render_root)
+		systems.append(_movement_system)
 		_footstep_system = FootstepSystemScript.new(entities)
-		movement.entity_moved.connect(_footstep_system.on_entity_moved)
+		_movement_system.entity_moved.connect(_footstep_system.on_entity_moved)
 		systems.append(_footstep_system)
 		_sprite_system = SpriteSystemScript.new(entities, render_root)
 		systems.append(_sprite_system)
@@ -33,6 +34,8 @@ func _ready() -> void:
 		systems.append(IdleSpeechSystemScript.new(entities, render_root, _sprite_system))
 
 func set_station_floor(floor_layer: TileMapLayer) -> void:
+	if _movement_system != null:
+		_movement_system.floor_layer = floor_layer
 	if _wandering_system != null:
 		_wandering_system.floor_layer = floor_layer
 	if _footstep_system != null:
@@ -66,5 +69,6 @@ func _exit_tree() -> void:
 		system.shutdown()
 	systems.clear()
 	_sprite_system = null
+	_movement_system = null
 	_wandering_system = null
 	_footstep_system = null

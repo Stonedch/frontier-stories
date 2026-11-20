@@ -177,13 +177,15 @@ func _physics_process(delta: float) -> void:
 			order.path = path
 		if movement.path != order.path or movement.manual_path_pending:
 			_equipment_orders.erase(owner_id)
-		elif order.get("automatic", false) and not target.position.is_equal_approx(movement.path[-1]):
+		elif order.get("automatic", false) and (not target.position.is_equal_approx(movement.path[-1])
+				or not Pathfinder.has_floor_at(maps.get_placement_layer(&"floors"), ecs.render_root.to_global(target.position))):
 			_cancel_equipment_order(owner_id)
 		elif movement.arrived:
 			_equipment_orders.erase(owner_id)
 			if movement.is_auto_equipping:
 				movement.stop()
-			if origin.position.is_equal_approx(target.position):
+			if origin.position.is_equal_approx(target.position) or (movement.is_floating
+					and origin.position.distance_to(target.position) <= Movement.FLOATING_ARRIVAL_DISTANCE):
 				var slots: Dictionary = _equipped_items.get_or_add(owner_id, {})
 				slots[EQUIPMENT_SLOTS[item.prototype_id]] = {"item_id": item.id, "transform": target}
 				_dropped_by.erase(item.id)
@@ -207,7 +209,8 @@ func _find_equipment_path(origin: Transform, target: Transform, movement: Moveme
 	var world := ecs.render_root
 	var scale_factor := maxf(world.global_transform.x.length(), world.global_transform.y.length())
 	var path := _pathfinder.find_path(maps.get_map(), world.to_global(origin.position),
-		world.to_global(target.position), movement.radius * scale_factor, movement.collision_mask)
+		world.to_global(target.position), movement.radius * scale_factor, movement.collision_mask,
+		maps.get_placement_layer(&"floors"))
 	for index in range(path.size()):
 		path[index] = world.to_local(path[index])
 	return path
@@ -222,8 +225,11 @@ func _scan_for_equipment() -> void:
 	for item in ecs.entities.get_entities_with(Transform):
 		if EQUIPMENT_SLOTS.has(item.prototype_id):
 			var transform := item.get_component(Transform) as Transform
+			var item_cell := grid.local_to_map(to_grid * transform.position)
+			if grid.get_cell_source_id(item_cell) < 0:
+				continue
 			items.append(item)
-			item_cells[item.id] = grid.local_to_map(to_grid * transform.position)
+			item_cells[item.id] = item_cell
 	if items.is_empty():
 		return
 	var reserved: Dictionary[int, bool] = {}

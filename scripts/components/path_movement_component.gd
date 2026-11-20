@@ -1,6 +1,8 @@
 class_name PathMovementComponent
 extends Component
 
+const FLOATING_ARRIVAL_DISTANCE := 2.0
+
 var radius: float = 6.0
 var collision_mask: int = 1
 var path := PackedVector2Array()
@@ -11,6 +13,8 @@ var arrived: bool = false
 var is_wandering := false
 var is_auto_equipping := false
 var manual_path_pending := false
+var is_floating := false
+var velocity := Vector2.ZERO
 var combat_enabled := false:
 	set(value):
 		combat_enabled = value
@@ -31,6 +35,7 @@ func follow_path(points: PackedVector2Array, wandering: bool = false) -> void:
 	manual_path_pending = false
 
 func stop() -> void:
+	# Cancelling a route leaves free-flight momentum intact.
 	path.clear()
 	next_point = 0
 	blocked = false

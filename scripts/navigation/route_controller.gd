@@ -48,10 +48,13 @@ func set_target(global_point: Vector2) -> void:
 	var entity := ecs.entities.get_entity(camera.target_entity_id)
 	if entity == null or not entity.has_component(Transform):
 		return
-	var center := _pathfinder.get_tile_center(maps.get_map(), global_point)
-	if not center.is_finite():
+	if not is_instance_valid(maps.get_map()):
 		clear_route()
 		return
+	var floor_layer := maps.get_placement_layer(&"floors")
+	if Pathfinder.has_floor_at(floor_layer, global_point):
+		var cell := floor_layer.local_to_map(floor_layer.to_local(global_point))
+		global_point = floor_layer.to_global(floor_layer.map_to_local(cell))
 	if _last_entity_id != entity.id:
 		_stop_motion()
 	var movement := entity.get_component(Movement) as Movement
@@ -61,7 +64,7 @@ func set_target(global_point: Vector2) -> void:
 	# Bind the command before the first physics tick.
 	_last_entity_id = entity.id
 	_last_start = Vector2.INF
-	target_position = to_local(center)
+	target_position = to_local(global_point)
 	has_target = true
 	_pending = true
 	path_points.clear()
@@ -99,10 +102,11 @@ func _physics_process(_delta: float) -> void:
 		queue_redraw()
 		return
 	var movement := entity.get_component(Movement) as Movement
-	if movement != null and movement.is_wandering:
+	if movement != null and (movement.is_wandering or (movement.is_floating and movement.arrived)):
 		clear_route(false)
 		return
-	var driven := movement != null and (movement.is_moving() or (movement.arrived and transform.position.is_equal_approx(movement.expected_position)))
+	var driven := movement != null and (movement.is_moving() or movement.is_floating
+		or (movement.arrived and transform.position.is_equal_approx(movement.expected_position)))
 	if (not driven and not transform.position.is_equal_approx(_last_start)) or global_transform != _last_global:
 		_pending = true
 	if movement != null and movement.blocked:
@@ -120,7 +124,8 @@ func _physics_process(_delta: float) -> void:
 	var body_radius := movement.radius if movement != null else agent_radius
 	var mask := movement.collision_mask if movement != null else collision_mask
 	var radius := body_radius * maxf(ecs.render_root.global_transform.x.length(), ecs.render_root.global_transform.y.length())
-	var global_path := _pathfinder.find_path(map, ecs.render_root.to_global(transform.position), to_global(target_position), radius, mask)
+	var global_path := _pathfinder.find_path(map, ecs.render_root.to_global(transform.position),
+		to_global(target_position), radius, mask, maps.get_placement_layer(&"floors"))
 	path_points.clear()
 	for point in global_path:
 		path_points.append(to_local(point))

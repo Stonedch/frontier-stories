@@ -13,28 +13,14 @@ var _space: PhysicsDirectSpaceState2D
 var _query: PhysicsShapeQueryParameters2D
 var _collision_mask: int
 
-func get_tile_center(map: Node2D, global_point: Vector2) -> Vector2:
-	if not is_instance_valid(map) or not global_point.is_finite():
-		return Vector2.INF
-	var layers: Array[TileMapLayer] = []
-	_collect_layers(map, layers)
-	var fallback: TileMapLayer
-	for layer in layers:
-		if not layer.enabled or layer.tile_set == null:
-			continue
-		if fallback == null:
-			fallback = layer
-		var cell := layer.local_to_map(layer.to_local(global_point))
-		if layer.get_cell_source_id(cell) >= 0:
-			return layer.to_global(layer.map_to_local(cell))
-	# Empty space uses the same grid as the station.
-	if fallback != null:
-		var cell := fallback.local_to_map(fallback.to_local(global_point))
-		return fallback.to_global(fallback.map_to_local(cell))
-	return Vector2.INF
+static func has_floor_at(layer: TileMapLayer, global_point: Vector2) -> bool:
+	if not is_instance_valid(layer) or not layer.enabled or layer.tile_set == null:
+		return false
+	return layer.get_cell_source_id(layer.local_to_map(layer.to_local(global_point))) >= 0
 
 # Points are in global coordinates. Run physics queries during the physics step.
-func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collision_mask: int) -> PackedVector2Array:
+func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collision_mask: int,
+		floor_layer: TileMapLayer) -> PackedVector2Array:
 	last_error = ""
 	_walkable.clear()
 	_reference = null
@@ -50,6 +36,8 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 		break
 	if _reference == null:
 		return _fail("The map has no navigation grid")
+	if _space_connection(floor_layer, start, goal):
+		return PackedVector2Array([start]) if start.is_equal_approx(goal) else PackedVector2Array([start, goal])
 	var start_cell := _reference.local_to_map(_reference.to_local(start))
 	var goal_cell := _reference.local_to_map(_reference.to_local(goal))
 	var bounds := Rect2i(start_cell, Vector2i.ONE).expand(goal_cell)
@@ -103,8 +91,8 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 	var centers := graph.get_point_path(ids[start_cell], ids[goal_cell])
 	if centers.is_empty():
 		return _fail("The destination is unreachable")
-	var raw := _axis_connection(start, centers[0])
-	var finish := _axis_connection(centers[-1], goal)
+	var raw := _endpoint_connection(floor_layer, start, centers[0])
+	var finish := _endpoint_connection(floor_layer, centers[-1], goal)
 	if raw.is_empty() or finish.is_empty():
 		return _fail("Cannot safely connect the exact endpoints to the route")
 	for point in centers:
@@ -113,7 +101,7 @@ func find_path(map: Node2D, start: Vector2, goal: Vector2, radius: float, collis
 	for point in finish:
 		if not raw[-1].is_equal_approx(point):
 			raw.append(point)
-	return _simplify_cardinal(raw)
+	return _simplify_path(raw, floor_layer)
 
 func find_wander_path(floor_layer: TileMapLayer, start: Vector2, radius: float, collision_mask: int,
 		min_steps: int, max_steps: int) -> PackedVector2Array:
@@ -124,7 +112,7 @@ func find_wander_path(floor_layer: TileMapLayer, start: Vector2, radius: float, 
 	var origin := floor_layer.local_to_map(floor_layer.to_local(start))
 	if floor_layer.get_cell_source_id(origin) < 0:
 		return PackedVector2Array()
-	var path := _axis_connection(start, _center(origin))
+	var path := _endpoint_connection(floor_layer, start, _center(origin))
 	if path.is_empty():
 		return path
 
@@ -199,10 +187,10 @@ func _has_collision(layer: TileMapLayer, data: TileData) -> bool:
 				return true
 	return false
 
-func _axis_connection(from: Vector2, to: Vector2) -> PackedVector2Array:
+func _endpoint_connection(floor_layer: TileMapLayer, from: Vector2, to: Vector2) -> PackedVector2Array:
 	if from.is_equal_approx(to):
 		return PackedVector2Array([from])
-	if _same_axis(from, to) and can_travel(from, to):
+	if (_same_axis(from, to) and can_travel(from, to)) or _space_connection(floor_layer, from, to):
 		return PackedVector2Array([from, to])
 	# Exact clicks need not be at a tile center. Use a checked right-angle
 	# connector inside the endpoint tile.
@@ -219,12 +207,30 @@ func _same_axis(from: Vector2, to: Vector2) -> bool:
 	var b := _reference.to_local(to)
 	return is_equal_approx(a.x, b.x) or is_equal_approx(a.y, b.y)
 
-func _simplify_cardinal(raw: PackedVector2Array) -> PackedVector2Array:
+func _space_connection(floor_layer: TileMapLayer, from: Vector2, to: Vector2) -> bool:
+	if has_floor_at(floor_layer, from) or has_floor_at(floor_layer, to):
+		return false
+	if is_instance_valid(floor_layer) and floor_layer.enabled and floor_layer.tile_set != null:
+		var a := floor_layer.to_local(from)
+		var b := floor_layer.to_local(to)
+		var step := float(mini(floor_layer.tile_set.tile_size.x, floor_layer.tile_set.tile_size.y)) * 0.25
+		var samples := ceili(a.distance_to(b) / step)
+		if samples > MAX_SEARCH_CELLS:
+			return false
+		for index in range(1, samples):
+			if floor_layer.get_cell_source_id(floor_layer.local_to_map(a.lerp(b, float(index) / samples))) >= 0:
+				return false
+	return can_travel(from, to)
+
+func _simplify_path(raw: PackedVector2Array, floor_layer: TileMapLayer) -> PackedVector2Array:
 	var result := PackedVector2Array([raw[0]])
 	var current := 0
 	while current < raw.size() - 1:
 		var next := raw.size() - 1
-		while next > current + 1 and (not _same_axis(raw[current], raw[next]) or not can_travel(raw[current], raw[next])):
+		while next > current + 1:
+			if (_same_axis(raw[current], raw[next]) and can_travel(raw[current], raw[next])
+					or _space_connection(floor_layer, raw[current], raw[next])):
+				break
 			next -= 1
 		result.append(raw[next])
 		current = next
