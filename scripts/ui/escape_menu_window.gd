@@ -2,6 +2,7 @@ extends "res://scripts/ui/game_window.gd"
 
 const Saves = preload("res://scripts/saves/session_saves.gd")
 const SaveWindow = preload("res://scripts/ui/save_game_window.gd")
+const ChangelogWindow = preload("res://scripts/ui/changelog_window.gd")
 const QUICK_SAVE_NAME := "Быстрое сохранение"
 
 var console_window: Window
@@ -42,6 +43,16 @@ func _build_content(body: PanelContainer) -> void:
 	console.pressed.connect(console_window.open)
 	var profiler := _add_button(column, "Профайлер", false, true)
 	profiler.pressed.connect(profiler_window.open)
+	_add_separator(column)
+	var changelog := ChangelogWindow.new()
+	changelog.menu_audio = menu_audio
+	changelog.visible = false
+	add_child(changelog)
+	_add_button(column, "Обновления", false, true).pressed.connect(changelog.open)
+	visibility_changed.connect(func():
+		if not visible:
+			changelog.hide()
+	)
 	_add_separator(column)
 	_add_button(column, "Мультиплеер")
 	_add_separator(column)

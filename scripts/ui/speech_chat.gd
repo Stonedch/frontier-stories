@@ -2,6 +2,7 @@ extends Panel
 
 const FONT = preload("res://assets/ui/game_menu/NotoSans-Regular.ttf")
 const BOLD_FONT = preload("res://assets/ui/game_menu/NotoSans-Bold.ttf")
+const DisclosureHeader = preload("res://scripts/ui/disclosure_header.gd")
 const GameClock = preload("res://scripts/time/game_clock.gd")
 const BackgroundMusic = preload("res://scripts/audio/background_music.gd")
 const MAX_MESSAGES := 200
@@ -11,7 +12,7 @@ const MIN_WIDTH := 240.0
 const MIN_SQUAD_WIDTH := 120.0
 const BOTTOM_BAR_CLEARANCE := 50.0
 const PANEL_PADDING := 8.0
-const HEADER_HEIGHT := 26.0
+const HEADER_HEIGHT := DisclosureHeader.HEIGHT
 const TOP_ROW_HEIGHT := 24.0
 const MINIMAP_HEIGHT := 144.0
 const COLLAPSED_HEIGHT := HEADER_HEIGHT + PANEL_PADDING * 2.0
@@ -84,9 +85,9 @@ func _ready() -> void:
 	_add_minimap_header(panel)
 	_rows = _add_panel_rows(self)
 
-	_header = _make_header("chat.title")
+	_header = DisclosureHeader.create("chat.title")
 	_rows.add_child(_header)
-	_indicator = _add_indicator(_header)
+	_indicator = DisclosureHeader.add_indicator(_header)
 
 	_output = RichTextLabel.new()
 	_output.custom_minimum_size.y = 80
@@ -115,14 +116,14 @@ func _ready() -> void:
 	_guide.anchor_right = 1.0
 	_guide.anchor_bottom = 1.0
 	_guide.offset_top = HUD_GAP
-	_guide_header = _make_header("guide.title")
+	_guide_header = DisclosureHeader.create("guide.title")
 	_guide.add_child(_guide_header)
 	_guide_header.anchor_right = 1.0
 	_guide_header.offset_left = PANEL_PADDING
 	_guide_header.offset_right = -PANEL_PADDING
 	_guide_header.offset_top = PANEL_PADDING
 	_guide_header.offset_bottom = PANEL_PADDING + HEADER_HEIGHT
-	_guide_indicator = _add_indicator(_guide_header)
+	_guide_indicator = DisclosureHeader.add_indicator(_guide_header)
 
 	_bottom_resize_handles = _add_resize_handles(self)
 	_guide_resize_handles = _add_resize_handles(_guide)
@@ -211,9 +212,9 @@ func _add_player_panel(panel: StyleBoxFlat) -> void:
 	add_child(_player)
 	_player.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_player_rows = _add_panel_rows(_player)
-	_player_header = _make_header("player.title")
+	_player_header = DisclosureHeader.create("player.title")
 	_player_rows.add_child(_player_header)
-	_player_indicator = _add_indicator(_player_header)
+	_player_indicator = DisclosureHeader.add_indicator(_player_header)
 	_player_header.toggled.connect(_set_player_expanded)
 	_track_title = Label.new()
 	_track_title.name = "TrackTitle"
@@ -241,16 +242,16 @@ func _add_minimap_header(panel: StyleBoxFlat) -> void:
 	_minimap.add_theme_stylebox_override("panel", panel)
 	_configure_panel_rows(_minimap_rows)
 	_map_canvas.custom_minimum_size.y = MINIMAP_HEIGHT
-	_minimap_header = _make_header("minimap.title")
+	_minimap_header = DisclosureHeader.create("minimap.title")
 	_minimap_rows.add_child(_minimap_header)
 	_minimap_rows.move_child(_minimap_header, 0)
-	_minimap_indicator = _add_indicator(_minimap_header)
+	_minimap_indicator = DisclosureHeader.add_indicator(_minimap_header)
 	_minimap_header.set_pressed_no_signal(true)
 	_minimap_header.toggled.connect(_set_minimap_expanded)
 	_add_left_resize_handle(_minimap)
 
 func _add_transport_button(kind: StringName, tooltip: String, action: Callable) -> Button:
-	var button := _make_header("")
+	var button := DisclosureHeader.create("")
 	button.name = kind
 	button.toggle_mode = false
 	button.tooltip_text = tooltip
@@ -317,33 +318,6 @@ func _update_playback_button() -> void:
 	_track_title.text = background_music.get_track_title()
 	_playback_button.tooltip_text = "player.pause" if background_music.is_music_playing() else "player.play"
 	_playback_icon.queue_redraw()
-
-func _make_header(title: String) -> Button:
-	var header := Button.new()
-	header.text = title
-	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	header.toggle_mode = true
-	header.focus_mode = Control.FOCUS_NONE
-	header.mouse_filter = Control.MOUSE_FILTER_PASS
-	header.custom_minimum_size.y = HEADER_HEIGHT
-	header.add_theme_font_override("font", BOLD_FONT)
-	header.add_theme_font_size_override("font_size", 13)
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#303436") if "hover" in state else Color("#24282b")
-		style.content_margin_left = 8.0
-		header.add_theme_stylebox_override(state, style)
-	return header
-
-func _add_indicator(header: Button) -> Label:
-	var indicator := Label.new()
-	indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	indicator.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.add_child(indicator)
-	indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	indicator.offset_right = -8.0
-	return indicator
 
 func _add_resize_handles(target: Panel) -> Array[Control]:
 	_add_left_resize_handle(target)
