@@ -40,6 +40,10 @@
 		"script": "res://scripts/components/auto_equipment_component.gd"
 	},
 	{
+		"type": "Actions",
+		"script": "res://scripts/components/actions_component.gd"
+	},
+	{
 		"type": "Equipment",
 		"script": "res://scripts/components/equipment_component.gd"
 	},

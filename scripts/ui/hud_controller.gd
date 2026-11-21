@@ -4,7 +4,6 @@ const GameWindow = preload("res://scripts/ui/game_window.gd")
 const Camera = preload("res://scripts/render/entity_camera.gd")
 const Actions = preload("res://scripts/ui/action_bar.gd")
 const Route = preload("res://scripts/navigation/route_controller.gd")
-const Movement = preload("res://scripts/components/path_movement_component.gd")
 
 @export var camera: Camera
 @export var route: Route
@@ -14,31 +13,13 @@ const Movement = preload("res://scripts/components/path_movement_component.gd")
 
 func _ready() -> void:
 	GameSettings.capture_changed.connect(_on_ui_toggled)
-	actions.combat_mode_changed.connect(_on_combat_mode_changed)
-	camera.target_entity_changed.connect(_on_target_entity_changed)
-	_on_target_entity_changed(camera.target_entity_id)
-
-func _on_combat_mode_changed(enabled: bool) -> void:
-	var movement := _selected_movement()
-	if movement != null:
-		movement.combat_enabled = enabled
-	_on_ui_toggled(enabled)
-
-func _on_target_entity_changed(_entity_id: int) -> void:
-	var movement := _selected_movement()
-	actions.set_combat_enabled(movement != null and movement.combat_enabled)
+	actions.action_state_changed.connect(func(_id: String, _active: bool): _on_ui_toggled(false))
 	_on_ui_toggled(false)
-
-func _selected_movement() -> Movement:
-	if not is_instance_valid(camera.ecs):
-		return null
-	var entity := camera.ecs.entities.get_entity(camera.target_entity_id)
-	return entity.get_component(Movement) as Movement if entity != null else null
 
 func _on_ui_toggled(_opened: bool) -> void:
 	var enabled := not GameSettings.is_rebinding()
 	camera.input_enabled = enabled
-	route.set_process_unhandled_input(enabled and actions.combat_enabled)
+	route.set_process_unhandled_input(enabled and actions.is_action_active("combat_mode"))
 
 func _input(event: InputEvent) -> void:
 	if GameSettings.is_rebinding():

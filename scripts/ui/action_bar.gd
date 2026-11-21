@@ -1,57 +1,23 @@
 class_name ActionBar
 extends HBoxContainer
 
-signal combat_mode_changed(enabled: bool)
-signal flashlight_toggle_requested
+signal action_requested(action_id: String)
+signal action_state_changed(action_id: String, active: bool)
 
-const NORMAL_ICON = preload("res://assets/ui/actions/normal.png")
-const COMBAT_ICON = preload("res://assets/ui/actions/combat.png")
-const PDA_ICON = preload("res://assets/sprites/pda/pda.png")
-const PDA_LIGHT_OVERLAY = preload("res://assets/sprites/pda/light_overlay.png")
-const PDA_SLOT_BACKGROUND = preload("res://assets/ui/actions/pda_slot_background.png")
+const Catalog = preload("res://scripts/prototypes/action_catalog.gd")
 const SLOT_SIZE := Vector2(52, 52)
 
-var combat_enabled: bool = false
-var _mode_button: Button
-var _mode_icon: TextureRect
-var _normal_texture: AtlasTexture
-var _combat_texture: AtlasTexture
-var _flashlight_button: Button
-var _flashlight_icon: TextureRect
-var _lit_pda_texture: ImageTexture
+var _buttons: Dictionary[String, Button] = {}
+var _icons: Dictionary[String, TextureRect] = {}
+var _textures: Dictionary[String, Array] = {}
+var _active: Dictionary[String, bool] = {}
 var _end_slot: Panel
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_normal_texture = _visible_texture(NORMAL_ICON)
-	_combat_texture = _visible_texture(COMBAT_ICON)
 	add_theme_constant_override("separation", 8)
-	_mode_button = _add_action_button("CombatMode")
-	_mode_button.toggle_mode = true
-	_mode_icon = _add_action_icon(_mode_button)
-	_mode_button.toggled.connect(_on_mode_toggled)
-	_on_mode_toggled(false)
-	_flashlight_button = _add_action_button("PdaFlashlight")
-	var background := TextureRect.new()
-	background.texture = PDA_SLOT_BACKGROUND
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flashlight_button.add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_flashlight_icon = _add_action_icon(_flashlight_button)
-	_flashlight_icon.offset_left = 6.0
-	_flashlight_icon.offset_top = 6.0
-	_flashlight_icon.offset_right = -6.0
-	_flashlight_icon.offset_bottom = -6.0
-	var lit_pda := PDA_ICON.get_image().duplicate() as Image
-	var overlay := PDA_LIGHT_OVERLAY.get_image().duplicate() as Image
-	lit_pda.convert(Image.FORMAT_RGBA8)
-	overlay.convert(Image.FORMAT_RGBA8)
-	lit_pda.blend_rect(overlay, Rect2i(Vector2i.ZERO, overlay.get_size()), Vector2i.ZERO)
-	_lit_pda_texture = ImageTexture.create_from_image(lit_pda)
-	_flashlight_button.pressed.connect(func(): flashlight_toggle_requested.emit())
-	set_flashlight_state(false, false)
+	for action_id: String in Catalog.ids():
+		_add_action(action_id)
 	_end_slot = Panel.new()
 	_end_slot.custom_minimum_size = SLOT_SIZE
 	var style := StyleBoxFlat.new()
@@ -62,6 +28,58 @@ func _ready() -> void:
 	_end_slot.set_drag_forwarding(Callable(), _can_drop_action.bind(_end_slot), _drop_at_end)
 	_end_slot.hide()
 	add_child(_end_slot)
+
+func _add_action(action_id: String) -> void:
+	var definition := Catalog.definition(action_id)
+	var button := _add_action_button(action_id)
+	_buttons[action_id] = button
+	if definition.has("background"):
+		var background := TextureRect.new()
+		background.texture = load(definition.background) as Texture2D
+		background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(background)
+		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var icon := _add_action_icon(button)
+	_icons[action_id] = icon
+	var padding := float(definition.get("padding", 0))
+	icon.offset_left = padding
+	icon.offset_top = padding
+	icon.offset_right = -padding
+	icon.offset_bottom = -padding
+	var texture := load(definition.icon) as Texture2D
+	var active_texture := texture
+	if definition.has("active_icon"):
+		active_texture = load(definition.active_icon) as Texture2D
+	if definition.has("active_overlay"):
+		var image := active_texture.get_image()
+		var overlay := (load(definition.active_overlay) as Texture2D).get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		overlay.convert(Image.FORMAT_RGBA8)
+		image.blend_rect(overlay, Rect2i(Vector2i.ZERO, overlay.get_size()), Vector2i.ZERO)
+		active_texture = ImageTexture.create_from_image(image)
+	if definition.get("trim_icon", false):
+		texture = _visible_texture(texture)
+		active_texture = _visible_texture(active_texture)
+	_textures[action_id] = [texture, active_texture]
+	button.pressed.connect(action_requested.emit.bind(action_id))
+	set_action_state(action_id, false, false)
+
+func is_action_active(action_id: String) -> bool:
+	return _active.get(action_id, false)
+
+func set_action_state(action_id: String, available: bool, active: bool) -> void:
+	var button := _buttons.get(action_id) as Button
+	if button == null:
+		return
+	var definition := Catalog.definition(action_id)
+	button.visible = available
+	_icons[action_id].texture = _textures[action_id][int(active)]
+	button.tooltip_text = definition.active_tooltip if active else definition.tooltip
+	if is_action_active(action_id) != active:
+		_active[action_id] = active
+		action_state_changed.emit(action_id, active)
 
 func _add_action_button(button_name: String) -> Button:
 	var button := Button.new()
@@ -84,23 +102,9 @@ func _add_action_icon(button: BaseButton) -> TextureRect:
 	_enable_action_drag(button, icon)
 	return icon
 
-func set_flashlight_state(available: bool, enabled: bool) -> void:
-	_flashlight_button.visible = available
-	_flashlight_icon.texture = _lit_pda_texture if enabled else PDA_ICON
-	_flashlight_button.tooltip_text = tr("action.flashlight_off" if enabled else "action.flashlight_on")
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END and _end_slot != null:
 		_end_slot.hide()
-
-func _on_mode_toggled(enabled: bool) -> void:
-	combat_enabled = enabled
-	_mode_icon.texture = _combat_texture if enabled else _normal_texture
-	_mode_button.tooltip_text = "Боевой режим" if enabled else "Обычный режим"
-	combat_mode_changed.emit(enabled)
-
-func set_combat_enabled(enabled: bool) -> void:
-	_mode_button.button_pressed = enabled
 
 func _visible_texture(source: Texture2D) -> AtlasTexture:
 	var texture := AtlasTexture.new()
@@ -129,8 +133,6 @@ func activate_slot(slot: int) -> bool:
 			continue
 		if child.disabled:
 			return false
-		if child.toggle_mode:
-			child.button_pressed = not child.button_pressed
 		child.pressed.emit()
 		return true
 	return false

@@ -12,6 +12,10 @@
 	  "type": "AutoEquipment"
 	},
 	{
+	  "type": "Actions",
+	  "ids": ["combat_mode"]
+	},
+	{
 	  "type": "Equipment"
 	},
 	{

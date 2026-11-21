@@ -12,11 +12,12 @@ const Movement = preload("res://scripts/components/path_movement_component.gd")
 const Equipment = preload("res://scripts/components/equipment_component.gd")
 const EquipmentSlots = preload("res://scripts/prototypes/equipment_slots.gd")
 const Equippable = preload("res://scripts/components/equippable_component.gd")
+const ActionSource = preload("res://scripts/components/actions_component.gd")
 const PdaFlashlight = preload("res://scripts/components/pda_flashlight_component.gd")
 const GameClock = preload("res://scripts/time/game_clock.gd")
 
 const DIRECTORY := "user://saves"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 const MAX_FILE_SIZE := 64 * 1024 * 1024
 
 @export var maps: Maps
@@ -103,10 +104,11 @@ func load_game(file_name: String) -> bool:
 	if not view is Dictionary or not view.get("position") is Vector2 or not view.position.is_finite() \
 			or not view.get("zoom") is float or not is_finite(view.zoom) or view.zoom <= 0.0 or not view.get("target") is int:
 		return _fail("save.read_failed")
-	var entities := _prepare_entities(state.entities)
+	var legacy_actions: bool = state.save_version == 2
+	var entities := _prepare_entities(state.entities, legacy_actions)
 	if entities.size() != state.entities.size():
 		return _fail("save.read_failed")
-	var equipment := _prepare_equipment(state.equipment, entities)
+	var equipment := _prepare_equipment(state.equipment, entities, legacy_actions)
 	if equipment.size() != state.equipment.size():
 		return _fail("save.read_failed")
 	var map := _prepare_map(state)
@@ -116,6 +118,11 @@ func load_game(file_name: String) -> bool:
 	# Commit only after the replacement map and every record are ready.
 	var ids := maps.replace_saved_map(map, entities)
 	interaction.restore_saved_equipment(equipment, ids)
+	for record in entities:
+		if record.flashlight:
+			var owner := maps.ecs.entities.get_entity(ids[record.id])
+			if ActionSource.collect(owner, maps.ecs.entities).has("pda_flashlight"):
+				owner.add_component(PdaFlashlight.new())
 	camera.target_entity_id = ids.get(view.target, -1)
 	camera.global_position = view.position
 	camera.set_zoom_level(view.zoom)
@@ -131,14 +138,17 @@ func _read_save(file_name: String, metadata_only := false) -> Dictionary:
 	if file == null or file.get_length() > MAX_FILE_SIZE:
 		return {}
 	var metadata = file.get_var(false)
-	if not metadata is Dictionary or metadata.get("version") != SAVE_VERSION or not metadata.get("name") is String \
+	if not metadata is Dictionary or metadata.get("version") not in [2, SAVE_VERSION] or not metadata.get("name") is String \
 			or metadata.name.strip_edges().is_empty() or not metadata.get("time") is String \
 			or not metadata.get("timestamp") is float or not is_finite(metadata.timestamp):
 		return {}
 	if metadata_only:
 		return metadata
 	var state = file.get_var(false)
-	return state if state is Dictionary and file.get_error() == OK else {}
+	if not state is Dictionary or file.get_error() != OK:
+		return {}
+	state.save_version = metadata.version
+	return state
 
 func _capture_entities() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -153,6 +163,8 @@ func _capture_entities() -> Array[Dictionary]:
 			if scripts.has(path):
 				configurations[scripts[path]] = components[path].get_configuration()
 		var record := {"id": entity.id, "name": entity.name, "prototype": entity.prototype_id, "components": configurations}
+		if entity.has_component(PdaFlashlight):
+			record.flashlight = true
 		var movement := entity.get_component(Movement) as Movement
 		if movement != null:
 			var keep_path := not movement.manual_path_pending and not interaction.has_equipment_order(entity.id)
@@ -163,7 +175,7 @@ func _capture_entities() -> Array[Dictionary]:
 		result.append(record)
 	return result
 
-func _prepare_entities(raw: Array) -> Array[Dictionary]:
+func _prepare_entities(raw: Array, legacy_actions: bool) -> Array[Dictionary]:
 	var prepared: Array[Dictionary] = []
 	var used_ids := {}
 	var prototypes := maps.ecs.prototypes
@@ -182,12 +194,24 @@ func _prepare_entities(raw: Array) -> Array[Dictionary]:
 			if component.configure(record.components[type]) != OK:
 				return []
 			components[type] = component
+		if legacy_actions:
+			var prototype := prototypes.get_entity_prototype(record.prototype)
+			for definition in prototype.get("components", []):
+				if definition.type == "Actions":
+					var source := ActionSource.new()
+					if source.configure({"ids": definition.ids}) != OK:
+						return []
+					components["Actions"] = source
+					break
+		var flashlight = record.get("flashlight", false)
+		if not flashlight is bool:
+			return []
 		if record.has("movement") and not _restore_movement(record.movement, components):
 			return []
 		var equippable := components.get("Equippable") as Equippable
 		prepared.append({"id": record.id, "name": record.name, "prototype": record.prototype,
 			"components": components.values(), "has_transform": components.has("Transform"),
-			"has_movement": components.has("PathMovement"),
+			"has_movement": components.has("PathMovement"), "flashlight": flashlight,
 			"equipment_slot": equippable.slot if equippable != null else ""})
 		used_ids[record.id] = true
 	return prepared
@@ -219,11 +243,10 @@ func _capture_equipment() -> Array[Dictionary]:
 		for slot_id in equipment.slots:
 			var equipped: Dictionary = equipment.slots[slot_id]
 			result.append({"owner": owner.id, "item": equipped.item_id, "slot": slot_id,
-				"transform": equipped.transform.get_configuration(),
-				"flashlight": slot_id == "pda" and owner.has_component(PdaFlashlight)})
+				"transform": equipped.transform.get_configuration()})
 	return result
 
-func _prepare_equipment(raw: Array, entities: Array[Dictionary]) -> Array[Dictionary]:
+func _prepare_equipment(raw: Array, entities: Array[Dictionary], legacy_actions: bool) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var by_id := {}
 	for entity in entities:
@@ -232,20 +255,23 @@ func _prepare_equipment(raw: Array, entities: Array[Dictionary]) -> Array[Dictio
 	var owner_slots := {}
 	for record in raw:
 		if not record is Dictionary or not record.get("owner") is int or not record.get("item") is int \
-				or not record.get("slot") is String or not record.get("flashlight") is bool or not record.get("transform") is Dictionary:
+				or not record.get("slot") is String or not record.get("transform") is Dictionary:
+			return []
+		var flashlight = record.get("flashlight") if legacy_actions else false
+		if not flashlight is bool or (flashlight and record.slot != "pda"):
 			return []
 		var owner: Dictionary = by_id.get(record.owner, {})
 		var item: Dictionary = by_id.get(record.item, {})
 		var slot_key := [record.owner, record.slot]
 		if owner.is_empty() or not owner.has_transform or not owner.has_movement or item.is_empty() or item.has_transform or item.has_movement \
-				or item.equipment_slot != record.slot or not EquipmentSlots.has_slot(record.slot) or items.has(record.item) or owner_slots.has(slot_key) \
-				or (record.flashlight and record.slot != "pda"):
+				or item.equipment_slot != record.slot or not EquipmentSlots.has_slot(record.slot) or items.has(record.item) or owner_slots.has(slot_key):
 			return []
 		var transform := Transform.new()
 		if transform.configure(record.transform) != OK:
 			return []
-		result.append({"owner": record.owner, "item": record.item, "slot": record.slot,
-			"flashlight": record.flashlight, "transform": transform})
+		if flashlight:
+			owner.flashlight = true
+		result.append({"owner": record.owner, "item": record.item, "slot": record.slot, "transform": transform})
 		items[record.item] = true
 		owner_slots[slot_key] = true
 	return result

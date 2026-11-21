@@ -4,6 +4,7 @@
   "components": [
     {"type": "PathMovement", "radius": 6, "collision_mask": 1},
     {"type": "AutoEquipment"},
+    {"type": "Actions", "ids": ["combat_mode"]},
     {"type": "Equipment"},
     {"type": "Wandering"},
     {"type": "Footsteps"},

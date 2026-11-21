@@ -3,6 +3,10 @@
 	"name": "inventory.pda",
 	"components": [
 		{
+			"type": "Actions",
+			"ids": ["pda_flashlight"]
+		},
+		{
 			"type": "Equippable",
 			"slot": "pda"
 		},
