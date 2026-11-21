@@ -12,6 +12,9 @@
 	  "type": "AutoEquipment"
 	},
 	{
+	  "type": "Equipment"
+	},
+	{
 	  "type": "Wandering"
 	},
 	{
@@ -23,12 +26,6 @@
 	{
 	  "type": "HoverOutline",
 	  "width": 1
-	},
-	{
-	  "type": "PersonalData",
-	  "first_name": "Иван",
-	  "last_name": "Петров",
-	  "age": 30
 	},
 	{
 	  "type": "Transform"

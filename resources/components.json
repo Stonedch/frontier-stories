@@ -40,6 +40,14 @@
 		"script": "res://scripts/components/auto_equipment_component.gd"
 	},
 	{
+		"type": "Equipment",
+		"script": "res://scripts/components/equipment_component.gd"
+	},
+	{
+		"type": "Equippable",
+		"script": "res://scripts/components/equippable_component.gd"
+	},
+	{
 		"type": "Wandering",
 		"script": "res://scripts/components/wandering_component.gd"
 	},

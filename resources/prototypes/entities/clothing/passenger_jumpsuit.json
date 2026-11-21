@@ -3,6 +3,10 @@
 	"name": "entity.passenger_jumpsuit.name",
 	"components": [
 		{
+			"type": "Equippable",
+			"slot": "uniform"
+		},
+		{
 			"type": "Transform"
 		},
 		{

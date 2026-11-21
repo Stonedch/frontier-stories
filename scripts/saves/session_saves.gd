@@ -9,10 +9,14 @@ const TileLayer = preload("res://scripts/maps/prototype_tile_layer.gd")
 const Walls = preload("res://scripts/maps/wall_layer.gd")
 const Transform = preload("res://scripts/components/transform_component.gd")
 const Movement = preload("res://scripts/components/path_movement_component.gd")
+const Equipment = preload("res://scripts/components/equipment_component.gd")
+const EquipmentSlots = preload("res://scripts/prototypes/equipment_slots.gd")
+const Equippable = preload("res://scripts/components/equippable_component.gd")
+const PdaFlashlight = preload("res://scripts/components/pda_flashlight_component.gd")
 const GameClock = preload("res://scripts/time/game_clock.gd")
 
 const DIRECTORY := "user://saves"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const MAX_FILE_SIZE := 64 * 1024 * 1024
 
 @export var maps: Maps
@@ -40,7 +44,7 @@ func save_game(save_name: String, file_name := "") -> bool:
 	var state := {
 		"map_transform": map.transform, "ambient": map.modulate,
 		"layers": [], "entities": _capture_entities(),
-		"equipment": interaction.get_saved_equipment(),
+		"equipment": _capture_equipment(),
 		"elapsed_hours": game_clock.elapsed_hours,
 		"camera": {"position": camera.global_position, "zoom": camera.zoom.x, "target": camera.target_entity_id},
 	}
@@ -162,6 +166,7 @@ func _capture_entities() -> Array[Dictionary]:
 func _prepare_entities(raw: Array) -> Array[Dictionary]:
 	var prepared: Array[Dictionary] = []
 	var used_ids := {}
+	var prototypes := maps.ecs.prototypes
 	for record in raw:
 		if not record is Dictionary or not record.get("id") is int or used_ids.has(record.id) \
 				or not record.get("name") is String or not record.get("prototype") is String or not record.get("components") is Dictionary:
@@ -170,7 +175,7 @@ func _prepare_entities(raw: Array) -> Array[Dictionary]:
 		for type in record.components:
 			if not type is String or not record.components[type] is Dictionary:
 				return []
-			var script := maps.ecs.prototypes.get_component_script(type)
+			var script := prototypes.get_component_script(type)
 			if script == null:
 				return []
 			var component: Component = script.new()
@@ -179,9 +184,11 @@ func _prepare_entities(raw: Array) -> Array[Dictionary]:
 			components[type] = component
 		if record.has("movement") and not _restore_movement(record.movement, components):
 			return []
+		var equippable := components.get("Equippable") as Equippable
 		prepared.append({"id": record.id, "name": record.name, "prototype": record.prototype,
 			"components": components.values(), "has_transform": components.has("Transform"),
-			"has_movement": components.has("PathMovement")})
+			"has_movement": components.has("PathMovement"),
+			"equipment_slot": equippable.slot if equippable != null else ""})
 		used_ids[record.id] = true
 	return prepared
 
@@ -205,6 +212,17 @@ func _restore_movement(state: Variant, components: Dictionary) -> bool:
 		movement.expected_position = transform.position
 	return true
 
+func _capture_equipment() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for owner in maps.ecs.entities.get_entities_with(Equipment):
+		var equipment := owner.get_component(Equipment) as Equipment
+		for slot_id in equipment.slots:
+			var equipped: Dictionary = equipment.slots[slot_id]
+			result.append({"owner": owner.id, "item": equipped.item_id, "slot": slot_id,
+				"transform": equipped.transform.get_configuration(),
+				"flashlight": slot_id == "pda" and owner.has_component(PdaFlashlight)})
+	return result
+
 func _prepare_equipment(raw: Array, entities: Array[Dictionary]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var by_id := {}
@@ -219,8 +237,8 @@ func _prepare_equipment(raw: Array, entities: Array[Dictionary]) -> Array[Dictio
 		var owner: Dictionary = by_id.get(record.owner, {})
 		var item: Dictionary = by_id.get(record.item, {})
 		var slot_key := [record.owner, record.slot]
-		if owner.is_empty() or not owner.has_transform or not owner.has_movement or item.is_empty() or item.has_transform \
-				or Interaction.EQUIPMENT_SLOTS.get(item.prototype) != record.slot or items.has(record.item) or owner_slots.has(slot_key) \
+		if owner.is_empty() or not owner.has_transform or not owner.has_movement or item.is_empty() or item.has_transform or item.has_movement \
+				or item.equipment_slot != record.slot or not EquipmentSlots.has_slot(record.slot) or items.has(record.item) or owner_slots.has(slot_key) \
 				or (record.flashlight and record.slot != "pda"):
 			return []
 		var transform := Transform.new()

@@ -16,19 +16,18 @@
 [ext_resource type="Script" uid="uid://fcercoyjth6y" path="res://scripts/ui/world_interaction_controller.gd" id="15_interaction"]
 [ext_resource type="Script" uid="uid://d2euakccwwili" path="res://scripts/development/placement_controller.gd" id="16_placement"]
 [ext_resource type="Script" uid="uid://cyyx1tf1f07kq" path="res://scripts/render/space_background.gd" id="17_space"]
-[ext_resource type="Script" path="res://scripts/render/background_dust_overlay.gd" id="18_dust"]
-[ext_resource type="Shader" path="res://resources/shaders/background_dust_overlay.gdshader" id="19_dust_shader"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/constellations.ogg" id="20_music"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/drifting.ogg" id="21_music"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/starlight.ogg" id="22_music"]
-[ext_resource type="Script" path="res://scripts/ui/inventory_bar.gd" id="23_inventory"]
-
-[ext_resource type="Script" path="res://scripts/ui/bottom_bar_button.gd" id="24_bottom_button"]
-[ext_resource type="Script" path="res://scripts/ui/speech_chat.gd" id="25_speech_chat"]
-[ext_resource type="Script" path="res://scripts/saves/session_saves.gd" id="26_session_saves"]
-[ext_resource type="Script" path="res://scripts/time/game_clock.gd" id="27_game_clock"]
-[ext_resource type="Script" path="res://scripts/audio/background_music.gd" id="28_background_music"]
-[ext_resource type="Script" path="res://scripts/ui/station_minimap.gd" id="29_station_minimap"]
+[ext_resource type="Script" uid="uid://dyghvfwu8dal" path="res://scripts/render/background_dust_overlay.gd" id="18_dust"]
+[ext_resource type="Shader" uid="uid://cs4le3fcet2qa" path="res://resources/shaders/background_dust_overlay.gdshader" id="19_dust_shader"]
+[ext_resource type="AudioStream" uid="uid://dhu2fwdmc7wco" path="res://assets/audio/music/constellations.ogg" id="20_music"]
+[ext_resource type="AudioStream" uid="uid://dmt6kprncklj4" path="res://assets/audio/music/drifting.ogg" id="21_music"]
+[ext_resource type="AudioStream" uid="uid://dihckdsbqq0kp" path="res://assets/audio/music/starlight.ogg" id="22_music"]
+[ext_resource type="Script" uid="uid://04n3vd8j2dh1" path="res://scripts/ui/inventory_bar.gd" id="23_inventory"]
+[ext_resource type="Script" uid="uid://dtd8q8xf2yw1n" path="res://scripts/ui/bottom_bar_button.gd" id="24_bottom_button"]
+[ext_resource type="Script" uid="uid://rp67avnbb26x" path="res://scripts/ui/speech_chat.gd" id="25_speech_chat"]
+[ext_resource type="Script" uid="uid://uh7kbq7c4vj" path="res://scripts/saves/session_saves.gd" id="26_session_saves"]
+[ext_resource type="Script" uid="uid://dt76l388bwyj7" path="res://scripts/time/game_clock.gd" id="27_game_clock"]
+[ext_resource type="Script" uid="uid://wdwgkfui8ddp" path="res://scripts/audio/background_music.gd" id="28_background_music"]
+[ext_resource type="Script" uid="uid://b08cjrdnbd10h" path="res://scripts/ui/station_minimap.gd" id="29_station_minimap"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_background_dust"]
 resource_local_to_scene = true
@@ -45,7 +44,7 @@ border_color = Color(0.38, 0.39, 0.36, 1)
 
 [node name="Main" type="Node2D" unique_id=1969517139]
 
-[node name="BackgroundMusic" type="AudioStreamPlayer" parent="."]
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=772801819]
 process_mode = 3
 volume_db = -15.0
 bus = &"Music"
@@ -68,7 +67,7 @@ map_scene = ExtResource("5_map")
 
 [node name="World" type="Node2D" parent="." unique_id=635879579]
 
-[node name="SpaceBackground" type="Node2D" parent="World"]
+[node name="SpaceBackground" type="Node2D" parent="World" unique_id=201847544]
 script = ExtResource("17_space")
 
 [node name="Camera2D" type="Camera2D" parent="World" unique_id=43669222 node_paths=PackedStringArray("ecs")]
@@ -79,7 +78,7 @@ script = ExtResource("6_camera")
 ecs = NodePath("../../ECSController")
 target_prototype_id = "Human"
 
-[node name="BackgroundDustOverlay" type="Node2D" parent="World"]
+[node name="BackgroundDustOverlay" type="Node2D" parent="World" unique_id=423223695]
 z_index = -99
 material = SubResource("ShaderMaterial_background_dust")
 script = ExtResource("18_dust")
@@ -127,7 +126,7 @@ script = ExtResource("10_squad")
 ecs = NodePath("../../ECSController")
 camera = NodePath("../../World/Camera2D")
 
-[node name="SpeechChat" type="Panel" parent="HUD" node_paths=PackedStringArray("ecs", "squad_bar", "game_clock", "background_music")]
+[node name="SpeechChat" type="Panel" parent="HUD" unique_id=1015064863 node_paths=PackedStringArray("ecs", "squad_bar", "game_clock", "background_music")]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -142,15 +141,16 @@ squad_bar = NodePath("../SquadBar")
 game_clock = NodePath("../../GameClock")
 background_music = NodePath("../../BackgroundMusic")
 
-[node name="Minimap" type="Panel" parent="HUD/SpeechChat"]
-anchors_preset = 10
+[node name="Minimap" type="Panel" parent="HUD/SpeechChat" unique_id=646850815]
+layout_mode = 0
 anchor_right = 1.0
 mouse_filter = 2
 
-[node name="Rows" type="VBoxContainer" parent="HUD/SpeechChat/Minimap"]
+[node name="Rows" type="VBoxContainer" parent="HUD/SpeechChat/Minimap" unique_id=16452528]
+layout_mode = 0
 mouse_filter = 2
 
-[node name="MapCanvas" type="Control" parent="HUD/SpeechChat/Minimap/Rows" node_paths=PackedStringArray("maps", "camera")]
+[node name="MapCanvas" type="Control" parent="HUD/SpeechChat/Minimap/Rows" unique_id=1398800121 node_paths=PackedStringArray("maps", "camera")]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("29_station_minimap")
@@ -170,8 +170,9 @@ grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("13_actions")
 
-[node name="InventoryBar" type="GridContainer" parent="HUD" node_paths=PackedStringArray("camera", "menu_button")]
+[node name="InventoryBar" type="GridContainer" parent="HUD" unique_id=207719210 node_paths=PackedStringArray("camera", "menu_button")]
 visible = false
+texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -181,7 +182,6 @@ offset_right = 282.0
 offset_bottom = -50.0
 grow_vertical = 0
 mouse_filter = 2
-texture_filter = 1
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 columns = 4
@@ -206,7 +206,7 @@ theme_override_styles/panel = SubResource("StyleBox_bottom_bar")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="InventoryMenu" type="Button" parent="MenuUI/BottomBar/Row"]
+[node name="InventoryMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=910822659]
 layout_mode = 2
 text = "inventory.menu"
 script = ExtResource("24_bottom_button")
@@ -215,9 +215,9 @@ toggle_action = &"toggle_inventory"
 [node name="ActionsMenu" type="Button" parent="MenuUI/BottomBar/Row" unique_id=1447302955 node_paths=PackedStringArray("actions", "inventory_menu")]
 layout_mode = 2
 script = ExtResource("14_actions_menu")
-toggle_action = &"toggle_actions"
 actions = NodePath("../../../../HUD/ActionBar")
 inventory_menu = NodePath("../InventoryMenu")
+toggle_action = &"toggle_actions"
 
 [node name="Spacer" type="Control" parent="MenuUI/BottomBar/Row" unique_id=584988290]
 layout_mode = 2
@@ -240,24 +240,24 @@ actions = NodePath("../HUD/ActionBar")
 console = NodePath("../ConsoleUI/DebugConsole")
 profiler = NodePath("../DebugUI/Profiler")
 
-[node name="WorldInteractionController" type="Node" parent="." unique_id=365182906 node_paths=PackedStringArray("ecs", "actions", "maps", "placement", "camera", "inventory", "route")]
+[node name="WorldInteractionController" type="Node" parent="." unique_id=365182906 node_paths=PackedStringArray("camera", "inventory", "route", "ecs", "actions", "maps", "placement")]
 script = ExtResource("15_interaction")
+camera = NodePath("../World/Camera2D")
+inventory = NodePath("../HUD/InventoryBar")
+route = NodePath("../World/RouteController")
 ecs = NodePath("../ECSController")
 actions = NodePath("../HUD/ActionBar")
 maps = NodePath("../MapController")
 placement = NodePath("../World/PlacementController")
-camera = NodePath("../World/Camera2D")
-inventory = NodePath("../HUD/InventoryBar")
-route = NodePath("../World/RouteController")
 
-[node name="SessionSaves" type="Node" parent="." node_paths=PackedStringArray("maps", "camera", "interaction", "game_clock")]
+[node name="SessionSaves" type="Node" parent="." unique_id=1457342201 node_paths=PackedStringArray("maps", "camera", "interaction", "game_clock")]
 script = ExtResource("26_session_saves")
 maps = NodePath("../MapController")
 camera = NodePath("../World/Camera2D")
 interaction = NodePath("../WorldInteractionController")
 game_clock = NodePath("../GameClock")
 
-[node name="GameClock" type="Node" parent="."]
+[node name="GameClock" type="Node" parent="." unique_id=117211127]
 script = ExtResource("27_game_clock")
 
 [connection signal="unit_focus_requested" from="HUD/SquadBar" to="World/Camera2D" method="center_on_entity"]

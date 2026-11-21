@@ -2,6 +2,7 @@ class_name EntityManager
 extends RefCounted
 
 signal entity_changed(entity: Entity)
+signal entity_deleting(entity: Entity)
 signal entity_deleted(id: int)
 
 var _next_id: int = 0
@@ -22,6 +23,7 @@ func delete_entity(id: int) -> void:
 	if entity == null:
 		GameLog.warning("EntityManager", "Cannot delete missing entity #%d" % id)
 		return
+	entity_deleting.emit(entity)
 	entity.component_changed.disconnect(_on_component_changed.bind(entity))
 	for key in entity.components:
 		_indices[key].erase(id)

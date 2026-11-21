@@ -2,6 +2,8 @@ class_name ComponentEditor
 extends RefCounted
 
 const ECS = preload("res://scripts/ecs/ecs_controller.gd")
+const Equipment = preload("res://scripts/components/equipment_component.gd")
+const Equippable = preload("res://scripts/components/equippable_component.gd")
 var ecs: ECS
 var last_error: String = ""
 
@@ -38,6 +40,8 @@ func apply(entity_id: int, type: String, data: Dictionary, expected: Component, 
 	var candidate := script.new() as Component
 	if candidate.configure(data.duplicate(true)) != OK:
 		return _fail("Параметры не прошли проверку компонента.")
+	if current is Equippable and candidate.slot != current.slot and _is_equipped(entity_id):
+		return _fail("Сначала выбросьте этот предмет.")
 	if adding:
 		entity.add_component(candidate)
 	else:
@@ -58,8 +62,20 @@ func remove(entity_id: int, type: String, expected: Component) -> Error:
 		return _fail("Компонент не зарегистрирован.")
 	if expected == null or entity.get_component(script) != expected:
 		return _fail("Компонент изменился. Обновите список.")
+	if expected is Equipment and not expected.slots.is_empty():
+		return _fail("Сначала выбросьте экипированные предметы.")
+	if expected is Equippable and _is_equipped(entity_id):
+		return _fail("Сначала выбросьте этот предмет.")
 	entity.remove_component(script)
 	return OK
+
+func _is_equipped(item_id: int) -> bool:
+	for owner in ecs.entities.get_entities_with(Equipment):
+		var equipment := owner.get_component(Equipment) as Equipment
+		for equipped in equipment.slots.values():
+			if equipped.item_id == item_id:
+				return true
+	return false
 
 func _fail(message: String) -> Error:
 	last_error = TranslationServer.translate(message)
