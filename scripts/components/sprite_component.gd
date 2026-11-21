@@ -8,7 +8,8 @@ var uniform_sheet: Texture2D:
 		if uniform_sheet != value:
 			uniform_sheet = value
 			_uniform_frames.clear()
-var _uniform_frames: Dictionary[String, AtlasTexture] = {}
+var _uniform_frames: Dictionary[String, Texture2D] = {}
+var _hand_frames: Dictionary[String, Image] = {}
 var brightness := 1.0
 var _direction_textures: Dictionary[String, Texture2D] = {}
 var direction: String = "south":
@@ -26,11 +27,20 @@ func get_uniform_texture(facing: String) -> Texture2D:
 		return null
 	if not _uniform_frames.has(facing):
 		var index := maxi(0, DIRECTIONS.find(facing))
-		var frame := AtlasTexture.new()
-		frame.atlas = uniform_sheet
-		frame.region = Rect2(Vector2(index % 2, index >> 1) * UNIFORM_FRAME_SIZE, UNIFORM_FRAME_SIZE)
-		frame.filter_clip = true
-		_uniform_frames[facing] = frame
+		var region := Rect2(Vector2(index % 2, index >> 1) * UNIFORM_FRAME_SIZE, UNIFORM_FRAME_SIZE)
+		var hands := _hand_frames.get(facing) as Image
+		if hands != null and hands.get_size() == Vector2i(UNIFORM_FRAME_SIZE):
+			var dressed := uniform_sheet.get_image().get_region(Rect2i(region))
+			dressed.convert(Image.FORMAT_RGBA8)
+			var bounds := hands.get_used_rect()
+			dressed.blend_rect(hands, bounds, bounds.position)
+			_uniform_frames[facing] = ImageTexture.create_from_image(dressed)
+		else:
+			var frame := AtlasTexture.new()
+			frame.atlas = uniform_sheet
+			frame.region = region
+			frame.filter_clip = true
+			_uniform_frames[facing] = frame
 	return _uniform_frames[facing]
 
 func configure(data: Dictionary) -> Error:
@@ -52,6 +62,7 @@ func configure(data: Dictionary) -> Error:
 	if not initial_direction is String or initial_direction not in DIRECTIONS:
 		return ERR_INVALID_DATA
 	var directional: Dictionary[String, Texture2D] = {}
+	var hand_frames: Dictionary[String, Image] = {}
 	for layer in ["underlay", "overlay"]:
 		if data.has(layer) and (not data[layer] is String or not data[layer].begins_with("res://")):
 			return ERR_INVALID_DATA
@@ -90,14 +101,46 @@ func configure(data: Dictionary) -> Error:
 			_frame_cache[key] = frames
 		for facing in DIRECTIONS:
 			directional[facing] = _frame_cache[key][int(mapping[facing])]
+		var hand_sheet := _read_hand_sheet(source, path.get_base_dir())
+		if hand_sheet != null:
+			for facing in DIRECTIONS:
+				var index := int(mapping[facing])
+				var origin := Vector2i(index % columns, floori(float(index) / columns)) * frame_size
+				hand_frames[facing] = hand_sheet.get_region(Rect2i(origin, frame_size))
 	elif data.has("frame_size") or data.has("underlay") or data.has("overlay"):
 		return ERR_INVALID_DATA
 	_configuration = data.duplicate(true)
 	_direction_textures = directional
+	_hand_frames = hand_frames
+	_uniform_frames.clear()
 	brightness = float(brightness_value)
 	texture = source
 	direction = initial_direction
 	return OK
+
+# Hand layers next to a body sheet mark the extremities that cover the jumpsuit.
+static func _read_hand_sheet(source: Texture2D, directory: String) -> Image:
+	var body: Image
+	var hands: Image
+	for name in ["l_hand.png", "r_hand.png"]:
+		var path := directory.path_join(name)
+		if not ResourceLoader.exists(path, "Texture2D"):
+			continue
+		var texture := load(path) as Texture2D
+		if texture == null or texture.get_size() != source.get_size():
+			continue
+		var mask := texture.get_image()
+		if mask == null or (mask.is_compressed() and mask.decompress() != OK):
+			continue
+		if hands == null:
+			body = source.get_image()
+			if body == null or (body.is_compressed() and body.decompress() != OK):
+				return null
+			body.convert(Image.FORMAT_RGBA8)
+			hands = Image.create_empty(body.get_width(), body.get_height(), false, Image.FORMAT_RGBA8)
+		var bounds := mask.get_used_rect()
+		hands.blit_rect_mask(body, mask, bounds, bounds.position)
+	return hands
 
 static func read_direction_sheet(source: Texture2D, underlay: String, overlay: String) -> Image:
 	var body := source.get_image()
