@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0 — 2026-11-21
+
+### Added
+- add in-game changelog with collapsible release notes
+
+### Changed
+- align profiler with game windows and fit it to content
+- automate button shapes in menu rows and columns
+- replace Disconnect with Multiplayer and separate it from Quit
+- move action availability to ECS and define HUD actions in JSON
+- move equipment to ECS and define slots in JSON
+
+### Fixed
+- render hands above jumpsuits using species hand layers
+
 ## 0.12.0 — 2026-11-20
 
 ### Added
