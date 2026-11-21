@@ -43,8 +43,9 @@ func _build_content(body: PanelContainer) -> void:
 	var profiler := _add_button(column, "Профайлер", "OpenRight", false, true)
 	profiler.pressed.connect(profiler_window.open)
 	_add_separator(column)
-	_add_button(column, "Отключиться", "OpenLeft", true)
-	var quit := _add_button(column, "Выйти", "OpenRight", true, true)
+	_add_button(column, "Мультиплеер")
+	_add_separator(column)
+	var quit := _add_button(column, "Выйти", "", true, true)
 	quit.pressed.connect(menu_audio.quit_with_sound)
 
 func _quick_save() -> void:
