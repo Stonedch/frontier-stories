@@ -10,22 +10,26 @@ const Transform = preload("res://scripts/components/transform_component.gd")
 @export var maps: Maps
 @export var camera: Camera
 
-# Independent, mouse-transparent monitors, following SS14's F3 overlay layout.
 const UPDATE_INTERVAL := 0.2
-const PANEL_BLUE := Color(0.26, 0.41, 1.0, 0.54)
-const PANEL_GREEN := Color(0.14, 0.53, 0.15, 0.54)
-const PANEL_PURPLE := Color(0.49, 0.25, 1.0, 0.54)
+const PANEL_COLOR := Color("#25252a")
+const BORDER_COLOR := Color("#444550")
+const TEXT_COLOR := Color("#efeddb")
 
 class FrameGraph extends Control:
 	const SAMPLE_COUNT := 120
 	const TARGET_MS := 1000.0 / 60.0
+	const BACKGROUND := Color("#1f2124")
+	const FRAME_COLOR := Color("#839b79")
+	const SLOW_FRAME_COLOR := Color("#c6a16c")
+	const LONG_FRAME_COLOR := Color("#d7867d")
+	const TARGET_COLOR := Color("#a88b5e")
 	var samples := PackedFloat32Array()
 	var next_sample := 0
 	var sample_count := 0
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(360, 54)
+		custom_minimum_size.y = 60
 		samples.resize(SAMPLE_COUNT)
 
 	func record(milliseconds: float) -> void:
@@ -35,7 +39,7 @@ class FrameGraph extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.05, 0.8))
+		draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
 		var maximum := TARGET_MS * 2.0
 		for value in samples:
 			maximum = maxf(maximum, value)
@@ -44,15 +48,15 @@ class FrameGraph extends Control:
 			var slot := (next_sample - sample_count + index + SAMPLE_COUNT) % SAMPLE_COUNT
 			var value := samples[slot]
 			var height := value / maximum * size.y
-			var color := Color.LIME_GREEN
+			var color := FRAME_COLOR
 			if value > TARGET_MS * 2.0:
-				color = Color.TOMATO
+				color = LONG_FRAME_COLOR
 			elif value > TARGET_MS * 1.05:
-				color = Color.YELLOW
+				color = SLOW_FRAME_COLOR
 			var x := (SAMPLE_COUNT - sample_count + index) * bar_width
 			draw_rect(Rect2(x, size.y - height, maxf(1.0, bar_width - 1.0), height), color)
 		var target_y := size.y - TARGET_MS / maximum * size.y
-		draw_line(Vector2(0, target_y), Vector2(size.x, target_y), Color(1, 1, 1, 0.5))
+		draw_line(Vector2(0, target_y), Vector2(size.x, target_y), TARGET_COLOR)
 
 var _tick_count := 0
 var _simulation_time := 0.0
@@ -67,51 +71,51 @@ var _frame_graph: FrameGraph
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 2)
-	add_theme_font_size_override("font_size", 13)
-	add_theme_color_override("font_shadow_color", Color.BLACK)
-	add_theme_constant_override("shadow_offset_x", 1)
-	add_theme_constant_override("shadow_offset_y", 1)
+	add_theme_constant_override("separation", 4)
 	_started_at = Time.get_ticks_usec()
-	_add_monitor("fps", Color(0, 0, 0, 0.65))
-	_add_monitor("coords", PANEL_BLUE)
-	_add_monitor("time", PANEL_GREEN)
-	_add_monitor("frames", Color(0, 0, 0, 0.65))
+	_add_monitor("fps")
+	var frame_contents := _add_monitor("frames")
 	_frame_graph = FrameGraph.new()
-	_panels["frames"].get_child(0).add_child(_frame_graph)
-	_add_monitor("memory", PANEL_PURPLE)
-	_add_monitor("render", PANEL_BLUE)
-	_add_monitor("world", PANEL_GREEN)
-	_add_monitor("input", PANEL_BLUE)
-	_add_monitor("system", PANEL_GREEN)
+	frame_contents.add_child(_frame_graph)
+	_add_monitor("coords")
+	_add_monitor("time")
+	_add_monitor("memory")
+	_add_monitor("render")
+	_add_monitor("world")
+	_add_monitor("input")
+	_add_monitor("system")
 	_labels["system"].text = "Godot %s | %s\n%s" % [
 		Engine.get_version_info().get("string", ""), OS.get_name(), OS.get_processor_name()
 	]
 	visible = false
 	set_process(false)
 
-func _add_monitor(id: String, color: Color) -> void:
+func _add_monitor(id: String) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.name = id.to_pascal_case()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.content_margin_left = 5
-	style.content_margin_right = 5
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
+	style.bg_color = PANEL_COLOR
+	style.border_color = BORDER_COLOR
+	style.set_border_width_all(1)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 5
+	style.content_margin_bottom = 5
 	panel.add_theme_stylebox_override("panel", style)
 	var contents := VBoxContainer.new()
 	contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	contents.add_theme_constant_override("separation", 2)
+	contents.add_theme_constant_override("separation", 4)
 	var label := Label.new()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", TEXT_COLOR)
 	contents.add_child(label)
 	panel.add_child(contents)
 	add_child(panel)
 	_labels[id] = label
 	_panels[id] = panel
+	return contents
 
 func set_overlay_visible(enabled: bool) -> void:
 	visible = enabled
