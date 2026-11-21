@@ -45,7 +45,7 @@ func _refresh_list() -> void:
 		child.queue_free()
 	entries = prototypes.get_entity_prototypes() if category == &"entities" else prototypes.get_tile_prototypes(category)
 	for data in entries:
-		var button := _add_button(_list, data.get("name", data.id), "", false, true)
+		var button := _add_button(_list, data.get("name", data.id), false, true)
 		button.tooltip_text = data.id
 		button.clip_text = true
 		button.pressed.connect(_select_prototype.bind(data.id))

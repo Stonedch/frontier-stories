@@ -1,7 +1,7 @@
 extends Window
 
 # Shared window frame, controls and button styling for game menus.
-const BUTTON_TEXTURE = preload("res://assets/ui/game_menu/button.png")
+const ButtonLayout = preload("res://scripts/ui/menu_button_layout.gd")
 const FONT = preload("res://assets/ui/game_menu/NotoSans-Regular.ttf")
 const BOLD_FONT = preload("res://assets/ui/game_menu/NotoSans-Bold.ttf")
 # Exactly one window owns a drag, even when the pointer crosses other windows.
@@ -195,55 +195,19 @@ func _resize_by(delta: Vector2i) -> void:
 	position = next_position
 	size = next_size
 
-func _add_button(column: BoxContainer, caption: String, shape := "", negative := false, available := false) -> Button:
+func _add_button(column: BoxContainer, caption: String, negative := false, available := false) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.disabled = not available
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_color_override("font_color", Color("#ffffff"))
 	button.add_theme_color_override("font_disabled_color", Color("#e5e5e581"))
-	var palette := {"normal": "#424665", "hover": "#4f5376", "pressed": "#126128", "disabled": "#2c3046"}
-	if negative:
-		palette = {"normal": "#a00a12", "hover": "#b62124", "pressed": "#880008", "disabled": "#700000"}
-	for state in palette:
-		button.add_theme_stylebox_override(state, _button_style(shape, Color(palette[state])))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if not available:
 		button.tooltip_text = "Этот раздел ещё не реализован в GodotStation."
-	column.add_child(button)
+	ButtonLayout.add_button(column, button, negative)
 	menu_audio.bind_hover(button)
 	return button
-
-func _button_style(shape: String, tint: Color) -> StyleBoxTexture:
-	var style := StyleBoxTexture.new()
-	style.texture = BUTTON_TEXTURE
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		style.set_texture_margin(side, 10)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
-	if not shape.is_empty():
-		var atlas := AtlasTexture.new()
-		atlas.atlas = BUTTON_TEXTURE
-		match shape:
-			"OpenLeft":
-				atlas.region = Rect2(10, 0, 14, 24)
-				style.texture_margin_left = 0
-				style.content_margin_left = 8
-			"OpenRight":
-				atlas.region = Rect2(0, 0, 14, 24)
-				style.texture_margin_right = 0
-				style.content_margin_right = 8
-			"OpenBoth":
-				atlas.region = Rect2(10, 0, 3, 24)
-				style.texture_margin_left = 0
-				style.texture_margin_right = 0
-				style.content_margin_left = 8
-				style.content_margin_right = 8
-		style.texture = atlas
-	style.modulate_color = tint
-	return style
 
 func _add_separator(column: VBoxContainer) -> void:
 	var margin := MarginContainer.new()

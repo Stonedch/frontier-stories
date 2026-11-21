@@ -20,19 +20,19 @@ func _build_content(body: PanelContainer) -> void:
 	column.custom_minimum_size.x = 150
 	column.add_theme_constant_override("separation", 4)
 	body.add_child(column)
-	_use_button = _add_button(column, "Использовать", "", false, true)
+	_use_button = _add_button(column, "Использовать", false, true)
 	_use_button.pressed.connect(func():
 		hide()
 		use_requested.emit(entity_id)
 	)
-	var examine := _add_button(column, "Осмотр", "", false, true)
+	var examine := _add_button(column, "Осмотр", false, true)
 	_examine_button = examine
 	examine.pressed.connect(func():
 		hide()
 		examine_requested.emit(entity_id, _anchor)
 	)
 
-	_developer_button = _add_button(column, "Меню разработчика", "", false, true)
+	_developer_button = _add_button(column, "Меню разработчика", false, true)
 	_developer_button.visible = GameSettings.developer_mode
 	_developer_button.pressed.connect(func():
 		if GameSettings.developer_mode:

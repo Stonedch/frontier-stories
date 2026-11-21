@@ -43,12 +43,12 @@ func _build_content(body: PanelContainer) -> void:
 		column.add_child(_name_input)
 	var buttons := HBoxContainer.new()
 	column.add_child(buttons)
-	_submit = _add_button(buttons, tr("save.load" if loading else "save.save"), "", false, true)
+	_submit = _add_button(buttons, tr("save.load" if loading else "save.save"), false, true)
 	_submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_submit.tooltip_text = ""
 	_submit.pressed.connect(_commit)
 	if loading:
-		_delete = _add_button(buttons, tr("save.delete"), "", true, true)
+		_delete = _add_button(buttons, tr("save.delete"), true, true)
 		_delete.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_delete.tooltip_text = ""
 		_delete.pressed.connect(_delete_selected)

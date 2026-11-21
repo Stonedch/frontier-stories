@@ -20,7 +20,7 @@ func _build_content(body: PanelContainer) -> void:
 	_message.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	column.add_child(_message)
-	_confirm = _add_button(column, tr("construction.confirm_error"), "", false, true)
+	_confirm = _add_button(column, tr("construction.confirm_error"), false, true)
 	_confirm.tooltip_text = ""
 	_confirm.focus_mode = Control.FOCUS_ALL
 	_confirm.size_flags_horizontal = Control.SIZE_SHRINK_END

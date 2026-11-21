@@ -61,7 +61,7 @@ func _build_content(body: PanelContainer) -> void:
 	_available.clip_text = true
 	_available.focus_mode = Control.FOCUS_NONE
 	left.add_child(_available)
-	_add_button_control = _add_button(left, "Добавить компонент", "", false, true)
+	_add_button_control = _add_button(left, "Добавить компонент", false, true)
 	_add_button_control.pressed.connect(_begin_add)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -89,7 +89,7 @@ func _build_content(body: PanelContainer) -> void:
 		var holder := VBoxContainer.new()
 		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.add_child(holder)
-		var button := _add_button(holder, caption, "", caption == "Удалить", true)
+		var button := _add_button(holder, caption, caption == "Удалить", true)
 		match caption:
 			"Применить":
 				_apply_button = button
@@ -125,7 +125,7 @@ func _refresh_list() -> void:
 	_heading.text = "%s (#%d)" % [entity.get_display_name(), entity.id]
 	for type in _editor.component_types():
 		if _editor.component(entity_id, type) != null:
-			var button := _add_button(_component_list, type, "", false, true)
+			var button := _add_button(_component_list, type, false, true)
 			button.clip_text = true
 			button.toggle_mode = true
 			button.set_pressed_no_signal(type == _selected_type and not _adding)

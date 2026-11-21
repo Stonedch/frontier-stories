@@ -34,7 +34,7 @@ func _build_content(body: PanelContainer) -> void:
 	_component_section = VBoxContainer.new()
 	_component_section.visible = false
 	column.add_child(_component_section)
-	var components := _add_button(_component_section, "Настройки компонентов", "", false, true)
+	var components := _add_button(_component_section, "Настройки компонентов", false, true)
 	components.pressed.connect(func(): _component_editor.open_for(entity_id))
 	_add_separator(_component_section)
 	for category: StringName in Catalog.CATEGORIES:
@@ -46,12 +46,12 @@ func _build_content(body: PanelContainer) -> void:
 		add_child(window)
 		_catalogs[category] = window
 		window.placement_requested.connect(_on_placement_requested)
-		var button := _add_button(column, Catalog.CATEGORIES[category], "", false, true)
+		var button := _add_button(column, Catalog.CATEGORIES[category], false, true)
 		button.pressed.connect(window.open)
 
 	_add_separator(column)
 	for category: StringName in REMOVAL_CATEGORIES:
-		var button := _add_button(column, REMOVAL_CATEGORIES[category], "", false, true)
+		var button := _add_button(column, REMOVAL_CATEGORIES[category], false, true)
 		button.pressed.connect(_on_removal_requested.bind(category))
 
 func _on_developer_mode_changed(enabled: bool) -> void:
