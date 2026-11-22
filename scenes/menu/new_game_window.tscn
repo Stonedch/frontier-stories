@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/primary_button.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/button/change_scene_button.gd" id="4"]
+
+[node name="NewGameWindow" instance=ExtResource("1")]
+size = Vector2i(340, 152)
+min_size = Vector2i(320, 148)
+preferred_size = Vector2i(340, 152)
+
+[node name="Padding" type="MarginContainer" parent="Panel/Rows/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Actions" type="VBoxContainer" parent="Panel/Rows/Body/Padding"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Cancel" parent="Panel/Rows/Body/Padding/Actions" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "ui.cancel"
+
+[node name="StartGame" parent="Panel/Rows/Body/Padding/Actions" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "menu.start_game"
+script = ExtResource("4")
+target_scene = "res://scenes/game/game.tscn"
+
+[connection signal="pressed" from="Panel/Rows/Body/Padding/Actions/Cancel" to="." method="_close"]
+[connection signal="pressed" from="Panel/Rows/Body/Padding/Actions/StartGame" to="." method="_close"]

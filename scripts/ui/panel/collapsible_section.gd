@@ -13,5 +13,9 @@ func _ready() -> void:
 	_set_expanded(starts_expanded)
 
 func _set_expanded(expanded: bool) -> void:
-	_header.text = ("−  " if expanded else "+  ") + title
+	_header.text = ("−  " if expanded else "+  ") + tr(title)
 	content.visible = expanded
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_set_expanded(_header.button_pressed)

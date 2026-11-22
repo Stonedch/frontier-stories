@@ -181,14 +181,17 @@ save.empty,No saved games yet.,Сохранений пока нет.
 save.write_failed,Could not write the save file.,Не удалось записать файл сохранения.
 save.read_failed,Could not load this save.,Не удалось загрузить это сохранение.
 menu.new_game,New game,Новая игра
+menu.start_game,Start game,Начать игру
 menu.continue,Continue,Продолжить
 menu.load_game,Load game,Загрузить игру
 menu.settings,Settings,Настройки
+settings.saved,Settings saved.,Настройки сохранены.
+settings.save_failed,Could not save settings.,Не удалось сохранить настройки.
 menu.credits_unavailable,Credits are unavailable,Сведения об авторах недоступны
 menu.credits,Credits,Авторы
 menu.quit,Quit,Выход
 menu.quit_confirm,Quit,Выйти
-menu.quit_cancel,Cancel,Отмена
+ui.cancel,Cancel,Отмена
 menu.changelog,Changelog,Изменения
 menu.changelog_unavailable,Changelog unavailable,Список изменений недоступен
 ui.loading,Loading,Загрузка

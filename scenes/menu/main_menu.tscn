@@ -14,10 +14,13 @@
 [ext_resource type="Script" path="res://scripts/ui/button/open_window_button.gd" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="17"]
 [ext_resource type="Script" path="res://scripts/ui/window/floating_window_stack.gd" id="18"]
-[ext_resource type="Script" path="res://scripts/ui/button/language_button.gd" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/menu/language_picker.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/menu/credits_window.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://scenes/menu/quit_window.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://scenes/menu/new_game_window.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/menu/settings_window.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/menu/settings_feedback_window.tscn" id="25"]
 
 [node name="MainMenu" type="Control" unique_id=1289135400]
 layout_mode = 3
@@ -78,13 +81,9 @@ layout_mode = 2
 theme_override_constants/margin_left = 22
 theme_override_constants/margin_right = 22
 
-[node name="Language" parent="Layout/MenuControls/LanguageRow" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
-auto_translate_mode = 2
-custom_minimum_size = Vector2(0, 38)
+[node name="Language" parent="Layout/MenuControls/LanguageRow" node_paths=PackedStringArray("target_window") instance=ExtResource("19")]
 layout_mode = 2
-script = ExtResource("19")
 target_window = NodePath("../../../../Windows/LanguagePicker")
-window_title = "language.title"
 
 [node name="MenuPanel" parent="Layout/MenuControls" instance=ExtResource("12")]
 custom_minimum_size = Vector2(256, 0)
@@ -110,6 +109,7 @@ focus_on_ready = true
 [node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+disabled = true
 text = "menu.continue"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/ContinueWindow")
@@ -117,6 +117,7 @@ target_window = NodePath("../../../../../../Windows/ContinueWindow")
 [node name="LoadGame" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+disabled = true
 text = "menu.load_game"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/LoadGameWindow")
@@ -151,13 +152,17 @@ target_window = NodePath("../../../../../../Windows/QuitWindow")
 [node name="Windows" type="Node" parent="."]
 script = ExtResource("18")
 
-[node name="NewGameWindow" parent="Windows" instance=ExtResource("17")]
+[node name="NewGameWindow" parent="Windows" instance=ExtResource("23")]
 
 [node name="ContinueWindow" parent="Windows" instance=ExtResource("17")]
 
 [node name="LoadGameWindow" parent="Windows" instance=ExtResource("17")]
 
-[node name="SettingsWindow" parent="Windows" instance=ExtResource("17")]
+[node name="SettingsWindow" parent="Windows" node_paths=PackedStringArray("save_feedback", "language_picker") instance=ExtResource("24")]
+save_feedback = NodePath("../SettingsFeedbackWindow")
+language_picker = NodePath("../LanguagePicker")
+
+[node name="SettingsFeedbackWindow" parent="Windows" instance=ExtResource("25")]
 
 [node name="CreditsWindow" parent="Windows" node_paths=PackedStringArray("button_sounds") instance=ExtResource("21")]
 button_sounds = NodePath("../../ButtonSounds")

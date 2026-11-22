@@ -1,0 +1,124 @@
+extends FloatingWindow
+
+const SECTION_SCENE := preload("res://scenes/ui/collapsible_section.tscn")
+const CAPTION_SCENE := preload("res://scenes/ui/caption.tscn")
+const CHECKBOX_SCENE := preload("res://scenes/ui/checkbox.tscn")
+const STEPPER_SCENE := preload("res://scenes/ui/percentage_stepper.tscn")
+const RESET_SAVE_ROW_SCENE := preload("res://scenes/ui/reset_save_row.tscn")
+const LANGUAGE_BUTTON_SCENE := preload("res://scenes/ui/language_button.tscn")
+
+@export var save_feedback: FloatingWindow
+@export var language_picker: FloatingWindow
+
+@onready var _groups: VBoxContainer = $Panel/Rows/Body/Padding/ScrollArea/Scroll/Groups
+
+var _audio: Dictionary[StringName, float] = {}
+var _volume_steppers: Dictionary[StringName, PercentageStepper] = {}
+var _developer_mode: UICheckbox
+
+func _ready() -> void:
+	super()
+	_build_general(_add_section("Общие"))
+	_add_section("Управление")
+	_add_section("Видео")
+	_build_audio(_add_section("Звук"))
+	_build_interface(_add_section("Интерфейс"))
+	visibility_changed.connect(_on_visibility_changed)
+
+func open(caption: String, previous_focus: Control = null) -> void:
+	if not visible:
+		_developer_mode.set_checked_no_signal(GameSettings.developer_mode)
+		_audio = GameSettings.audio_volumes()
+		_refresh_audio()
+	super(caption, previous_focus)
+
+func _add_section(section_title: String) -> VBoxContainer:
+	var section := SECTION_SCENE.instantiate() as CollapsibleSection
+	section.title = section_title
+	section.starts_expanded = true
+	_groups.add_child(section)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	section.content.add_child(column)
+	return column
+
+func _build_general(column: VBoxContainer) -> void:
+	_developer_mode = CHECKBOX_SCENE.instantiate() as UICheckbox
+	_developer_mode.name = "DeveloperMode"
+	_developer_mode.text = "Режим разработчика"
+	column.add_child(_developer_mode)
+	_add_actions(column, _reset_general, _save_general)
+
+func _reset_general() -> void:
+	_developer_mode.set_checked_no_signal(GameSettings.DEFAULT_DEVELOPER_MODE)
+
+func _save_general() -> void:
+	_show_save_feedback(GameSettings.save_developer_mode(_developer_mode.button_pressed))
+
+func _build_audio(column: VBoxContainer) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 6)
+	column.add_child(grid)
+	for channel: StringName in GameSettings.AUDIO_CHANNELS:
+		var channel_label := _caption_label(GameSettings.AUDIO_CHANNELS[channel])
+		channel_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(channel_label)
+		var stepper := STEPPER_SCENE.instantiate() as PercentageStepper
+		stepper.value_changed.connect(_set_volume.bind(channel))
+		grid.add_child(stepper)
+		_volume_steppers[channel] = stepper
+	_add_actions(column, _reset_audio, _save_audio)
+
+func _build_interface(column: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	var label := _caption_label("Язык")
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var button := LANGUAGE_BUTTON_SCENE.instantiate() as OpenWindowButton
+	button.custom_minimum_size.x = 144
+	button.target_window = language_picker
+	row.add_child(button)
+
+func _add_actions(column: VBoxContainer, reset: Callable, save: Callable) -> void:
+	var row := RESET_SAVE_ROW_SCENE.instantiate()
+	column.add_child(row)
+	(row.get_node("Reset") as Button).pressed.connect(reset)
+	(row.get_node("Save") as Button).pressed.connect(save)
+
+func _caption_label(label_text: String) -> Label:
+	var label := CAPTION_SCENE.instantiate() as Label
+	label.text = label_text
+	return label
+
+func _set_volume(value: float, channel: StringName) -> void:
+	_audio[channel] = value
+	GameSettings.preview_volume(channel, value)
+
+func _refresh_audio() -> void:
+	for channel in _volume_steppers:
+		_volume_steppers[channel].set_value_no_signal(_audio[channel])
+
+func _reset_audio() -> void:
+	for channel in _audio:
+		_set_volume(GameSettings.DEFAULT_VOLUME, channel)
+	_refresh_audio()
+
+func _save_audio() -> void:
+	_show_save_feedback(GameSettings.save_audio(_audio))
+
+func _show_save_feedback(error: Error) -> void:
+	if save_feedback == null:
+		return
+	var message := save_feedback.get_node("%Message") as Label
+	message.text = "settings.saved" if error == OK else "settings.save_failed"
+	save_feedback.open("menu.settings", gui_get_focus_owner())
+
+func _on_visibility_changed() -> void:
+	if not visible:
+		var saved := GameSettings.audio_volumes()
+		for channel in saved:
+			GameSettings.preview_volume(channel, saved[channel])
