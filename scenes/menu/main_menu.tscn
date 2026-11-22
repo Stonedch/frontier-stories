@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/ui/button/open_window_button.gd" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="17"]
 [ext_resource type="Script" path="res://scripts/ui/window/floating_window_stack.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/ui/button/language_button.gd" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/menu/language_picker.tscn" id="20"]
 
 [node name="MainMenu" type="Control" unique_id=1289135400]
 layout_mode = 3
@@ -63,67 +65,84 @@ size_flags_horizontal = 8
 size_flags_vertical = 0
 adjacent_control = NodePath("../Title")
 
-[node name="MenuPanel" parent="Layout" instance=ExtResource("12")]
-custom_minimum_size = Vector2(256, 0)
+[node name="MenuControls" type="VBoxContainer" parent="Layout"]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
+theme_override_constants/separation = 8
 
-[node name="Content" type="VBoxContainer" parent="Layout/MenuPanel"]
+[node name="LanguageRow" type="MarginContainer" parent="Layout/MenuControls"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+
+[node name="Language" parent="Layout/MenuControls/LanguageRow" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+script = ExtResource("19")
+target_window = NodePath("../../../../Windows/LanguagePicker")
+window_title = "language.title"
+
+[node name="MenuPanel" parent="Layout/MenuControls" instance=ExtResource("12")]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Play" type="VBoxContainer" parent="Layout/MenuPanel/Content"]
+[node name="Play" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel/Content"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="NewGame" parent="Layout/MenuPanel/Content/Play" unique_id=469816805 node_paths=PackedStringArray("target_window") instance=ExtResource("13")]
+[node name="NewGame" parent="Layout/MenuControls/MenuPanel/Content/Play" unique_id=469816805 node_paths=PackedStringArray("target_window") instance=ExtResource("13")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-text = "Новая игра"
+text = "menu.new_game"
 script = ExtResource("16")
-target_window = NodePath("../../../../../Windows/NewGameWindow")
+target_window = NodePath("../../../../../../Windows/NewGameWindow")
 focus_on_ready = true
 
-[node name="Continue" parent="Layout/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-text = "Продолжить"
+text = "menu.continue"
 script = ExtResource("16")
-target_window = NodePath("../../../../../Windows/ContinueWindow")
+target_window = NodePath("../../../../../../Windows/ContinueWindow")
 
-[node name="LoadGame" parent="Layout/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="LoadGame" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-text = "Загрузить игру"
+text = "menu.load_game"
 script = ExtResource("16")
-target_window = NodePath("../../../../../Windows/LoadGameWindow")
+target_window = NodePath("../../../../../../Windows/LoadGameWindow")
 
-[node name="Options" type="VBoxContainer" parent="Layout/MenuPanel/Content"]
+[node name="Options" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel/Content"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Settings" parent="Layout/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Settings" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "Настройки"
+text = "menu.settings"
 script = ExtResource("16")
-target_window = NodePath("../../../../../Windows/SettingsWindow")
+target_window = NodePath("../../../../../../Windows/SettingsWindow")
 
-[node name="Credits" parent="Layout/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Credits" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "Авторы"
+text = "menu.credits"
 script = ExtResource("16")
-target_window = NodePath("../../../../../Windows/CreditsWindow")
+target_window = NodePath("../../../../../../Windows/CreditsWindow")
 
-[node name="Quit" parent="Layout/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("14")]
+[node name="Quit" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("14")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "Выход"
+text = "menu.quit"
 script = ExtResource("16")
-target_window = NodePath("../../../../../Windows/QuitWindow")
+target_window = NodePath("../../../../../../Windows/QuitWindow")
 
 [node name="BackgroundMusic" parent="." instance=ExtResource("4")]
 
@@ -141,6 +160,8 @@ script = ExtResource("18")
 [node name="CreditsWindow" parent="Windows" instance=ExtResource("17")]
 
 [node name="QuitWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="LanguagePicker" parent="Windows" instance=ExtResource("20")]
 
 [node name="ButtonSounds" parent="." node_paths=PackedStringArray("button_root") instance=ExtResource("8")]
 button_root = NodePath("..")

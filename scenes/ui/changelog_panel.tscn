@@ -5,5 +5,5 @@
 
 [node name="ChangelogPanel" instance=ExtResource("1")]
 script = ExtResource("2")
-title = "Изменения"
+title = "menu.changelog"
 section_color = Color(0.705882, 0.709804, 0.768627, 1)

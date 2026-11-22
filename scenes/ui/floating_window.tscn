@@ -78,7 +78,7 @@ theme_override_styles/normal = SubResource("StyleBox_close_normal")
 theme_override_styles/hover = SubResource("StyleBox_close_hover")
 theme_override_styles/pressed = SubResource("StyleBox_close_pressed")
 theme_override_styles/hover_pressed = SubResource("StyleBox_close_pressed")
-tooltip_text = "Закрыть (Esc)"
+tooltip_text = "ui.close"
 text = "×"
 alignment = 1
 

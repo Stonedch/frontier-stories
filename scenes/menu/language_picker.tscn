@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/button/language_option_button.gd" id="3"]
+
+[node name="LanguagePicker" instance=ExtResource("1")]
+preferred_size = Vector2i(340, 180)
+
+[node name="Padding" type="MarginContainer" parent="Panel/Rows/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Languages" type="VBoxContainer" parent="Panel/Rows/Body/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="English" parent="Panel/Rows/Body/Padding/Languages" instance=ExtResource("2")]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+toggle_mode = true
+text = "English"
+script = ExtResource("3")
+locale_code = "en"
+
+[node name="Russian" parent="Panel/Rows/Body/Padding/Languages" instance=ExtResource("2")]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+toggle_mode = true
+text = "Русский"
+script = ExtResource("3")
+locale_code = "ru"

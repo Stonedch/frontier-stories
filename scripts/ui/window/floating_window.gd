@@ -3,6 +3,7 @@ extends Window
 
 @export var preferred_size := Vector2i(440, 280)
 
+var _caption := ""
 var _return_focus: Control
 var _resize_direction := Vector2i.ZERO
 var _resize_start := Rect2i()
@@ -28,12 +29,20 @@ func open(caption: String, previous_focus: Control = null) -> void:
 		grab_focus()
 		return
 	_return_focus = previous_focus
-	title = caption
-	_heading.text = caption
+	_caption = caption
+	_update_caption()
 	popup_centered(size)
 	if is_embedded():
 		_offset_from_open_windows()
 	_close_button.grab_focus()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _caption.is_empty():
+		_update_caption()
+
+func _update_caption() -> void:
+	title = tr(_caption)
+	_heading.text = _caption
 
 func _offset_from_open_windows() -> void:
 	var occupied: Array[Vector2i] = []

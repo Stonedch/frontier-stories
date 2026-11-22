@@ -1,0 +1,193 @@
+keys,en,ru
+entity.wrench.name,Wrench,Гаечный ключ
+entity.wrench.description,A tool for assembly and disassembly.,Инструмент для сборки и разборки.
+entity.human.name,Human,Человек
+entity.human.description,A member of the human species.,Представитель человеческого вида.
+entity.reptilian.name,Reptilian,Унатх
+entity.reptilian.description,A scaled reptilian humanoid.,Гуманоид с чешуёй и чертами рептилии.
+entity.vox.name,Vox,Вокс
+entity.vox.description,An avian humanoid with a beak and a tail.,Птицеподобный гуманоид с клювом и хвостом.
+entity.vulpkanin.name,Vulpkanin,Вульпканин
+entity.vulpkanin.description,A canid humanoid with a bushy tail.,Псовый гуманоид с пушистым хвостом.
+entity.tajaran.name,Tajaran,Таяран
+entity.tajaran.description,A feline humanoid with a long tail.,Кошкоподобный гуманоид с длинным хвостом.
+unit.speech.01,Quiet shift.,Тихая смена.
+unit.speech.02,Time for tea.,Пора бы чаю.
+unit.speech.03,Who left the light on?,Кто оставил свет?
+unit.speech.04,The stars look clear.,Звёзды хорошо видно.
+unit.speech.05,Where's my wrench?,Где мой ключ?
+unit.speech.06,All quiet here.,Здесь всё тихо.
+unit.speech.07,The floor's cold.,Пол холодный.
+unit.speech.08,Hope the radio works.,Хоть бы рация работала.
+unit.speech.09,Just stretching my legs.,Ноги разминаю.
+unit.speech.10,The lamp's humming.,Лампа гудит.
+unit.speech.11,Did I lock the airlock?,Я закрыл шлюз?
+unit.speech.12,Nearly break time.,Скоро перерыв.
+unit.speech.13,I could use a snack.,Перекусить бы.
+unit.speech.14,That's a bright planet.,Какая яркая планета.
+unit.speech.15,That light's flickering.,Свет опять мигает.
+unit.speech.16,I think I heard a click.,Слышал щелчок.
+unit.speech.17,The station's quiet today.,На станции сегодня тихо.
+unit.speech.18,One more lap.,Ещё один круг.
+unit.speech.19,I'll check the windows.,Проверю окна.
+unit.speech.20,So far so good.,Пока всё идёт нормально.
+entity.floor_lamp.name,Floor lamp,Напольный прожектор
+entity.floor_lamp.description,A portable light on a stand.,Переносной светильник на стойке.
+tile.steel_floor.name,Steel floor,Стальной пол
+tile.steel_floor.description,A floor made of steel tiles.,Пол из стальных плит.
+tile.steel_wall.name,Steel wall,Стальная стена
+tile.steel_wall.description,A sturdy wall made of steel.,Прочная стена из стали.
+tile.glass_floor.name,Glass floor,Стеклянный пол
+tile.glass_floor.description,A transparent floor tile.,Прозрачная плитка пола.
+tile.glass_wall.name,Glass wall,Стеклянная стена
+tile.glass_wall.description,A transparent wall panel.,Прозрачная стеновая панель.
+Общие,General,Общие
+Управление,Controls,Управление
+Видео,Video,Видео
+Звук,Audio,Звук
+Общая громкость,Master volume,Общая громкость
+Фоновая музыка,Background music,Фоновая музыка
+Реплики,Speech,Реплики
+Шаги,Footsteps,Шаги
+Звуки интерфейса,Interface sounds,Звуки интерфейса
+Интерфейс,Interface,Интерфейс
+Настройки,Settings,Настройки
+Игровое меню,Game menu,Игровое меню
+Язык,Language,Язык
+Режим разработчика,Developer mode,Режим разработчика
+Сбросить,Reset,Сбросить
+Сохранить,Save,Сохранить
+Камера вверх,Pan camera up,Камера вверх
+Камера вниз,Pan camera down,Камера вниз
+Камера влево,Pan camera left,Камера влево
+Камера вправо,Pan camera right,Камера вправо
+Приблизить камеру,Zoom in,Приблизить камеру
+Отдалить камеру,Zoom out,Отдалить камеру
+Приказать двигаться,Move unit,Приказать двигаться
+Панель отладки,Debug overlay,Панель отладки
+Консоль разработчика,Developer console,Консоль разработчика
+Нажмите клавишу…,Press a key…,Нажмите клавишу…
+Нажмите клавишу или кнопку мыши. Esc — отмена.,Press a key or mouse button. Esc to cancel.,Нажмите клавишу или кнопку мыши. Esc — отмена.
+Уже назначено: %s. Выберите другую клавишу.,Already assigned: %s. Choose another key.,Уже назначено: %s. Выберите другую клавишу.
+Руководство,Guide,Руководство
+Обновления,Updates,Обновления
+Обратная связь,Feedback,Обратная связь
+Мультиплеер,Multiplayer,Мультиплеер
+Выйти,Quit,Выйти
+Закрыть (Esc),Close (Esc),Закрыть (Esc)
+Открыть меню игры. (Esc),Open game menu. (Esc),Открыть меню игры. (Esc)
+Этот раздел ещё не реализован в GodotStation.,This section is not available yet.,Этот раздел ещё не реализован в GodotStation.
+Консоль,Console,Консоль
+Профайлер,Profiler,Профайлер
+Боевой режим,Combat mode,Боевой режим
+Обычный режим,Normal mode,Обычный режим
+Действие HUD 1,HUD action 1,Действие HUD 1
+Действие HUD 2,HUD action 2,Действие HUD 2
+Действие HUD 3,HUD action 3,Действие HUD 3
+Действие HUD 4,HUD action 4,Действие HUD 4
+Действие HUD 5,HUD action 5,Действие HUD 5
+Действие HUD 6,HUD action 6,Действие HUD 6
+Действие HUD 7,HUD action 7,Действие HUD 7
+Действие HUD 8,HUD action 8,Действие HUD 8
+Действие HUD 9,HUD action 9,Действие HUD 9
+Действие HUD 10,HUD action 10,Действие HUD 10
+Действия,Actions,Действия
+Осмотр,Examine,Осмотр
+Меню разработчика,Developer menu,Меню разработчика
+Спавн сущностей,Spawn entities,Спавн сущностей
+Спавн тайлов пола,Spawn floor tiles,Спавн тайлов пола
+Спавн тайлов стен,Spawn wall tiles,Спавн тайлов стен
+Нет доступных прототипов,No prototypes available,Нет доступных прототипов
+Удаление сущностей,Remove entities,Удаление сущностей
+Удаление тайлов пола,Remove floor tiles,Удаление тайлов пола
+Удаление тайлов стен,Remove wall tiles,Удаление тайлов стен
+Настройки компонентов,Component settings,Настройки компонентов
+Добавить компонент,Add component,Добавить компонент
+Параметры JSON (формат прототипа),JSON parameters (prototype format),Параметры JSON (формат прототипа)
+Выберите компонент,Select a component,Выберите компонент
+Текущее состояние (только просмотр),Runtime state (read only),Текущее состояние (только просмотр)
+Применить,Apply,Применить
+Удалить,Remove,Удалить
+Обновить,Refresh,Обновить
+Настройте параметры и нажмите «Применить».,Set the parameters and click Apply.,Настройте параметры и нажмите «Применить».
+Некорректный JSON: %s,Invalid JSON: %s,Некорректный JSON: %s
+Параметры должны быть JSON-объектом.,Parameters must be a JSON object.,Параметры должны быть JSON-объектом.
+Изменения применены.,Changes applied.,Изменения применены.
+Компонент удалён.,Component removed.,Компонент удалён.
+Сущность недоступна или режим разработчика выключен.,The entity is unavailable or developer mode is off.,Сущность недоступна или режим разработчика выключен.
+Компонент не зарегистрирован.,The component is not registered.,Компонент не зарегистрирован.
+Компонент изменился. Обновите список.,The component changed. Refresh the list.,Компонент изменился. Обновите список.
+Параметры не прошли проверку компонента.,The parameters failed component validation.,Параметры не прошли проверку компонента.
+Не удалось применить параметры компонента.,Could not apply component parameters.,Не удалось применить параметры компонента.
+inventory.left_pocket,Left pocket,Левый карман
+inventory.right_pocket,Right pocket,Правый карман
+inventory.left_hand,Left hand,Левая рука
+inventory.right_hand,Right hand,Правая рука
+inventory.pda,PDA,КПК
+inventory.back,Back,Спина
+inventory.belt,Belt,Пояс
+inventory.ears,Ears,Уши
+inventory.glasses,Glasses,Очки
+inventory.gloves,Gloves,Перчатки
+inventory.head,Headwear,Головной убор
+inventory.mask,Mask,Маска
+inventory.neck,Neck,Шея
+inventory.shoes,Shoes,Обувь
+inventory.suit,Outerwear,Верхняя одежда
+inventory.uniform,Jumpsuit,Комбинезон
+inventory.menu,Inventory,Инвентарь
+entity.pda.description,Pocket personal computer.,Карманный персональный компьютер.
+entity.passenger_jumpsuit.name,Passenger jumpsuit,Комбинезон пассажира
+entity.passenger_jumpsuit.description,A grey jumpsuit that reminds you of the good old days.,Серый комбинезон напоминает о старых добрых временах.
+construction.shuttle_join_blocked,Construction cannot join two shuttles.,Строительством нельзя соединить два шаттла.
+construction.error_title,Construction error,Ошибка строительства
+construction.confirm_error,OK,ОК
+action.flashlight_on,Turn flashlight on,Включить фонарик
+action.flashlight_off,Turn flashlight off,Выключить фонарик
+chat.title,Events,События
+chat.show,Show events,Развернуть события
+chat.hide,Hide events,Свернуть события
+guide.title,Guide,Руководство
+guide.show,Show guide,Развернуть руководство
+guide.hide,Hide guide,Свернуть руководство
+player.title,Player,Плеер
+player.show,Show player,Развернуть плеер
+player.hide,Hide player,Свернуть плеер
+player.play,Play music,Воспроизвести музыку
+player.pause,Pause music,Приостановить музыку
+player.previous,Previous track,Предыдущий трек
+player.next,Next track,Следующий трек
+minimap.title,Minimap,Миникарта
+minimap.show,Show minimap,Развернуть миникарту
+minimap.hide,Hide minimap,Свернуть миникарту
+calendar.date,%d · %s · Day %d · %02d h,%d · %s · День %d · %02d ч
+calendar.thaw,Thaw,Оттепель
+calendar.zenith,Zenith,Зенит
+calendar.leaf_fall,Leaf Fall,Листопад
+calendar.long_night,Long Night,Долгая ночь
+save.save,Save game,Сохранить
+save.quick,Quick save,Быстрое сохранение
+save.new_slot,New save,Новое сохранение
+save.missing,The selected save is no longer available.,Выбранное сохранение больше недоступно.
+save.load,Load game,Загрузить
+save.delete,Delete,Удалить
+save.confirm_delete,Confirm deletion,Подтвердить удаление
+save.delete_prompt,Delete “%s”?,Удалить «%s»?
+save.delete_failed,Could not delete this save.,Не удалось удалить сохранение.
+save.name,Save name,Название сохранения
+save.name_required,Enter a save name.,Введите название сохранения.
+save.no_map,There is no active game to save.,Нет активной игры для сохранения.
+save.empty,No saved games yet.,Сохранений пока нет.
+save.write_failed,Could not write the save file.,Не удалось записать файл сохранения.
+save.read_failed,Could not load this save.,Не удалось загрузить это сохранение.
+menu.new_game,New game,Новая игра
+menu.continue,Continue,Продолжить
+menu.load_game,Load game,Загрузить игру
+menu.settings,Settings,Настройки
+menu.credits,Credits,Авторы
+menu.quit,Quit,Выход
+menu.changelog,Changelog,Изменения
+menu.changelog_unavailable,Changelog unavailable,Список изменений недоступен
+ui.loading,Loading,Загрузка
+ui.close,Close (Esc),Закрыть (Esc)
+language.title,Language,Язык

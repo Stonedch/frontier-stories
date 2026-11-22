@@ -65,7 +65,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.82, 0.84, 0.85, 1)
 theme_override_font_sizes/font_size = 24
-text = "Загрузка"
+text = "ui.loading"
 
 [node name="Percent" parent="Background/LoadingStatus/Status" unique_id=1642114136 instance=ExtResource("6")]
 unique_name_in_owner = true

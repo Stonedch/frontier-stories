@@ -15,7 +15,7 @@ func _load_changelog() -> void:
 	var file := FileAccess.open(CHANGELOG_PATH, FileAccess.READ)
 	if file == null:
 		var status := CAPTION_SCENE.instantiate() as Label
-		status.text = "Список изменений недоступен"
+		status.text = "menu.changelog_unavailable"
 		content.add_child(status)
 		return
 
