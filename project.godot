@@ -22,6 +22,7 @@ buses/default_bus_layout="res://resources/audio/default_bus_layout.tres"
 
 [autoload]
 
+SaveSystem="*res://scripts/persistence/save_system.gd"
 Localization="*res://scripts/localization/localization.gd"
 SceneLoader="*res://scenes/loading/loading_screen.tscn"
 
