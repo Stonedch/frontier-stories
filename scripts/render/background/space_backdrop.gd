@@ -7,7 +7,7 @@ extends Node2D
 @export_range(0.0, 5.0, 0.1) var blur_amount := 0.0
 
 @export_group("Base Layer")
-@export var base_texture: Texture2D = preload("res://assets/backgrounds/space.png")
+@export var base_texture: Texture2D = preload("res://assets/sprites/backgrounds/space.png")
 @export_range(0.0, 1.0, 0.000001) var base_slowness := 0.998046875
 
 @export_group("Dust")

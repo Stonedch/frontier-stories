@@ -184,6 +184,7 @@ menu.new_game,New game,Новая игра
 menu.continue,Continue,Продолжить
 menu.load_game,Load game,Загрузить игру
 menu.settings,Settings,Настройки
+menu.credits_unavailable,Credits are unavailable,Сведения об авторах недоступны
 menu.credits,Credits,Авторы
 menu.quit,Quit,Выход
 menu.changelog,Changelog,Изменения
