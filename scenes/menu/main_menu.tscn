@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/ui/button/language_button.gd" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/menu/language_picker.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/menu/credits_window.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/menu/quit_window.tscn" id="22"]
 
 [node name="MainMenu" type="Control" unique_id=1289135400]
 layout_mode = 3
@@ -161,7 +162,7 @@ script = ExtResource("18")
 [node name="CreditsWindow" parent="Windows" node_paths=PackedStringArray("button_sounds") instance=ExtResource("21")]
 button_sounds = NodePath("../../ButtonSounds")
 
-[node name="QuitWindow" parent="Windows" instance=ExtResource("17")]
+[node name="QuitWindow" parent="Windows" instance=ExtResource("22")]
 
 [node name="LanguagePicker" parent="Windows" instance=ExtResource("20")]
 

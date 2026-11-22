@@ -187,6 +187,8 @@ menu.settings,Settings,Настройки
 menu.credits_unavailable,Credits are unavailable,Сведения об авторах недоступны
 menu.credits,Credits,Авторы
 menu.quit,Quit,Выход
+menu.quit_confirm,Quit,Выйти
+menu.quit_cancel,Cancel,Отмена
 menu.changelog,Changelog,Изменения
 menu.changelog_unavailable,Changelog unavailable,Список изменений недоступен
 ui.loading,Loading,Загрузка
