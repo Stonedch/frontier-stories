@@ -1,24 +1,34 @@
 extends FloatingWindow
 
+enum Step { STORYTELLER, SCENARIO, SQUAD }
+
 const STORYTELLERS := [&"ida_warden", &"runa_storm", &"kai_wildcard"]
 const SCENARIOS := [&"outcast", &"shared_shift", &"under_lock", &"cryosleep_awakening"]
 const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 const CAPTION_SCENE := preload("res://scenes/ui/caption.tscn")
 const SCENARIO_EXTRA_HEIGHT := 36
+const STEP_TITLES := ["storyteller.choose", "scenario.choose", "squad.edit"]
+
+@export var button_sounds: ButtonSounds
 
 var _storyteller_group := ButtonGroup.new()
 var _scenario_group := ButtonGroup.new()
-var _choosing_scenario := false
+var _step := Step.STORYTELLER
 var _scenario_extra_height := 0
+var _edited_scenario: StringName = &""
 
 @onready var _storytellers: VBoxContainer = %Storytellers
 @onready var _scenarios: VBoxContainer = %Scenarios
+@onready var _squad_editor: SquadEditor = %SquadEditor
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _back: Button = %Back
 @onready var _advance: Button = %Advance
 
 func _ready() -> void:
 	super()
+	_squad_editor.button_sounds = button_sounds
+	_squad_editor.random_member_factory = GameSession.create_random_member
+	_squad_editor.randomize_member_field = GameSession.randomize_member_field
 	for storyteller: StringName in STORYTELLERS:
 		var option := _add_option(_storytellers, _storyteller_group, storyteller, "storyteller")
 		option.disabled = storyteller != STORYTELLERS[0]
@@ -32,7 +42,8 @@ func _ready() -> void:
 
 func open(caption: String, previous_focus: Control = null) -> void:
 	if not visible:
-		_show_scenario_step(false)
+		_edited_scenario = &""
+		_show_step(Step.STORYTELLER)
 	super(caption, previous_focus)
 
 func _add_option(list: VBoxContainer, group: ButtonGroup, id: StringName, category: String) -> Button:
@@ -59,24 +70,26 @@ func _add_option(list: VBoxContainer, group: ButtonGroup, id: StringName, catego
 	description_margin.add_child(description)
 	return option
 
-func _show_scenario_step(show_scenarios: bool) -> void:
-	if show_scenarios != _choosing_scenario:
-		_resize_for_scenario_step(show_scenarios)
-	_choosing_scenario = show_scenarios
-	_storytellers.visible = not show_scenarios
-	_scenarios.visible = show_scenarios
+func _show_step(step: Step) -> void:
+	if (step == Step.STORYTELLER) != (_step == Step.STORYTELLER):
+		_resize_for_later_steps(step != Step.STORYTELLER)
+	_step = step
+	_storytellers.visible = step == Step.STORYTELLER
+	_scenarios.visible = step == Step.SCENARIO
+	%ScrollArea.visible = step != Step.SQUAD
+	_squad_editor.visible = step == Step.SQUAD
 	_scroll.scroll_vertical = 0
-	_back.text = "ui.back" if show_scenarios else "ui.cancel"
-	_advance.text = "menu.start_game" if show_scenarios else "ui.next"
-	_caption = "scenario.choose" if show_scenarios else "storyteller.choose"
+	_back.text = "ui.cancel" if step == Step.STORYTELLER else "ui.back"
+	_advance.text = "menu.start_game" if step == Step.SQUAD else "ui.next"
+	_caption = STEP_TITLES[step]
 	_update_caption()
 
-func _resize_for_scenario_step(show_scenarios: bool) -> void:
+func _resize_for_later_steps(expand_window: bool) -> void:
 	var bounds := DisplayServer.screen_get_usable_rect(current_screen)
 	if is_embedded():
 		bounds = Rect2i(get_parent().get_viewport().get_visible_rect())
 	var previous_height := size.y
-	if show_scenarios:
+	if expand_window:
 		_scenario_extra_height = clampi(bounds.size.y - previous_height, 0, SCENARIO_EXTRA_HEIGHT)
 		size.y += _scenario_extra_height
 	else:
@@ -87,20 +100,30 @@ func _resize_for_scenario_step(show_scenarios: bool) -> void:
 		position.y = clampi(centered_y, bounds.position.y, maxi(bounds.position.y, bounds.end.y - size.y))
 
 func _on_back_pressed() -> void:
-	if _choosing_scenario:
-		_show_scenario_step(false)
-	else:
-		_close()
+	match _step:
+		Step.SQUAD:
+			_show_step(Step.SCENARIO)
+		Step.SCENARIO:
+			_show_step(Step.STORYTELLER)
+		_:
+			_close()
 
 func _on_advance_pressed() -> void:
-	if not _choosing_scenario:
-		_show_scenario_step(true)
+	if _step == Step.STORYTELLER:
+		_show_step(Step.SCENARIO)
+		return
+	var scenario := _scenario_group.get_pressed_button()
+	if _step == Step.SCENARIO and scenario != null:
+		if _edited_scenario != scenario.name:
+			var squad := GameSession.create_squad(scenario.name)
+			_squad_editor.setup(squad, GameSession.create_reserves(squad))
+			_edited_scenario = scenario.name
+		_show_step(Step.SQUAD)
 		return
 	var storyteller := _storyteller_group.get_pressed_button()
-	var scenario := _scenario_group.get_pressed_button()
 	if storyteller == null or scenario == null:
 		return
-	var error := GameSession.start_new_game(storyteller.name, scenario.name)
+	var error := GameSession.start_new_game(storyteller.name, scenario.name, _squad_editor.squad)
 	if error == OK:
 		_close()
 	else:

@@ -7,6 +7,7 @@ const DEFAULT_VOLUME := 100.0
 const AUDIO_CHANNELS := {
 	&"Master": "Общая громкость",
 	&"Music": "Фоновая музыка",
+	&"Voice": "Реплики",
 	&"UI": "Звуки интерфейса",
 }
 

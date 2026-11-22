@@ -1,0 +1,267 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/window/squad_editor.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/caption.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/text_input.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/collapsible_section.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/scroll/separated_scroll_area.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scrollbar.tscn" id="7"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/randomize_button.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/select_input.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/color_input.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/percentage_stepper.tscn" id="11"]
+
+[node name="SquadEditor" type="HBoxContainer"]
+theme_override_constants/separation = 16
+script = ExtResource("1")
+
+[node name="RosterScrollArea" type="HBoxContainer" parent="." node_paths=PackedStringArray("scroll", "scrollbar")]
+layout_mode = 2
+custom_minimum_size = Vector2(208, 0)
+theme_override_constants/separation = 6
+script = ExtResource("6")
+scroll = NodePath("Scroll")
+scrollbar = NodePath("Scrollbar")
+
+[node name="Scroll" type="ScrollContainer" parent="RosterScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Roster" type="VBoxContainer" parent="RosterScrollArea/Scroll"]
+custom_minimum_size = Vector2(188, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SquadHeading" parent="RosterScrollArea/Scroll/Roster" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.active"
+
+[node name="Portraits" type="VBoxContainer" parent="RosterScrollArea/Scroll/Roster"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReserveHeading" parent="RosterScrollArea/Scroll/Roster" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.reserves"
+
+[node name="Reserves" type="VBoxContainer" parent="RosterScrollArea/Scroll/Roster"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Scrollbar" parent="RosterScrollArea" instance=ExtResource("7")]
+layout_mode = 2
+
+[node name="DetailsScrollArea" type="HBoxContainer" parent="." node_paths=PackedStringArray("scroll", "scrollbar")]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+script = ExtResource("6")
+scroll = NodePath("Scroll")
+scrollbar = NodePath("Scrollbar")
+
+[node name="Scroll" type="ScrollContainer" parent="DetailsScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Details" type="VBoxContainer" parent="DetailsScrollArea/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Randomize" parent="DetailsScrollArea/Scroll/Details" instance=ExtResource("3")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+disabled = true
+text = "squad.randomize"
+theme_override_font_sizes/font_size = 18
+
+[node name="Identity" parent="DetailsScrollArea/Scroll/Details" instance=ExtResource("5")]
+layout_mode = 2
+title = "squad.identity"
+starts_expanded = true
+
+
+[node name="Fields" type="GridContainer" parent="DetailsScrollArea/Scroll/Details/Identity/Body"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 2
+
+
+[node name="SpeciesLabel" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.species"
+
+[node name="Species" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SexLabel" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.sex"
+
+[node name="Sex" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FirstNameLabel" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.first_name"
+
+[node name="FirstNameRow" type="HBoxContainer" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="FirstName" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields/FirstNameRow" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+max_length = 32
+
+[node name="RandomizeFirstName" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields/FirstNameRow" instance=ExtResource("8")]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+tooltip_text = "squad.randomize_first_name"
+
+[node name="LastNameLabel" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.last_name"
+
+[node name="LastNameRow" type="HBoxContainer" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="LastName" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields/LastNameRow" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+max_length = 32
+
+[node name="RandomizeLastName" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields/LastNameRow" instance=ExtResource("8")]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+tooltip_text = "squad.randomize_last_name"
+
+[node name="NicknameLabel" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.nickname"
+
+[node name="Nickname" parent="DetailsScrollArea/Scroll/Details/Identity/Body/Fields" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+max_length = 32
+
+[node name="Appearance" parent="DetailsScrollArea/Scroll/Details" instance=ExtResource("5")]
+layout_mode = 2
+title = "squad.appearance"
+starts_expanded = true
+
+
+[node name="Fields" type="GridContainer" parent="DetailsScrollArea/Scroll/Details/Appearance/Body"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 2
+
+
+[node name="SkinColorLabel" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.skin_color"
+
+[node name="SkinColorRow" type="HBoxContainer" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="SkinColor" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields/SkinColorRow" instance=ExtResource("10")]
+unique_name_in_owner = true
+layout_mode = 2
+edit_alpha = false
+
+[node name="RandomizeSkinColor" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields/SkinColorRow" instance=ExtResource("8")]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+tooltip_text = "squad.randomize_skin_color"
+
+[node name="EyeColorLabel" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.eye_color"
+
+[node name="EyeColorRow" type="HBoxContainer" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="EyeColor" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields/EyeColorRow" instance=ExtResource("10")]
+unique_name_in_owner = true
+layout_mode = 2
+edit_alpha = false
+
+[node name="RandomizeEyeColor" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields/EyeColorRow" instance=ExtResource("8")]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+tooltip_text = "squad.randomize_eye_color"
+
+[node name="HeightLabel" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.height"
+
+[node name="Height" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields" instance=ExtResource("11")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WidthLabel" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields" instance=ExtResource("2")]
+layout_mode = 2
+text = "squad.width"
+
+[node name="Width" parent="DetailsScrollArea/Scroll/Details/Appearance/Body/Fields" instance=ExtResource("11")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Speech" parent="DetailsScrollArea/Scroll/Details" instance=ExtResource("5")]
+layout_mode = 2
+title = "squad.voice"
+starts_expanded = true
+
+
+[node name="Voice" type="HBoxContainer" parent="DetailsScrollArea/Scroll/Details/Speech/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VoiceChoice" parent="DetailsScrollArea/Scroll/Details/Speech/Body/Voice" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PreviewVoice" parent="DetailsScrollArea/Scroll/Details/Speech/Body/Voice" instance=ExtResource("3")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "squad.preview_voice"
+theme_override_font_sizes/font_size = 18
+
+[node name="Scrollbar" parent="DetailsScrollArea" instance=ExtResource("7")]
+layout_mode = 2
+
+[node name="VoicePreview" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Voice"
+volume_db = -8.0
+
+[node name="DraftUnits" type="Node" parent="."]
+unique_name_in_owner = true

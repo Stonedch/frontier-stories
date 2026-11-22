@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://o4mme87uyh8k"]
 
-[ext_resource type="Script" path="res://scripts/ui/label/project_setting_label.gd" id="1"]
+[ext_resource type="Script" uid="uid://bpqosmn053qw0" path="res://scripts/ui/label/project_setting_label.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://ilhmk8e6unaw" path="res://scenes/background/space_background.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/audio/background_music.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/changelog_panel.tscn" id="7"]
@@ -11,9 +11,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/primary_button.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/danger_button.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="15"]
-[ext_resource type="Script" path="res://scripts/ui/button/open_window_button.gd" id="16"]
+[ext_resource type="Script" uid="uid://bi4rfiylejuj2" path="res://scripts/ui/button/open_window_button.gd" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="17"]
-[ext_resource type="Script" path="res://scripts/ui/window/floating_window_stack.gd" id="18"]
+[ext_resource type="Script" uid="uid://dn2ckh7q35smk" path="res://scripts/ui/window/floating_window_stack.gd" id="18"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/menu/language_picker.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/menu/credits_window.tscn" id="21"]
@@ -46,7 +46,7 @@ theme_override_constants/margin_top = 36
 theme_override_constants/margin_right = 44
 theme_override_constants/margin_bottom = 36
 
-[node name="Title" parent="Layout" instance=ExtResource("10")]
+[node name="Title" parent="Layout" unique_id=552609961 instance=ExtResource("10")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
@@ -56,7 +56,7 @@ vertical_alignment = 1
 script = ExtResource("1")
 setting = "application/config/name"
 
-[node name="Version" parent="Layout" instance=ExtResource("11")]
+[node name="Version" parent="Layout" unique_id=1910392752 instance=ExtResource("11")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
@@ -64,36 +64,36 @@ size_flags_vertical = 8
 script = ExtResource("1")
 setting = "application/config/version"
 
-[node name="ChangelogPanel" parent="Layout" node_paths=PackedStringArray("adjacent_control") instance=ExtResource("7")]
+[node name="ChangelogPanel" parent="Layout" unique_id=2142822909 node_paths=PackedStringArray("adjacent_control") instance=ExtResource("7")]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 adjacent_control = NodePath("../Title")
 
-[node name="MenuControls" type="VBoxContainer" parent="Layout"]
+[node name="MenuControls" type="VBoxContainer" parent="Layout" unique_id=1801161125]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
 theme_override_constants/separation = 8
 
-[node name="LanguageRow" type="MarginContainer" parent="Layout/MenuControls"]
+[node name="LanguageRow" type="MarginContainer" parent="Layout/MenuControls" unique_id=163243650]
 layout_mode = 2
 theme_override_constants/margin_left = 22
 theme_override_constants/margin_right = 22
 
-[node name="Language" parent="Layout/MenuControls/LanguageRow" node_paths=PackedStringArray("target_window") instance=ExtResource("19")]
+[node name="Language" parent="Layout/MenuControls/LanguageRow" unique_id=83693446 node_paths=PackedStringArray("target_window") instance=ExtResource("19")]
 layout_mode = 2
 target_window = NodePath("../../../../Windows/LanguagePicker")
 
-[node name="MenuPanel" parent="Layout/MenuControls" instance=ExtResource("12")]
+[node name="MenuPanel" parent="Layout/MenuControls" unique_id=1686041157 instance=ExtResource("12")]
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 
-[node name="Content" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel"]
+[node name="Content" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel" unique_id=113328141]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Play" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel/Content"]
+[node name="Play" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel/Content" unique_id=1922205389]
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -107,70 +107,77 @@ target_window = NodePath("../../../../../../Windows/NewGameWindow")
 window_title = "storyteller.choose"
 focus_on_ready = true
 
-[node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" unique_id=851597129 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 disabled = true
 text = "menu.continue"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/ContinueWindow")
+window_title = ""
 
-[node name="LoadGame" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="LoadGame" parent="Layout/MenuControls/MenuPanel/Content/Play" unique_id=1263522166 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 disabled = true
 text = "menu.load_game"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/LoadGameWindow")
+window_title = ""
 
-[node name="Options" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel/Content"]
+[node name="Options" type="VBoxContainer" parent="Layout/MenuControls/MenuPanel/Content" unique_id=1958098649]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Settings" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Settings" parent="Layout/MenuControls/MenuPanel/Content/Options" unique_id=1643522515 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "menu.settings"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/SettingsWindow")
+window_title = ""
 
-[node name="Credits" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Credits" parent="Layout/MenuControls/MenuPanel/Content/Options" unique_id=93890889 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "menu.credits"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/CreditsWindow")
+window_title = ""
 
-[node name="Quit" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("14")]
+[node name="Quit" parent="Layout/MenuControls/MenuPanel/Content/Options" unique_id=1751079844 node_paths=PackedStringArray("target_window") instance=ExtResource("14")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "menu.quit"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/QuitWindow")
+window_title = ""
 
-[node name="BackgroundMusic" parent="." instance=ExtResource("4")]
+[node name="BackgroundMusic" parent="." unique_id=1630558546 instance=ExtResource("4")]
 
-[node name="Windows" type="Node" parent="."]
+[node name="Windows" type="Node" parent="." unique_id=1606343059]
 script = ExtResource("18")
 
-[node name="NewGameWindow" parent="Windows" instance=ExtResource("23")]
+[node name="NewGameWindow" parent="Windows" unique_id=808114651 node_paths=PackedStringArray("button_sounds") instance=ExtResource("23")]
+button_sounds = NodePath("../../ButtonSounds")
 
-[node name="ContinueWindow" parent="Windows" instance=ExtResource("17")]
+[node name="ContinueWindow" parent="Windows" unique_id=357607529 instance=ExtResource("17")]
 
-[node name="LoadGameWindow" parent="Windows" instance=ExtResource("17")]
+[node name="LoadGameWindow" parent="Windows" unique_id=935760498 instance=ExtResource("17")]
 
-[node name="SettingsWindow" parent="Windows" node_paths=PackedStringArray("save_feedback", "language_picker") instance=ExtResource("24")]
+[node name="SettingsWindow" parent="Windows" unique_id=1000938788 node_paths=PackedStringArray("save_feedback", "language_picker") instance=ExtResource("24")]
 save_feedback = NodePath("../SettingsFeedbackWindow")
 language_picker = NodePath("../LanguagePicker")
 
-[node name="SettingsFeedbackWindow" parent="Windows" instance=ExtResource("25")]
+[node name="SettingsFeedbackWindow" parent="Windows" unique_id=1847870217 instance=ExtResource("25")]
 
-[node name="CreditsWindow" parent="Windows" node_paths=PackedStringArray("button_sounds") instance=ExtResource("21")]
+[node name="CreditsWindow" parent="Windows" unique_id=1974735404 node_paths=PackedStringArray("button_sounds") instance=ExtResource("21")]
 button_sounds = NodePath("../../ButtonSounds")
 
-[node name="QuitWindow" parent="Windows" instance=ExtResource("22")]
+[node name="QuitWindow" parent="Windows" unique_id=1536643582 instance=ExtResource("22")]
+size = Vector2i(340, 180)
 
-[node name="LanguagePicker" parent="Windows" instance=ExtResource("20")]
+[node name="LanguagePicker" parent="Windows" unique_id=1333117503 instance=ExtResource("20")]
 
-[node name="ButtonSounds" parent="." node_paths=PackedStringArray("button_root") instance=ExtResource("8")]
+[node name="ButtonSounds" parent="." unique_id=156352876 node_paths=PackedStringArray("button_root") instance=ExtResource("8")]
 button_root = NodePath("..")

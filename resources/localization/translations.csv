@@ -184,6 +184,35 @@ menu.new_game,New game,Новая игра
 menu.start_game,Start game,Начать игру
 storyteller.choose,Storyteller selection,Выбор рассказчика
 scenario.choose,Scenario selection,Выбор сюжета
+squad.edit,Squad setup,Редактирование отряда
+squad.active,Squad,Отряд
+squad.reserves,Reserves,Кандидаты
+squad.identity,Personal details,Личные данные
+squad.randomize,Randomize character,Сгенерировать заново
+squad.randomize_first_name,Generate a first name,Сгенерировать имя
+squad.randomize_last_name,Generate a last name,Сгенерировать фамилию
+squad.randomize_skin_color,Generate a skin color,Сгенерировать цвет кожи
+squad.randomize_eye_color,Generate an eye color,Сгенерировать цвет глаз
+squad.appearance,Appearance,Внешность
+squad.species,Species,Раса
+squad.sex,Sex,Пол
+squad.sex.male,Male,Мужской
+squad.sex.female,Female,Женский
+squad.first_name,First name,Имя
+squad.last_name,Last name,Фамилия
+squad.nickname,Nickname,Прозвище
+squad.skin_color,Skin color,Цвет кожи
+squad.eye_color,Eye color,Цвет глаз
+squad.height,Height,Рост
+squad.width,Width,Ширина
+squad.voice,Voice,Голос
+squad.voice_option,Voice %d,Голос %d
+squad.preview_voice,Preview,Прослушать
+squad.voice_sample,Radio check. Can you hear me?,Проверка связи. Как слышно?
+squad.member,Member %d,Участник %d
+squad.default_name.1,Alex,Алекс
+squad.default_name.2,Morgan,Морган
+squad.default_name.3,Sam,Сэм
 scenario.outcast.name,The Outcast,Изгой
 scenario.outcast.description,"After the wreck, a lone colonist wakes up aboard a fragment of the ship. Supplies are scarce, some equipment is damaged, and there is no answer from the rest of the wreck. Find shelter, see what still works, and work out how to call for help.","После крушения один колонист приходит в себя на обломке корабля. Запасов мало, часть оборудования повреждена, а остальной корабль не отвечает. Сначала нужно найти укрытие и проверить, что ещё работает, а затем решить, как подать сигнал о помощи."
 scenario.shared_shift.name,Station Residents,Жители станции
