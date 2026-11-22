@@ -104,6 +104,7 @@ layout_mode = 2
 text = "menu.new_game"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/NewGameWindow")
+window_title = "storyteller.choose"
 focus_on_ready = true
 
 [node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]

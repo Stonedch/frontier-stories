@@ -3,12 +3,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/primary_button.tscn" id="3"]
-[ext_resource type="Script" path="res://scripts/ui/button/change_scene_button.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/window/new_game_window.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/scroll/separated_scroll_area.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scrollbar.tscn" id="6"]
 
 [node name="NewGameWindow" instance=ExtResource("1")]
-size = Vector2i(340, 152)
-min_size = Vector2i(320, 148)
-preferred_size = Vector2i(340, 152)
+size = Vector2i(600, 536)
+min_size = Vector2i(480, 360)
+script = ExtResource("4")
+preferred_size = Vector2i(600, 536)
 
 [node name="Padding" type="MarginContainer" parent="Panel/Rows/Body"]
 layout_mode = 2
@@ -18,22 +21,59 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 14
 
-[node name="Actions" type="VBoxContainer" parent="Panel/Rows/Body/Padding"]
+[node name="Content" type="VBoxContainer" parent="Panel/Rows/Body/Padding"]
 layout_mode = 2
-alignment = 1
+theme_override_constants/separation = 10
+
+[node name="ScrollArea" type="HBoxContainer" parent="Panel/Rows/Body/Padding/Content" node_paths=PackedStringArray("scroll", "scrollbar")]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+script = ExtResource("5")
+scroll = NodePath("Scroll")
+scrollbar = NodePath("Scrollbar")
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Body/Padding/Content/ScrollArea"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Pages" type="VBoxContainer" parent="Panel/Rows/Body/Padding/Content/ScrollArea/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Storytellers" type="VBoxContainer" parent="Panel/Rows/Body/Padding/Content/ScrollArea/Scroll/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Scenarios" type="VBoxContainer" parent="Panel/Rows/Body/Padding/Content/ScrollArea/Scroll/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Scrollbar" parent="Panel/Rows/Body/Padding/Content/ScrollArea" instance=ExtResource("6")]
+layout_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Panel/Rows/Body/Padding/Content"]
+layout_mode = 2
+alignment = 2
 theme_override_constants/separation = 8
 
-[node name="Cancel" parent="Panel/Rows/Body/Padding/Actions" instance=ExtResource("2")]
+[node name="Back" parent="Panel/Rows/Body/Padding/Content/Actions" instance=ExtResource("2")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "ui.cancel"
 
-[node name="StartGame" parent="Panel/Rows/Body/Padding/Actions" instance=ExtResource("3")]
+[node name="Advance" parent="Panel/Rows/Body/Padding/Content/Actions" instance=ExtResource("3")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "menu.start_game"
-script = ExtResource("4")
-target_scene = "res://scenes/game/game.tscn"
+text = "ui.next"
 
-[connection signal="pressed" from="Panel/Rows/Body/Padding/Actions/Cancel" to="." method="_close"]
-[connection signal="pressed" from="Panel/Rows/Body/Padding/Actions/StartGame" to="." method="_close"]
+[connection signal="pressed" from="Panel/Rows/Body/Padding/Content/Actions/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Panel/Rows/Body/Padding/Content/Actions/Advance" to="." method="_on_advance_pressed"]

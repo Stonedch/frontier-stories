@@ -26,6 +26,7 @@ SaveSystem="*res://scripts/persistence/save_system.gd"
 Localization="*res://scripts/localization/localization.gd"
 GameSettings="*res://scripts/settings/game_settings.gd"
 SceneLoader="*res://scenes/loading/loading_screen.tscn"
+GameSession="*res://scripts/game/game_session.gd"
 
 [display]
 

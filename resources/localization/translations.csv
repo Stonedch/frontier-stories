@@ -182,6 +182,22 @@ save.write_failed,Could not write the save file.,Не удалось запис�
 save.read_failed,Could not load this save.,Не удалось загрузить это сохранение.
 menu.new_game,New game,Новая игра
 menu.start_game,Start game,Начать игру
+storyteller.choose,Storyteller selection,Выбор рассказчика
+scenario.choose,Scenario selection,Выбор сюжета
+scenario.outcast.name,The Outcast,Изгой
+scenario.outcast.description,"After the wreck, a lone colonist wakes up aboard a fragment of the ship. Supplies are scarce, some equipment is damaged, and there is no answer from the rest of the wreck. Find shelter, see what still works, and work out how to call for help.","После крушения один колонист приходит в себя на обломке корабля. Запасов мало, часть оборудования повреждена, а остальной корабль не отвечает. Сначала нужно найти укрытие и проверить, что ещё работает, а затем решить, как подать сигнал о помощи."
+scenario.shared_shift.name,Station Residents,Жители станции
+scenario.shared_shift.description,"Three friends live aboard the ""Kolos Central"" space station. Their story begins on an ordinary day among familiar corridors and neighbors. What comes next depends on who they meet and the decisions they make together.","Трое друзей живут на космической станции ""Колос Центральный"". Их история начинается в обычный день среди знакомых коридоров и соседей. Что будет дальше, зависит от того, с кем они познакомятся и какие решения примут вместе."
+scenario.under_lock.name,Under Lock and Key,Под замком
+scenario.cryosleep_awakening.name,The Awakening,Пробуждение
+scenario.cryosleep_awakening.description,"Three survivors wake from cryosleep aboard an abandoned space station. Emergency lights are still on in the cryobay, but no one answers over the radio. They need to find out which systems still work and how long the station can keep them alive.","Трое выходят из криосна на заброшенной космической станции. В криоотсеке ещё горит аварийное освещение, но на вызовы по связи никто не отвечает. Им предстоит выяснить, какие системы ещё работают и как долго станция сможет поддерживать жизнь."
+scenario.under_lock.description,"Two prisoners are held in the brig aboard ""Kolos Central"". Days follow the same routine, and news from the rest of the station arrives in scraps. In close quarters, they have to figure out how much they can trust each other.","Двое заключённых находятся в изоляторе станции ""Колос Центральный"". Дни идут по распорядку, а новости с остальной станции доходят обрывками. В тесном изоляторе им предстоит понять, насколько они могут доверять друг другу."
+storyteller.ida_warden.name,Ida the Warden,Ида Смотрительница
+storyteller.runa_storm.name,Runa Storm,Руна Шторм
+storyteller.kai_wildcard.name,Kai the Wildcard,Кай Джокер
+storyteller.kai_wildcard.description,"With Kai, a whole shift might pass without an alarm, or a new one might sound before the crew has caught its breath. The next call could be a routine repair or a chain of station-wide failures. A long quiet stretch tells you nothing about what comes next.","С Каем целая смена может пройти без тревог, а может прозвучать новая сирена, пока экипаж ещё переводит дух. Следующий вызов может оказаться мелким ремонтом или цепочкой отказов по всей станции. По длине затишья не угадаешь, что ждёт дальше."
+storyteller.runa_storm.description,"Runa gives the crew long stretches to stockpile supplies, set up backup power, and prepare for emergencies. When a crisis hits, several station systems can fail at once. How well you prepared will decide how hard it is to recover.","Руна даёт экипажу долгую передышку, чтобы собрать запасы, наладить резервное питание и подготовиться к авариям. Когда приходит кризис, сразу несколько систем станции могут выйти из строя. Чем лучше вы подготовились, тем больше шансов справиться."
+storyteller.ida_warden.description,"Ida gives the station crew time to settle in. Between emergencies, cargo ships dock and distress calls come in over the radio. After a crisis, there is time to treat the injured, repair station systems, and restock.","Ида даёт экипажу время освоиться на станции. Между авариями к вам стыкуются грузовые суда, а по связи поступают сигналы бедствия. После кризиса есть время помочь раненым, починить системы станции и пополнить запасы."
 menu.continue,Continue,Продолжить
 menu.load_game,Load game,Загрузить игру
 menu.settings,Settings,Настройки
@@ -192,6 +208,8 @@ menu.credits,Credits,Авторы
 menu.quit,Quit,Выход
 menu.quit_confirm,Quit,Выйти
 ui.cancel,Cancel,Отмена
+ui.back,Back,Назад
+ui.next,Next,Далее
 menu.changelog,Changelog,Изменения
 menu.changelog_unavailable,Changelog unavailable,Список изменений недоступен
 ui.loading,Loading,Загрузка
