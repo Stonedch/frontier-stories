@@ -1,9 +1,0 @@
-{
-  "id": "GlassFloor",
-  "name": "tile.glass_floor.name",
-  "description": "tile.glass_floor.description",
-  "source_id": 2,
-  "texture": "res://assets/tiles/floors/glass/tile.png",
-  "collision": false,
-  "transmits_light": true
-}

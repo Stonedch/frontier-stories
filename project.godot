@@ -12,9 +12,12 @@ config_version=5
 
 config/name="Frontier Stories"
 config/version="0.13.0"
-run/main_scene="uid://bb2uk4pk34tmy"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout=""
 
 [autoload]
 
@@ -27,16 +30,6 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-
-[file_customization]
-
-folder_colors={
-"res://assets/": "green",
-"res://resources/": "orange",
-"res://scenes/": "pink",
-"res://scripts/": "blue",
-"res://tools/": "purple"
-}
 
 [input]
 

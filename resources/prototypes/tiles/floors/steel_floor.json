@@ -1,8 +1,0 @@
-{
-  "id": "SteelFloor",
-  "name": "tile.steel_floor.name",
-  "description": "tile.steel_floor.description",
-  "source_id": 0,
-  "texture": "res://assets/tiles/floors/steel/tile.png",
-  "collision": false
-}

@@ -1,2 +1,0 @@
-class_name SquadMemberComponent
-extends Component
