@@ -6,6 +6,8 @@ const SECTION_SCENE := preload("res://scenes/ui/collapsible_section.tscn")
 const RICH_TEXT_SCENE := preload("res://scenes/ui/rich_text.tscn")
 const CAPTION_SCENE := preload("res://scenes/ui/caption.tscn")
 
+@export var button_sounds: ButtonSounds
+
 @onready var _scroll: ScrollContainer = $Panel/Rows/Body/Padding/ScrollArea/Scroll
 @onready var _groups: VBoxContainer = _scroll.get_node("Groups")
 
@@ -177,6 +179,9 @@ func _add_group(group_title: String, entries: Array[Dictionary]) -> void:
 	_groups.add_child(section)
 
 	var document := RICH_TEXT_SCENE.instantiate() as RichTextLabel
+	if button_sounds != null:
+		button_sounds.bind_buttons(section)
+		document.meta_hover_started.connect(_on_link_hovered)
 	document.meta_clicked.connect(_open_source)
 	section.content.add_child(document)
 	for entry in entries:
@@ -204,4 +209,9 @@ func _add_link(document: RichTextLabel, label: String, url: String) -> void:
 func _open_source(meta: Variant) -> void:
 	var url := str(meta)
 	if url.begins_with("https://") or url.begins_with("http://"):
+		if button_sounds != null:
+			button_sounds.play_click()
 		OS.shell_open(url)
+
+func _on_link_hovered(_meta: Variant) -> void:
+	button_sounds.play_hover()

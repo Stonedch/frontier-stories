@@ -27,6 +27,10 @@ func play_click() -> void:
 	if not _waiting_for_click:
 		_click_sound.play()
 
+func play_hover() -> void:
+	if not _waiting_for_click:
+		_hover_sound.play()
+
 func wait_for_click() -> bool:
 	if _waiting_for_click:
 		return false
@@ -39,5 +43,5 @@ func wait_for_click() -> bool:
 	return true
 
 func _on_button_hovered(button: BaseButton) -> void:
-	if not _waiting_for_click and not button.disabled:
-		_hover_sound.play()
+	if not button.disabled:
+		play_hover()
