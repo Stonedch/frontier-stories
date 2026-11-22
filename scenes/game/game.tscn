@@ -1,6 +1,13 @@
 [gd_scene format=3 uid="uid://cwrfjmcab7qfk"]
 
 [ext_resource type="PackedScene" uid="uid://ilhmk8e6unaw" path="res://scenes/background/space_background.tscn" id="1"]
+[ext_resource type="Script" uid="uid://p81psw5tv30c" path="res://scripts/ecs/ecs_manager.gd" id="2"]
+[ext_resource type="Script" uid="uid://bufronwvev3tv" path="res://scripts/ecs/entity/entity_container.gd" id="3"]
+[ext_resource type="Script" uid="uid://b7dw7b5q2payr" path="res://scripts/ecs/system/system_container.gd" id="4"]
+[ext_resource type="AudioStream" uid="uid://dhu2fwdmc7wco" path="res://assets/audio/music/constellations.ogg" id="20_music"]
+[ext_resource type="AudioStream" uid="uid://dmt6kprncklj4" path="res://assets/audio/music/drifting.ogg" id="21_music"]
+[ext_resource type="AudioStream" uid="uid://dihckdsbqq0kp" path="res://assets/audio/music/starlight.ogg" id="22_music"]
+[ext_resource type="Script" uid="uid://wdwgkfui8ddp" path="res://scripts/audio/background_music.gd" id="28_background_music"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
@@ -10,3 +17,21 @@
 process_priority = -10
 position = Vector2(320, 192)
 zoom = Vector2(1.5, 1.5)
+
+[node name="Entities" type="Node2D" parent="." unique_id=2118134150]
+script = ExtResource("3")
+
+[node name="Systems" type="Node" parent="." unique_id=525278106]
+script = ExtResource("4")
+
+[node name="ECSManager" type="Node" parent="." unique_id=548450583 node_paths=PackedStringArray("entities", "systems")]
+script = ExtResource("2")
+entities = NodePath("../Entities")
+systems = NodePath("../Systems")
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=630011351]
+process_mode = 3
+volume_db = -15.0
+bus = &"Music"
+script = ExtResource("28_background_music")
+tracks = Array[AudioStream]([ExtResource("20_music"), ExtResource("21_music"), ExtResource("22_music")])

@@ -55,7 +55,7 @@ static func _paint_dust_cloud(image: Image, start: Vector2i, size: Vector2i, noi
 			image.set_pixelv(start + Vector2i(x, y), Color(dust_color, opacity))
 
 static func generate_starfield(config: Dictionary, twinkling_stars: Array[Vector2i]) -> Texture2D:
-	var seed: int = config.get("seed", 0)
+	var layer_seed: int = config.get("seed", 0)
 	var mask: int = config.get("mask", 0)
 	var image := Image.create(STARFIELD_SIZE.x, STARFIELD_SIZE.y, false, Image.FORMAT_RGBA8)
 	image.fill(Color.TRANSPARENT)
@@ -63,17 +63,17 @@ static func generate_starfield(config: Dictionary, twinkling_stars: Array[Vector
 		_paint_distant_galaxies(image)
 		_paint_asteroid_ring(image, Vector2i(397, 313), 28, -0.44, 35837)
 		_paint_asteroid_ring(image, Vector2i(1451, 783), 33, 0.68, 65129)
-	_paint_distant_bodies(image, seed)
+	_paint_distant_bodies(image, layer_seed)
 	if config.get("dim", false):
-		_paint_stars(image, 1500, seed, mask, Color("#4b5072"), 0.0, false)
-		_paint_stars(image, 250, seed + 2934, mask + 2938,
+		_paint_stars(image, 1500, layer_seed, mask, Color("#4b5072"), 0.0, false)
+		_paint_stars(image, 250, layer_seed + 2934, mask + 2938,
 			BLUE_STAR_COLOR, 0.37, true, twinkling_stars)
-		_paint_stars(image, 15, seed + 3748, 0, Color("#ffd363"), 0.0, true)
-		_paint_black_hole(image, seed)
-		_paint_black_hole(image, seed + 131)
+		_paint_stars(image, 15, layer_seed + 3748, 0, Color("#ffd363"), 0.0, true)
+		_paint_black_hole(image, layer_seed)
+		_paint_black_hole(image, layer_seed + 131)
 	else:
-		_paint_stars(image, 1000, seed, mask, BLUE_STAR_COLOR, 0.37, true, twinkling_stars)
-		_paint_stars(image, 30, seed + 6454, 0, Color("#ffd363"), 0.0, true)
+		_paint_stars(image, 1000, layer_seed, mask, BLUE_STAR_COLOR, 0.37, true, twinkling_stars)
+		_paint_stars(image, 30, layer_seed + 6454, 0, Color("#ffd363"), 0.0, true)
 	return ImageTexture.create_from_image(image)
 
 static func _paint_distant_galaxies(image: Image) -> void:
