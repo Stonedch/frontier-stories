@@ -30,6 +30,8 @@ window/stretch/aspect="expand"
 [file_customization]
 
 folder_colors={
+"res://assets/": "pink",
+"res://resources/": "orange",
 "res://scenes/": "purple",
 "res://scripts/": "teal"
 }
