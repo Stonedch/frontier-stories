@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.13.0 — 2026-11-21
+## 0.13.0
 
 ### Added
 - add in-game changelog with collapsible release notes
@@ -15,7 +15,7 @@
 ### Fixed
 - render hands above jumpsuits using species hand layers
 
-## 0.12.0 — 2026-11-20
+## 0.12.0
 
 ### Added
 - add minimap
@@ -32,7 +32,7 @@
 ### Changed
 - move squad list to top-left corner
 
-## 0.11.0 — 2026-11-19
+## 0.11.0
 
 ### Added
 - add passenger jumpsuit
@@ -62,7 +62,7 @@
 - improve voice line synthesis
 - remove camera follow for active squad unit
 
-## 0.10.0 — 2026-11-17
+## 0.10.0
 
 ### Added
 - add entity component viewing, adding, editing, and removal
@@ -86,7 +86,7 @@
 - add console toggled by ~ key
 - add debug panel toggled by F3
 
-## 0.1.0–0.9.0 — 2026-11-16
+## 0.1.0–0.9.0
 
 ### Added
 - add collision-aware path movement and directional human sprites

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/bootstrap.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/game/game.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/menu/main_menu.tscn" id="2"]
 
 [node name="Bootstrap" type="Node"]
 script = ExtResource("1")

@@ -3,6 +3,9 @@ extends Node2D
 
 @export_range(1.0, 120.0, 1.0) var redraw_rate := 24.0
 
+@export_group("Blur")
+@export_range(0.0, 5.0, 0.1) var blur_amount := 0.0
+
 @export_group("Base Layer")
 @export var base_texture: Texture2D = preload("res://assets/backgrounds/space.png")
 @export_range(0.0, 1.0, 0.000001) var base_slowness := 0.998046875
@@ -22,3 +25,10 @@ extends Node2D
 @export var binary_star_seed := 19373
 @export var pulsar_grid := Vector2i(2, 1)
 @export var pulsar_seed := 52741
+
+func _ready() -> void:
+	var blur := $BackgroundBlur as Node2D
+	blur.visible = blur_amount > 0.0
+	if blur.visible:
+		var blur_material := blur.material as ShaderMaterial
+		blur_material.set_shader_parameter(&"blur_amount", blur_amount)

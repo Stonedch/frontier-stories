@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://o4mme87uyh8k"]
+
+[ext_resource type="Script" path="res://scripts/ui/label/project_setting_label.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://ilhmk8e6unaw" path="res://scenes/background/space_background.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/audio/background_music.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/changelog_panel.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button_sounds.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/display_title.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/caption.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panel.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/primary_button.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/danger_button.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="15"]
+[ext_resource type="Script" path="res://scripts/ui/button/open_window_button.gd" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="17"]
+[ext_resource type="Script" path="res://scripts/ui/window/floating_window_stack.gd" id="18"]
+
+[node name="MainMenu" type="Control" unique_id=1289135400]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SpaceBackdrop" parent="." unique_id=1785904612 instance=ExtResource("3")]
+blur_amount = 1.5
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=29584257]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 36
+
+[node name="Title" parent="Layout" instance=ExtResource("10")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+vertical_alignment = 1
+script = ExtResource("1")
+setting = "application/config/name"
+
+[node name="Version" parent="Layout" instance=ExtResource("11")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+script = ExtResource("1")
+setting = "application/config/version"
+
+[node name="ChangelogPanel" parent="Layout" node_paths=PackedStringArray("adjacent_control") instance=ExtResource("7")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+adjacent_control = NodePath("../Title")
+
+[node name="MenuPanel" parent="Layout" instance=ExtResource("12")]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+
+[node name="Content" type="VBoxContainer" parent="Layout/MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Play" type="VBoxContainer" parent="Layout/MenuPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NewGame" parent="Layout/MenuPanel/Content/Play" unique_id=469816805 node_paths=PackedStringArray("target_window") instance=ExtResource("13")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Новая игра"
+script = ExtResource("16")
+target_window = NodePath("../../../../../Windows/NewGameWindow")
+focus_on_ready = true
+
+[node name="Continue" parent="Layout/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Продолжить"
+script = ExtResource("16")
+target_window = NodePath("../../../../../Windows/ContinueWindow")
+
+[node name="LoadGame" parent="Layout/MenuPanel/Content/Play" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Загрузить игру"
+script = ExtResource("16")
+target_window = NodePath("../../../../../Windows/LoadGameWindow")
+
+[node name="Options" type="VBoxContainer" parent="Layout/MenuPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Settings" parent="Layout/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Настройки"
+script = ExtResource("16")
+target_window = NodePath("../../../../../Windows/SettingsWindow")
+
+[node name="Credits" parent="Layout/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Авторы"
+script = ExtResource("16")
+target_window = NodePath("../../../../../Windows/CreditsWindow")
+
+[node name="Quit" parent="Layout/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("14")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Выход"
+script = ExtResource("16")
+target_window = NodePath("../../../../../Windows/QuitWindow")
+
+[node name="BackgroundMusic" parent="." instance=ExtResource("4")]
+
+[node name="Windows" type="Node" parent="."]
+script = ExtResource("18")
+
+[node name="NewGameWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="ContinueWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="LoadGameWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="SettingsWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="CreditsWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="QuitWindow" parent="Windows" instance=ExtResource("17")]
+
+[node name="ButtonSounds" parent="." node_paths=PackedStringArray("button_root") instance=ExtResource("8")]
+button_root = NodePath("..")
