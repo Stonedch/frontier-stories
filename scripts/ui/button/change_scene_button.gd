@@ -1,6 +1,6 @@
 extends UIButton
 
-@export var target_scene: PackedScene
+@export_file("*.tscn") var target_scene: String
 
 func _ready() -> void:
 	super()
@@ -9,6 +9,6 @@ func _ready() -> void:
 func _on_pressed() -> void:
 	if not await _wait_for_click():
 		return
-	var error := get_tree().change_scene_to_packed(target_scene)
+	var error: Error = SceneLoader.change_scene(target_scene)
 	if error != OK:
 		push_error("%s: %s" % [name, error_string(error)])
