@@ -59,10 +59,7 @@ func spawn_squad(squad: Array[SquadUnit], center: Vector2) -> void:
 		var offset := (index - (squad.size() - 1) / 2.0) * MEMBER_SPACING
 		member.position = center + Vector2(offset, 0.0)
 
-		var sprite := member.get_node("Sprite") as Sprite2D
-		var appearance := member.appearance
-		sprite.texture = SquadPortraitRenderer.portrait(member.species_data.species, appearance)
-		sprite.scale = appearance.body_scale()
+		member.refresh_appearance()
 		entities.add_child(member)
 	if _active_members.is_empty() and not squad.is_empty():
 		select_member(squad[0])

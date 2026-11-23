@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game/units/character_unit.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ecs/entity/squad_unit.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ecs/component/squad_member_component.gd" id="3"]
+
+[node name="Unit" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="SquadMember" type="Node" parent="Components" index="0"]
+script = ExtResource("3")

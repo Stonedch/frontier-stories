@@ -4,12 +4,15 @@
 [ext_resource type="Script" uid="uid://p81psw5tv30c" path="res://scripts/ecs/ecs_manager.gd" id="2"]
 [ext_resource type="Script" uid="uid://bufronwvev3tv" path="res://scripts/ecs/entity/entity_container.gd" id="3"]
 [ext_resource type="Script" uid="uid://b7dw7b5q2payr" path="res://scripts/ecs/system/system_container.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/game/units/npc/human_npc.tscn" id="4_vaxfo"]
+[ext_resource type="PackedScene" path="res://scenes/game/units/npc/reptilian_npc.tscn" id="5_ftsea"]
 [ext_resource type="Script" uid="uid://cvlnapt6njlcg" path="res://scripts/ecs/system/squad_system.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/game/units/npc/vox_npc.tscn" id="6_otnwt"]
 [ext_resource type="Script" uid="uid://cvrqujks8q1kl" path="res://scripts/render/entity_camera.gd" id="7"]
 [ext_resource type="Script" uid="uid://ve0m1bxqa126" path="res://scripts/time/game_clock.gd" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
 [ext_resource type="Script" uid="uid://cat1vrevajsi0" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
-[ext_resource type="PackedScene" path="res://scenes/game/game_menu.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/game/ui/game_menu.tscn" id="11"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
@@ -24,6 +27,45 @@ script = ExtResource("7")
 
 [node name="Entities" type="Node2D" parent="." unique_id=2118134150]
 script = ExtResource("3")
+
+[node name="HumanNPC1" parent="Entities" unique_id=1727174697 instance=ExtResource("4_vaxfo")]
+position = Vector2(128, 92)
+
+[node name="HumanNPC2" parent="Entities" unique_id=45113619 instance=ExtResource("4_vaxfo")]
+position = Vector2(441, 97)
+
+[node name="HumanNPC3" parent="Entities" unique_id=308674567 instance=ExtResource("4_vaxfo")]
+position = Vector2(233, 35)
+
+[node name="ReptilianNPC1" parent="Entities" unique_id=1132421776 instance=ExtResource("5_ftsea")]
+position = Vector2(236, 128)
+
+[node name="ReptilianNPC2" parent="Entities" unique_id=1201205698 instance=ExtResource("5_ftsea")]
+position = Vector2(384, 128)
+
+[node name="ReptilianNPC3" parent="Entities" unique_id=631868678 instance=ExtResource("5_ftsea")]
+position = Vector2(351, 240)
+
+[node name="VoxNPC1" parent="Entities" unique_id=590798057 instance=ExtResource("6_otnwt")]
+position = Vector2(218, 183)
+
+[node name="VoxNPC2" parent="Entities" unique_id=1079905683 instance=ExtResource("6_otnwt")]
+position = Vector2(255, 231)
+
+[node name="VoxNPC3" parent="Entities" unique_id=938049947 instance=ExtResource("6_otnwt")]
+position = Vector2(351, 172)
+
+[node name="VoxNPC4" parent="Entities" unique_id=1185748071 instance=ExtResource("6_otnwt")]
+position = Vector2(443, 206)
+
+[node name="VoxNPC5" parent="Entities" unique_id=1912850999 instance=ExtResource("6_otnwt")]
+position = Vector2(123, 178)
+
+[node name="VoxNPC6" parent="Entities" unique_id=1016725005 instance=ExtResource("6_otnwt")]
+position = Vector2(322, 66)
+
+[node name="VoxNPC7" parent="Entities" unique_id=126464607 instance=ExtResource("6_otnwt")]
+position = Vector2(168, 252)
 
 [node name="Systems" type="Node" parent="." unique_id=525278106]
 script = ExtResource("4")

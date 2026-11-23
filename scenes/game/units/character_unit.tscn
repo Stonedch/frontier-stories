@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ecs/entity/squad_unit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ecs/entity/character_unit.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ecs/component/component_container.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/ecs/component/squad_member_component.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ecs/component/personal_data_component.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ecs/component/species_component.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/ecs/component/appearance_component.gd" id="6"]
@@ -16,9 +15,6 @@ components = NodePath("Components")
 
 [node name="Components" type="Node" parent="."]
 script = ExtResource("2")
-
-[node name="SquadMember" type="Node" parent="Components"]
-script = ExtResource("3")
 
 [node name="PersonalData" type="Node" parent="Components"]
 script = ExtResource("4")

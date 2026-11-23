@@ -7,7 +7,7 @@ const VoiceSynth := preload("res://scripts/audio/speech_voice_synth.gd")
 
 var _voice_synth := VoiceSynth.new()
 
-func show_speech(unit: SquadUnit, phrase: String) -> void:
+func show_speech(unit: CharacterUnit, phrase: String) -> void:
 	var sprite: Sprite2D = unit.get_node("Sprite")
 	if not sprite.is_visible_in_tree():
 		return
@@ -26,7 +26,7 @@ func show_speech(unit: SquadUnit, phrase: String) -> void:
 		visible_unit_spoke.emit(speaker, message)
 	add_child(bubble)
 
-func _play_voice(unit: SquadUnit, message: String) -> AudioStreamPlayer2D:
+func _play_voice(unit: CharacterUnit, message: String) -> AudioStreamPlayer2D:
 	var stream := _voice_synth.render(message, unit.voice.voice_id)
 	if stream == null:
 		return null

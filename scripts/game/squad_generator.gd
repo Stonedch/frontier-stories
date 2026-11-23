@@ -1,6 +1,6 @@
 extends RefCounted
 
-const SQUAD_UNIT_SCENE := preload("res://scenes/game/squad_unit.tscn")
+const SQUAD_UNIT_SCENE := preload("res://scenes/game/units/squad_unit.tscn")
 const Scenarios := preload("res://scripts/game/new_game_scenarios.gd")
 const StartingPerks := preload("res://scripts/game/perks/starting_perks.gd")
 const FIRST_NAMES_PATH := "res://resources/characters/first_names.json"
