@@ -4,11 +4,11 @@
 [ext_resource type="Script" uid="uid://p81psw5tv30c" path="res://scripts/ecs/ecs_manager.gd" id="2"]
 [ext_resource type="Script" uid="uid://bufronwvev3tv" path="res://scripts/ecs/entity/entity_container.gd" id="3"]
 [ext_resource type="Script" uid="uid://b7dw7b5q2payr" path="res://scripts/ecs/system/system_container.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/ecs/system/squad_system.gd" id="6"]
-[ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="7"]
-[ext_resource type="Script" path="res://scripts/time/game_clock.gd" id="8"]
+[ext_resource type="Script" uid="uid://cvlnapt6njlcg" path="res://scripts/ecs/system/squad_system.gd" id="6"]
+[ext_resource type="Script" uid="uid://cvrqujks8q1kl" path="res://scripts/render/entity_camera.gd" id="7"]
+[ext_resource type="Script" uid="uid://ve0m1bxqa126" path="res://scripts/time/game_clock.gd" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
-[ext_resource type="Script" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
+[ext_resource type="Script" uid="uid://cat1vrevajsi0" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/game/game_menu.tscn" id="11"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
@@ -28,15 +28,15 @@ script = ExtResource("3")
 [node name="Systems" type="Node" parent="." unique_id=525278106]
 script = ExtResource("4")
 
-[node name="SquadSystem" type="Node" parent="Systems" node_paths=PackedStringArray("entities", "spawn_origin")]
+[node name="SquadSystem" type="Node" parent="Systems" unique_id=1614268720 node_paths=PackedStringArray("entities", "spawn_origin")]
 script = ExtResource("6")
 entities = NodePath("../../Entities")
 spawn_origin = NodePath("../../Camera2D")
 
-[node name="IdleSpeechSystem" type="Node" parent="Systems"]
+[node name="IdleSpeechSystem" type="Node" parent="Systems" unique_id=770706716]
 script = ExtResource("10")
 
-[node name="GameClock" type="Node" parent="."]
+[node name="GameClock" type="Node" parent="." unique_id=1872279567]
 script = ExtResource("8")
 
 [node name="ECSManager" type="Node" parent="." unique_id=548450583 node_paths=PackedStringArray("entities", "systems", "clock")]
@@ -45,12 +45,12 @@ entities = NodePath("../Entities")
 systems = NodePath("../Systems")
 clock = NodePath("../GameClock")
 
-[node name="GameTimeHUD" parent="." node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system") instance=ExtResource("9")]
+[node name="GameTimeHUD" parent="." unique_id=570126983 node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system") instance=ExtResource("9")]
 clock = NodePath("../GameClock")
 entities = NodePath("../Entities")
 speech_system = NodePath("../Systems/IdleSpeechSystem")
 squad_system = NodePath("../Systems/SquadSystem")
 
-[node name="GameMenu" parent="." node_paths=PackedStringArray("clock", "camera") instance=ExtResource("11")]
+[node name="GameMenu" parent="." unique_id=1486833820 node_paths=PackedStringArray("clock", "camera") instance=ExtResource("11")]
 clock = NodePath("../GameClock")
 camera = NodePath("../Camera2D")

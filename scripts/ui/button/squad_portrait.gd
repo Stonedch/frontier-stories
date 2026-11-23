@@ -9,8 +9,8 @@ var drag_enabled := true
 @onready var _portrait: TextureRect = $Contents/Portrait
 @onready var _member_name: Label = $Contents/MemberName
 
-func set_member_name(display_name: String) -> void:
-	_member_name.text = display_name
+func set_member_name(display_name: String, max_length := 0) -> void:
+	_member_name.text = display_name.left(max_length) if max_length > 0 else display_name
 	tooltip_text = display_name
 
 func set_portrait(portrait: Texture2D) -> void:

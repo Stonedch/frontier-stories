@@ -4,6 +4,7 @@ signal member_clicked(member: SquadUnit, extend_selection: bool, double_click: b
 
 const PORTRAIT_SCENE := preload("res://scenes/ui/squad_portrait.tscn")
 const CARD_SIZE := Vector2(68, 72)
+const MAX_NAME_LENGTH := 6
 
 var _squad: SquadSystem
 var _button_sounds: ButtonSounds
@@ -31,7 +32,8 @@ func _add_card(node: Node) -> void:
 	card.gui_input.connect(_on_card_input.bind(member, card))
 	add_child(card)
 	_cards[member] = card
-	card.set_member_name(member.get_display_name())
+	member.personal_data.display_name_changed.connect(_update_card_name.bind(member, card))
+	_update_card_name(member, card)
 	card.set_portrait(SquadPortraitRenderer.preview_portrait(member.species_data.species, member.appearance))
 	card.set_pressed_no_signal(_squad.is_active_member(member))
 	_button_sounds.bind_button(card)
@@ -41,9 +43,13 @@ func _remove_card(node: Node) -> void:
 	if member == null or not _cards.has(member):
 		return
 	var card := _cards[member]
+	member.personal_data.display_name_changed.disconnect(_update_card_name.bind(member, card))
 	_cards.erase(member)
 	remove_child(card)
 	card.queue_free()
+
+func _update_card_name(member: SquadUnit, card: SquadPortrait) -> void:
+	card.set_member_name(member.get_display_name(), MAX_NAME_LENGTH)
 
 func _on_card_input(event: InputEvent, member: SquadUnit, card: SquadPortrait) -> void:
 	if not event is InputEventMouseButton or not event.is_action_pressed(&"squad_select"):

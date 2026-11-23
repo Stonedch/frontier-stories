@@ -1,44 +1,7 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://derajwnap62n2"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/tiny5/Tiny5.ttf" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ui/selector_markers.png" id="2"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_radio_unchecked"]
-atlas = ExtResource("2")
-region = Rect2(0, 0, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_radio_checked"]
-atlas = ExtResource("2")
-region = Rect2(12, 0, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_radio_unchecked_disabled"]
-atlas = ExtResource("2")
-region = Rect2(24, 0, 12, 12)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_radio_checked_disabled"]
-atlas = ExtResource("2")
-region = Rect2(36, 0, 12, 12)
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_input"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.141176, 0.156863, 0.168627, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_hover"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.188235, 0.203922, 0.211765, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_pressed"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.290196, 0.317647, 0.286275, 1)
+[ext_resource type="FontFile" uid="uid://dr1awhwjq5foa" path="res://assets/fonts/tiny5/Tiny5.ttf" id="1"]
+[ext_resource type="Texture2D" uid="uid://tfawc1wn1vwx" path="res://assets/ui/selector_markers.png" id="2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_disabled"]
 content_margin_left = 10.0
@@ -55,6 +18,43 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.301961, 0.317647, 0.32549, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.188235, 0.203922, 0.211765, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_pressed"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.290196, 0.317647, 0.286275, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_input"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.141176, 0.156863, 0.168627, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_radio_checked"]
+atlas = ExtResource("2")
+region = Rect2(12, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_radio_checked_disabled"]
+atlas = ExtResource("2")
+region = Rect2(36, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_radio_unchecked"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_radio_unchecked_disabled"]
+atlas = ExtResource("2")
+region = Rect2(24, 0, 12, 12)
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_popup"]
 content_margin_left = 3.0
 content_margin_top = 3.0
@@ -70,40 +70,40 @@ border_color = Color(0.301961, 0.317647, 0.32549, 1)
 [resource]
 default_font = ExtResource("1")
 default_font_size = 18
-LineEdit/styles/normal = SubResource("StyleBox_input")
-LineEdit/styles/read_only = SubResource("StyleBox_disabled")
-LineEdit/styles/focus = SubResource("StyleBox_focus")
-LineEdit/colors/font_color = Color(0.929412, 0.913725, 0.870588, 1)
-LineEdit/colors/font_selected_color = Color(0.960784, 0.894118, 0.737255, 1)
-LineEdit/colors/font_uneditable_color = Color(0.65098, 0.666667, 0.690196, 0.65)
-LineEdit/colors/font_placeholder_color = Color(0.65098, 0.666667, 0.690196, 1)
-LineEdit/colors/caret_color = Color(0.960784, 0.894118, 0.737255, 1)
-LineEdit/colors/selection_color = Color(0.290196, 0.317647, 0.286275, 1)
-OptionButton/styles/normal = SubResource("StyleBox_input")
-OptionButton/styles/hover = SubResource("StyleBox_hover")
-OptionButton/styles/pressed = SubResource("StyleBox_pressed")
-OptionButton/styles/hover_pressed = SubResource("StyleBox_pressed")
-OptionButton/styles/disabled = SubResource("StyleBox_disabled")
-OptionButton/styles/focus = SubResource("StyleBox_focus")
-OptionButton/colors/font_color = Color(0.929412, 0.913725, 0.870588, 1)
-OptionButton/colors/font_hover_color = Color(0.929412, 0.913725, 0.870588, 1)
-OptionButton/colors/font_focus_color = Color(0.929412, 0.913725, 0.870588, 1)
-OptionButton/colors/font_pressed_color = Color(0.960784, 0.894118, 0.737255, 1)
-OptionButton/colors/font_hover_pressed_color = Color(0.960784, 0.894118, 0.737255, 1)
-OptionButton/colors/font_disabled_color = Color(0.65098, 0.666667, 0.690196, 0.65)
-PopupMenu/styles/panel = SubResource("StyleBox_popup")
-PopupMenu/styles/hover = SubResource("StyleBox_hover")
-PopupMenu/colors/font_color = Color(0.929412, 0.913725, 0.870588, 1)
-PopupMenu/colors/font_hover_color = Color(0.960784, 0.894118, 0.737255, 1)
-PopupMenu/colors/font_disabled_color = Color(0.65098, 0.666667, 0.690196, 0.65)
-PopupMenu/icons/radio_unchecked = SubResource("AtlasTexture_radio_unchecked")
-PopupMenu/icons/radio_checked = SubResource("AtlasTexture_radio_checked")
-PopupMenu/icons/radio_unchecked_disabled = SubResource("AtlasTexture_radio_unchecked_disabled")
-PopupMenu/icons/radio_checked_disabled = SubResource("AtlasTexture_radio_checked_disabled")
-Button/styles/normal = SubResource("StyleBox_input")
-Button/styles/hover = SubResource("StyleBox_hover")
-Button/styles/pressed = SubResource("StyleBox_pressed")
-Button/styles/hover_pressed = SubResource("StyleBox_pressed")
 Button/styles/disabled = SubResource("StyleBox_disabled")
 Button/styles/focus = SubResource("StyleBox_focus")
+Button/styles/hover = SubResource("StyleBox_hover")
+Button/styles/hover_pressed = SubResource("StyleBox_pressed")
+Button/styles/normal = SubResource("StyleBox_input")
+Button/styles/pressed = SubResource("StyleBox_pressed")
+LineEdit/colors/caret_color = Color(0.960784, 0.894118, 0.737255, 1)
+LineEdit/colors/font_color = Color(0.929412, 0.913725, 0.870588, 1)
+LineEdit/colors/font_placeholder_color = Color(0.65098, 0.666667, 0.690196, 1)
+LineEdit/colors/font_selected_color = Color(0.960784, 0.894118, 0.737255, 1)
+LineEdit/colors/font_uneditable_color = Color(0.65098, 0.666667, 0.690196, 0.65)
+LineEdit/colors/selection_color = Color(0.290196, 0.317647, 0.286275, 1)
+LineEdit/styles/focus = SubResource("StyleBox_focus")
+LineEdit/styles/normal = SubResource("StyleBox_input")
+LineEdit/styles/read_only = SubResource("StyleBox_disabled")
+OptionButton/colors/font_color = Color(0.929412, 0.913725, 0.870588, 1)
+OptionButton/colors/font_disabled_color = Color(0.65098, 0.666667, 0.690196, 0.65)
+OptionButton/colors/font_focus_color = Color(0.929412, 0.913725, 0.870588, 1)
+OptionButton/colors/font_hover_color = Color(0.929412, 0.913725, 0.870588, 1)
+OptionButton/colors/font_hover_pressed_color = Color(0.960784, 0.894118, 0.737255, 1)
+OptionButton/colors/font_pressed_color = Color(0.960784, 0.894118, 0.737255, 1)
+OptionButton/styles/disabled = SubResource("StyleBox_disabled")
+OptionButton/styles/focus = SubResource("StyleBox_focus")
+OptionButton/styles/hover = SubResource("StyleBox_hover")
+OptionButton/styles/hover_pressed = SubResource("StyleBox_pressed")
+OptionButton/styles/normal = SubResource("StyleBox_input")
+OptionButton/styles/pressed = SubResource("StyleBox_pressed")
+PopupMenu/colors/font_color = Color(0.929412, 0.913725, 0.870588, 1)
+PopupMenu/colors/font_disabled_color = Color(0.65098, 0.666667, 0.690196, 0.65)
+PopupMenu/colors/font_hover_color = Color(0.960784, 0.894118, 0.737255, 1)
+PopupMenu/icons/radio_checked = SubResource("AtlasTexture_radio_checked")
+PopupMenu/icons/radio_checked_disabled = SubResource("AtlasTexture_radio_checked_disabled")
+PopupMenu/icons/radio_unchecked = SubResource("AtlasTexture_radio_unchecked")
+PopupMenu/icons/radio_unchecked_disabled = SubResource("AtlasTexture_radio_unchecked_disabled")
+PopupMenu/styles/hover = SubResource("StyleBox_hover")
+PopupMenu/styles/panel = SubResource("StyleBox_popup")
 PopupPanel/styles/panel = SubResource("StyleBox_popup")
