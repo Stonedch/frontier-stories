@@ -7,10 +7,10 @@
 [ext_resource type="Script" path="res://scripts/maps/lighting.gd" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/game/maps/floor_lamp.tscn" id="6"]
 
-[node name="Map" type="Node2D" unique_id=1801921643 node_paths=PackedStringArray("floor", "walls", "lights")]
+[node name="Map" type="Node2D" unique_id=1801921643 node_paths=PackedStringArray("floor_layer", "walls", "lights")]
 texture_filter = 1
 script = ExtResource("5")
-floor = NodePath("Floor")
+floor_layer = NodePath("Floor")
 walls = NodePath("Walls")
 lights = NodePath("Lights")
 

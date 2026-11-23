@@ -26,7 +26,7 @@ static func capture(game: Node, speed: float) -> Dictionary:
 		"hours": clock.elapsed_hours, "speed": speed, "resume_speed": clock.get_resume_speed(),
 		"camera_position": camera.global_position, "zoom": camera.zoom.x,
 		"map_transform": map.transform, "ambient": map.ambient_color,
-		"floor": map.floor.tile_map_data, "walls": map.walls.tile_map_data,
+		"floor": map.floor_layer.tile_map_data, "walls": map.walls.tile_map_data,
 		"lamps": lamps, "characters": characters,
 	}
 
@@ -126,7 +126,7 @@ static func restore(game: Node, state: Dictionary) -> void:
 	var map := game.get_node("Map")
 	map.transform = state.map_transform
 	map.ambient_color = state.ambient
-	map.floor.tile_map_data = state.floor
+	map.floor_layer.tile_map_data = state.floor
 	map.walls.tile_map_data = state.walls
 	for lamp in map.lights.get_children():
 		map.lights.remove_child(lamp)

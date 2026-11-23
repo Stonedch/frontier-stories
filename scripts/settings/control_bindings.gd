@@ -20,25 +20,25 @@ func load_bindings() -> void:
 		var event := InputMap.action_get_events(action)[0]
 		_defaults[action] = event.button_index if event is InputEventMouseButton else event.physical_keycode
 	var saved: Variant = SaveSystem.load_setting("controls", "keys", {})
-	var keys := _defaults.duplicate()
+	var bindings := _defaults.duplicate()
 	if saved is Dictionary:
 		for action: StringName in ACTIONS:
 			var key: Variant = saved.get(action, _defaults[action])
 			if is_bindable(action, key):
-				keys[action] = key
+				bindings[action] = key
 		if not saved.has(&"toggle_pause"):
-			_keep_default_pause_key(keys)
+			_keep_default_pause_key(bindings)
 		if not saved.has(&"squad_extend_selection"):
 			for key: int in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
-				if not is_binding_in_use(keys, &"squad_extend_selection", key):
-					keys[&"squad_extend_selection"] = key
+				if not is_binding_in_use(bindings, &"squad_extend_selection", key):
+					bindings[&"squad_extend_selection"] = key
 					break
 		if not saved.has(&"set_route_target"):
 			for button: int in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2, MOUSE_BUTTON_LEFT]:
-				if not is_binding_in_use(keys, &"set_route_target", button):
-					keys[&"set_route_target"] = button
+				if not is_binding_in_use(bindings, &"set_route_target", button):
+					bindings[&"set_route_target"] = button
 					break
-	_apply(keys if _is_valid(keys) else _defaults)
+	_apply(bindings if _is_valid(bindings) else _defaults)
 
 func _keep_default_pause_key(bindings: Dictionary[StringName, int]) -> void:
 	var pause_key := _defaults[&"toggle_pause"]
@@ -122,9 +122,9 @@ func _apply(bindings: Dictionary[StringName, int]) -> void:
 		InputMap.action_erase_events(action)
 		if uses_mouse(action):
 			var mouse := InputEventMouseButton.new()
-			mouse.button_index = _keys[action]
+			mouse.button_index = _keys[action] as MouseButton
 			InputMap.action_add_event(action, mouse)
 		else:
 			var key := InputEventKey.new()
-			key.physical_keycode = _keys[action]
+			key.physical_keycode = _keys[action] as Key
 			InputMap.action_add_event(action, key)

@@ -52,9 +52,9 @@ func _refresh_slots() -> void:
 			var id: Variant = entry.get(category)
 			if id is StringName and id != &"":
 				var key := "%s.%s.name" % [category, id]
-				var title := tr(key)
-				if title != key:
-					summary.append(title)
+				var localized_name := tr(key)
+				if localized_name != key:
+					summary.append(localized_name)
 		var save_name: String = entry.name
 		button.text = "%s · %s" % [save_name.replace("\r", " ").replace("\n", " "), date]
 		if not summary.is_empty():

@@ -14,7 +14,7 @@ const CARDINAL_DIRECTIONS: Array[Vector2i] = [
 	Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN,
 ]
 
-@export var floor: StationTileLayer
+@export var floor_layer: StationTileLayer
 @export var walls: StationTileLayer
 @export var lights: Node2D
 @export var entities: Node2D
@@ -30,7 +30,7 @@ var _update_queued := false
 var _lighting_state: Array = []
 
 func _ready() -> void:
-	for layer in [floor, walls]:
+	for layer in [floor_layer, walls]:
 		if is_instance_valid(layer):
 			layer.changed.connect(queue_rebuild)
 			layer.cells_edited.connect(queue_rebuild)
@@ -38,7 +38,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var state: Array = [ambient_color]
-	for layer in [floor, walls]:
+	for layer in [floor_layer, walls]:
 		if is_instance_valid(layer):
 			state.append_array([layer.global_transform, layer.enabled])
 	if state != _lighting_state or _read_emitters() != _emitters:
@@ -58,12 +58,12 @@ func _process(_delta: float) -> void:
 
 func _read_emitters() -> Array[Dictionary]:
 	var emitters: Array[Dictionary] = []
-	if not is_instance_valid(floor) or floor.tile_set == null or not is_instance_valid(lights):
+	if not is_instance_valid(floor_layer) or floor_layer.tile_set == null or not is_instance_valid(lights):
 		return emitters
 	for lamp in lights.get_children():
 		if lamp is StationLight and lamp.intensity > 0.0 and lamp.is_visible_in_tree():
 			emitters.append({
-				"cell": floor.local_to_map(floor.to_local(lamp.global_position)),
+				"cell": floor_layer.local_to_map(floor_layer.to_local(lamp.global_position)),
 				"radius": lamp.radius,
 				"color": Color(lamp.light_color, lamp.intensity),
 			})
@@ -104,15 +104,15 @@ func _rebuild() -> void:
 	_strengths.clear()
 	_local_lights.clear()
 	_emitters = _read_emitters()
-	if not is_instance_valid(floor) or floor.tile_set == null or not floor.enabled:
+	if not is_instance_valid(floor_layer) or floor_layer.tile_set == null or not floor_layer.enabled:
 		_update_material()
 		if not Engine.is_editor_hint():
 			_update_glass_backdrops([], [])
 		return
-	var tile_size := Vector2(floor.tile_set.tile_size)
-	var grid_origin := floor.map_to_local(Vector2i.ZERO) - tile_size * 0.5
+	var tile_size := Vector2(floor_layer.tile_set.tile_size)
+	var grid_origin := floor_layer.map_to_local(Vector2i.ZERO) - tile_size * 0.5
 	var grid_to_floor := Transform2D(Vector2(tile_size.x, 0), Vector2(0, tile_size.y), grid_origin)
-	_grid_transform = (floor.global_transform * grid_to_floor).affine_inverse()
+	_grid_transform = (floor_layer.global_transform * grid_to_floor).affine_inverse()
 
 	var floor_cells: Dictionary[Vector2i, bool] = {}
 	var wall_cells: Dictionary[Vector2i, bool] = {}
@@ -121,8 +121,8 @@ func _rebuild() -> void:
 	var wall_columns: Dictionary[int, Vector2i] = {}
 	var glass_floor_cells: Array[Vector2i] = []
 	var glass_wall_cells: Array[Vector2i] = []
-	for cell in floor.get_used_cells():
-		floor_cells[cell] = _transmits_light(floor, cell)
+	for cell in floor_layer.get_used_cells():
+		floor_cells[cell] = _transmits_light(floor_layer, cell)
 		if floor_cells[cell]:
 			glass_floor_cells.append(cell)
 	var light_cells := floor_cells.duplicate()
@@ -166,7 +166,7 @@ func _update_glass_backdrops(floor_cells: Array[Vector2i], wall_cells: Array[Vec
 		add_child(_background_copy)
 	if is_instance_valid(_background_copy):
 		_background_copy.visible = has_glass
-	_set_glass_cells(floor, floor_cells)
+	_set_glass_cells(floor_layer, floor_cells)
 	_set_glass_cells(walls, wall_cells)
 
 func _set_glass_cells(layer: TileMapLayer, cells: Array[Vector2i]) -> void:
@@ -182,11 +182,11 @@ func _set_glass_cells(layer: TileMapLayer, cells: Array[Vector2i]) -> void:
 	backdrop.set_cells(cells)
 
 func _is_exposed_to_space(cell: Vector2i, floors: Dictionary[Vector2i, bool],
-		walls: Dictionary[Vector2i, bool], wall_rows: Dictionary[int, Vector2i],
+		wall_cells: Dictionary[Vector2i, bool], wall_rows: Dictionary[int, Vector2i],
 		wall_columns: Dictionary[int, Vector2i]) -> bool:
 	for direction in CARDINAL_DIRECTIONS:
 		var neighbor := cell + direction
-		if not walls.has(neighbor) and floors.get(neighbor, true):
+		if not wall_cells.has(neighbor) and floors.get(neighbor, true):
 			return true
 
 	# A floor extension must leave any gaps in the hull exposed.
@@ -212,7 +212,7 @@ func _include_in_extent(extents: Dictionary[int, Vector2i], key: int, coord: int
 	extents[key] = Vector2i(mini(extent.x, coord), maxi(extent.y, coord))
 
 func _spread_light(opening: Vector2i, floors: Dictionary[Vector2i, bool],
-		walls: Dictionary[Vector2i, bool], radius: int = LIGHT_RANGE,
+		wall_cells: Dictionary[Vector2i, bool], radius: int = LIGHT_RANGE,
 		emitter: Color = NO_LAMP_LIGHT) -> void:
 	var pending: Array[Vector2i] = [opening]
 	var visited: Dictionary[Vector2i, bool] = {opening: true}
@@ -229,7 +229,7 @@ func _spread_light(opening: Vector2i, floors: Dictionary[Vector2i, bool],
 				_local_lights[cell] = Color(emitter.r * strength, emitter.g * strength, emitter.b * strength, strength)
 		else:
 			_strengths[cell] = maxf(_strengths.get(cell, 0.0), strength)
-		if walls.has(cell):
+		if wall_cells.has(cell):
 			continue
 		for direction in CARDINAL_DIRECTIONS:
 			var neighbor := cell + direction
@@ -238,7 +238,7 @@ func _spread_light(opening: Vector2i, floors: Dictionary[Vector2i, bool],
 			visited[neighbor] = true
 			if (neighbor - opening).length_squared() >= radius * radius:
 				continue
-			if floors.has(neighbor) or walls.has(neighbor):
+			if floors.has(neighbor) or wall_cells.has(neighbor):
 				pending.append(neighbor)
 
 func _update_material() -> void:
@@ -275,7 +275,7 @@ func _update_material() -> void:
 	_material.set_shader_parameter("world_to_floor_x", Vector2(_grid_transform.x.x, _grid_transform.y.x))
 	_material.set_shader_parameter("world_to_floor_y", Vector2(_grid_transform.x.y, _grid_transform.y.y))
 	_material.set_shader_parameter("world_to_floor_offset", _grid_transform.origin)
-	for layer in [floor, walls]:
+	for layer in [floor_layer, walls]:
 		if not is_instance_valid(layer):
 			continue
 		if Engine.is_editor_hint():

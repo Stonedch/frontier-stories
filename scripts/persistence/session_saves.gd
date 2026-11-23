@@ -15,10 +15,10 @@ var _pending: Dictionary = {}
 func _ready() -> void:
 	SceneLoader.load_failed.connect(func(): _pending.clear())
 
-func save_game(name: String, speed: float, slot := "") -> bool:
+func save_game(save_name: String, speed: float, slot := "") -> bool:
 	last_error = ""
-	name = name.strip_edges()
-	if name.is_empty():
+	save_name = save_name.strip_edges()
+	if save_name.is_empty():
 		return _fail("save.name_required")
 	var game := get_tree().current_scene
 	if game == null or game.scene_file_path != GameSession.GAME_SCENE:
@@ -37,7 +37,7 @@ func save_game(name: String, speed: float, slot := "") -> bool:
 		return _fail("save.write_failed")
 	var state := Snapshot.capture(game, speed)
 	file.store_var({
-		"version": VERSION, "name": name, "timestamp": Time.get_unix_time_from_system(),
+		"version": VERSION, "name": save_name, "timestamp": Time.get_unix_time_from_system(),
 		"scenario": state.scenario, "storyteller": state.storyteller,
 	}, false)
 	file.store_var(state, false)
