@@ -47,7 +47,18 @@ func _refresh_slots() -> void:
 		var date := Time.get_datetime_string_from_unix_time(int(entry.timestamp), true)
 		button.custom_minimum_size.y = 32
 		button.add_theme_font_size_override("font_size", 16)
-		button.text = "%s · %s" % [entry.name, date]
+		var summary := PackedStringArray()
+		for category in ["scenario", "storyteller"]:
+			var id: Variant = entry.get(category)
+			if id is StringName and id != &"":
+				var key := "%s.%s.name" % [category, id]
+				var title := tr(key)
+				if title != key:
+					summary.append(title)
+		var save_name: String = entry.name
+		button.text = "%s · %s" % [save_name.replace("\r", " ").replace("\n", " "), date]
+		if not summary.is_empty():
+			button.text += "\n" + " · ".join(summary)
 		button.tooltip_text = button.text
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.toggle_mode = true

@@ -35,8 +35,12 @@ func save_game(name: String, speed: float, slot := "") -> bool:
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return _fail("save.write_failed")
-	file.store_var({"version": VERSION, "name": name, "timestamp": Time.get_unix_time_from_system()}, false)
-	file.store_var(Snapshot.capture(game, speed), false)
+	var state := Snapshot.capture(game, speed)
+	file.store_var({
+		"version": VERSION, "name": name, "timestamp": Time.get_unix_time_from_system(),
+		"scenario": state.scenario, "storyteller": state.storyteller,
+	}, false)
+	file.store_var(state, false)
 	file.flush()
 	var written := file.get_error() == OK and file.get_length() <= MAX_FILE_SIZE
 	file.close()
@@ -70,6 +74,8 @@ func list_saves() -> Array[Dictionary]:
 			continue
 		var header := _read_header(file)
 		if not header.is_empty():
+			if not header.get("scenario") is StringName or not header.get("storyteller") is StringName:
+				_read_legacy_summary(file, header)
 			header["slot"] = slot
 			saves.append(header)
 	saves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.timestamp > b.timestamp)
@@ -117,6 +123,14 @@ func _read_header(file: FileAccess) -> Dictionary:
 	if not header.get("name") is String or not header.get("timestamp") is float or not is_finite(header.timestamp):
 		return {}
 	return header
+
+func _read_legacy_summary(file: FileAccess, header: Dictionary) -> void:
+	var state: Variant = file.get_var(false)
+	if file.get_error() != OK or not state is Dictionary:
+		return
+	for key in ["scenario", "storyteller"]:
+		if state.get(key) is StringName:
+			header[key] = state[key]
 
 func _valid_slot(slot: String) -> bool:
 	return slot == slot.get_file() and slot.ends_with(EXTENSION)
