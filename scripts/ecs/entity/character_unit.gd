@@ -1,6 +1,11 @@
 class_name CharacterUnit
 extends Entity
 
+const Facing := SquadPortraitRenderer.Facing
+
+var _facing := Facing.SOUTH
+var _direction_textures: Dictionary[int, Texture2D] = {}
+
 var personal_data: PersonalDataComponent:
 	get:
 		return get_component(PersonalDataComponent) as PersonalDataComponent
@@ -33,6 +38,22 @@ func set_species(species: StringName) -> void:
 	appearance.reset_colors(species)
 
 func refresh_appearance() -> void:
-	var sprite := $Sprite as Sprite2D
-	sprite.texture = SquadPortraitRenderer.portrait(species_data.species, appearance)
-	sprite.scale = appearance.body_scale()
+	_direction_textures.clear()
+	$Sprite.scale = appearance.body_scale()
+	_refresh_sprite()
+
+func face_motion(world_motion: Vector2) -> void:
+	var motion := world_motion.rotated(-global_rotation)
+	var facing: Facing
+	if absf(motion.x) > absf(motion.y):
+		facing = Facing.EAST if motion.x > 0.0 else Facing.WEST
+	else:
+		facing = Facing.SOUTH if motion.y > 0.0 else Facing.NORTH
+	if facing != _facing:
+		_facing = facing
+		_refresh_sprite()
+
+func _refresh_sprite() -> void:
+	if not _direction_textures.has(_facing):
+		_direction_textures[_facing] = SquadPortraitRenderer.portrait(species_data.species, appearance, _facing)
+	$Sprite.texture = _direction_textures[_facing]

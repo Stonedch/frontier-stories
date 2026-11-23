@@ -9,6 +9,7 @@ const ACTIONS := {
 	&"toggle_pause": "controls.toggle_pause",
 	&"squad_select": "controls.squad_select",
 	&"squad_extend_selection": "controls.squad_extend_selection",
+	&"set_route_target": "controls.set_route_target",
 }
 
 var _defaults: Dictionary[StringName, int] = {}
@@ -31,6 +32,11 @@ func load_bindings() -> void:
 			for key: int in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
 				if not is_binding_in_use(keys, &"squad_extend_selection", key):
 					keys[&"squad_extend_selection"] = key
+					break
+		if not saved.has(&"set_route_target"):
+			for button: int in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2, MOUSE_BUTTON_LEFT]:
+				if not is_binding_in_use(keys, &"set_route_target", button):
+					keys[&"set_route_target"] = button
 					break
 	_apply(keys if _is_valid(keys) else _defaults)
 
@@ -62,7 +68,7 @@ func save(keys_to_save: Dictionary[StringName, int]) -> Error:
 	return error
 
 func uses_mouse(action: StringName) -> bool:
-	return action == &"squad_select"
+	return action == &"squad_select" or action == &"set_route_target"
 
 func is_bindable(action: StringName, key: Variant) -> bool:
 	if uses_mouse(action):

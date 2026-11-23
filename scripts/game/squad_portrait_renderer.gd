@@ -1,6 +1,8 @@
 class_name SquadPortraitRenderer
 extends RefCounted
 
+enum Facing { SOUTH, NORTH, EAST, WEST }
+
 const BODY_TEXTURES := {
 	&"human": preload("res://assets/sprites/mobs/human/directions.png"),
 	&"reptilian": preload("res://assets/sprites/mobs/reptilian/directions.png"),
@@ -12,11 +14,11 @@ const REPTILIAN_TAIL_HIGHLIGHT := Color("fcfcfd")
 # The south-facing frame comes first in each imported four-direction sheet.
 const FRONT_FRAME := Rect2i(0, 0, 32, 32)
 
-static func portrait(species: StringName, appearance: AppearanceComponent) -> ImageTexture:
-	return ImageTexture.create_from_image(_front_image(species, appearance))
+static func portrait(species: StringName, appearance: AppearanceComponent, facing := Facing.SOUTH) -> ImageTexture:
+	return ImageTexture.create_from_image(_body_image(species, appearance, facing))
 
 static func preview_portrait(species: StringName, appearance: AppearanceComponent) -> ImageTexture:
-	var frame := _front_image(species, appearance)
+	var frame := _body_image(species, appearance, Facing.SOUTH)
 	var scaled_size := Vector2i((Vector2(FRONT_FRAME.size) * appearance.body_scale()).round())
 	frame.resize(scaled_size.x, scaled_size.y, Image.INTERPOLATE_NEAREST)
 	# Keep the canvas fixed so the portrait control does not scale the body back to fit.
@@ -26,15 +28,16 @@ static func preview_portrait(species: StringName, appearance: AppearanceComponen
 	canvas.blit_rect(frame, Rect2i(Vector2i.ZERO, scaled_size), offset)
 	return ImageTexture.create_from_image(canvas)
 
-static func _front_image(species: StringName, appearance: AppearanceComponent) -> Image:
+static func _body_image(species: StringName, appearance: AppearanceComponent, facing: Facing) -> Image:
+	var region := Rect2i(Vector2i(facing % 2, facing >> 1) * FRONT_FRAME.size, FRONT_FRAME.size)
 	var sheet: Texture2D = BODY_TEXTURES[species]
-	var frame := sheet.get_image().get_region(FRONT_FRAME)
+	var frame := sheet.get_image().get_region(region)
 	_recolor(frame, species, appearance)
 	if species != &"reptilian":
 		return frame
 
-	var back := REPTILIAN_TAIL_BACK.get_image().get_region(FRONT_FRAME)
-	var front := REPTILIAN_TAIL_FRONT.get_image().get_region(FRONT_FRAME)
+	var back := REPTILIAN_TAIL_BACK.get_image().get_region(region)
+	var front := REPTILIAN_TAIL_FRONT.get_image().get_region(region)
 	_recolor(back, species, appearance, true)
 	_recolor(front, species, appearance, true)
 	back.blend_rect(frame, FRONT_FRAME, Vector2i.ZERO)

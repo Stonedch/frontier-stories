@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/ecs/component/voice_component.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/ecs/component/perks_component.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/ecs/component/idle_speech_component.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ecs/component/path_movement_component.gd" id="10"]
 
 [node name="Unit" type="Node2D" node_paths=PackedStringArray("components")]
 script = ExtResource("1")
@@ -33,6 +34,9 @@ script = ExtResource("8")
 
 [node name="IdleSpeech" type="Node" parent="Components"]
 script = ExtResource("9")
+
+[node name="PathMovement" type="Node" parent="Components"]
+script = ExtResource("10")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1
