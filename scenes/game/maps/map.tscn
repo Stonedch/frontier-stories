@@ -1,10 +1,10 @@
-[gd_scene format=4 uid="uid://yb4lguao08xf"]
+[gd_scene format=4 uid="uid://hxre6ljg6xp5"]
 
-[ext_resource type="TileSet" path="res://resources/tilesets/station_floors.tres" id="1"]
-[ext_resource type="TileSet" path="res://resources/tilesets/station_walls.tres" id="2"]
+[ext_resource type="TileSet" uid="uid://dlg1kwr61pij5" path="res://resources/tilesets/station_floors.tres" id="1"]
+[ext_resource type="TileSet" uid="uid://c527k7x2ymqfj" path="res://resources/tilesets/station_walls.tres" id="2"]
 [ext_resource type="Script" uid="uid://hdam77a7tk7r" path="res://scripts/maps/station_tile_layer.gd" id="3"]
 [ext_resource type="Script" uid="uid://bfpwmlejo3hti" path="res://scripts/maps/wall_layer.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/maps/lighting.gd" id="5"]
+[ext_resource type="Script" uid="uid://d0mamjtdymcav" path="res://scripts/maps/lighting.gd" id="5"]
 
 [node name="Map" type="Node2D" unique_id=1801921643 node_paths=PackedStringArray("floor_layer", "walls")]
 texture_filter = 1
