@@ -7,6 +7,7 @@ const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
 
 @export var clock: GameClock
 @export var entities: EntityContainer
+@export var speech_system: IdleSpeechSystem
 
 var _speed_buttons: Dictionary[float, Button] = {}
 
@@ -18,6 +19,12 @@ var _speed_buttons: Dictionary[float, Button] = {}
 func _ready() -> void:
 	_minimap.entities = entities
 	_button_sounds.bind_buttons(%Minimap)
+	_button_sounds.bind_buttons(%EventLog)
+	_button_sounds.bind_buttons(%Guide)
+	%EventLog.resize_with_column($Rows)
+	%Guide.resize_with_column($Rows, %EventLog)
+	speech_system.unit_spoke.connect($UnitSpeech.show_speech)
+	$UnitSpeech.visible_unit_spoke.connect(%EventLog.append_message)
 	var group := ButtonGroup.new()
 	var compact_styles: Dictionary[StringName, StyleBox] = {}
 	for multiplier: float in GameClock.SPEEDS:

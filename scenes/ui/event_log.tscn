@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_scroll_panel.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/hud/event_log.gd" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/tiny5/Tiny5.ttf" id="3"]
+
+[node name="EventLog" instance=ExtResource("1")]
+script = ExtResource("2")
+title = "chat.title"
+expanded_tooltip = "chat.hide"
+collapsed_tooltip = "chat.show"
+
+[node name="Output" type="RichTextLabel" parent="Content/Body/Scroll/Items" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.929412, 0.913725, 0.870588, 1)
+theme_override_constants/line_separation = 3
+theme_override_fonts/normal_font = ExtResource("3")
+theme_override_font_sizes/normal_font_size = 16
+fit_content = true
+scroll_active = false

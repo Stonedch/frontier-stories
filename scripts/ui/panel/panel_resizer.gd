@@ -8,6 +8,9 @@ extends Control
 @export var footer_clearance := 28.0
 
 var _adjacent_control: Control
+var _column: Control
+var _panel_above: PanelResizer
+var _panel_below: PanelResizer
 var _preferred_size: Vector2
 var _resize_edges := Vector2i.ZERO
 var _resize_origin := Vector2.ZERO
@@ -38,12 +41,26 @@ func reserve_space_for(control: Control) -> void:
 		_adjacent_control.minimum_size_changed.connect(_apply_size)
 	_apply_size.call_deferred()
 
+func resize_with_column(column: Control, panel_above: PanelResizer = null) -> void:
+	_column = column
+	_panel_above = panel_above
+	if _panel_above != null:
+		_panel_above._panel_below = self
+		body.visibility_changed.connect(_panel_above._apply_size, CONNECT_DEFERRED)
+	_preferred_size.x = column.size.x
+	get_viewport().size_changed.connect(_apply_size)
+	_panel.item_rect_changed.connect(_apply_size, CONNECT_DEFERRED)
+	_apply_size.call_deferred()
+
 func _on_body_visibility_changed() -> void:
 	_bottom_handle.visible = body.visible
 	_corner_handle.visible = body.visible
 	_apply_size.call_deferred()
 
 func _apply_size() -> void:
+	if is_instance_valid(_column):
+		_apply_column_size()
+		return
 	var available := _panel.get_parent_area_size()
 	var layout := _panel.get_parent_control() as MarginContainer
 	if layout != null:
@@ -59,6 +76,27 @@ func _apply_size() -> void:
 		var max_height := maxf(available.y - panel_chrome - footer_clearance, 0.0)
 		body.custom_minimum_size.y = clampf(_preferred_size.y, minf(minimum_body_height, max_height), max_height)
 
+func _apply_column_size() -> void:
+	var bounds := get_viewport_rect()
+	if _panel_above == null:
+		var right_edge := _column.get_global_rect().end.x
+		var side_margin := bounds.end.x - right_edge
+		var max_width := maxf(right_edge - bounds.position.x - side_margin, 0.0)
+		var width := clampf(_preferred_size.x, minf(minimum_width, max_width), max_width)
+		_column.offset_left = _column.offset_right - width
+	if body.visible:
+		var bottom := bounds.end.y - footer_clearance
+		if _panel_below != null:
+			bottom -= _panel_below._reserved_height() + _column.get_theme_constant("separation")
+		var height_limit := maxf(bottom - body.get_global_rect().position.y, 0.0)
+		body.custom_minimum_size.y = clampf(_preferred_size.y, minf(minimum_body_height, height_limit), height_limit)
+
+func _reserved_height() -> float:
+	var height := _panel.get_combined_minimum_size().y
+	if body.visible:
+		height += minimum_body_height - body.get_combined_minimum_size().y
+	return height
+
 func _begin_resize(event: InputEvent, handle: Control, edges: Vector2i) -> void:
 	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
 		return
@@ -72,7 +110,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var delta: Vector2 = event.position - _resize_origin
 		if _resize_edges.x != 0:
-			_preferred_size.x = maxf(_resize_size.x - delta.x, minimum_width)
+			var width_owner := _panel_above if _panel_above != null else self
+			width_owner._preferred_size.x = maxf(_resize_size.x - delta.x, width_owner.minimum_width)
+			if width_owner != self:
+				width_owner._apply_size()
 		if _resize_edges.y != 0:
 			_preferred_size.y = maxf(_resize_size.y + delta.y, minimum_body_height)
 		_apply_size()

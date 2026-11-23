@@ -6,6 +6,7 @@ extends VBoxContainer
 
 @onready var content: MarginContainer = $Body
 @onready var _header: Button = $Header
+@onready var _indicator: Label = _header.get_node_or_null("Indicator")
 
 func _ready() -> void:
 	_header.set_pressed_no_signal(starts_expanded)
@@ -13,7 +14,12 @@ func _ready() -> void:
 	_set_expanded(starts_expanded)
 
 func _set_expanded(expanded: bool) -> void:
-	_header.text = ("−  " if expanded else "+  ") + tr(title)
+	var marker := "−" if expanded else "+"
+	if _indicator != null:
+		_header.text = tr(title)
+		_indicator.text = marker
+	else:
+		_header.text = marker + "  " + tr(title)
 	content.visible = expanded
 
 func _notification(what: int) -> void:
