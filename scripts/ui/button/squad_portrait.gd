@@ -4,6 +4,7 @@ extends UIButton
 signal portrait_dropped(source: SquadPortrait)
 
 var allow_reordering := false
+var drag_enabled := true
 
 @onready var _portrait: TextureRect = $Contents/Portrait
 @onready var _member_name: Label = $Contents/MemberName
@@ -16,6 +17,8 @@ func set_portrait(portrait: Texture2D) -> void:
 	_portrait.texture = portrait
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
+	if not drag_enabled:
+		return null
 	var preview := Panel.new()
 	preview.name = "SquadPortraitPreview"
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE

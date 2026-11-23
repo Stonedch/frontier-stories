@@ -11,11 +11,11 @@ var speaker: String
 var message: String
 var voice_player: AudioStreamPlayer2D
 
-@onready var _speaker: Label = $Speaker
+@onready var _speaker := $Speaker
 @onready var _message: Label = $Panel/Message
 
 func _ready() -> void:
-	_set_text(_speaker, speaker)
+	_speaker.set_display_name(speaker)
 	_set_text(_message, message)
 	_process(0.0)
 
@@ -30,9 +30,7 @@ func _process(_delta: float) -> void:
 		queue_free()
 		return
 	var camera := get_viewport().get_camera_2d() as EntityCamera
-	var bubble_scale := 1.0
-	if camera != null:
-		bubble_scale = minf(camera.zoom.x / maxf(camera.min_zoom, camera.max_zoom), 1.0)
+	var bubble_scale := camera.get_zoom_ratio() if camera != null else 1.0
 	scale = Vector2.ONE * bubble_scale
 	var head := sprite.get_global_transform_with_canvas() * Vector2(0.0, sprite.get_rect().position.y)
 	var bubble_size := size.max(get_combined_minimum_size()) * bubble_scale

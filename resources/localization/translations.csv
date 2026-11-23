@@ -242,6 +242,14 @@ controls.camera_pan_left,Camera left,Камера влево
 controls.camera_pan_right,Camera right,Камера вправо
 controls.camera_pan_boost,Camera speed boost,Ускорение камеры
 controls.toggle_pause,Pause or resume,Пауза или продолжение
+controls.squad_select,Squad selection and camera focus,Выбор бойцов и фокус камеры
+controls.squad_extend_selection,Extend squad selection,Множественный выбор бойцов
+controls.mouse_left,LMB,ЛКМ
+controls.mouse_right,RMB,ПКМ
+controls.mouse_side_1,Side 1,Боковая 1
+controls.mouse_side_2,Side 2,Боковая 2
+controls.squad_select_hint,Click to select. Double-click to focus the camera. Drag to select an area.,Клик выбирает бойца. Двойной клик центрирует камеру. Перетаскивание выделяет область.
+controls.press_mouse,Press a mouse button. Esc to cancel.,Нажмите кнопку мыши. Esc отменяет назначение.
 controls.press_key,Press a key. Esc to cancel.,Нажмите клавишу. Esc отменяет назначение.
 controls.key_in_use,Key already assigned. Press another key or Esc.,Клавиша уже назначена. Нажмите другую или Esc.
 menu.credits_unavailable,Credits are unavailable,Сведения об авторах недоступны

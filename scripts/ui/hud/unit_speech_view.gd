@@ -11,9 +11,7 @@ func show_speech(unit: SquadUnit, phrase: String) -> void:
 	var sprite: Sprite2D = unit.get_node("Sprite")
 	if not sprite.is_visible_in_tree():
 		return
-	var speaker := unit.personal_data.display_name()
-	if speaker.is_empty():
-		speaker = str(unit.name)
+	var speaker := unit.get_display_name()
 	var message := tr(phrase)
 	var bubble := BUBBLE_SCENE.instantiate()
 	bubble.sprite = sprite

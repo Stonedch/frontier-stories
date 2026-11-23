@@ -8,6 +8,7 @@ const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
 @export var clock: GameClock
 @export var entities: EntityContainer
 @export var speech_system: IdleSpeechSystem
+@export var squad_system: SquadSystem
 
 var _speed_buttons: Dictionary[float, Button] = {}
 
@@ -18,6 +19,12 @@ var _speed_buttons: Dictionary[float, Button] = {}
 
 func _ready() -> void:
 	_minimap.entities = entities
+	_minimap.squad_system = squad_system
+	$SquadSelection.bind_squad(squad_system)
+	$SquadBar.bind_squad(squad_system, _button_sounds)
+	$SquadBar.member_clicked.connect($SquadSelection.click_member)
+	$Rows.item_rect_changed.connect(_fit_squad_bar)
+	_fit_squad_bar()
 	_button_sounds.bind_buttons(%Minimap)
 	_button_sounds.bind_buttons(%EventLog)
 	_button_sounds.bind_buttons(%Guide)
@@ -56,6 +63,9 @@ func _ready() -> void:
 	clock.speed_changed.connect(_update_speed)
 	_update_date()
 	_update_speed(clock.speed)
+
+func _fit_squad_bar() -> void:
+	$SquadBar.offset_right = $Rows.offset_left - 12.0
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_pause", false, true):

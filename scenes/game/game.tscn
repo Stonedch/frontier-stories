@@ -45,10 +45,11 @@ entities = NodePath("../Entities")
 systems = NodePath("../Systems")
 clock = NodePath("../GameClock")
 
-[node name="GameTimeHUD" parent="." node_paths=PackedStringArray("clock", "entities", "speech_system") instance=ExtResource("9")]
+[node name="GameTimeHUD" parent="." node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system") instance=ExtResource("9")]
 clock = NodePath("../GameClock")
 entities = NodePath("../Entities")
 speech_system = NodePath("../Systems/IdleSpeechSystem")
+squad_system = NodePath("../Systems/SquadSystem")
 
 [node name="GameMenu" parent="." node_paths=PackedStringArray("clock", "camera") instance=ExtResource("11")]
 clock = NodePath("../GameClock")

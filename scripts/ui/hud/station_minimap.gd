@@ -6,12 +6,14 @@ const BORDER := Color("#4d5153")
 const FLOOR_COLOR := Color("#506771")
 const WALL_COLOR := Color("#a5b0af")
 const UNIT_COLOR := Color("#e9b970")
+const ACTIVE_UNIT_COLOR := Color("#fff2c3")
 const VIEW_COLOR := Color("#67757a")
 
 @export var floor_layers: Array[TileMapLayer] = []
 @export var wall_layers: Array[TileMapLayer] = []
 
 var entities: EntityContainer
+var squad_system: SquadSystem
 
 var _tiles: Dictionary[TileMapLayer, PackedVector2Array] = {}
 var _tiles_dirty := true
@@ -51,7 +53,8 @@ func _draw() -> void:
 		for unit in entities.get_entities_with(SquadMemberComponent):
 			var point := world_to_minimap * unit.global_position
 			if bounds.has_point(point):
-				draw_circle(point, 1.6, UNIT_COLOR, true, -1.0, true)
+				var active := squad_system != null and unit is SquadUnit and squad_system.is_active_member(unit)
+				draw_circle(point, 2.5 if active else 1.6, ACTIVE_UNIT_COLOR if active else UNIT_COLOR, true, -1.0, true)
 	draw_rect(bounds.grow(-0.5), BORDER, false, 1.0)
 
 func _get_world_to_minimap(camera: Camera2D, view: Rect2, screen_to_world: Transform2D) -> Transform2D:

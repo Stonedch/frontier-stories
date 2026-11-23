@@ -82,6 +82,8 @@ func _apply_column_size() -> void:
 		var right_edge := _column.get_global_rect().end.x
 		var side_margin := bounds.end.x - right_edge
 		var max_width := maxf(right_edge - bounds.position.x - side_margin, 0.0)
+		if is_instance_valid(_adjacent_control):
+			max_width = maxf(max_width - _adjacent_control.get_combined_minimum_size().x - adjacent_gap, 0.0)
 		var width := clampf(_preferred_size.x, minf(minimum_width, max_width), max_width)
 		_column.offset_left = _column.offset_right - width
 	if body.visible:

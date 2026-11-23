@@ -44,3 +44,11 @@ func set_zoom_level(value: float) -> void:
 	zoom = Vector2.ONE * clampf(value, min_zoom, maxf(min_zoom, max_zoom))
 	if is_inside_tree():
 		force_update_scroll()
+
+func center_on(world_position: Vector2) -> void:
+	global_position = world_position
+	reset_smoothing()
+	force_update_scroll()
+
+func get_zoom_ratio() -> float:
+	return minf(zoom.x / maxf(min_zoom, max_zoom), 1.0)

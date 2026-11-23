@@ -73,6 +73,8 @@ func _build_controls(column: VBoxContainer) -> void:
 		var button := BUTTON_SCENE.instantiate() as Button
 		button.custom_minimum_size.x = 104
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if action == &"squad_select":
+			button.tooltip_text = "controls.squad_select_hint"
 		button.pressed.connect(_begin_control_capture.bind(action))
 		row.add_child(button)
 		_control_buttons[action] = button
@@ -84,7 +86,7 @@ func _build_controls(column: VBoxContainer) -> void:
 
 func _begin_control_capture(action: StringName) -> void:
 	_pending_control = action
-	_control_prompt.text = "controls.press_key"
+	_control_prompt.text = "controls.press_mouse" if GameSettings.controls.uses_mouse(action) else "controls.press_key"
 	_control_prompt.show()
 
 func _cancel_control_capture() -> void:
@@ -92,29 +94,38 @@ func _cancel_control_capture() -> void:
 	_control_prompt.hide()
 
 func _on_window_input(event: InputEvent) -> void:
-	if _pending_control == &"" or not event is InputEventKey:
+	if _pending_control == &"":
+		super(event)
+		return
+	var mouse_binding := GameSettings.controls.uses_mouse(_pending_control)
+	if not event is InputEventKey and not (mouse_binding and event is InputEventMouseButton):
 		super(event)
 		return
 	set_input_as_handled()
-	if not event.pressed or event.echo:
+	if not event.is_pressed() or event.is_echo():
 		return
-	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	if key == KEY_ESCAPE:
-		_cancel_control_capture()
-		return
-	if not GameSettings.controls.is_bindable_key(key):
-		return
-	for action: StringName in _control_keys:
-		if action != _pending_control and _control_keys[action] == key:
-			_control_prompt.text = "controls.key_in_use"
+	var key: int
+	if event is InputEventKey:
+		key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+		if key == KEY_ESCAPE:
+			_cancel_control_capture()
 			return
+		if mouse_binding:
+			return
+	else:
+		key = event.button_index
+	if not GameSettings.controls.is_bindable(_pending_control, key):
+		return
+	if GameSettings.controls.is_binding_in_use(_control_keys, _pending_control, key):
+		_control_prompt.text = "controls.key_in_use"
+		return
 	_control_keys[_pending_control] = key
 	_cancel_control_capture()
 	_refresh_controls()
 
 func _refresh_controls() -> void:
 	for action: StringName in _control_buttons:
-		_control_buttons[action].text = OS.get_keycode_string(_control_keys[action])
+		_control_buttons[action].text = GameSettings.controls.binding_label(action, _control_keys[action])
 
 func _reset_controls() -> void:
 	_cancel_control_capture()

@@ -21,6 +21,10 @@ var perks: PerksComponent:
 	get:
 		return get_component(PerksComponent) as PerksComponent
 
+func get_display_name() -> String:
+	var display_name := personal_data.display_name()
+	return display_name if not display_name.is_empty() else str(name)
+
 func set_species(species: StringName) -> void:
 	var data := species_data
 	if data.species == species:
