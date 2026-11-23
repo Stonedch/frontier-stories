@@ -30,6 +30,7 @@ var _inspected_npc: CharacterUnit
 @onready var _unit_perks: UnitPerksPanel = %UnitPerks
 
 func _ready() -> void:
+	_unit_info.floor_layer = floor_layer
 	_minimap.entities = entities
 	_minimap.squad_system = squad_system
 	_minimap.set_station_layers(floor_layer, wall_layer)

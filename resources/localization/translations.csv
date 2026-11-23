@@ -1,5 +1,9 @@
 keys,en,ru
 unit.info,Unit,Юнит
+unit.stats,Stats,Характеристики
+unit.ground_speed,Ground speed,Скорость по полу
+unit.space_speed,Space speed,Скорость в космосе
+unit.speed_value,%s px/s,%s пикс./с
 unit.perk_level,Level,Уровень
 unit.perk_experience,XP,Опыт
 unit.perk_progress,Level %d · %d / %d XP,Ур. %d · %d / %d опыта

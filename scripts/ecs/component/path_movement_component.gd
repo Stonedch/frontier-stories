@@ -1,13 +1,14 @@
 class_name PathMovementComponent
 extends Component
 
-@export_range(1.0, 512.0) var speed := 96.0
 @export_range(0.1, 16.0) var radius := 6.0
 @export_flags_2d_physics var collision_mask := 1
 
 var path := PackedVector2Array()
 var next_point := 0
 var velocity := Vector2.ZERO
+var athletics_distance := 0.0
+var eva_distance := 0.0
 
 func is_moving() -> bool:
 	return next_point < path.size()

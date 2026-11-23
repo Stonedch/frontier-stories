@@ -26,6 +26,10 @@ var perks: PerksComponent:
 	get:
 		return get_component(PerksComponent) as PerksComponent
 
+var stats: UnitStatsComponent:
+	get:
+		return get_component(UnitStatsComponent) as UnitStatsComponent
+
 func get_display_name() -> String:
 	var display_name := personal_data.display_name()
 	return display_name if not display_name.is_empty() else str(name)

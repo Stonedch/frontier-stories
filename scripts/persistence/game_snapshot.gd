@@ -45,6 +45,9 @@ static func _capture_unit(unit: CharacterUnit, active: bool) -> Dictionary:
 		"height": unit.appearance.height_percent, "width": unit.appearance.width_percent,
 		"voice": unit.voice.voice_id, "perks": perks, "route": movement.path,
 		"next_point": movement.next_point, "velocity": movement.velocity,
+		"base_speed": unit.stats.speed,
+		"athletics_distance": movement.athletics_distance,
+		"eva_distance": movement.eva_distance,
 		"wander_wait": wandering.wait_remaining if wandering != null else -1.0,
 	}
 
@@ -97,6 +100,13 @@ static func _valid_character(record: Variant) -> bool:
 	if not record.get("route") is PackedVector2Array or not record.get("next_point") is int:
 		return false
 	if record.next_point < 0 or record.next_point > record.route.size() or not _number(record.get("wander_wait"), -1, 10):
+		return false
+	if not _number(record.get("athletics_distance", 0.0), 0.0, 1.0e12):
+		return false
+	if not _number(record.get("base_speed", UnitStatsComponent.DEFAULT_SPEED),
+			UnitStatsComponent.MIN_SPEED, UnitStatsComponent.MAX_SPEED):
+		return false
+	if not _number(record.get("eva_distance", 0.0), 0.0, 1.0e12):
 		return false
 	for point in record.route:
 		if not _point(point):
@@ -174,6 +184,7 @@ static func _restore_unit(record: Dictionary, entities: Node) -> CharacterUnit:
 	unit.appearance.height_percent = record.height
 	unit.appearance.width_percent = record.width
 	unit.voice.voice_id = record.voice
+	unit.stats.speed = record.get("base_speed", unit.stats.speed)
 	for perk in record.perks:
 		var progress: Array = record.perks[perk]
 		unit.perks.set_level(perk, progress[0])
@@ -182,6 +193,8 @@ static func _restore_unit(record: Dictionary, entities: Node) -> CharacterUnit:
 	movement.path = record.route
 	movement.next_point = record.next_point
 	movement.velocity = record.velocity
+	movement.athletics_distance = record.get("athletics_distance", 0.0)
+	movement.eva_distance = record.get("eva_distance", 0.0)
 	var wandering := unit.get_component(WanderingComponent) as WanderingComponent
 	if wandering != null:
 		wandering.wait_remaining = record.wander_wait

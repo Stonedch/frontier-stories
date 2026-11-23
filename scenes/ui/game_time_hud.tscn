@@ -136,7 +136,7 @@ focus_mode = 0
 alignment = 1
 toggle_mode = true
 theme_override_font_sizes/font_size = 18
-text = "unit.info"
+text = "unit.stats"
 
 [node name="PerksButton" parent="BottomBar/Actions" instance=ExtResource("13")]
 unique_name_in_owner = true

@@ -2,7 +2,10 @@ extends VBoxContainer
 
 const CAPTION := preload("res://scenes/ui/caption.tscn")
 const TEXT_INPUT := preload("res://scenes/ui/text_input.tscn")
+const PathMovementSystem := preload("res://scripts/ecs/system/path_movement_system.gd")
 const FIELDS := [&"first_name", &"last_name", &"nickname", &"height", &"width", &"sex", &"species"]
+
+var floor_layer: TileMapLayer
 
 var _unit: CharacterUnit
 var _fields: Dictionary[StringName, Label] = {}
@@ -10,6 +13,8 @@ var _fields: Dictionary[StringName, Label] = {}
 var _nickname: LineEdit
 
 @onready var _details: GridContainer = %Details
+@onready var _ground_speed: Label = %GroundSpeed
+@onready var _space_speed: Label = %SpaceSpeed
 
 func _ready() -> void:
 	for field: StringName in FIELDS:
@@ -33,11 +38,15 @@ func show_unit(unit: CharacterUnit) -> void:
 		clear_unit()
 		_unit = unit
 		_unit.personal_data.display_name_changed.connect(_refresh_details)
+		_unit.stats.speed_changed.connect(_refresh_speed)
+		_unit.perks.progress_changed.connect(_refresh_speed)
 	_refresh_details()
 
 func clear_unit() -> void:
 	if is_instance_valid(_unit):
 		_unit.personal_data.display_name_changed.disconnect(_refresh_details)
+		_unit.stats.speed_changed.disconnect(_refresh_speed)
+		_unit.perks.progress_changed.disconnect(_refresh_speed)
 	_unit = null
 
 func _update_nickname(value: String) -> void:
@@ -63,6 +72,17 @@ func _refresh_details() -> void:
 	_fields[&"width"].text = String.num(_unit.appearance.width_percent, 2).trim_suffix(".0") + "%"
 	_fields[&"sex"].text = tr("squad.sex.%s" % _unit.species_data.sex)
 	_fields[&"species"].text = tr("entity.%s.name" % _unit.species_data.species)
+	_refresh_speed()
+
+func _refresh_speed() -> void:
+	var tile_width := PathMovementSystem.get_tile_width(floor_layer)
+	var stats := _unit.stats
+	var perks := _unit.perks
+	_ground_speed.text = _format_speed(stats.get_movement_speed(perks, true, tile_width))
+	_space_speed.text = _format_speed(stats.get_movement_speed(perks, false, tile_width))
+
+func _format_speed(speed: float) -> String:
+	return tr("unit.speed_value") % String.num(speed, 2).trim_suffix(".0")
 
 func _display_value(value: String) -> String:
 	return "—" if value.strip_edges().is_empty() else value

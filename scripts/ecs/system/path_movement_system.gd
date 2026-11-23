@@ -5,6 +5,8 @@ const SPACE_WAYPOINT_DISTANCE := 5.0
 const SPACE_ARRIVAL_DISTANCE := 2.0
 const FORMATION_RADIUS := 3
 const FORMATION_SPACING := 32.0
+const DEFAULT_TILE_SIZE := Vector2(32, 32)
+const TILE_DISTANCE_EPSILON := 0.00001
 
 @export var map: Node2D
 @export var floor_layer: TileMapLayer
@@ -86,17 +88,27 @@ func _formation_points(target: Vector2, count: int) -> PackedVector2Array:
 func _has_wall(point: Vector2) -> bool:
 	return GridPathfinder.has_floor_at(wall_layer, point)
 
+static func _tile_size(layer: TileMapLayer) -> Vector2:
+	return Vector2(layer.tile_set.tile_size) if layer.tile_set != null else DEFAULT_TILE_SIZE
+
+static func get_tile_width(layer: TileMapLayer) -> float:
+	return layer.global_transform.basis_xform(Vector2(_tile_size(layer).x, 0.0)).length()
+
 func physics_update(delta: float, entities: EntityContainer) -> void:
 	if delta <= 0.0:
 		return
 	_apply_orders(entities)
 	var space := map.get_world_2d().direct_space_state
+	var tile_size := _tile_size(floor_layer)
+	var tile_width := get_tile_width(floor_layer)
+	var world_to_tiles := floor_layer.global_transform.affine_inverse()
+	world_to_tiles = world_to_tiles.scaled(Vector2.ONE / tile_size)
 	for entity in entities.get_entities_with(PathMovementComponent):
 		var unit := entity as CharacterUnit
 		if unit == null:
 			continue
 		var movement := unit.get_component(PathMovementComponent) as PathMovementComponent
-		_update_motion(unit, movement, delta, space)
+		_update_motion(unit, movement, delta, space, world_to_tiles, tile_width)
 
 func _apply_orders(entities: EntityContainer) -> void:
 	for unit in _orders:
@@ -111,20 +123,22 @@ func _apply_orders(entities: EntityContainer) -> void:
 	_orders.clear()
 
 func _update_motion(unit: CharacterUnit, movement: PathMovementComponent, delta: float,
-		space: PhysicsDirectSpaceState2D) -> void:
+		space: PhysicsDirectSpaceState2D, world_to_tiles: Transform2D, tile_width: float) -> void:
 	var start := unit.global_position
 	var on_floor := GridPathfinder.has_floor_at(floor_layer, start)
-	_advance_waypoints(movement, start, on_floor)
+	var perks := unit.perks
+	_advance_waypoints(movement, perks, start, on_floor)
+	var following_path := movement.is_moving()
+	var stats := unit.stats
+	var speed := stats.get_movement_speed(perks, on_floor, tile_width)
 	var destination := start
-	var departure_velocity := Vector2.ZERO
 	if on_floor:
 		movement.velocity = Vector2.ZERO
-		if movement.is_moving():
+		if following_path:
 			var target := movement.path[movement.next_point]
-			destination = start.move_toward(target, movement.speed * delta)
-			departure_velocity = start.direction_to(target) * movement.speed
+			destination = start.move_toward(target, speed * delta)
 	else:
-		_steer_in_space(movement, start, delta)
+		_steer_in_space(movement, start, speed, delta)
 		destination += movement.velocity * delta
 	if destination == start:
 		return
@@ -143,23 +157,42 @@ func _update_motion(unit: CharacterUnit, movement: PathMovementComponent, delta:
 		return
 
 	unit.global_position = destination
-	unit.face_motion(destination - start)
 	var landed := GridPathfinder.has_floor_at(floor_layer, destination)
+	if following_path:
+		var distance := world_to_tiles.basis_xform(destination - start).length()
+		var floor_fraction := _floor_fraction(start, destination, on_floor, landed)
+		movement.athletics_distance += distance * floor_fraction
+		movement.eva_distance += distance * (1.0 - floor_fraction)
+	unit.face_motion(destination - start)
 	if landed:
 		movement.velocity = Vector2.ZERO
 	elif on_floor:
-		movement.velocity = departure_velocity
-	_advance_waypoints(movement, destination, landed)
+		movement.velocity = start.direction_to(destination) * stats.get_movement_speed(perks, false, tile_width)
+	_advance_waypoints(movement, perks, destination, landed)
 
-func _steer_in_space(movement: PathMovementComponent, position: Vector2, delta: float) -> void:
+func _floor_fraction(start: Vector2, destination: Vector2, starts_on_floor: bool, ends_on_floor: bool) -> float:
+	if starts_on_floor == ends_on_floor:
+		return 1.0 if starts_on_floor else 0.0
+	var lower := 0.0
+	var upper := 1.0
+	for step in range(20):
+		var middle := (lower + upper) * 0.5
+		if GridPathfinder.has_floor_at(floor_layer, start.lerp(destination, middle)) == starts_on_floor:
+			lower = middle
+		else:
+			upper = middle
+	var boundary := (lower + upper) * 0.5
+	return boundary if starts_on_floor else 1.0 - boundary
+
+func _steer_in_space(movement: PathMovementComponent, position: Vector2, travel_speed: float, delta: float) -> void:
 	if not movement.is_moving():
 		return
 	var offset := movement.path[movement.next_point] - position
-	var acceleration := movement.speed * STEERING_RATE
-	var speed := minf(movement.speed, sqrt(2.0 * acceleration * offset.length()))
+	var acceleration := travel_speed * STEERING_RATE
+	var speed := minf(travel_speed, sqrt(2.0 * acceleration * offset.length()))
 	movement.velocity = movement.velocity.move_toward(offset.normalized() * speed, acceleration * delta)
 
-func _advance_waypoints(movement: PathMovementComponent, position: Vector2, on_floor: bool) -> void:
+func _advance_waypoints(movement: PathMovementComponent, perks: PerksComponent, position: Vector2, on_floor: bool) -> void:
 	while movement.is_moving():
 		var target := movement.path[movement.next_point]
 		var reached := position.is_equal_approx(target)
@@ -169,3 +202,10 @@ func _advance_waypoints(movement: PathMovementComponent, position: Vector2, on_f
 		if not reached:
 			return
 		movement.next_point += 1
+		movement.athletics_distance = _credit_distance(perks, UnitStatsComponent.GROUND_PERK, movement.athletics_distance)
+		movement.eva_distance = _credit_distance(perks, UnitStatsComponent.SPACE_PERK, movement.eva_distance)
+
+func _credit_distance(perks: PerksComponent, perk: StringName, distance: float) -> float:
+	var whole_tiles := floori(distance + TILE_DISTANCE_EPSILON)
+	perks.add_experience(perk, whole_tiles)
+	return maxf(0.0, distance - whole_tiles)
