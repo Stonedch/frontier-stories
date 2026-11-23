@@ -6,6 +6,7 @@ const ACTIONS := {
 	&"camera_pan_left": "controls.camera_pan_left",
 	&"camera_pan_right": "controls.camera_pan_right",
 	&"camera_pan_boost": "controls.camera_pan_boost",
+	&"toggle_pause": "controls.toggle_pause",
 }
 
 var _defaults: Dictionary[StringName, int] = {}
@@ -22,7 +23,22 @@ func load_bindings() -> void:
 			var key: Variant = saved.get(action, _defaults[action])
 			if is_bindable_key(key):
 				keys[action] = key
+		if not saved.has(&"toggle_pause"):
+			_keep_default_pause_key(keys)
 	_apply(keys if _is_valid(keys) else _defaults)
+
+func _keep_default_pause_key(bindings: Dictionary[StringName, int]) -> void:
+	var pause_key := _defaults[&"toggle_pause"]
+	for action: StringName in ACTIONS:
+		if action == &"toggle_pause" or bindings[action] != pause_key:
+			continue
+		if not bindings.values().has(_defaults[action]):
+			bindings[action] = _defaults[action]
+			return
+		for key: int in _defaults.values():
+			if not bindings.values().has(key):
+				bindings[action] = key
+				return
 
 func default_keys() -> Dictionary[StringName, int]:
 	return _defaults.duplicate()

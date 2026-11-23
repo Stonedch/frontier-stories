@@ -1,0 +1,62 @@
+extends CanvasLayer
+
+const GameClock := preload("res://scripts/time/game_clock.gd")
+const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
+const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
+
+@export var clock: GameClock
+
+var _speed_buttons: Dictionary[float, Button] = {}
+
+@onready var _date: Label = %Date
+@onready var _speeds: HBoxContainer = %Speeds
+@onready var _button_sounds: ButtonSounds = $ButtonSounds
+
+func _ready() -> void:
+	var group := ButtonGroup.new()
+	var compact_styles: Dictionary[StringName, StyleBox] = {}
+	for multiplier: float in GameClock.SPEEDS:
+		var button := BUTTON_SCENE.instantiate() as UIButton
+		if multiplier == 0.0:
+			button.text = "||"
+			button.tooltip_text = "calendar.pause"
+		else:
+			button.text = "%sx" % String.num(multiplier, 1).trim_suffix(".0")
+		button.custom_minimum_size = Vector2(26, 22)
+		button.add_theme_font_size_override("font_size", 16)
+		for style_name: StringName in BUTTON_STYLES:
+			if not compact_styles.has(style_name):
+				var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
+				style.content_margin_left = 5.0
+				style.content_margin_right = 5.0
+				compact_styles[style_name] = style
+			button.add_theme_stylebox_override(style_name, compact_styles[style_name])
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.focus_mode = Control.FOCUS_NONE
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_sounds = _button_sounds
+		button.pressed.connect(clock.set_speed.bind(multiplier))
+		_speeds.add_child(button)
+		_speed_buttons[multiplier] = button
+	clock.hour_changed.connect(_update_date)
+	clock.speed_changed.connect(_update_speed)
+	_update_date()
+	_update_speed(clock.speed)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_pause", false, true):
+		clock.toggle_pause()
+		get_viewport().set_input_as_handled()
+
+func _update_date() -> void:
+	var date := clock.get_calendar()
+	_date.text = tr("calendar.date") % [date.year, tr(date.season), date.day, date.hour]
+
+func _update_speed(multiplier: float) -> void:
+	for option: float in _speed_buttons:
+		_speed_buttons[option].set_pressed_no_signal(option == multiplier)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_update_date()

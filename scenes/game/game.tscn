@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://b7dw7b5q2payr" path="res://scripts/ecs/system/system_container.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ecs/system/squad_system.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/time/game_clock.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
@@ -28,7 +30,14 @@ script = ExtResource("6")
 entities = NodePath("../../Entities")
 spawn_origin = NodePath("../../Camera2D")
 
-[node name="ECSManager" type="Node" parent="." unique_id=548450583 node_paths=PackedStringArray("entities", "systems")]
+[node name="GameClock" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="ECSManager" type="Node" parent="." unique_id=548450583 node_paths=PackedStringArray("entities", "systems", "clock")]
 script = ExtResource("2")
 entities = NodePath("../Entities")
 systems = NodePath("../Systems")
+clock = NodePath("../GameClock")
+
+[node name="GameTimeHUD" parent="." node_paths=PackedStringArray("clock") instance=ExtResource("9")]
+clock = NodePath("../GameClock")

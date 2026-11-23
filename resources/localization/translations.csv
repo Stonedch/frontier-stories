@@ -161,6 +161,7 @@ minimap.title,Minimap,Миникарта
 minimap.show,Show minimap,Развернуть миникарту
 minimap.hide,Hide minimap,Свернуть миникарту
 calendar.date,%d · %s · Day %d · %02d h,%d · %s · День %d · %02d ч
+calendar.pause,Pause,Пауза
 calendar.thaw,Thaw,Оттепель
 calendar.zenith,Zenith,Зенит
 calendar.leaf_fall,Leaf Fall,Листопад
@@ -237,6 +238,7 @@ controls.camera_pan_down,Camera down,Камера вниз
 controls.camera_pan_left,Camera left,Камера влево
 controls.camera_pan_right,Camera right,Камера вправо
 controls.camera_pan_boost,Camera speed boost,Ускорение камеры
+controls.toggle_pause,Pause or resume,Пауза или продолжение
 controls.press_key,Press a key. Esc to cancel.,Нажмите клавишу. Esc отменяет назначение.
 controls.key_in_use,Key already assigned. Press another key or Esc.,Клавиша уже назначена. Нажмите другую или Esc.
 menu.credits_unavailable,Credits are unavailable,Сведения об авторах недоступны
