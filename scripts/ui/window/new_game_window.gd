@@ -3,7 +3,8 @@ extends FloatingWindow
 enum Step { STORYTELLER, SCENARIO, SQUAD }
 
 const STORYTELLERS := [&"ida_warden", &"runa_storm", &"kai_wildcard"]
-const SCENARIOS := [&"outcast", &"shared_shift", &"under_lock", &"cryosleep_awakening"]
+const Scenarios := preload("res://scripts/game/new_game_scenarios.gd")
+const SquadGenerator := preload("res://scripts/game/squad_generator.gd")
 const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 const CAPTION_SCENE := preload("res://scenes/ui/caption.tscn")
 const SCENARIO_EXTRA_HEIGHT := 36
@@ -11,6 +12,7 @@ const STEP_TITLES := ["storyteller.choose", "scenario.choose", "squad.edit"]
 
 @export var button_sounds: ButtonSounds
 
+var _squad_generator := SquadGenerator.new()
 var _storyteller_group := ButtonGroup.new()
 var _scenario_group := ButtonGroup.new()
 var _step := Step.STORYTELLER
@@ -27,16 +29,17 @@ var _edited_scenario: StringName = &""
 func _ready() -> void:
 	super()
 	_squad_editor.button_sounds = button_sounds
-	_squad_editor.random_member_factory = GameSession.create_random_member
-	_squad_editor.randomize_member_field = GameSession.randomize_member_field
+	_squad_editor.random_member_factory = _squad_generator.create_random_member
+	_squad_editor.randomize_member_field = _squad_generator.randomize_member_field
 	for storyteller: StringName in STORYTELLERS:
 		var option := _add_option(_storytellers, _storyteller_group, storyteller, "storyteller")
 		option.disabled = storyteller != STORYTELLERS[0]
 		if not option.disabled:
 			option.button_pressed = true
-	for scenario: StringName in SCENARIOS:
+	var scenarios := Scenarios.SQUAD_SIZES.keys()
+	for scenario: StringName in scenarios:
 		var option := _add_option(_scenarios, _scenario_group, scenario, "scenario")
-		option.disabled = scenario != SCENARIOS[0]
+		option.disabled = scenario != scenarios[0]
 		if not option.disabled:
 			option.button_pressed = true
 
@@ -115,8 +118,8 @@ func _on_advance_pressed() -> void:
 	var scenario := _scenario_group.get_pressed_button()
 	if _step == Step.SCENARIO and scenario != null:
 		if _edited_scenario != scenario.name:
-			var squad := GameSession.create_squad(scenario.name)
-			_squad_editor.setup(squad, GameSession.create_reserves(squad))
+			var squad := _squad_generator.create_squad(scenario.name)
+			_squad_editor.setup(squad, _squad_generator.create_reserves(squad))
 			_edited_scenario = scenario.name
 		_show_step(Step.SQUAD)
 		return
