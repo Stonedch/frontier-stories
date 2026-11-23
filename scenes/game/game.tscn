@@ -13,11 +13,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
 [ext_resource type="Script" uid="uid://cat1vrevajsi0" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/game/ui/game_menu.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/game/maps/map.tscn" id="12"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
 [node name="SpaceBackdrop" parent="." unique_id=1813882658 node_paths=PackedStringArray("clock") instance=ExtResource("1")]
 clock = NodePath("../GameClock")
+
+[node name="Map" parent="." unique_id=1119421157 node_paths=PackedStringArray("entities") instance=ExtResource("12")]
+entities = NodePath("../Entities")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1561687119]
 process_priority = -10
@@ -29,43 +33,43 @@ script = ExtResource("7")
 script = ExtResource("3")
 
 [node name="HumanNPC1" parent="Entities" unique_id=1727174697 instance=ExtResource("4_vaxfo")]
-position = Vector2(128, 92)
+position = Vector2(-98, -106)
 
 [node name="HumanNPC2" parent="Entities" unique_id=45113619 instance=ExtResource("4_vaxfo")]
-position = Vector2(441, 97)
+position = Vector2(672, -133)
 
 [node name="HumanNPC3" parent="Entities" unique_id=308674567 instance=ExtResource("4_vaxfo")]
-position = Vector2(233, 35)
+position = Vector2(103, 91)
 
 [node name="ReptilianNPC1" parent="Entities" unique_id=1132421776 instance=ExtResource("5_ftsea")]
-position = Vector2(236, 128)
+position = Vector2(-4, -102)
 
 [node name="ReptilianNPC2" parent="Entities" unique_id=1201205698 instance=ExtResource("5_ftsea")]
-position = Vector2(384, 128)
+position = Vector2(650, 174)
 
 [node name="ReptilianNPC3" parent="Entities" unique_id=631868678 instance=ExtResource("5_ftsea")]
-position = Vector2(351, 240)
+position = Vector2(372, 34)
 
 [node name="VoxNPC1" parent="Entities" unique_id=590798057 instance=ExtResource("6_otnwt")]
-position = Vector2(218, 183)
+position = Vector2(194, 192)
 
 [node name="VoxNPC2" parent="Entities" unique_id=1079905683 instance=ExtResource("6_otnwt")]
-position = Vector2(255, 231)
+position = Vector2(-97, 86)
 
 [node name="VoxNPC3" parent="Entities" unique_id=938049947 instance=ExtResource("6_otnwt")]
-position = Vector2(351, 172)
+position = Vector2(521, -114)
 
 [node name="VoxNPC4" parent="Entities" unique_id=1185748071 instance=ExtResource("6_otnwt")]
-position = Vector2(443, 206)
+position = Vector2(497, 188)
 
 [node name="VoxNPC5" parent="Entities" unique_id=1912850999 instance=ExtResource("6_otnwt")]
-position = Vector2(123, 178)
+position = Vector2(1, 89)
 
 [node name="VoxNPC6" parent="Entities" unique_id=1016725005 instance=ExtResource("6_otnwt")]
-position = Vector2(322, 66)
+position = Vector2(298, -196)
 
 [node name="VoxNPC7" parent="Entities" unique_id=126464607 instance=ExtResource("6_otnwt")]
-position = Vector2(168, 252)
+position = Vector2(91, -104)
 
 [node name="Systems" type="Node" parent="." unique_id=525278106]
 script = ExtResource("4")
@@ -87,11 +91,13 @@ entities = NodePath("../Entities")
 systems = NodePath("../Systems")
 clock = NodePath("../GameClock")
 
-[node name="GameTimeHUD" parent="." unique_id=570126983 node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system") instance=ExtResource("9")]
+[node name="GameTimeHUD" parent="." unique_id=570126983 node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system", "floor_layer", "wall_layer") instance=ExtResource("9")]
 clock = NodePath("../GameClock")
 entities = NodePath("../Entities")
 speech_system = NodePath("../Systems/IdleSpeechSystem")
 squad_system = NodePath("../Systems/SquadSystem")
+floor_layer = NodePath("../Map/Floor")
+wall_layer = NodePath("../Map/Walls")
 
 [node name="GameMenu" parent="." unique_id=1486833820 node_paths=PackedStringArray("clock", "camera") instance=ExtResource("11")]
 clock = NodePath("../GameClock")

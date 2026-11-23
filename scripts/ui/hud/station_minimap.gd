@@ -19,9 +19,20 @@ var _tiles: Dictionary[TileMapLayer, PackedVector2Array] = {}
 var _tiles_dirty := true
 
 func _ready() -> void:
+	_watch_layers()
+
+func set_station_layers(floor_layer: TileMapLayer, wall_layer: TileMapLayer) -> void:
+	floor_layers.assign([floor_layer] if floor_layer != null else [])
+	wall_layers.assign([wall_layer] if wall_layer != null else [])
+	_watch_layers()
+	_invalidate_tiles()
+
+func _watch_layers() -> void:
 	for layer in floor_layers + wall_layers:
 		if is_instance_valid(layer) and not layer.changed.is_connected(_invalidate_tiles):
 			layer.changed.connect(_invalidate_tiles)
+		if layer is StationTileLayer and not layer.cells_edited.is_connected(_invalidate_tiles):
+			layer.cells_edited.connect(_invalidate_tiles)
 
 func _invalidate_tiles() -> void:
 	_tiles_dirty = true

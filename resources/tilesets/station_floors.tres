@@ -1,0 +1,32 @@
+[gd_resource type="TileSet" format=3 uid="uid://dlg1kwr61pij5"]
+
+[ext_resource type="Texture2D" uid="uid://bwkm0wt2nix2g" path="res://assets/tiles/floors/steel/tile.png" id="1_idb8b"]
+[ext_resource type="Texture2D" uid="uid://t0okjypsm3rx" path="res://assets/tiles/floors/glass/tile.png" id="3_2ly34"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_idb8b"]
+resource_name = "tile.steel_floor.name"
+texture = ExtResource("1_idb8b")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "SteelFloor"
+metadata/name_key = "tile.steel_floor.name"
+metadata/description_key = "tile.steel_floor.description"
+metadata/prototype_id = "SteelFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2ly34"]
+resource_name = "tile.glass_floor.name"
+texture = ExtResource("3_2ly34")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "GlassFloor"
+metadata/name_key = "tile.glass_floor.name"
+metadata/description_key = "tile.glass_floor.description"
+metadata/prototype_id = "GlassFloor"
+metadata/transmits_light = true
+
+[resource]
+tile_size = Vector2i(32, 32)
+custom_data_layer_0/name = "prototype_id"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("TileSetAtlasSource_idb8b")
+sources/2 = SubResource("TileSetAtlasSource_2ly34")

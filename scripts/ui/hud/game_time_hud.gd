@@ -9,6 +9,8 @@ const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
 @export var entities: EntityContainer
 @export var speech_system: IdleSpeechSystem
 @export var squad_system: SquadSystem
+@export var floor_layer: TileMapLayer
+@export var wall_layer: TileMapLayer
 
 var _speed_buttons: Dictionary[float, Button] = {}
 
@@ -20,6 +22,7 @@ var _speed_buttons: Dictionary[float, Button] = {}
 func _ready() -> void:
 	_minimap.entities = entities
 	_minimap.squad_system = squad_system
+	_minimap.set_station_layers(floor_layer, wall_layer)
 	$SquadSelection.bind_squad(squad_system)
 	$SquadBar.bind_squad(squad_system, _button_sounds)
 	$SquadBar.member_clicked.connect($SquadSelection.click_member)
