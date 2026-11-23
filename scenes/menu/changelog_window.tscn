@@ -1,25 +1,37 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/ui/changelog_panel.tscn" id="2"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBox_content"]
+[ext_resource type="PackedScene" path="res://scenes/ui/changelog_entries.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/scroll/separated_scroll_area.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/scrollbar.tscn" id="4"]
 
 [node name="ChangelogWindow" instance=ExtResource("1")]
 min_size = Vector2i(420, 280)
 preferred_size = Vector2i(600, 420)
 
-[node name="ChangelogPanel" parent="Panel/Rows/Body" instance=ExtResource("2")]
-custom_minimum_size = Vector2(0, 0)
+[node name="Padding" type="MarginContainer" parent="Panel/Rows/Body"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/panel = SubResource("StyleBox_content")
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
-[node name="Body" parent="Panel/Rows/Body/ChangelogPanel/Content" index="1"]
-custom_minimum_size = Vector2(0, 0)
-size_flags_vertical = 3
+[node name="ScrollArea" type="HBoxContainer" parent="Panel/Rows/Body/Padding" node_paths=PackedStringArray("scroll", "scrollbar")]
+layout_mode = 2
+theme_override_constants/separation = 14
+script = ExtResource("3")
+scroll = NodePath("Scroll")
+scrollbar = NodePath("Scrollbar")
 
-[node name="ResizeHandles" parent="Panel/Rows/Body/ChangelogPanel" index="1"]
-visible = false
+[node name="Scroll" type="ScrollContainer" parent="Panel/Rows/Body/Padding/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
 
-[editable path="Panel/Rows/Body/ChangelogPanel"]
+[node name="ChangelogEntries" parent="Panel/Rows/Body/Padding/ScrollArea/Scroll" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Scrollbar" parent="Panel/Rows/Body/Padding/ScrollArea" instance=ExtResource("4")]
+layout_mode = 2

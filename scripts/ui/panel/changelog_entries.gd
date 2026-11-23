@@ -1,14 +1,13 @@
-extends CollapsiblePanel
+extends VBoxContainer
 
 const SECTION_SCENE := preload("res://scenes/ui/collapsible_section.tscn")
 const RICH_TEXT_SCENE := preload("res://scenes/ui/rich_text.tscn")
 const CAPTION_SCENE := preload("res://scenes/ui/caption.tscn")
 const CHANGELOG_PATH := "res://CHANGELOG.md"
 
-@export var section_color := Color.WHITE
+const SECTION_COLOR := Color(0.705882, 0.709804, 0.768627, 1)
 
 func _ready() -> void:
-	super()
 	_load_changelog()
 
 func _load_changelog() -> void:
@@ -16,7 +15,7 @@ func _load_changelog() -> void:
 	if file == null:
 		var status := CAPTION_SCENE.instantiate() as Label
 		status.text = "menu.changelog_unavailable"
-		content.add_child(status)
+		add_child(status)
 		return
 
 	var version := ""
@@ -35,14 +34,14 @@ func _load_changelog() -> void:
 func _add_version(version: String, notes: PackedStringArray) -> void:
 	var release := SECTION_SCENE.instantiate() as CollapsibleSection
 	release.title = version
-	release.starts_expanded = content.get_child_count() == 0
-	content.add_child(release)
+	release.starts_expanded = get_child_count() == 0
+	add_child(release)
 
 	var document := RICH_TEXT_SCENE.instantiate() as RichTextLabel
 	release.content.add_child(document)
 	for line in "\n".join(notes).strip_edges().split("\n"):
 		if line.begins_with("### "):
-			document.push_color(section_color)
+			document.push_color(SECTION_COLOR)
 			document.add_text(line.substr(4))
 			document.pop()
 		elif line.begins_with("- "):
