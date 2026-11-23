@@ -4,6 +4,7 @@ extends Component
 signal changed
 
 const CAPACITY := 64
+const LEGACY_POCKET_SLOTS := [&"left_pocket", &"right_pocket"]
 
 var pda_light_on := false
 var _items: Array[Dictionary] = []
@@ -16,6 +17,13 @@ func get_slot_item(slot: StringName) -> StringName:
 		if item.slot == slot:
 			return item.id
 	return &""
+
+func equipped_items() -> Dictionary[StringName, StringName]:
+	var equipped: Dictionary[StringName, StringName] = {}
+	for item in _items:
+		if item.slot != &"":
+			equipped[item.slot] = item.id
+	return equipped
 
 func get_item_id(index: int) -> StringName:
 	return _items[index].id if index >= 0 and index < _items.size() else &""
@@ -63,13 +71,16 @@ func remove_item(index: int) -> void:
 	changed.emit()
 
 func toggle_pda_light() -> void:
-	if get_slot_item(&"pda") == &"pda":
+	if get_slot_item(&"pda") != &"":
 		pda_light_on = not pda_light_on
 		changed.emit()
 
 func restore(items: Array, light_on: bool) -> void:
 	_items.assign(items.duplicate(true))
-	pda_light_on = light_on and get_slot_item(&"pda") == &"pda"
+	for item in _items:
+		if item.slot in LEGACY_POCKET_SLOTS:
+			item.slot = &""
+	pda_light_on = light_on and get_slot_item(&"pda") != &""
 	changed.emit()
 
 static func is_valid(items: Variant) -> bool:
@@ -83,7 +94,10 @@ static func is_valid(items: Variant) -> bool:
 		if not (slot is StringName or slot is String):
 			return false
 		if slot != &"":
-			if occupied.has(slot) or not ItemCatalog.fits_slot(item.id, slot):
+			var fits := ItemCatalog.fits_slot(item.id, slot)
+			if slot in LEGACY_POCKET_SLOTS:
+				fits = ItemCatalog.ITEMS[item.id].slots.is_empty()
+			if occupied.has(slot) or not fits:
 				return false
 			occupied[slot] = true
 	return true

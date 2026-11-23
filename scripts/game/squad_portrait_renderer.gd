@@ -11,19 +11,33 @@ const BODY_TEXTURES := {
 const REPTILIAN_TAIL_BACK := preload("res://assets/sprites/mobs/reptilian/tail_smooth_behind.png")
 const REPTILIAN_TAIL_FRONT := preload("res://assets/sprites/mobs/reptilian/tail_smooth_front.png")
 const REPTILIAN_TAIL_HIGHLIGHT := Color("fcfcfd")
-const PASSENGER_UNIFORM := preload("res://assets/sprites/items/clothing/passenger_jumpsuit/equipped.png")
+const EquipmentVisuals := preload("res://scripts/game/equipment_visuals.gd")
+const HAND_MASKS := {
+	&"human": [
+		preload("res://assets/sprites/mobs/human/l_hand.png"),
+		preload("res://assets/sprites/mobs/human/r_hand.png"),
+	],
+	&"reptilian": [
+		preload("res://assets/sprites/mobs/reptilian/l_hand.png"),
+		preload("res://assets/sprites/mobs/reptilian/r_hand.png"),
+	],
+	&"vox": [
+		preload("res://assets/sprites/mobs/vox/l_hand.png"),
+		preload("res://assets/sprites/mobs/vox/r_hand.png"),
+	],
+}
+const CLOTHING_ORDER := [
+	&"uniform", &"shoes", &"suit", &"back", &"belt", &"neck", &"glasses", &"ears", &"mask", &"head",
+]
 # The south-facing frame comes first in each imported four-direction sheet.
 const FRONT_FRAME := Rect2i(0, 0, 32, 32)
 
-static func portrait(species: StringName, appearance: AppearanceComponent, facing := Facing.SOUTH, wears_uniform := false) -> ImageTexture:
-	var frame := _body_image(species, appearance, facing)
-	if wears_uniform:
-		var region := Rect2i(Vector2i(facing % 2, facing >> 1) * FRONT_FRAME.size, FRONT_FRAME.size)
-		frame.blend_rect(PASSENGER_UNIFORM.get_image(), region, Vector2i.ZERO)
-	return ImageTexture.create_from_image(frame)
+static func portrait(species: StringName, appearance: AppearanceComponent, facing := Facing.SOUTH,
+		equipped: Dictionary = {}) -> ImageTexture:
+	return ImageTexture.create_from_image(_dressed_frame(species, appearance, facing, equipped))
 
-static func preview_portrait(species: StringName, appearance: AppearanceComponent) -> ImageTexture:
-	var frame := _body_image(species, appearance, Facing.SOUTH)
+static func preview_portrait(species: StringName, appearance: AppearanceComponent, equipped: Dictionary = {}) -> ImageTexture:
+	var frame := _dressed_frame(species, appearance, Facing.SOUTH, equipped)
 	var scaled_size := Vector2i((Vector2(FRONT_FRAME.size) * appearance.body_scale()).round())
 	frame.resize(scaled_size.x, scaled_size.y, Image.INTERPOLATE_NEAREST)
 	# Keep the canvas fixed so the portrait control does not scale the body back to fit.
@@ -33,8 +47,39 @@ static func preview_portrait(species: StringName, appearance: AppearanceComponen
 	canvas.blit_rect(frame, Rect2i(Vector2i.ZERO, scaled_size), offset)
 	return ImageTexture.create_from_image(canvas)
 
-static func _body_image(species: StringName, appearance: AppearanceComponent, facing: Facing) -> Image:
-	var region := Rect2i(Vector2i(facing % 2, facing >> 1) * FRONT_FRAME.size, FRONT_FRAME.size)
+static func _frame_region(facing: Facing) -> Rect2i:
+	return Rect2i(Vector2i(facing % 2, facing >> 1) * FRONT_FRAME.size, FRONT_FRAME.size)
+
+static func _dressed_frame(species: StringName, appearance: AppearanceComponent, facing: Facing, equipped: Dictionary) -> Image:
+	var region := _frame_region(facing)
+	var body := _body_image(species, appearance, region)
+	if equipped.is_empty():
+		return body
+
+	body.convert(Image.FORMAT_RGBA8)
+	var frame := body.duplicate() as Image
+	for slot: StringName in CLOTHING_ORDER:
+		_blend_sheet(frame, EquipmentVisuals.worn_sheet(equipped.get(slot, &""), species), region)
+
+	if equipped.has(&"uniform") or equipped.has(&"suit"):
+		var hands := Image.create_empty(FRONT_FRAME.size.x, FRONT_FRAME.size.y, false, Image.FORMAT_RGBA8)
+		for mask_sheet: Texture2D in HAND_MASKS[species]:
+			var mask := mask_sheet.get_image().get_region(region)
+			hands.blit_rect_mask(body, mask, FRONT_FRAME, Vector2i.ZERO)
+		frame.blend_rect(hands, FRONT_FRAME, Vector2i.ZERO)
+	_blend_sheet(frame, EquipmentVisuals.worn_sheet(equipped.get(&"gloves", &""), species), region)
+	_blend_sheet(frame, EquipmentVisuals.held_sheet(equipped.get(&"left_hand", &""), false), region)
+	_blend_sheet(frame, EquipmentVisuals.held_sheet(equipped.get(&"right_hand", &""), true), region)
+	return frame
+
+static func _blend_sheet(frame: Image, sheet: Texture2D, region: Rect2i) -> void:
+	if sheet == null:
+		return
+	var layer := sheet.get_image().get_region(region)
+	layer.convert(Image.FORMAT_RGBA8)
+	frame.blend_rect(layer, FRONT_FRAME, Vector2i.ZERO)
+
+static func _body_image(species: StringName, appearance: AppearanceComponent, region: Rect2i) -> Image:
 	var sheet: Texture2D = BODY_TEXTURES[species]
 	var frame := sheet.get_image().get_region(region)
 	_recolor(frame, species, appearance)

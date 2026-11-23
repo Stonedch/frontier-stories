@@ -47,42 +47,224 @@ script = ExtResource("3")
 
 [node name="HumanNPC1" parent="Entities" unique_id=1727174697 instance=ExtResource("4_vaxfo")]
 position = Vector2(-98, -106)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"gray_cap",
+&"glasses": &"meson_goggles",
+&"mask": &"neck_gaiter",
+&"ears": &"medical_headset",
+&"neck": &"stethoscope",
+&"uniform": &"scientist_jumpsuit",
+&"suit": &"lab_coat",
+&"gloves": &"insulated_gloves",
+&"shoes": &"brown_cowboy_boots",
+&"back": &"chemistry_backpack",
+&"belt": &"janitorial_belt",
+&"pda": &"engineering_pda"
+})
 
 [node name="HumanNPC2" parent="Entities" unique_id=45113619 instance=ExtResource("4_vaxfo")]
 position = Vector2(672, -133)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"blue_hardhat",
+&"glasses": &"prescription_glasses",
+&"mask": &"breath_mask",
+&"ears": &"engineering_headset",
+&"neck": &"black_scarf",
+&"uniform": &"janitor_jumpsuit",
+&"suit": &"trench_coat",
+&"gloves": &"nitrile_gloves",
+&"shoes": &"sandals",
+&"back": &"engineering_backpack",
+&"belt": &"utility_belt",
+&"pda": &"cargo_pda"
+})
 
 [node name="HumanNPC3" parent="Entities" unique_id=308674567 instance=ExtResource("4_vaxfo")]
 position = Vector2(103, 91)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"beret",
+&"glasses": &"jamjar_glasses",
+&"mask": &"gas_mask",
+&"ears": &"science_headset",
+&"neck": &"red_tie",
+&"uniform": &"cargo_jumpsuit",
+&"suit": &"bomber_jacket",
+&"gloves": &"black_gloves",
+&"shoes": &"winter_boots",
+&"back": &"medical_backpack",
+&"belt": &"waist_bag",
+&"pda": &"science_pda"
+})
 
 [node name="ReptilianNPC1" parent="Entities" unique_id=1132421776 instance=ExtResource("5_ftsea")]
 position = Vector2(-4, -102)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"bowler_hat",
+&"glasses": &"safety_glasses",
+&"mask": &"sterile_mask",
+&"ears": &"cargo_headset",
+&"neck": &"blue_scarf",
+&"uniform": &"engineering_jumpsuit",
+&"suit": &"winter_coat",
+&"gloves": &"leather_gloves",
+&"shoes": &"leather_shoes",
+&"back": &"backpack",
+&"belt": &"medical_belt",
+&"pda": &"medical_pda"
+})
 
 [node name="ReptilianNPC2" parent="Entities" unique_id=1201205698 instance=ExtResource("5_ftsea")]
 position = Vector2(650, 174)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"brown_flat_cap",
+&"glasses": &"sunglasses",
+&"mask": &"fox_mask",
+&"ears": &"service_headset",
+&"neck": &"zebra_scarf",
+&"uniform": &"medical_jumpsuit",
+&"suit": &"detective_coat",
+&"gloves": &"latex_gloves",
+&"shoes": &"jackboots",
+&"back": &"cargo_backpack",
+&"belt": &"chef_belt",
+&"pda": &"pda"
+})
 
 [node name="ReptilianNPC3" parent="Entities" unique_id=631868678 instance=ExtResource("5_ftsea")]
 position = Vector2(372, 34)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"beret",
+&"glasses": &"jamjar_glasses",
+&"mask": &"breath_mask",
+&"ears": &"engineering_headset",
+&"neck": &"blue_scarf",
+&"uniform": &"passenger_jumpsuit",
+&"suit": &"bomber_jacket",
+&"gloves": &"nitrile_gloves",
+&"shoes": &"jackboots",
+&"back": &"backpack",
+&"belt": &"medical_belt",
+&"pda": &"janitor_pda"
+})
 
 [node name="VoxNPC1" parent="Entities" unique_id=590798057 instance=ExtResource("6_otnwt")]
 position = Vector2(194, 192)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"gray_cap",
+&"glasses": &"safety_glasses",
+&"mask": &"neck_gaiter",
+&"ears": &"cargo_headset",
+&"neck": &"black_scarf",
+&"uniform": &"medical_jumpsuit",
+&"suit": &"lab_coat",
+&"gloves": &"latex_gloves",
+&"shoes": &"leather_shoes",
+&"back": &"medical_backpack",
+&"belt": &"waist_bag",
+&"pda": &"cargo_pda"
+})
 
 [node name="VoxNPC2" parent="Entities" unique_id=1079905683 instance=ExtResource("6_otnwt")]
 position = Vector2(-97, 86)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"brown_flat_cap",
+&"glasses": &"sunglasses",
+&"mask": &"sterile_mask",
+&"ears": &"service_headset",
+&"neck": &"zebra_scarf",
+&"uniform": &"scientist_jumpsuit",
+&"suit": &"trench_coat",
+&"gloves": &"black_gloves",
+&"shoes": &"sandals",
+&"back": &"engineering_backpack",
+&"belt": &"chef_belt",
+&"pda": &"engineering_pda"
+})
 
 [node name="VoxNPC3" parent="Entities" unique_id=938049947 instance=ExtResource("6_otnwt")]
 position = Vector2(521, -114)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"bowler_hat",
+&"glasses": &"prescription_glasses",
+&"mask": &"fox_mask",
+&"ears": &"medical_headset",
+&"neck": &"stethoscope",
+&"uniform": &"janitor_jumpsuit",
+&"suit": &"detective_coat",
+&"gloves": &"insulated_gloves",
+&"shoes": &"brown_cowboy_boots",
+&"back": &"chemistry_backpack",
+&"belt": &"utility_belt",
+&"pda": &"medical_pda"
+})
 
 [node name="VoxNPC4" parent="Entities" unique_id=1185748071 instance=ExtResource("6_otnwt")]
 position = Vector2(497, 188)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"blue_hardhat",
+&"glasses": &"meson_goggles",
+&"mask": &"gas_mask",
+&"ears": &"science_headset",
+&"neck": &"red_tie",
+&"uniform": &"engineering_jumpsuit",
+&"suit": &"winter_coat",
+&"gloves": &"leather_gloves",
+&"shoes": &"winter_boots",
+&"back": &"cargo_backpack",
+&"belt": &"janitorial_belt",
+&"pda": &"janitor_pda"
+})
 
 [node name="VoxNPC5" parent="Entities" unique_id=1912850999 instance=ExtResource("6_otnwt")]
 position = Vector2(1, 89)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"gray_cap",
+&"glasses": &"jamjar_glasses",
+&"mask": &"gas_mask",
+&"ears": &"service_headset",
+&"neck": &"blue_scarf",
+&"uniform": &"cargo_jumpsuit",
+&"suit": &"detective_coat",
+&"gloves": &"insulated_gloves",
+&"shoes": &"sandals",
+&"back": &"engineering_backpack",
+&"belt": &"utility_belt",
+&"pda": &"science_pda"
+})
 
 [node name="VoxNPC6" parent="Entities" unique_id=1016725005 instance=ExtResource("6_otnwt")]
 position = Vector2(298, -196)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"beret",
+&"glasses": &"prescription_glasses",
+&"mask": &"sterile_mask",
+&"ears": &"engineering_headset",
+&"neck": &"black_scarf",
+&"uniform": &"passenger_jumpsuit",
+&"suit": &"winter_coat",
+&"gloves": &"leather_gloves",
+&"shoes": &"jackboots",
+&"back": &"medical_backpack",
+&"belt": &"waist_bag",
+&"pda": &"pda"
+})
 
 [node name="VoxNPC7" parent="Entities" unique_id=126464607 instance=ExtResource("6_otnwt")]
 position = Vector2(91, -104)
+starting_equipment = Dictionary[StringName, StringName]({
+&"head": &"bowler_hat",
+&"glasses": &"meson_goggles",
+&"mask": &"breath_mask",
+&"ears": &"cargo_headset",
+&"neck": &"red_tie",
+&"uniform": &"engineering_jumpsuit",
+&"suit": &"trench_coat",
+&"gloves": &"nitrile_gloves",
+&"shoes": &"winter_boots",
+&"back": &"backpack",
+&"belt": &"medical_belt",
+&"pda": &"cargo_pda"
+})
 
 [node name="PassengerJumpsuit" parent="Entities" instance=ExtResource("17")]
 position = Vector2(304, 176)
@@ -143,6 +325,326 @@ item_id = &"pda"
 [node name="Wrench5" parent="Entities" instance=ExtResource("17")]
 position = Vector2(464, -112)
 item_id = &"wrench"
+
+[node name="BrownFlatCap" parent="Entities" instance=ExtResource("17")]
+position = Vector2(304, 144)
+item_id = &"brown_flat_cap"
+
+[node name="PrescriptionGlasses" parent="Entities" instance=ExtResource("17")]
+position = Vector2(272, 176)
+item_id = &"prescription_glasses"
+
+[node name="BreathMask" parent="Entities" instance=ExtResource("17")]
+position = Vector2(304, 208)
+item_id = &"breath_mask"
+
+[node name="CargoHeadset" parent="Entities" instance=ExtResource("17")]
+position = Vector2(272, 144)
+item_id = &"cargo_headset"
+
+[node name="BlackScarf" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, 144)
+item_id = &"black_scarf"
+
+[node name="CargoJumpsuit" parent="Entities" instance=ExtResource("17")]
+position = Vector2(272, 208)
+item_id = &"cargo_jumpsuit"
+
+[node name="BomberJacket" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, 208)
+item_id = &"bomber_jacket"
+
+[node name="BlackGloves" parent="Entities" instance=ExtResource("17")]
+position = Vector2(304, 112)
+item_id = &"black_gloves"
+
+[node name="Jackboots" parent="Entities" instance=ExtResource("17")]
+position = Vector2(272, 112)
+item_id = &"jackboots"
+
+[node name="Backpack" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, 112)
+item_id = &"backpack"
+
+[node name="UtilityBelt" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, 144)
+item_id = &"utility_belt"
+
+[node name="CargoPda" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, 208)
+item_id = &"cargo_pda"
+
+[node name="Pen" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, 112)
+item_id = &"pen"
+
+[node name="SilverCoin" parent="Entities" instance=ExtResource("17")]
+position = Vector2(304, 80)
+item_id = &"silver_coin"
+
+[node name="Crowbar" parent="Entities" instance=ExtResource("17")]
+position = Vector2(208, 176)
+item_id = &"crowbar"
+
+[node name="Flashlight" parent="Entities" instance=ExtResource("17")]
+position = Vector2(400, 176)
+item_id = &"flashlight"
+
+[node name="Beret" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-48, -208)
+item_id = &"beret"
+
+[node name="Sunglasses" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-80, -176)
+item_id = &"sunglasses"
+
+[node name="GasMask" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-80, -208)
+item_id = &"gas_mask"
+
+[node name="EngineeringHeadset" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-16, -208)
+item_id = &"engineering_headset"
+
+[node name="BlueScarf" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-112, -176)
+item_id = &"blue_scarf"
+
+[node name="EngineeringJumpsuit" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-112, -208)
+item_id = &"engineering_jumpsuit"
+
+[node name="LabCoat" parent="Entities" instance=ExtResource("17")]
+position = Vector2(16, -208)
+item_id = &"lab_coat"
+
+[node name="InsulatedGloves" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-80, -112)
+item_id = &"insulated_gloves"
+
+[node name="WinterBoots" parent="Entities" instance=ExtResource("17")]
+position = Vector2(16, -112)
+item_id = &"winter_boots"
+
+[node name="CargoBackpack" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-144, -176)
+item_id = &"cargo_backpack"
+
+[node name="JanitorialBelt" parent="Entities" instance=ExtResource("17")]
+position = Vector2(48, -176)
+item_id = &"janitorial_belt"
+
+[node name="EngineeringPda" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-144, -208)
+item_id = &"engineering_pda"
+
+[node name="IronCoin" parent="Entities" instance=ExtResource("17")]
+position = Vector2(48, -208)
+item_id = &"iron_coin"
+
+[node name="GoldCoin" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-80, -80)
+item_id = &"gold_coin"
+
+[node name="Screwdriver" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-16, -80)
+item_id = &"screwdriver"
+
+[node name="Binoculars" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-112, -80)
+item_id = &"binoculars"
+
+[node name="BowlerHat" parent="Entities" instance=ExtResource("17")]
+position = Vector2(144, -16)
+item_id = &"bowler_hat"
+
+[node name="SafetyGlasses" parent="Entities" instance=ExtResource("17")]
+position = Vector2(112, 16)
+item_id = &"safety_glasses"
+
+[node name="SterileMask" parent="Entities" instance=ExtResource("17")]
+position = Vector2(112, -16)
+item_id = &"sterile_mask"
+
+[node name="MedicalHeadset" parent="Entities" instance=ExtResource("17")]
+position = Vector2(176, -16)
+item_id = &"medical_headset"
+
+[node name="ZebraScarf" parent="Entities" instance=ExtResource("17")]
+position = Vector2(176, 48)
+item_id = &"zebra_scarf"
+
+[node name="MedicalJumpsuit" parent="Entities" instance=ExtResource("17")]
+position = Vector2(80, 16)
+item_id = &"medical_jumpsuit"
+
+[node name="DetectiveCoat" parent="Entities" instance=ExtResource("17")]
+position = Vector2(176, -48)
+item_id = &"detective_coat"
+
+[node name="LatexGloves" parent="Entities" instance=ExtResource("17")]
+position = Vector2(80, -16)
+item_id = &"latex_gloves"
+
+[node name="BrownCowboyBoots" parent="Entities" instance=ExtResource("17")]
+position = Vector2(208, -16)
+item_id = &"brown_cowboy_boots"
+
+[node name="EngineeringBackpack" parent="Entities" instance=ExtResource("17")]
+position = Vector2(80, 48)
+item_id = &"engineering_backpack"
+
+[node name="MedicalBelt" parent="Entities" instance=ExtResource("17")]
+position = Vector2(208, 48)
+item_id = &"medical_belt"
+
+[node name="MedicalPda" parent="Entities" instance=ExtResource("17")]
+position = Vector2(176, 80)
+item_id = &"medical_pda"
+
+[node name="Glowstick" parent="Entities" instance=ExtResource("17")]
+position = Vector2(80, -48)
+item_id = &"glowstick"
+
+[node name="Flare" parent="Entities" instance=ExtResource("17")]
+position = Vector2(208, -48)
+item_id = &"flare"
+
+[node name="Wirecutters" parent="Entities" instance=ExtResource("17")]
+position = Vector2(80, 80)
+item_id = &"wirecutters"
+
+[node name="GeigerCounter" parent="Entities" instance=ExtResource("17")]
+position = Vector2(208, 80)
+item_id = &"geiger_counter"
+
+[node name="BlueHardhat" parent="Entities" instance=ExtResource("17")]
+position = Vector2(592, 112)
+item_id = &"blue_hardhat"
+
+[node name="MesonGoggles" parent="Entities" instance=ExtResource("17")]
+position = Vector2(560, 144)
+item_id = &"meson_goggles"
+
+[node name="NeckGaiter" parent="Entities" instance=ExtResource("17")]
+position = Vector2(592, 176)
+item_id = &"neck_gaiter"
+
+[node name="ScienceHeadset" parent="Entities" instance=ExtResource("17")]
+position = Vector2(560, 112)
+item_id = &"science_headset"
+
+[node name="RedTie" parent="Entities" instance=ExtResource("17")]
+position = Vector2(624, 112)
+item_id = &"red_tie"
+
+[node name="ScientistJumpsuit" parent="Entities" instance=ExtResource("17")]
+position = Vector2(560, 176)
+item_id = &"scientist_jumpsuit"
+
+[node name="TrenchCoat" parent="Entities" instance=ExtResource("17")]
+position = Vector2(624, 176)
+item_id = &"trench_coat"
+
+[node name="NitrileGloves" parent="Entities" instance=ExtResource("17")]
+position = Vector2(592, 80)
+item_id = &"nitrile_gloves"
+
+[node name="LeatherShoes" parent="Entities" instance=ExtResource("17")]
+position = Vector2(528, 144)
+item_id = &"leather_shoes"
+
+[node name="MedicalBackpack" parent="Entities" instance=ExtResource("17")]
+position = Vector2(592, 208)
+item_id = &"medical_backpack"
+
+[node name="ChefBelt" parent="Entities" instance=ExtResource("17")]
+position = Vector2(560, 80)
+item_id = &"chef_belt"
+
+[node name="SciencePda" parent="Entities" instance=ExtResource("17")]
+position = Vector2(624, 80)
+item_id = &"science_pda"
+
+[node name="CompactDisc" parent="Entities" instance=ExtResource("17")]
+position = Vector2(528, 112)
+item_id = &"compact_disc"
+
+[node name="SampleTube" parent="Entities" instance=ExtResource("17")]
+position = Vector2(656, 112)
+item_id = &"sample_tube"
+
+[node name="Welder" parent="Entities" instance=ExtResource("17")]
+position = Vector2(528, 176)
+item_id = &"welder"
+
+[node name="Scissors" parent="Entities" instance=ExtResource("17")]
+position = Vector2(560, 208)
+item_id = &"scissors"
+
+[node name="GrayCap" parent="Entities" instance=ExtResource("17")]
+position = Vector2(400, -144)
+item_id = &"gray_cap"
+
+[node name="JamjarGlasses" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, -112)
+item_id = &"jamjar_glasses"
+
+[node name="FoxMask" parent="Entities" instance=ExtResource("17")]
+position = Vector2(400, -80)
+item_id = &"fox_mask"
+
+[node name="ServiceHeadset" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, -144)
+item_id = &"service_headset"
+
+[node name="Stethoscope" parent="Entities" instance=ExtResource("17")]
+position = Vector2(432, -144)
+item_id = &"stethoscope"
+
+[node name="JanitorJumpsuit" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, -80)
+item_id = &"janitor_jumpsuit"
+
+[node name="WinterCoat" parent="Entities" instance=ExtResource("17")]
+position = Vector2(432, -80)
+item_id = &"winter_coat"
+
+[node name="LeatherGloves" parent="Entities" instance=ExtResource("17")]
+position = Vector2(400, -176)
+item_id = &"leather_gloves"
+
+[node name="Sandals" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, -112)
+item_id = &"sandals"
+
+[node name="ChemistryBackpack" parent="Entities" instance=ExtResource("17")]
+position = Vector2(400, -48)
+item_id = &"chemistry_backpack"
+
+[node name="WaistBag" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, -176)
+item_id = &"waist_bag"
+
+[node name="JanitorPda" parent="Entities" instance=ExtResource("17")]
+position = Vector2(432, -176)
+item_id = &"janitor_pda"
+
+[node name="ApprovalStamp" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, -144)
+item_id = &"approval_stamp"
+
+[node name="DenialStamp" parent="Entities" instance=ExtResource("17")]
+position = Vector2(464, -144)
+item_id = &"denial_stamp"
+
+[node name="Multitool" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, -80)
+item_id = &"multitool"
+
+[node name="RollingPin" parent="Entities" instance=ExtResource("17")]
+position = Vector2(464, -80)
+item_id = &"rolling_pin"
 
 [node name="Systems" type="Node" parent="." unique_id=525278106]
 script = ExtResource("4")

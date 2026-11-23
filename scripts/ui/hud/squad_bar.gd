@@ -33,8 +33,9 @@ func _add_card(node: Node) -> void:
 	add_child(card)
 	_cards[member] = card
 	member.personal_data.display_name_changed.connect(_update_card_name.bind(member, card))
+	member.appearance_changed.connect(_update_card_portrait.bind(member, card))
 	_update_card_name(member, card)
-	card.set_portrait(SquadPortraitRenderer.preview_portrait(member.species_data.species, member.appearance))
+	_update_card_portrait(member, card)
 	card.set_pressed_no_signal(_squad.is_active_member(member))
 	_button_sounds.bind_button(card)
 
@@ -44,12 +45,16 @@ func _remove_card(node: Node) -> void:
 		return
 	var card := _cards[member]
 	member.personal_data.display_name_changed.disconnect(_update_card_name.bind(member, card))
+	member.appearance_changed.disconnect(_update_card_portrait.bind(member, card))
 	_cards.erase(member)
 	remove_child(card)
 	card.queue_free()
 
 func _update_card_name(member: SquadUnit, card: SquadPortrait) -> void:
 	card.set_member_name(member.get_display_name(), MAX_NAME_LENGTH)
+
+func _update_card_portrait(member: SquadUnit, card: SquadPortrait) -> void:
+	card.set_portrait(member.preview_portrait())
 
 func _on_card_input(event: InputEvent, member: SquadUnit, card: SquadPortrait) -> void:
 	if not event is InputEventMouseButton or not event.is_action_pressed(&"squad_select"):

@@ -145,15 +145,15 @@ func _add_inventory_row(parent: VBoxContainer, entry: Dictionary, index: int) ->
 	if not _unit is SquadUnit:
 		return
 	var inventory := _unit.inventory
-	if entry.slot == &"":
-		var equip := _add_button(row, "inventory.equip", inventory.equip.bind(index))
-		equip.disabled = ItemCatalog.ITEMS[entry.id].slots.all(
-				func(slot: StringName): return inventory.get_slot_item(slot) != &"")
-	else:
+	var slots: Array = ItemCatalog.ITEMS[entry.id].slots
+	if entry.slot != &"":
 		_add_button(row, "inventory.unequip", inventory.unequip.bind(index))
 		if entry.slot == &"pda":
 			var action := "inventory.light_off" if inventory.pda_light_on else "inventory.light_on"
 			_add_button(row, action, inventory.toggle_pda_light)
+	elif not slots.is_empty():
+		var equip := _add_button(row, "inventory.equip", inventory.equip.bind(index))
+		equip.disabled = slots.all(func(slot: StringName): return inventory.get_slot_item(slot) != &"")
 	_add_button(row, "inventory.drop", inventory_system.drop.bind(_unit, index))
 
 func _item_row(parent: VBoxContainer, id: StringName) -> HBoxContainer:
@@ -172,7 +172,10 @@ func _item_row(parent: VBoxContainer, id: StringName) -> HBoxContainer:
 	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_PASS
-	caption.tooltip_text = "%s\n%s" % [tr(item.name), tr(item.description)]
+	caption.tooltip_text = tr(item.name)
+	var description: String = item.get("description", "")
+	if not description.is_empty():
+		caption.tooltip_text += "\n" + tr(description)
 	var weight := _add_caption(row, tr("inventory.item_weight") % (item.weight_grams / 1000.0))
 	weight.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	weight.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

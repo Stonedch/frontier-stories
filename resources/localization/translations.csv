@@ -128,8 +128,6 @@ tile.glass_wall.description,A transparent wall panel.,Прозрачная ст�
 Компонент изменился. Обновите список.,The component changed. Refresh the list.,Компонент изменился. Обновите список.
 Параметры не прошли проверку компонента.,The parameters failed component validation.,Параметры не прошли проверку компонента.
 Не удалось применить параметры компонента.,Could not apply component parameters.,Не удалось применить параметры компонента.
-inventory.left_pocket,Left pocket,Левый карман
-inventory.right_pocket,Right pocket,Правый карман
 inventory.left_hand,Left hand,Левая рука
 inventory.right_hand,Right hand,Правая рука
 inventory.pda,PDA,КПК
@@ -162,6 +160,86 @@ inventory.light_off,Light off,Выключить свет
 entity.pda.description,Pocket personal computer.,Карманный персональный компьютер.
 entity.passenger_jumpsuit.name,Passenger jumpsuit,Комбинезон пассажира
 entity.passenger_jumpsuit.description,A grey jumpsuit that reminds you of the good old days.,Серый комбинезон напоминает о старых добрых временах.
+entity.brown_flat_cap.name,Brown flat cap,Коричневая кепка
+entity.beret.name,Beret,Берет
+entity.bowler_hat.name,Bowler hat,Котелок
+entity.blue_hardhat.name,Blue hard hat,Синяя каска
+entity.gray_cap.name,Gray cap,Серая кепка
+entity.prescription_glasses.name,Prescription glasses,Очки для зрения
+entity.sunglasses.name,Sunglasses,Солнцезащитные очки
+entity.safety_glasses.name,Safety glasses,Защитные очки
+entity.meson_goggles.name,Meson goggles,Мезонные очки
+entity.jamjar_glasses.name,Jamjar glasses,Очки с толстыми линзами
+entity.breath_mask.name,Breath mask,Дыхательная маска
+entity.gas_mask.name,Gas mask,Противогаз
+entity.sterile_mask.name,Sterile mask,Стерильная маска
+entity.neck_gaiter.name,Neck gaiter,Бафф
+entity.fox_mask.name,Fox mask,Маска лисы
+entity.cargo_headset.name,Cargo headset,Гарнитура снабжения
+entity.engineering_headset.name,Engineering headset,Инженерная гарнитура
+entity.medical_headset.name,Medical headset,Медицинская гарнитура
+entity.science_headset.name,Science headset,Научная гарнитура
+entity.service_headset.name,Service headset,Гарнитура сервиса
+entity.black_scarf.name,Black scarf,Чёрный шарф
+entity.blue_scarf.name,Blue scarf,Синий шарф
+entity.zebra_scarf.name,Zebra scarf,Полосатый шарф
+entity.red_tie.name,Red tie,Красный галстук
+entity.stethoscope.name,Stethoscope,Стетоскоп
+entity.cargo_jumpsuit.name,Cargo technician jumpsuit,Комбинезон грузчика
+entity.engineering_jumpsuit.name,Engineering jumpsuit,Инженерный комбинезон
+entity.medical_jumpsuit.name,Medical jumpsuit,Медицинский комбинезон
+entity.scientist_jumpsuit.name,Scientist jumpsuit,Комбинезон учёного
+entity.janitor_jumpsuit.name,Janitor jumpsuit,Комбинезон уборщика
+entity.bomber_jacket.name,Bomber jacket,Куртка-бомбер
+entity.lab_coat.name,Lab coat,Лабораторный халат
+entity.detective_coat.name,Detective coat,Пальто детектива
+entity.trench_coat.name,Trench coat,Плащ
+entity.winter_coat.name,Winter coat,Зимняя куртка
+entity.black_gloves.name,Black gloves,Чёрные перчатки
+entity.insulated_gloves.name,Insulated gloves,Изолирующие перчатки
+entity.latex_gloves.name,Latex gloves,Латексные перчатки
+entity.nitrile_gloves.name,Nitrile gloves,Нитриловые перчатки
+entity.leather_gloves.name,Leather gloves,Кожаные перчатки
+entity.jackboots.name,Jackboots,Берцы
+entity.winter_boots.name,Winter boots,Зимние ботинки
+entity.brown_cowboy_boots.name,Brown cowboy boots,Коричневые ковбойские сапоги
+entity.leather_shoes.name,Leather shoes,Кожаные туфли
+entity.sandals.name,Sandals,Сандалии
+entity.backpack.name,Backpack,Рюкзак
+entity.cargo_backpack.name,Cargo backpack,Рюкзак снабжения
+entity.engineering_backpack.name,Engineering backpack,Инженерный рюкзак
+entity.medical_backpack.name,Medical backpack,Медицинский рюкзак
+entity.chemistry_backpack.name,Chemistry backpack,Рюкзак химика
+entity.utility_belt.name,Utility belt,Пояс для инструментов
+entity.janitorial_belt.name,Janitorial belt,Пояс уборщика
+entity.medical_belt.name,Medical belt,Медицинский пояс
+entity.chef_belt.name,Chef belt,Пояс повара
+entity.waist_bag.name,Waist bag,Поясная сумка
+entity.cargo_pda.name,Cargo PDA,КПК снабжения
+entity.engineering_pda.name,Engineering PDA,Инженерный КПК
+entity.medical_pda.name,Medical PDA,Медицинский КПК
+entity.science_pda.name,Science PDA,Научный КПК
+entity.janitor_pda.name,Janitor PDA,КПК уборщика
+entity.pen.name,Pen,Ручка
+entity.iron_coin.name,Iron coin,Железная монета
+entity.glowstick.name,Glowstick,Светящаяся палочка
+entity.compact_disc.name,Compact disc,Компакт-диск
+entity.approval_stamp.name,Approval stamp,Печать «Одобрено»
+entity.silver_coin.name,Silver coin,Серебряная монета
+entity.gold_coin.name,Gold coin,Золотая монета
+entity.flare.name,Flare,Фальшфейер
+entity.sample_tube.name,Sample tube,Пробирка
+entity.denial_stamp.name,Denial stamp,Печать «Отказано»
+entity.crowbar.name,Crowbar,Монтировка
+entity.screwdriver.name,Screwdriver,Отвёртка
+entity.wirecutters.name,Wirecutters,Кусачки
+entity.welder.name,Welding tool,Сварочный аппарат
+entity.multitool.name,Multitool,Мультитул
+entity.flashlight.name,Flashlight,Ручной фонарь
+entity.binoculars.name,Binoculars,Бинокль
+entity.geiger_counter.name,Geiger counter,Счётчик Гейгера
+entity.scissors.name,Scissors,Ножницы
+entity.rolling_pin.name,Rolling pin,Скалка
 construction.shuttle_join_blocked,Construction cannot join two shuttles.,Строительством нельзя соединить два шаттла.
 construction.error_title,Construction error,Ошибка строительства
 construction.confirm_error,OK,ОК
