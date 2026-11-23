@@ -1,4 +1,8 @@
 keys,en,ru
+unit.info,Unit,Юнит
+unit.perk_level,Level,Уровень
+unit.perk_experience,XP,Опыт
+unit.perk_progress,Level %d · %d / %d XP,Ур. %d · %d / %d опыта
 entity.wrench.name,Wrench,Гаечный ключ
 entity.wrench.description,A tool for assembly and disassembly.,Инструмент для сборки и разборки.
 entity.human.name,Human,Человек

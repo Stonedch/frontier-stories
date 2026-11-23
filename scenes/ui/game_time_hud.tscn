@@ -10,6 +10,13 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/guide.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/ui/hud/squad_bar.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/ui/hud/squad_selection.gd" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/panel.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/unit_info_panel.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ui/unit_perks_panel.tscn" id="15"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/window_header.tscn" id="16"]
+[ext_resource type="StyleBox" path="res://resources/ui/window_frame.tres" id="17"]
 
 [node name="GameTimeHUD" type="CanvasLayer"]
 script = ExtResource("1")
@@ -74,3 +81,69 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="ButtonSounds" parent="." instance=ExtResource("4")]
+
+[node name="BottomBar" type="VBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Inspector" parent="BottomBar" instance=ExtResource("12")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("17")
+
+[node name="Rows" type="VBoxContainer" parent="BottomBar/Inspector"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="InspectorHeader" parent="BottomBar/Inspector/Rows" instance=ExtResource("16")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Padding" type="MarginContainer" parent="BottomBar/Inspector/Rows"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="UnitInfo" parent="BottomBar/Inspector/Rows/Padding" instance=ExtResource("14")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="UnitPerks" parent="BottomBar/Inspector/Rows/Padding" instance=ExtResource("15")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="BottomBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="UnitButton" parent="BottomBar/Actions" instance=ExtResource("13")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(82, 34)
+focus_mode = 0
+alignment = 1
+toggle_mode = true
+theme_override_font_sizes/font_size = 18
+text = "unit.info"
+
+[node name="PerksButton" parent="BottomBar/Actions" instance=ExtResource("13")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(82, 34)
+focus_mode = 0
+alignment = 1
+toggle_mode = true
+theme_override_font_sizes/font_size = 18
+text = "perks.title"

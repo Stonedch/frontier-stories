@@ -2,6 +2,8 @@ extends CanvasLayer
 
 const GameClock := preload("res://scripts/time/game_clock.gd")
 const StationMinimap := preload("res://scripts/ui/hud/station_minimap.gd")
+const UnitInfoPanel := preload("res://scripts/ui/hud/unit_info_panel.gd")
+const UnitPerksPanel := preload("res://scripts/ui/hud/unit_perks_panel.gd")
 const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
 
@@ -13,11 +15,19 @@ const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
 @export var wall_layer: TileMapLayer
 
 var _speed_buttons: Dictionary[float, Button] = {}
+var _inspected_npc: CharacterUnit
 
 @onready var _date: Label = %Date
 @onready var _speeds: HBoxContainer = %Speeds
 @onready var _button_sounds: ButtonSounds = $ButtonSounds
 @onready var _minimap: StationMinimap = %Minimap/Body/Map
+@onready var _unit_button: Button = %UnitButton
+@onready var _perks_button: Button = %PerksButton
+@onready var _inspector: PanelContainer = %Inspector
+@onready var _inspector_title: Label = %InspectorHeader/Row/Heading
+@onready var _close_inspector_button: Button = %InspectorHeader/Row/Close
+@onready var _unit_info: UnitInfoPanel = %UnitInfo
+@onready var _unit_perks: UnitPerksPanel = %UnitPerks
 
 func _ready() -> void:
 	_minimap.entities = entities
@@ -26,6 +36,15 @@ func _ready() -> void:
 	$SquadSelection.bind_squad(squad_system)
 	$SquadBar.bind_squad(squad_system, _button_sounds)
 	$SquadBar.member_clicked.connect($SquadSelection.click_member)
+	$SquadSelection.npc_selected.connect(_select_npc)
+	squad_system.active_members_changed.connect(_update_inspector)
+	_unit_button.pressed.connect(_toggle_inspector.bind(false))
+	_perks_button.pressed.connect(_toggle_inspector.bind(true))
+	_close_inspector_button.focus_mode = Control.FOCUS_NONE
+	_close_inspector_button.pressed.connect(_close_inspector)
+	_button_sounds.bind_buttons($BottomBar)
+	set_process_input(false)
+	_update_inspector()
 	$Rows.item_rect_changed.connect(_fit_squad_bar)
 	_fit_squad_bar()
 	_button_sounds.bind_buttons(%Minimap)
@@ -69,6 +88,66 @@ func _ready() -> void:
 
 func _fit_squad_bar() -> void:
 	$SquadBar.offset_right = $Rows.offset_left - 12.0
+
+func _select_npc(unit: CharacterUnit) -> void:
+	if unit != _inspected_npc:
+		if is_instance_valid(_inspected_npc):
+			_inspected_npc.tree_exiting.disconnect(_clear_npc)
+		_inspected_npc = unit
+		if _inspected_npc != null:
+			_inspected_npc.tree_exiting.connect(_clear_npc)
+	_update_inspector()
+
+func _clear_npc() -> void:
+	_select_npc(null)
+
+func _update_inspector() -> void:
+	var unit := _inspected_npc
+	if unit == null:
+		var selected := squad_system.get_active_members()
+		if not selected.is_empty():
+			unit = selected[0]
+	_unit_button.disabled = unit == null
+	_perks_button.disabled = unit == null
+	if unit == null:
+		_close_inspector()
+	elif _inspector.visible:
+		if _unit_perks.visible:
+			_unit_perks.show_unit(unit)
+		else:
+			_unit_info.show_unit(unit)
+
+func _toggle_inspector(show_perks: bool) -> void:
+	if _inspector.visible and _unit_perks.visible == show_perks:
+		_close_inspector()
+		return
+	_unit_info.clear_unit()
+	_unit_perks.clear_unit()
+	_unit_info.visible = not show_perks
+	_unit_perks.visible = show_perks
+	_inspector_title.text = "perks.title" if show_perks else "unit.info"
+	_inspector.show()
+	_unit_button.set_pressed_no_signal(not show_perks)
+	_perks_button.set_pressed_no_signal(show_perks)
+	set_process_input(true)
+	_update_inspector()
+
+func _close_inspector() -> void:
+	_inspector.hide()
+	_unit_info.clear_unit()
+	_unit_perks.clear_unit()
+	_unit_button.set_pressed_no_signal(false)
+	_perks_button.set_pressed_no_signal(false)
+	set_process_input(false)
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		_close_inspector()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and not _inspector.get_global_rect().has_point(event.position):
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused != null and _inspector.is_ancestor_of(focused):
+			focused.release_focus()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_pause", false, true):

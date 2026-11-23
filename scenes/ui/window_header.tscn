@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/caption.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/button.tscn" id="4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_header"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
+bg_color = Color(0.141176, 0.156863, 0.168627, 1)
+border_width_bottom = 1
+border_color = Color(0.301961, 0.317647, 0.32549, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_close_normal"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_close_hover"]
+bg_color = Color(0.44, 0.12, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_close_pressed"]
+bg_color = Color(0.33, 0.08, 0.11, 1)
+
+[node name="Header" type="PanelContainer"]
+theme_override_styles/panel = SubResource("StyleBox_header")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="Heading" parent="Row" instance=ExtResource("3")]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.89, 0.82, 0.65, 1)
+theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+
+[node name="Close" parent="Row" instance=ExtResource("4")]
+custom_minimum_size = Vector2(32, 26)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_close_normal")
+theme_override_styles/hover = SubResource("StyleBox_close_hover")
+theme_override_styles/pressed = SubResource("StyleBox_close_pressed")
+theme_override_styles/hover_pressed = SubResource("StyleBox_close_pressed")
+tooltip_text = "ui.close"
+text = "×"
+alignment = 1
