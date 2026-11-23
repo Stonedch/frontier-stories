@@ -13,14 +13,96 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
 [ext_resource type="Script" uid="uid://cat1vrevajsi0" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/game/ui/game_menu.tscn" id="11"]
-[ext_resource type="PackedScene" path="res://scenes/game/maps/map.tscn" id="12"]
-[ext_resource type="Script" path="res://scripts/ecs/system/wandering_system.gd" id="13"]
-[ext_resource type="Script" path="res://scripts/ecs/system/path_movement_system.gd" id="14"]
-[ext_resource type="Script" path="res://scripts/navigation/route_controller.gd" id="15"]
-
-[ext_resource type="Script" path="res://scripts/game/game_scene.gd" id="16"]
-[ext_resource type="PackedScene" path="res://scenes/game/items/world_item.tscn" id="17"]
-[ext_resource type="Script" path="res://scripts/ecs/system/inventory_system.gd" id="18"]
+[ext_resource type="PackedScene" uid="uid://yb4lguao08xf" path="res://scenes/game/maps/map.tscn" id="12"]
+[ext_resource type="Script" uid="uid://y55xychnh5f" path="res://scripts/ecs/system/wandering_system.gd" id="13"]
+[ext_resource type="Script" uid="uid://5jtuwcsjiua2" path="res://scripts/ecs/system/path_movement_system.gd" id="14"]
+[ext_resource type="Script" uid="uid://cs88orhcwenjb" path="res://scripts/navigation/route_controller.gd" id="15"]
+[ext_resource type="Script" uid="uid://so6bra681mfj" path="res://scripts/game/game_scene.gd" id="16"]
+[ext_resource type="Script" uid="uid://dmh4inmi1tnx6" path="res://scripts/ecs/system/inventory_system.gd" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/game/maps/floor_lamp.tscn" id="floor_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/approval_stamp.tscn" id="item_approval_stamp"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/backpack.tscn" id="item_backpack"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/beret.tscn" id="item_beret"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/binoculars.tscn" id="item_binoculars"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/black_gloves.tscn" id="item_black_gloves"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/black_scarf.tscn" id="item_black_scarf"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/blue_hardhat.tscn" id="item_blue_hardhat"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/blue_scarf.tscn" id="item_blue_scarf"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/bomber_jacket.tscn" id="item_bomber_jacket"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/bowler_hat.tscn" id="item_bowler_hat"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/breath_mask.tscn" id="item_breath_mask"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/brown_cowboy_boots.tscn" id="item_brown_cowboy_boots"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/brown_flat_cap.tscn" id="item_brown_flat_cap"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/cargo_backpack.tscn" id="item_cargo_backpack"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/cargo_headset.tscn" id="item_cargo_headset"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/cargo_jumpsuit.tscn" id="item_cargo_jumpsuit"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/cargo_pda.tscn" id="item_cargo_pda"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/chef_belt.tscn" id="item_chef_belt"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/chemistry_backpack.tscn" id="item_chemistry_backpack"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/compact_disc.tscn" id="item_compact_disc"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/crowbar.tscn" id="item_crowbar"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/denial_stamp.tscn" id="item_denial_stamp"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/detective_coat.tscn" id="item_detective_coat"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/engineering_backpack.tscn" id="item_engineering_backpack"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/engineering_headset.tscn" id="item_engineering_headset"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/engineering_jumpsuit.tscn" id="item_engineering_jumpsuit"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/engineering_pda.tscn" id="item_engineering_pda"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/flare.tscn" id="item_flare"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/flashlight.tscn" id="item_flashlight"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/fox_mask.tscn" id="item_fox_mask"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/gas_mask.tscn" id="item_gas_mask"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/geiger_counter.tscn" id="item_geiger_counter"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/glowstick.tscn" id="item_glowstick"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/gold_coin.tscn" id="item_gold_coin"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/gray_cap.tscn" id="item_gray_cap"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/insulated_gloves.tscn" id="item_insulated_gloves"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/iron_coin.tscn" id="item_iron_coin"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/jackboots.tscn" id="item_jackboots"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/jamjar_glasses.tscn" id="item_jamjar_glasses"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/janitorial_belt.tscn" id="item_janitorial_belt"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/janitor_jumpsuit.tscn" id="item_janitor_jumpsuit"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/janitor_pda.tscn" id="item_janitor_pda"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/lab_coat.tscn" id="item_lab_coat"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/latex_gloves.tscn" id="item_latex_gloves"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/leather_gloves.tscn" id="item_leather_gloves"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/leather_shoes.tscn" id="item_leather_shoes"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/medical_backpack.tscn" id="item_medical_backpack"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/medical_belt.tscn" id="item_medical_belt"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/medical_headset.tscn" id="item_medical_headset"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/medical_jumpsuit.tscn" id="item_medical_jumpsuit"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/medical_pda.tscn" id="item_medical_pda"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/meson_goggles.tscn" id="item_meson_goggles"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/multitool.tscn" id="item_multitool"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/neck_gaiter.tscn" id="item_neck_gaiter"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/nitrile_gloves.tscn" id="item_nitrile_gloves"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/passenger_jumpsuit.tscn" id="item_passenger_jumpsuit"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/pda.tscn" id="item_pda"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/pen.tscn" id="item_pen"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/prescription_glasses.tscn" id="item_prescription_glasses"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/red_tie.tscn" id="item_red_tie"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/rolling_pin.tscn" id="item_rolling_pin"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/safety_glasses.tscn" id="item_safety_glasses"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/sample_tube.tscn" id="item_sample_tube"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/sandals.tscn" id="item_sandals"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/science_headset.tscn" id="item_science_headset"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/science_pda.tscn" id="item_science_pda"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/scientist_jumpsuit.tscn" id="item_scientist_jumpsuit"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/scissors.tscn" id="item_scissors"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/screwdriver.tscn" id="item_screwdriver"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/service_headset.tscn" id="item_service_headset"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/silver_coin.tscn" id="item_silver_coin"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/sterile_mask.tscn" id="item_sterile_mask"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/stethoscope.tscn" id="item_stethoscope"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/sunglasses.tscn" id="item_sunglasses"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/trench_coat.tscn" id="item_trench_coat"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/utility_belt.tscn" id="item_utility_belt"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/waist_bag.tscn" id="item_waist_bag"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/welder.tscn" id="item_welder"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/winter_boots.tscn" id="item_winter_boots"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/winter_coat.tscn" id="item_winter_coat"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/wirecutters.tscn" id="item_wirecutters"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/wrench.tscn" id="item_wrench"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/zebra_scarf.tscn" id="item_zebra_scarf"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 script = ExtResource("16")
@@ -37,7 +119,7 @@ position = Vector2(320, 192)
 zoom = Vector2(1.5, 1.5)
 script = ExtResource("7")
 
-[node name="Routes" type="Node2D" parent="." node_paths=PackedStringArray("squad_system", "movement_system")]
+[node name="Routes" type="Node2D" parent="." unique_id=70681944 node_paths=PackedStringArray("squad_system", "movement_system")]
 script = ExtResource("15")
 squad_system = NodePath("../Systems/SquadSystem")
 movement_system = NodePath("../Systems/PathMovementSystem")
@@ -45,606 +127,535 @@ movement_system = NodePath("../Systems/PathMovementSystem")
 [node name="Entities" type="Node2D" parent="." unique_id=2118134150]
 script = ExtResource("3")
 
+[node name="FloorLamp" parent="Entities" unique_id=986111072 instance=ExtResource("floor_lamp")]
+position = Vector2(513, 80)
+
+[node name="FloorLamp2" parent="Entities" unique_id=31505185 instance=ExtResource("floor_lamp")]
+position = Vector2(392, -131)
+
+[node name="FloorLamp3" parent="Entities" unique_id=1323687160 instance=ExtResource("floor_lamp")]
+position = Vector2(159, 0)
+
+[node name="FloorLamp4" parent="Entities" unique_id=334319747 instance=ExtResource("floor_lamp")]
+position = Vector2(674, -169)
+
+[node name="FloorLamp5" parent="Entities" unique_id=478781179 instance=ExtResource("floor_lamp")]
+position = Vector2(-90, 193)
+
+[node name="FloorLamp6" parent="Entities" unique_id=699032329 instance=ExtResource("floor_lamp")]
+position = Vector2(326, 171)
+
+[node name="FloorLamp7" parent="Entities" unique_id=1588705366 instance=ExtResource("floor_lamp")]
+position = Vector2(-196, -190)
+
+[node name="FloorLamp8" parent="Entities" unique_id=46296238 instance=ExtResource("floor_lamp")]
+position = Vector2(-98, -3)
+
 [node name="HumanNPC1" parent="Entities" unique_id=1727174697 instance=ExtResource("4_vaxfo")]
 position = Vector2(-98, -106)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"gray_cap",
-&"glasses": &"meson_goggles",
-&"mask": &"neck_gaiter",
-&"ears": &"medical_headset",
-&"neck": &"stethoscope",
-&"uniform": &"scientist_jumpsuit",
-&"suit": &"lab_coat",
-&"gloves": &"insulated_gloves",
-&"shoes": &"brown_cowboy_boots",
 &"back": &"chemistry_backpack",
 &"belt": &"janitorial_belt",
-&"pda": &"engineering_pda"
+&"ears": &"medical_headset",
+&"glasses": &"meson_goggles",
+&"gloves": &"insulated_gloves",
+&"head": &"gray_cap",
+&"mask": &"neck_gaiter",
+&"neck": &"stethoscope",
+&"pda": &"engineering_pda",
+&"shoes": &"brown_cowboy_boots",
+&"suit": &"lab_coat",
+&"uniform": &"scientist_jumpsuit"
 })
 
 [node name="HumanNPC2" parent="Entities" unique_id=45113619 instance=ExtResource("4_vaxfo")]
 position = Vector2(672, -133)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"blue_hardhat",
-&"glasses": &"prescription_glasses",
-&"mask": &"breath_mask",
-&"ears": &"engineering_headset",
-&"neck": &"black_scarf",
-&"uniform": &"janitor_jumpsuit",
-&"suit": &"trench_coat",
-&"gloves": &"nitrile_gloves",
-&"shoes": &"sandals",
 &"back": &"engineering_backpack",
 &"belt": &"utility_belt",
-&"pda": &"cargo_pda"
+&"ears": &"engineering_headset",
+&"glasses": &"prescription_glasses",
+&"gloves": &"nitrile_gloves",
+&"head": &"blue_hardhat",
+&"mask": &"breath_mask",
+&"neck": &"black_scarf",
+&"pda": &"cargo_pda",
+&"shoes": &"sandals",
+&"suit": &"trench_coat",
+&"uniform": &"janitor_jumpsuit"
 })
 
 [node name="HumanNPC3" parent="Entities" unique_id=308674567 instance=ExtResource("4_vaxfo")]
 position = Vector2(103, 91)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"beret",
-&"glasses": &"jamjar_glasses",
-&"mask": &"gas_mask",
-&"ears": &"science_headset",
-&"neck": &"red_tie",
-&"uniform": &"cargo_jumpsuit",
-&"suit": &"bomber_jacket",
-&"gloves": &"black_gloves",
-&"shoes": &"winter_boots",
 &"back": &"medical_backpack",
 &"belt": &"waist_bag",
-&"pda": &"science_pda"
+&"ears": &"science_headset",
+&"glasses": &"jamjar_glasses",
+&"gloves": &"black_gloves",
+&"head": &"beret",
+&"mask": &"gas_mask",
+&"neck": &"red_tie",
+&"pda": &"science_pda",
+&"shoes": &"winter_boots",
+&"suit": &"bomber_jacket",
+&"uniform": &"cargo_jumpsuit"
 })
 
 [node name="ReptilianNPC1" parent="Entities" unique_id=1132421776 instance=ExtResource("5_ftsea")]
 position = Vector2(-4, -102)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"bowler_hat",
-&"glasses": &"safety_glasses",
-&"mask": &"sterile_mask",
-&"ears": &"cargo_headset",
-&"neck": &"blue_scarf",
-&"uniform": &"engineering_jumpsuit",
-&"suit": &"winter_coat",
-&"gloves": &"leather_gloves",
-&"shoes": &"leather_shoes",
 &"back": &"backpack",
 &"belt": &"medical_belt",
-&"pda": &"medical_pda"
+&"ears": &"cargo_headset",
+&"glasses": &"safety_glasses",
+&"gloves": &"leather_gloves",
+&"head": &"bowler_hat",
+&"mask": &"sterile_mask",
+&"neck": &"blue_scarf",
+&"pda": &"medical_pda",
+&"shoes": &"leather_shoes",
+&"suit": &"winter_coat",
+&"uniform": &"engineering_jumpsuit"
 })
 
 [node name="ReptilianNPC2" parent="Entities" unique_id=1201205698 instance=ExtResource("5_ftsea")]
 position = Vector2(650, 174)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"brown_flat_cap",
-&"glasses": &"sunglasses",
-&"mask": &"fox_mask",
-&"ears": &"service_headset",
-&"neck": &"zebra_scarf",
-&"uniform": &"medical_jumpsuit",
-&"suit": &"detective_coat",
-&"gloves": &"latex_gloves",
-&"shoes": &"jackboots",
 &"back": &"cargo_backpack",
 &"belt": &"chef_belt",
-&"pda": &"pda"
+&"ears": &"service_headset",
+&"glasses": &"sunglasses",
+&"gloves": &"latex_gloves",
+&"head": &"brown_flat_cap",
+&"mask": &"fox_mask",
+&"neck": &"zebra_scarf",
+&"pda": &"pda",
+&"shoes": &"jackboots",
+&"suit": &"detective_coat",
+&"uniform": &"medical_jumpsuit"
 })
 
 [node name="ReptilianNPC3" parent="Entities" unique_id=631868678 instance=ExtResource("5_ftsea")]
 position = Vector2(372, 34)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"beret",
-&"glasses": &"jamjar_glasses",
-&"mask": &"breath_mask",
-&"ears": &"engineering_headset",
-&"neck": &"blue_scarf",
-&"uniform": &"passenger_jumpsuit",
-&"suit": &"bomber_jacket",
-&"gloves": &"nitrile_gloves",
-&"shoes": &"jackboots",
 &"back": &"backpack",
 &"belt": &"medical_belt",
-&"pda": &"janitor_pda"
+&"ears": &"engineering_headset",
+&"glasses": &"jamjar_glasses",
+&"gloves": &"nitrile_gloves",
+&"head": &"beret",
+&"mask": &"breath_mask",
+&"neck": &"blue_scarf",
+&"pda": &"janitor_pda",
+&"shoes": &"jackboots",
+&"suit": &"bomber_jacket",
+&"uniform": &"passenger_jumpsuit"
 })
 
 [node name="VoxNPC1" parent="Entities" unique_id=590798057 instance=ExtResource("6_otnwt")]
 position = Vector2(194, 192)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"gray_cap",
-&"glasses": &"safety_glasses",
-&"mask": &"neck_gaiter",
-&"ears": &"cargo_headset",
-&"neck": &"black_scarf",
-&"uniform": &"medical_jumpsuit",
-&"suit": &"lab_coat",
-&"gloves": &"latex_gloves",
-&"shoes": &"leather_shoes",
 &"back": &"medical_backpack",
 &"belt": &"waist_bag",
-&"pda": &"cargo_pda"
+&"ears": &"cargo_headset",
+&"glasses": &"safety_glasses",
+&"gloves": &"latex_gloves",
+&"head": &"gray_cap",
+&"mask": &"neck_gaiter",
+&"neck": &"black_scarf",
+&"pda": &"cargo_pda",
+&"shoes": &"leather_shoes",
+&"suit": &"lab_coat",
+&"uniform": &"medical_jumpsuit"
 })
 
 [node name="VoxNPC2" parent="Entities" unique_id=1079905683 instance=ExtResource("6_otnwt")]
 position = Vector2(-97, 86)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"brown_flat_cap",
-&"glasses": &"sunglasses",
-&"mask": &"sterile_mask",
-&"ears": &"service_headset",
-&"neck": &"zebra_scarf",
-&"uniform": &"scientist_jumpsuit",
-&"suit": &"trench_coat",
-&"gloves": &"black_gloves",
-&"shoes": &"sandals",
 &"back": &"engineering_backpack",
 &"belt": &"chef_belt",
-&"pda": &"engineering_pda"
+&"ears": &"service_headset",
+&"glasses": &"sunglasses",
+&"gloves": &"black_gloves",
+&"head": &"brown_flat_cap",
+&"mask": &"sterile_mask",
+&"neck": &"zebra_scarf",
+&"pda": &"engineering_pda",
+&"shoes": &"sandals",
+&"suit": &"trench_coat",
+&"uniform": &"scientist_jumpsuit"
 })
 
 [node name="VoxNPC3" parent="Entities" unique_id=938049947 instance=ExtResource("6_otnwt")]
 position = Vector2(521, -114)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"bowler_hat",
-&"glasses": &"prescription_glasses",
-&"mask": &"fox_mask",
-&"ears": &"medical_headset",
-&"neck": &"stethoscope",
-&"uniform": &"janitor_jumpsuit",
-&"suit": &"detective_coat",
-&"gloves": &"insulated_gloves",
-&"shoes": &"brown_cowboy_boots",
 &"back": &"chemistry_backpack",
 &"belt": &"utility_belt",
-&"pda": &"medical_pda"
+&"ears": &"medical_headset",
+&"glasses": &"prescription_glasses",
+&"gloves": &"insulated_gloves",
+&"head": &"bowler_hat",
+&"mask": &"fox_mask",
+&"neck": &"stethoscope",
+&"pda": &"medical_pda",
+&"shoes": &"brown_cowboy_boots",
+&"suit": &"detective_coat",
+&"uniform": &"janitor_jumpsuit"
 })
 
 [node name="VoxNPC4" parent="Entities" unique_id=1185748071 instance=ExtResource("6_otnwt")]
 position = Vector2(497, 188)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"blue_hardhat",
-&"glasses": &"meson_goggles",
-&"mask": &"gas_mask",
-&"ears": &"science_headset",
-&"neck": &"red_tie",
-&"uniform": &"engineering_jumpsuit",
-&"suit": &"winter_coat",
-&"gloves": &"leather_gloves",
-&"shoes": &"winter_boots",
 &"back": &"cargo_backpack",
 &"belt": &"janitorial_belt",
-&"pda": &"janitor_pda"
+&"ears": &"science_headset",
+&"glasses": &"meson_goggles",
+&"gloves": &"leather_gloves",
+&"head": &"blue_hardhat",
+&"mask": &"gas_mask",
+&"neck": &"red_tie",
+&"pda": &"janitor_pda",
+&"shoes": &"winter_boots",
+&"suit": &"winter_coat",
+&"uniform": &"engineering_jumpsuit"
 })
 
 [node name="VoxNPC5" parent="Entities" unique_id=1912850999 instance=ExtResource("6_otnwt")]
 position = Vector2(1, 89)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"gray_cap",
-&"glasses": &"jamjar_glasses",
-&"mask": &"gas_mask",
-&"ears": &"service_headset",
-&"neck": &"blue_scarf",
-&"uniform": &"cargo_jumpsuit",
-&"suit": &"detective_coat",
-&"gloves": &"insulated_gloves",
-&"shoes": &"sandals",
 &"back": &"engineering_backpack",
 &"belt": &"utility_belt",
-&"pda": &"science_pda"
+&"ears": &"service_headset",
+&"glasses": &"jamjar_glasses",
+&"gloves": &"insulated_gloves",
+&"head": &"gray_cap",
+&"mask": &"gas_mask",
+&"neck": &"blue_scarf",
+&"pda": &"science_pda",
+&"shoes": &"sandals",
+&"suit": &"detective_coat",
+&"uniform": &"cargo_jumpsuit"
 })
 
 [node name="VoxNPC6" parent="Entities" unique_id=1016725005 instance=ExtResource("6_otnwt")]
 position = Vector2(298, -196)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"beret",
-&"glasses": &"prescription_glasses",
-&"mask": &"sterile_mask",
-&"ears": &"engineering_headset",
-&"neck": &"black_scarf",
-&"uniform": &"passenger_jumpsuit",
-&"suit": &"winter_coat",
-&"gloves": &"leather_gloves",
-&"shoes": &"jackboots",
 &"back": &"medical_backpack",
 &"belt": &"waist_bag",
-&"pda": &"pda"
+&"ears": &"engineering_headset",
+&"glasses": &"prescription_glasses",
+&"gloves": &"leather_gloves",
+&"head": &"beret",
+&"mask": &"sterile_mask",
+&"neck": &"black_scarf",
+&"pda": &"pda",
+&"shoes": &"jackboots",
+&"suit": &"winter_coat",
+&"uniform": &"passenger_jumpsuit"
 })
 
 [node name="VoxNPC7" parent="Entities" unique_id=126464607 instance=ExtResource("6_otnwt")]
 position = Vector2(91, -104)
 starting_equipment = Dictionary[StringName, StringName]({
-&"head": &"bowler_hat",
-&"glasses": &"meson_goggles",
-&"mask": &"breath_mask",
-&"ears": &"cargo_headset",
-&"neck": &"red_tie",
-&"uniform": &"engineering_jumpsuit",
-&"suit": &"trench_coat",
-&"gloves": &"nitrile_gloves",
-&"shoes": &"winter_boots",
 &"back": &"backpack",
 &"belt": &"medical_belt",
-&"pda": &"cargo_pda"
+&"ears": &"cargo_headset",
+&"glasses": &"meson_goggles",
+&"gloves": &"nitrile_gloves",
+&"head": &"bowler_hat",
+&"mask": &"breath_mask",
+&"neck": &"red_tie",
+&"pda": &"cargo_pda",
+&"shoes": &"winter_boots",
+&"suit": &"trench_coat",
+&"uniform": &"engineering_jumpsuit"
 })
 
-[node name="PassengerJumpsuit" parent="Entities" instance=ExtResource("17")]
+[node name="PassengerJumpsuit" parent="Entities" unique_id=952106429 instance=ExtResource("item_passenger_jumpsuit")]
 position = Vector2(304, 176)
-item_id = &"passenger_jumpsuit"
 
-[node name="PDA" parent="Entities" instance=ExtResource("17")]
+[node name="PDA" parent="Entities" unique_id=1929852691 instance=ExtResource("item_pda")]
 position = Vector2(336, 176)
-item_id = &"pda"
 
-[node name="Wrench" parent="Entities" instance=ExtResource("17")]
+[node name="Wrench" parent="Entities" unique_id=1921622776 instance=ExtResource("item_wrench")]
 position = Vector2(368, 176)
-item_id = &"wrench"
 
-[node name="PassengerJumpsuit2" parent="Entities" instance=ExtResource("17")]
+[node name="PassengerJumpsuit2" parent="Entities" unique_id=1350703896 instance=ExtResource("item_passenger_jumpsuit")]
 position = Vector2(-48, -176)
-item_id = &"passenger_jumpsuit"
 
-[node name="PDA2" parent="Entities" instance=ExtResource("17")]
+[node name="PDA2" parent="Entities" unique_id=309858787 instance=ExtResource("item_pda")]
 position = Vector2(-16, -176)
-item_id = &"pda"
 
-[node name="Wrench2" parent="Entities" instance=ExtResource("17")]
+[node name="Wrench2" parent="Entities" unique_id=1915949561 instance=ExtResource("item_wrench")]
 position = Vector2(16, -176)
-item_id = &"wrench"
 
-[node name="PassengerJumpsuit3" parent="Entities" instance=ExtResource("17")]
+[node name="PassengerJumpsuit3" parent="Entities" unique_id=1768254576 instance=ExtResource("item_passenger_jumpsuit")]
 position = Vector2(144, 16)
-item_id = &"passenger_jumpsuit"
 
-[node name="PDA3" parent="Entities" instance=ExtResource("17")]
+[node name="PDA3" parent="Entities" unique_id=1094142346 instance=ExtResource("item_pda")]
 position = Vector2(176, 16)
-item_id = &"pda"
 
-[node name="Wrench3" parent="Entities" instance=ExtResource("17")]
+[node name="Wrench3" parent="Entities" unique_id=413731958 instance=ExtResource("item_wrench")]
 position = Vector2(208, 16)
-item_id = &"wrench"
 
-[node name="PassengerJumpsuit4" parent="Entities" instance=ExtResource("17")]
+[node name="PassengerJumpsuit4" parent="Entities" unique_id=988317591 instance=ExtResource("item_passenger_jumpsuit")]
 position = Vector2(592, 144)
-item_id = &"passenger_jumpsuit"
 
-[node name="PDA4" parent="Entities" instance=ExtResource("17")]
+[node name="PDA4" parent="Entities" unique_id=47529596 instance=ExtResource("item_pda")]
 position = Vector2(624, 144)
-item_id = &"pda"
 
-[node name="Wrench4" parent="Entities" instance=ExtResource("17")]
+[node name="Wrench4" parent="Entities" unique_id=1839915951 instance=ExtResource("item_wrench")]
 position = Vector2(656, 144)
-item_id = &"wrench"
 
-[node name="PassengerJumpsuit5" parent="Entities" instance=ExtResource("17")]
+[node name="PassengerJumpsuit5" parent="Entities" unique_id=1618129438 instance=ExtResource("item_passenger_jumpsuit")]
 position = Vector2(400, -112)
-item_id = &"passenger_jumpsuit"
 
-[node name="PDA5" parent="Entities" instance=ExtResource("17")]
+[node name="PDA5" parent="Entities" unique_id=31799017 instance=ExtResource("item_pda")]
 position = Vector2(432, -112)
-item_id = &"pda"
 
-[node name="Wrench5" parent="Entities" instance=ExtResource("17")]
+[node name="Wrench5" parent="Entities" unique_id=1577919555 instance=ExtResource("item_wrench")]
 position = Vector2(464, -112)
-item_id = &"wrench"
 
-[node name="BrownFlatCap" parent="Entities" instance=ExtResource("17")]
+[node name="BrownFlatCap" parent="Entities" unique_id=405012393 instance=ExtResource("item_brown_flat_cap")]
 position = Vector2(304, 144)
-item_id = &"brown_flat_cap"
 
-[node name="PrescriptionGlasses" parent="Entities" instance=ExtResource("17")]
+[node name="PrescriptionGlasses" parent="Entities" unique_id=1629943339 instance=ExtResource("item_prescription_glasses")]
 position = Vector2(272, 176)
-item_id = &"prescription_glasses"
 
-[node name="BreathMask" parent="Entities" instance=ExtResource("17")]
+[node name="BreathMask" parent="Entities" unique_id=263439256 instance=ExtResource("item_breath_mask")]
 position = Vector2(304, 208)
-item_id = &"breath_mask"
 
-[node name="CargoHeadset" parent="Entities" instance=ExtResource("17")]
+[node name="CargoHeadset" parent="Entities" unique_id=592033467 instance=ExtResource("item_cargo_headset")]
 position = Vector2(272, 144)
-item_id = &"cargo_headset"
 
-[node name="BlackScarf" parent="Entities" instance=ExtResource("17")]
+[node name="BlackScarf" parent="Entities" unique_id=1002842866 instance=ExtResource("item_black_scarf")]
 position = Vector2(336, 144)
-item_id = &"black_scarf"
 
-[node name="CargoJumpsuit" parent="Entities" instance=ExtResource("17")]
+[node name="CargoJumpsuit" parent="Entities" unique_id=572269218 instance=ExtResource("item_cargo_jumpsuit")]
 position = Vector2(272, 208)
-item_id = &"cargo_jumpsuit"
 
-[node name="BomberJacket" parent="Entities" instance=ExtResource("17")]
+[node name="BomberJacket" parent="Entities" unique_id=1278362356 instance=ExtResource("item_bomber_jacket")]
 position = Vector2(336, 208)
-item_id = &"bomber_jacket"
 
-[node name="BlackGloves" parent="Entities" instance=ExtResource("17")]
+[node name="BlackGloves" parent="Entities" unique_id=2133318396 instance=ExtResource("item_black_gloves")]
 position = Vector2(304, 112)
-item_id = &"black_gloves"
 
-[node name="Jackboots" parent="Entities" instance=ExtResource("17")]
+[node name="Jackboots" parent="Entities" unique_id=1321664854 instance=ExtResource("item_jackboots")]
 position = Vector2(272, 112)
-item_id = &"jackboots"
 
-[node name="Backpack" parent="Entities" instance=ExtResource("17")]
+[node name="Backpack" parent="Entities" unique_id=934105507 instance=ExtResource("item_backpack")]
 position = Vector2(336, 112)
-item_id = &"backpack"
 
-[node name="UtilityBelt" parent="Entities" instance=ExtResource("17")]
+[node name="UtilityBelt" parent="Entities" unique_id=586348058 instance=ExtResource("item_utility_belt")]
 position = Vector2(368, 144)
-item_id = &"utility_belt"
 
-[node name="CargoPda" parent="Entities" instance=ExtResource("17")]
+[node name="CargoPda" parent="Entities" unique_id=1837996321 instance=ExtResource("item_cargo_pda")]
 position = Vector2(368, 208)
-item_id = &"cargo_pda"
 
-[node name="Pen" parent="Entities" instance=ExtResource("17")]
+[node name="Pen" parent="Entities" unique_id=393195452 instance=ExtResource("item_pen")]
 position = Vector2(368, 112)
-item_id = &"pen"
 
-[node name="SilverCoin" parent="Entities" instance=ExtResource("17")]
+[node name="SilverCoin" parent="Entities" unique_id=1482456760 instance=ExtResource("item_silver_coin")]
 position = Vector2(304, 80)
-item_id = &"silver_coin"
 
-[node name="Crowbar" parent="Entities" instance=ExtResource("17")]
+[node name="Crowbar" parent="Entities" unique_id=1541197380 instance=ExtResource("item_crowbar")]
 position = Vector2(208, 176)
-item_id = &"crowbar"
 
-[node name="Flashlight" parent="Entities" instance=ExtResource("17")]
+[node name="Flashlight" parent="Entities" unique_id=1220566263 instance=ExtResource("item_flashlight")]
 position = Vector2(400, 176)
-item_id = &"flashlight"
 
-[node name="Beret" parent="Entities" instance=ExtResource("17")]
+[node name="Beret" parent="Entities" unique_id=230988585 instance=ExtResource("item_beret")]
 position = Vector2(-48, -208)
-item_id = &"beret"
 
-[node name="Sunglasses" parent="Entities" instance=ExtResource("17")]
+[node name="Sunglasses" parent="Entities" unique_id=1920394319 instance=ExtResource("item_sunglasses")]
 position = Vector2(-80, -176)
-item_id = &"sunglasses"
 
-[node name="GasMask" parent="Entities" instance=ExtResource("17")]
+[node name="GasMask" parent="Entities" unique_id=490077921 instance=ExtResource("item_gas_mask")]
 position = Vector2(-80, -208)
-item_id = &"gas_mask"
 
-[node name="EngineeringHeadset" parent="Entities" instance=ExtResource("17")]
+[node name="EngineeringHeadset" parent="Entities" unique_id=361664805 instance=ExtResource("item_engineering_headset")]
 position = Vector2(-16, -208)
-item_id = &"engineering_headset"
 
-[node name="BlueScarf" parent="Entities" instance=ExtResource("17")]
+[node name="BlueScarf" parent="Entities" unique_id=790946422 instance=ExtResource("item_blue_scarf")]
 position = Vector2(-112, -176)
-item_id = &"blue_scarf"
 
-[node name="EngineeringJumpsuit" parent="Entities" instance=ExtResource("17")]
+[node name="EngineeringJumpsuit" parent="Entities" unique_id=1573384400 instance=ExtResource("item_engineering_jumpsuit")]
 position = Vector2(-112, -208)
-item_id = &"engineering_jumpsuit"
 
-[node name="LabCoat" parent="Entities" instance=ExtResource("17")]
+[node name="LabCoat" parent="Entities" unique_id=1741906455 instance=ExtResource("item_lab_coat")]
 position = Vector2(16, -208)
-item_id = &"lab_coat"
 
-[node name="InsulatedGloves" parent="Entities" instance=ExtResource("17")]
+[node name="InsulatedGloves" parent="Entities" unique_id=1667801109 instance=ExtResource("item_insulated_gloves")]
 position = Vector2(-80, -112)
-item_id = &"insulated_gloves"
 
-[node name="WinterBoots" parent="Entities" instance=ExtResource("17")]
+[node name="WinterBoots" parent="Entities" unique_id=1780259839 instance=ExtResource("item_winter_boots")]
 position = Vector2(16, -112)
-item_id = &"winter_boots"
 
-[node name="CargoBackpack" parent="Entities" instance=ExtResource("17")]
+[node name="CargoBackpack" parent="Entities" unique_id=350649232 instance=ExtResource("item_cargo_backpack")]
 position = Vector2(-144, -176)
-item_id = &"cargo_backpack"
 
-[node name="JanitorialBelt" parent="Entities" instance=ExtResource("17")]
+[node name="JanitorialBelt" parent="Entities" unique_id=2047660664 instance=ExtResource("item_janitorial_belt")]
 position = Vector2(48, -176)
-item_id = &"janitorial_belt"
 
-[node name="EngineeringPda" parent="Entities" instance=ExtResource("17")]
+[node name="EngineeringPda" parent="Entities" unique_id=653999061 instance=ExtResource("item_engineering_pda")]
 position = Vector2(-144, -208)
-item_id = &"engineering_pda"
 
-[node name="IronCoin" parent="Entities" instance=ExtResource("17")]
+[node name="IronCoin" parent="Entities" unique_id=1598706020 instance=ExtResource("item_iron_coin")]
 position = Vector2(48, -208)
-item_id = &"iron_coin"
 
-[node name="GoldCoin" parent="Entities" instance=ExtResource("17")]
+[node name="GoldCoin" parent="Entities" unique_id=736489329 instance=ExtResource("item_gold_coin")]
 position = Vector2(-80, -80)
-item_id = &"gold_coin"
 
-[node name="Screwdriver" parent="Entities" instance=ExtResource("17")]
+[node name="Screwdriver" parent="Entities" unique_id=1905894656 instance=ExtResource("item_screwdriver")]
 position = Vector2(-16, -80)
-item_id = &"screwdriver"
 
-[node name="Binoculars" parent="Entities" instance=ExtResource("17")]
+[node name="Binoculars" parent="Entities" unique_id=958524251 instance=ExtResource("item_binoculars")]
 position = Vector2(-112, -80)
-item_id = &"binoculars"
 
-[node name="BowlerHat" parent="Entities" instance=ExtResource("17")]
+[node name="BowlerHat" parent="Entities" unique_id=264851406 instance=ExtResource("item_bowler_hat")]
 position = Vector2(144, -16)
-item_id = &"bowler_hat"
 
-[node name="SafetyGlasses" parent="Entities" instance=ExtResource("17")]
+[node name="SafetyGlasses" parent="Entities" unique_id=729958796 instance=ExtResource("item_safety_glasses")]
 position = Vector2(112, 16)
-item_id = &"safety_glasses"
 
-[node name="SterileMask" parent="Entities" instance=ExtResource("17")]
+[node name="SterileMask" parent="Entities" unique_id=413669975 instance=ExtResource("item_sterile_mask")]
 position = Vector2(112, -16)
-item_id = &"sterile_mask"
 
-[node name="MedicalHeadset" parent="Entities" instance=ExtResource("17")]
+[node name="MedicalHeadset" parent="Entities" unique_id=916253210 instance=ExtResource("item_medical_headset")]
 position = Vector2(176, -16)
-item_id = &"medical_headset"
 
-[node name="ZebraScarf" parent="Entities" instance=ExtResource("17")]
+[node name="ZebraScarf" parent="Entities" unique_id=319902533 instance=ExtResource("item_zebra_scarf")]
 position = Vector2(176, 48)
-item_id = &"zebra_scarf"
 
-[node name="MedicalJumpsuit" parent="Entities" instance=ExtResource("17")]
+[node name="MedicalJumpsuit" parent="Entities" unique_id=34063364 instance=ExtResource("item_medical_jumpsuit")]
 position = Vector2(80, 16)
-item_id = &"medical_jumpsuit"
 
-[node name="DetectiveCoat" parent="Entities" instance=ExtResource("17")]
+[node name="DetectiveCoat" parent="Entities" unique_id=893779889 instance=ExtResource("item_detective_coat")]
 position = Vector2(176, -48)
-item_id = &"detective_coat"
 
-[node name="LatexGloves" parent="Entities" instance=ExtResource("17")]
+[node name="LatexGloves" parent="Entities" unique_id=592944460 instance=ExtResource("item_latex_gloves")]
 position = Vector2(80, -16)
-item_id = &"latex_gloves"
 
-[node name="BrownCowboyBoots" parent="Entities" instance=ExtResource("17")]
+[node name="BrownCowboyBoots" parent="Entities" unique_id=601403377 instance=ExtResource("item_brown_cowboy_boots")]
 position = Vector2(208, -16)
-item_id = &"brown_cowboy_boots"
 
-[node name="EngineeringBackpack" parent="Entities" instance=ExtResource("17")]
+[node name="EngineeringBackpack" parent="Entities" unique_id=1004613783 instance=ExtResource("item_engineering_backpack")]
 position = Vector2(80, 48)
-item_id = &"engineering_backpack"
 
-[node name="MedicalBelt" parent="Entities" instance=ExtResource("17")]
+[node name="MedicalBelt" parent="Entities" unique_id=2064689149 instance=ExtResource("item_medical_belt")]
 position = Vector2(208, 48)
-item_id = &"medical_belt"
 
-[node name="MedicalPda" parent="Entities" instance=ExtResource("17")]
+[node name="MedicalPda" parent="Entities" unique_id=1909001643 instance=ExtResource("item_medical_pda")]
 position = Vector2(176, 80)
-item_id = &"medical_pda"
 
-[node name="Glowstick" parent="Entities" instance=ExtResource("17")]
+[node name="Glowstick" parent="Entities" unique_id=80537187 instance=ExtResource("item_glowstick")]
 position = Vector2(80, -48)
-item_id = &"glowstick"
 
-[node name="Flare" parent="Entities" instance=ExtResource("17")]
+[node name="Flare" parent="Entities" unique_id=739231240 instance=ExtResource("item_flare")]
 position = Vector2(208, -48)
-item_id = &"flare"
 
-[node name="Wirecutters" parent="Entities" instance=ExtResource("17")]
+[node name="Wirecutters" parent="Entities" unique_id=497387546 instance=ExtResource("item_wirecutters")]
 position = Vector2(80, 80)
-item_id = &"wirecutters"
 
-[node name="GeigerCounter" parent="Entities" instance=ExtResource("17")]
+[node name="GeigerCounter" parent="Entities" unique_id=1236201228 instance=ExtResource("item_geiger_counter")]
 position = Vector2(208, 80)
-item_id = &"geiger_counter"
 
-[node name="BlueHardhat" parent="Entities" instance=ExtResource("17")]
+[node name="BlueHardhat" parent="Entities" unique_id=1860986277 instance=ExtResource("item_blue_hardhat")]
 position = Vector2(592, 112)
-item_id = &"blue_hardhat"
 
-[node name="MesonGoggles" parent="Entities" instance=ExtResource("17")]
+[node name="MesonGoggles" parent="Entities" unique_id=584446171 instance=ExtResource("item_meson_goggles")]
 position = Vector2(560, 144)
-item_id = &"meson_goggles"
 
-[node name="NeckGaiter" parent="Entities" instance=ExtResource("17")]
+[node name="NeckGaiter" parent="Entities" unique_id=586264084 instance=ExtResource("item_neck_gaiter")]
 position = Vector2(592, 176)
-item_id = &"neck_gaiter"
 
-[node name="ScienceHeadset" parent="Entities" instance=ExtResource("17")]
+[node name="ScienceHeadset" parent="Entities" unique_id=768568997 instance=ExtResource("item_science_headset")]
 position = Vector2(560, 112)
-item_id = &"science_headset"
 
-[node name="RedTie" parent="Entities" instance=ExtResource("17")]
+[node name="RedTie" parent="Entities" unique_id=1787156213 instance=ExtResource("item_red_tie")]
 position = Vector2(624, 112)
-item_id = &"red_tie"
 
-[node name="ScientistJumpsuit" parent="Entities" instance=ExtResource("17")]
+[node name="ScientistJumpsuit" parent="Entities" unique_id=19714594 instance=ExtResource("item_scientist_jumpsuit")]
 position = Vector2(560, 176)
-item_id = &"scientist_jumpsuit"
 
-[node name="TrenchCoat" parent="Entities" instance=ExtResource("17")]
+[node name="TrenchCoat" parent="Entities" unique_id=463120023 instance=ExtResource("item_trench_coat")]
 position = Vector2(624, 176)
-item_id = &"trench_coat"
 
-[node name="NitrileGloves" parent="Entities" instance=ExtResource("17")]
+[node name="NitrileGloves" parent="Entities" unique_id=160319242 instance=ExtResource("item_nitrile_gloves")]
 position = Vector2(592, 80)
-item_id = &"nitrile_gloves"
 
-[node name="LeatherShoes" parent="Entities" instance=ExtResource("17")]
+[node name="LeatherShoes" parent="Entities" unique_id=931508235 instance=ExtResource("item_leather_shoes")]
 position = Vector2(528, 144)
-item_id = &"leather_shoes"
 
-[node name="MedicalBackpack" parent="Entities" instance=ExtResource("17")]
+[node name="MedicalBackpack" parent="Entities" unique_id=1644475380 instance=ExtResource("item_medical_backpack")]
 position = Vector2(592, 208)
-item_id = &"medical_backpack"
 
-[node name="ChefBelt" parent="Entities" instance=ExtResource("17")]
+[node name="ChefBelt" parent="Entities" unique_id=558507604 instance=ExtResource("item_chef_belt")]
 position = Vector2(560, 80)
-item_id = &"chef_belt"
 
-[node name="SciencePda" parent="Entities" instance=ExtResource("17")]
+[node name="SciencePda" parent="Entities" unique_id=1086690949 instance=ExtResource("item_science_pda")]
 position = Vector2(624, 80)
-item_id = &"science_pda"
 
-[node name="CompactDisc" parent="Entities" instance=ExtResource("17")]
+[node name="CompactDisc" parent="Entities" unique_id=182294231 instance=ExtResource("item_compact_disc")]
 position = Vector2(528, 112)
-item_id = &"compact_disc"
 
-[node name="SampleTube" parent="Entities" instance=ExtResource("17")]
+[node name="SampleTube" parent="Entities" unique_id=71718447 instance=ExtResource("item_sample_tube")]
 position = Vector2(656, 112)
-item_id = &"sample_tube"
 
-[node name="Welder" parent="Entities" instance=ExtResource("17")]
+[node name="Welder" parent="Entities" unique_id=740261545 instance=ExtResource("item_welder")]
 position = Vector2(528, 176)
-item_id = &"welder"
 
-[node name="Scissors" parent="Entities" instance=ExtResource("17")]
+[node name="Scissors" parent="Entities" unique_id=661380049 instance=ExtResource("item_scissors")]
 position = Vector2(560, 208)
-item_id = &"scissors"
 
-[node name="GrayCap" parent="Entities" instance=ExtResource("17")]
+[node name="GrayCap" parent="Entities" unique_id=104766900 instance=ExtResource("item_gray_cap")]
 position = Vector2(400, -144)
-item_id = &"gray_cap"
 
-[node name="JamjarGlasses" parent="Entities" instance=ExtResource("17")]
+[node name="JamjarGlasses" parent="Entities" unique_id=1327873826 instance=ExtResource("item_jamjar_glasses")]
 position = Vector2(368, -112)
-item_id = &"jamjar_glasses"
 
-[node name="FoxMask" parent="Entities" instance=ExtResource("17")]
+[node name="FoxMask" parent="Entities" unique_id=1117920456 instance=ExtResource("item_fox_mask")]
 position = Vector2(400, -80)
-item_id = &"fox_mask"
 
-[node name="ServiceHeadset" parent="Entities" instance=ExtResource("17")]
+[node name="ServiceHeadset" parent="Entities" unique_id=739353641 instance=ExtResource("item_service_headset")]
 position = Vector2(368, -144)
-item_id = &"service_headset"
 
-[node name="Stethoscope" parent="Entities" instance=ExtResource("17")]
+[node name="Stethoscope" parent="Entities" unique_id=1393310234 instance=ExtResource("item_stethoscope")]
 position = Vector2(432, -144)
-item_id = &"stethoscope"
 
-[node name="JanitorJumpsuit" parent="Entities" instance=ExtResource("17")]
+[node name="JanitorJumpsuit" parent="Entities" unique_id=1712321450 instance=ExtResource("item_janitor_jumpsuit")]
 position = Vector2(368, -80)
-item_id = &"janitor_jumpsuit"
 
-[node name="WinterCoat" parent="Entities" instance=ExtResource("17")]
+[node name="WinterCoat" parent="Entities" unique_id=1203922699 instance=ExtResource("item_winter_coat")]
 position = Vector2(432, -80)
-item_id = &"winter_coat"
 
-[node name="LeatherGloves" parent="Entities" instance=ExtResource("17")]
+[node name="LeatherGloves" parent="Entities" unique_id=672860405 instance=ExtResource("item_leather_gloves")]
 position = Vector2(400, -176)
-item_id = &"leather_gloves"
 
-[node name="Sandals" parent="Entities" instance=ExtResource("17")]
+[node name="Sandals" parent="Entities" unique_id=1331922040 instance=ExtResource("item_sandals")]
 position = Vector2(336, -112)
-item_id = &"sandals"
 
-[node name="ChemistryBackpack" parent="Entities" instance=ExtResource("17")]
+[node name="ChemistryBackpack" parent="Entities" unique_id=948537520 instance=ExtResource("item_chemistry_backpack")]
 position = Vector2(400, -48)
-item_id = &"chemistry_backpack"
 
-[node name="WaistBag" parent="Entities" instance=ExtResource("17")]
+[node name="WaistBag" parent="Entities" unique_id=16625888 instance=ExtResource("item_waist_bag")]
 position = Vector2(368, -176)
-item_id = &"waist_bag"
 
-[node name="JanitorPda" parent="Entities" instance=ExtResource("17")]
+[node name="JanitorPda" parent="Entities" unique_id=1776647556 instance=ExtResource("item_janitor_pda")]
 position = Vector2(432, -176)
-item_id = &"janitor_pda"
 
-[node name="ApprovalStamp" parent="Entities" instance=ExtResource("17")]
+[node name="ApprovalStamp" parent="Entities" unique_id=947151259 instance=ExtResource("item_approval_stamp")]
 position = Vector2(336, -144)
-item_id = &"approval_stamp"
 
-[node name="DenialStamp" parent="Entities" instance=ExtResource("17")]
+[node name="DenialStamp" parent="Entities" unique_id=179403416 instance=ExtResource("item_denial_stamp")]
 position = Vector2(464, -144)
-item_id = &"denial_stamp"
 
-[node name="Multitool" parent="Entities" instance=ExtResource("17")]
+[node name="Multitool" parent="Entities" unique_id=1291325377 instance=ExtResource("item_multitool")]
 position = Vector2(336, -80)
-item_id = &"multitool"
 
-[node name="RollingPin" parent="Entities" instance=ExtResource("17")]
+[node name="RollingPin" parent="Entities" unique_id=358901718 instance=ExtResource("item_rolling_pin")]
 position = Vector2(464, -80)
-item_id = &"rolling_pin"
 
 [node name="Systems" type="Node" parent="." unique_id=525278106]
 script = ExtResource("4")
@@ -657,17 +668,17 @@ spawn_origin = NodePath("../../Camera2D")
 [node name="IdleSpeechSystem" type="Node" parent="Systems" unique_id=770706716]
 script = ExtResource("10")
 
-[node name="WanderingSystem" type="Node" parent="Systems" node_paths=PackedStringArray("floor_layer")]
+[node name="WanderingSystem" type="Node" parent="Systems" unique_id=1719508395 node_paths=PackedStringArray("floor_layer")]
 script = ExtResource("13")
 floor_layer = NodePath("../../Map/Floor")
 
-[node name="PathMovementSystem" type="Node" parent="Systems" node_paths=PackedStringArray("map", "floor_layer", "wall_layer")]
+[node name="PathMovementSystem" type="Node" parent="Systems" unique_id=1102709675 node_paths=PackedStringArray("map", "floor_layer", "wall_layer")]
 script = ExtResource("14")
 map = NodePath("../../Map")
 floor_layer = NodePath("../../Map/Floor")
 wall_layer = NodePath("../../Map/Walls")
 
-[node name="InventorySystem" type="Node" parent="Systems" node_paths=PackedStringArray("entities")]
+[node name="InventorySystem" type="Node" parent="Systems" unique_id=326176352 node_paths=PackedStringArray("entities")]
 script = ExtResource("18")
 entities = NodePath("../../Entities")
 

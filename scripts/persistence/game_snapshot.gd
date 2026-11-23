@@ -7,6 +7,9 @@ const SQUAD := preload("res://scenes/game/units/squad_unit.tscn")
 const NPC := preload("res://scenes/game/units/npc/npc_unit.tscn")
 const LAMP := preload("res://scenes/game/maps/floor_lamp.tscn")
 
+# Lamp positions in saved games are relative to the original Map/Lights node.
+const LAMP_SAVE_OFFSET := Vector2(451, 7)
+
 static func capture(game: Node, speed: float) -> Dictionary:
 	var map := game.get_node("Map")
 	var clock := game.get_node("GameClock")
@@ -14,6 +17,7 @@ static func capture(game: Node, speed: float) -> Dictionary:
 	var squad := game.get_node("Systems/SquadSystem")
 	var characters: Array[Dictionary] = []
 	var world_items: Array[Dictionary] = []
+	var lamps: Array[Dictionary] = []
 	for entity in game.get_node("Entities").get_children():
 		if entity.is_queued_for_deletion():
 			continue
@@ -21,11 +25,10 @@ static func capture(game: Node, speed: float) -> Dictionary:
 			characters.append(_capture_unit(entity, entity is SquadUnit and squad.is_active_member(entity)))
 		elif entity is WorldItem:
 			world_items.append({"id": entity.item_id, "position": entity.global_position})
-	var lamps: Array[Dictionary] = []
-	for lamp in map.lights.get_children():
-		if lamp is StationLight and not lamp.is_queued_for_deletion():
-			lamps.append({"position": lamp.position, "color": lamp.light_color, "radius": lamp.radius,
-				"intensity": lamp.intensity, "visible": lamp.visible})
+		elif entity is StationLight:
+			lamps.append({"position": map.to_local(entity.global_position) - LAMP_SAVE_OFFSET,
+				"color": entity.light.light_color, "radius": entity.light.radius,
+				"intensity": entity.light.intensity, "visible": entity.visible})
 	return {
 		"storyteller": GameSession.storyteller, "scenario": GameSession.scenario,
 		"hours": clock.elapsed_hours, "speed": speed, "resume_speed": clock.get_resume_speed(),
@@ -156,24 +159,21 @@ static func restore(game: Node, state: Dictionary) -> void:
 	map.ambient_color = state.ambient
 	map.floor_layer.tile_map_data = state.floor
 	map.walls.tile_map_data = state.walls
-	for lamp in map.lights.get_children():
-		map.lights.remove_child(lamp)
-		lamp.queue_free()
-	for record in state.lamps:
-		var lamp := LAMP.instantiate() as StationLight
-		lamp.position = record.position
-		lamp.light_color = record.color
-		lamp.radius = record.radius
-		lamp.intensity = record.intensity
-		lamp.visible = record.visible
-		map.lights.add_child(lamp)
-	map.queue_rebuild()
-
-	var entities := game.get_node("Entities")
+	var entities := game.get_node("Entities") as EntityContainer
 	for entity in entities.get_children():
-		if entity is CharacterUnit or (entity is WorldItem and state.has("world_items")):
+		if entity is CharacterUnit or entity is StationLight or (entity is WorldItem and state.has("world_items")):
 			entities.remove_child(entity)
 			entity.queue_free()
+	for record in state.lamps:
+		var lamp := LAMP.instantiate() as StationLight
+		lamp.position = entities.to_local(map.to_global(record.position + LAMP_SAVE_OFFSET))
+		lamp.light.light_color = record.color
+		lamp.light.radius = record.radius
+		lamp.light.intensity = record.intensity
+		lamp.visible = record.visible
+		entities.add_child(lamp)
+	map.queue_rebuild()
+
 	if state.has("world_items"):
 		var inventory_system := game.get_node("Systems/InventorySystem") as InventorySystem
 		for item in state.world_items:

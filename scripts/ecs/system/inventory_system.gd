@@ -1,7 +1,6 @@
 class_name InventorySystem
 extends System
 
-const WORLD_ITEM := preload("res://scenes/game/items/world_item.tscn")
 const REACH := 48.0
 
 @export var entities: EntityContainer
@@ -29,8 +28,8 @@ func drop(unit: CharacterUnit, index: int) -> void:
 		unit.inventory.remove_item(index)
 
 func spawn_item(id: StringName, point: Vector2) -> WorldItem:
-	var item := WORLD_ITEM.instantiate() as WorldItem
-	item.item_id = id
+	var scene: PackedScene = ItemCatalog.ITEMS[id].scene
+	var item := scene.instantiate() as WorldItem
 	item.position = entities.to_local(point)
 	entities.add_child(item)
 	return item

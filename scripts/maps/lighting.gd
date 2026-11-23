@@ -16,7 +16,6 @@ const CARDINAL_DIRECTIONS: Array[Vector2i] = [
 
 @export var floor_layer: StationTileLayer
 @export var walls: StationTileLayer
-@export var lights: Node2D
 @export var entities: Node2D
 @export var ambient_color := Color(0.085, 0.09, 0.11, 1.0)
 
@@ -51,30 +50,26 @@ func _process(_delta: float) -> void:
 			var sprite := entity.get_node_or_null("Sprite") as Sprite2D
 			if sprite != null:
 				sprite.self_modulate = color_at(sprite.global_position)
-	if is_instance_valid(lights):
-		for lamp in lights.get_children():
-			if lamp is StationLight:
-				lamp.self_modulate = color_at(lamp.global_position)
 
 func _read_emitters() -> Array[Dictionary]:
 	var emitters: Array[Dictionary] = []
-	if not is_instance_valid(floor_layer) or floor_layer.tile_set == null or not is_instance_valid(lights):
+	if not is_instance_valid(floor_layer) or floor_layer.tile_set == null or not is_instance_valid(entities):
 		return emitters
-	for lamp in lights.get_children():
-		if lamp is StationLight and lamp.intensity > 0.0 and lamp.is_visible_in_tree():
+	for entity in entities.get_children():
+		if entity.is_queued_for_deletion():
+			continue
+		if entity is StationLight and entity.light.intensity > 0.0 and entity.is_visible_in_tree():
 			emitters.append({
-				"cell": floor_layer.local_to_map(floor_layer.to_local(lamp.global_position)),
-				"radius": lamp.radius,
-				"color": Color(lamp.light_color, lamp.intensity),
+				"cell": floor_layer.local_to_map(floor_layer.to_local(entity.global_position)),
+				"radius": entity.light.radius,
+				"color": Color(entity.light.light_color, entity.light.intensity),
 			})
-	if not Engine.is_editor_hint() and is_instance_valid(entities):
-		for entity in entities.get_children():
-			if entity is CharacterUnit and not entity.is_queued_for_deletion() and entity.inventory.pda_light_on:
-				emitters.append({
-					"cell": floor_layer.local_to_map(floor_layer.to_local(entity.global_position)),
-					"radius": 4,
-					"color": Color(0.65, 0.96, 0.60, 0.45),
-				})
+		elif not Engine.is_editor_hint() and entity is CharacterUnit and entity.inventory.pda_light_on:
+			emitters.append({
+				"cell": floor_layer.local_to_map(floor_layer.to_local(entity.global_position)),
+				"radius": 4,
+				"color": Color(0.65, 0.96, 0.60, 0.45),
+			})
 	return emitters
 
 func color_at(world_position: Vector2) -> Color:

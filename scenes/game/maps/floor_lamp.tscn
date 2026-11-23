@@ -2,8 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/maps/station_light.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/lights/floor_lamp/lamp.png" id="2"]
+[ext_resource type="Script" path="res://scripts/ecs/component/component_container.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ecs/component/light_component.gd" id="4"]
 
-[node name="FloorLamp" type="Sprite2D"]
+[node name="FloorLamp" type="Node2D" node_paths=PackedStringArray("components", "light")]
+script = ExtResource("1")
+components = NodePath("Components")
+light = NodePath("Components/Light")
+
+[node name="Components" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Light" type="Node" parent="Components"]
+script = ExtResource("4")
+
+[node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1
 texture = ExtResource("2")
-script = ExtResource("1")
