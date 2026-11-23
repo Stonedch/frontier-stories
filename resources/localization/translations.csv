@@ -231,6 +231,7 @@ storyteller.kai_wildcard.description,"With Kai, a whole shift might pass without
 storyteller.runa_storm.description,"Runa gives the crew long stretches to stockpile supplies, set up backup power, and prepare for emergencies. When a crisis hits, several station systems can fail at once. How well you prepared will decide how hard it is to recover.","Руна даёт экипажу долгую передышку, чтобы собрать запасы, наладить резервное питание и подготовиться к авариям. Когда приходит кризис, сразу несколько систем станции могут выйти из строя. Чем лучше вы подготовились, тем больше шансов справиться."
 storyteller.ida_warden.description,"Ida gives the station crew time to settle in. Between emergencies, cargo ships dock and distress calls come in over the radio. After a crisis, there is time to treat the injured, repair station systems, and restock.","Ида даёт экипажу время освоиться на станции. Между авариями к вам стыкуются грузовые суда, а по связи поступают сигналы бедствия. После кризиса есть время помочь раненым, починить системы станции и пополнить запасы."
 menu.continue,Continue,Продолжить
+menu.return_to_main,Return to main menu,В главное меню
 menu.load_game,Load game,Загрузить игру
 menu.settings,Settings,Настройки
 settings.saved,Settings saved.,Настройки сохранены.

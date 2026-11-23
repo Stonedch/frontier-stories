@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/menu/quit_window.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/button/change_scene_button.gd" id="2"]
+
+[node name="ReturnToMenuWindow" instance=ExtResource("1")]
+
+[node name="ConfirmQuit" parent="Panel/Rows/Body/Padding/Actions" index="1"]
+text = "menu.return_to_main"
+script = ExtResource("2")
+target_scene = "res://scenes/menu/main_menu.tscn"

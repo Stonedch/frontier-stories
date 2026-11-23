@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/time/game_clock.gd" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/game/game_menu.tscn" id="11"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
@@ -47,3 +48,7 @@ clock = NodePath("../GameClock")
 clock = NodePath("../GameClock")
 entities = NodePath("../Entities")
 speech_system = NodePath("../Systems/IdleSpeechSystem")
+
+[node name="GameMenu" parent="." node_paths=PackedStringArray("clock", "camera") instance=ExtResource("11")]
+clock = NodePath("../GameClock")
+camera = NodePath("../Camera2D")

@@ -36,7 +36,12 @@ func _focus_top_window() -> void:
 	if not _open_windows.is_empty():
 		_open_windows.back().grab_focus()
 
+func close_top_window() -> bool:
+	if _open_windows.is_empty():
+		return false
+	_open_windows.back().close_requested.emit()
+	return true
+
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not _open_windows.is_empty() and event.is_action_pressed("ui_cancel") and not event.is_echo():
+	if event.is_action_pressed("ui_cancel") and not event.is_echo() and close_top_window():
 		get_viewport().set_input_as_handled()
-		_open_windows.back().close_requested.emit()

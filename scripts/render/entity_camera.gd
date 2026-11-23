@@ -7,13 +7,15 @@ const BOOST_MULTIPLIER := 2.0
 @export_range(1.01, 2.0, 0.01) var zoom_factor := 1.2
 @export_range(1.0, 4096.0, 1.0) var pan_speed := 1000.0
 
+var input_enabled := true
+
 @onready var _initial_zoom := zoom.x
 
 func _ready() -> void:
 	set_zoom_level(_initial_zoom)
 
 func _process(delta: float) -> void:
-	if get_viewport().gui_get_focus_owner() != null:
+	if not input_enabled or get_viewport().gui_get_focus_owner() != null:
 		return
 	for window in get_viewport().get_embedded_subwindows():
 		if window.has_focus():
@@ -26,7 +28,7 @@ func _process(delta: float) -> void:
 	force_update_scroll()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventMouseButton:
+	if not input_enabled or not event is InputEventMouseButton:
 		return
 	if event.is_action_pressed("camera_zoom_in"):
 		set_zoom_level(zoom.x * pow(zoom_factor, event.factor))

@@ -48,7 +48,7 @@ mouse_force_pass_scroll_events = false
 [node name="ResizeHandles" parent="." index="1"]
 minimum_width = 240.0
 minimum_body_height = 80.0
-footer_clearance = 12.0
+footer_clearance = 50.0
 
 [node name="Left" parent="ResizeHandles" index="0"]
 offset_left = 0.0

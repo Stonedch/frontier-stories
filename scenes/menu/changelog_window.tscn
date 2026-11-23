@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/floating_window.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/changelog_panel.tscn" id="2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_content"]
+
+[node name="ChangelogWindow" instance=ExtResource("1")]
+min_size = Vector2i(420, 280)
+preferred_size = Vector2i(600, 420)
+
+[node name="ChangelogPanel" parent="Panel/Rows/Body" instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_content")
+
+[node name="Body" parent="Panel/Rows/Body/ChangelogPanel/Content" index="1"]
+custom_minimum_size = Vector2(0, 0)
+size_flags_vertical = 3
+
+[node name="ResizeHandles" parent="Panel/Rows/Body/ChangelogPanel" index="1"]
+visible = false
+
+[editable path="Panel/Rows/Body/ChangelogPanel"]
