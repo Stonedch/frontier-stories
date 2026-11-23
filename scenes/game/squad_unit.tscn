@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ecs/component/species_component.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/ecs/component/appearance_component.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/ecs/component/voice_component.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/ecs/component/perks_component.gd" id="8"]
 
 [node name="Unit" type="Node2D" node_paths=PackedStringArray("components")]
 script = ExtResource("1")
@@ -29,6 +30,9 @@ script = ExtResource("6")
 
 [node name="Voice" type="Node" parent="Components"]
 script = ExtResource("7")
+
+[node name="Perks" type="Node" parent="Components"]
+script = ExtResource("8")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1

@@ -2,6 +2,7 @@ extends RefCounted
 
 const SQUAD_UNIT_SCENE := preload("res://scenes/game/squad_unit.tscn")
 const Scenarios := preload("res://scripts/game/new_game_scenarios.gd")
+const StartingPerks := preload("res://scripts/game/perks/starting_perks.gd")
 const FIRST_NAMES_PATH := "res://resources/characters/first_names.json"
 const LAST_NAMES_PATH := "res://resources/characters/last_names.json"
 const RESERVE_COUNT := 5
@@ -95,6 +96,7 @@ func _create_members(member_count: int, existing: Array[SquadUnit]) -> Array[Squ
 		unit.personal_data.first_name = first_names[index] if index < first_names.size() else tr("squad.default_name.%d" % (index + 1))
 		if index < last_names.size():
 			unit.personal_data.last_name = last_names[index]
+		StartingPerks.randomize_allocation(unit.perks)
 		members.append(unit)
 	return members
 

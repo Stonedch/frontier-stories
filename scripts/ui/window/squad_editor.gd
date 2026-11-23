@@ -35,6 +35,7 @@ var _voice_synth := VoiceSynth.new()
 @onready var _width_stepper: PercentageStepper = %Width
 @onready var _voice: OptionButton = %VoiceChoice
 @onready var _voice_preview: AudioStreamPlayer = %VoicePreview
+@onready var _perk_editor: PerkEditor = %PerkEditor
 
 func _ready() -> void:
 	for species: StringName in SpeciesComponent.SPECIES:
@@ -81,6 +82,8 @@ func _position_color_popup(picker: ColorPickerButton) -> void:
 	popup.position = right_of_editor.clamp(bounds.position, max_position)
 
 func setup(members: Array[SquadUnit], reserves: Array[SquadUnit]) -> void:
+	if button_sounds != null:
+		button_sounds.bind_buttons(_perk_editor)
 	for unit in _draft_units.get_children():
 		unit.queue_free()
 	squad = members
@@ -129,6 +132,7 @@ func _show_member_fields(member: SquadUnit) -> void:
 	_height_stepper.set_value_no_signal(member.appearance.height_percent)
 	_width_stepper.set_value_no_signal(member.appearance.width_percent)
 	_voice.select(member.voice.voice_id)
+	_perk_editor.show_perks(member.perks)
 
 func _member(card: SquadPortrait) -> SquadUnit:
 	return _profiles_for(card)[card.get_index()]

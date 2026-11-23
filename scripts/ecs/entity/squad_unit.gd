@@ -17,6 +17,10 @@ var voice: VoiceComponent:
 	get:
 		return get_component(VoiceComponent) as VoiceComponent
 
+var perks: PerksComponent:
+	get:
+		return get_component(PerksComponent) as PerksComponent
+
 func set_species(species: StringName) -> void:
 	var data := species_data
 	if data.species == species:

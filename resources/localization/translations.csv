@@ -244,3 +244,79 @@ menu.changelog_unavailable,Changelog unavailable,Список изменений
 ui.loading,Loading,Загрузка
 ui.close,Close (Esc),Закрыть (Esc)
 language.title,Language,Язык
+perks.title,Perks,Перки
+perks.points_remaining,Starting points left %d / %d,Осталось стартовых очков %d / %d
+perks.increase,Spend one point,Потратить одно очко
+perks.decrease,Refund one point,Вернуть одно очко
+perks.reroll,Reroll perks,Перераспределить перки
+perks.group.attributes,Attributes,Характеристики
+perks.name.strength,Strength,Сила
+perks.description.strength,Carrying heavy gear and handling physical loads.,Переноска тяжёлого снаряжения и работа с грузами.
+perks.name.dexterity,Dexterity,Ловкость
+perks.description.dexterity,Coordination and precision when handling equipment.,Координация и точность при работе со снаряжением.
+perks.name.toughness,Toughness,Стойкость
+perks.description.toughness,Enduring injuries and harsh conditions.,Переносимость травм и тяжёлых условий.
+perks.name.perception,Perception,Восприятие
+perks.description.perception,Spotting threats and changes in the surroundings.,Обнаружение угроз и изменений вокруг.
+perks.group.movement,Movement,Передвижение
+perks.name.athletics,Athletics,Атлетика
+perks.description.athletics,Running and moving quickly through the station.,Бег и быстрое перемещение по станции.
+perks.name.eva,Spacewalking,Выход в открытый космос
+perks.description.eva,Working in a spacesuit and moving in zero gravity.,Работа в скафандре и перемещение в невесомости.
+perks.group.combat,Combat,Боевые навыки
+perks.name.melee_attack,Melee attack,Атака в ближнем бою
+perks.description.melee_attack,Attacking at close range with weapons or bare hands.,Атаки вблизи с оружием или голыми руками.
+perks.name.melee_defence,Melee defence,Защита в ближнем бою
+perks.description.melee_defence,Blocking and parrying attacks at close range.,Блокирование и парирование ударов вблизи.
+perks.name.dodge,Dodge,Уклонение
+perks.description.dodge,Moving out of the way of attacks.,Уход из-под атаки.
+perks.name.ballistic_weapons,Ballistic weapons,Огнестрельное оружие
+perks.description.ballistic_weapons,Handling firearms such as pistols and shotguns.,Владение оружием с патронами: от пистолетов до дробовиков.
+perks.name.laser_weapons,Laser weapons,Лазерное оружие
+perks.description.laser_weapons,Handling laser pistols and carbines.,Владение лазерными пистолетами и карабинами.
+perks.name.pulse_weapons,Pulse weapons,Импульсное оружие
+perks.description.pulse_weapons,Handling pulse pistols and rifles.,Владение импульсными пистолетами и винтовками.
+perks.name.disablers,Disablers,Дизейблеры
+perks.description.disablers,Handling non-lethal ranged weapons used to subdue targets.,Владение нелетальным оружием для обездвиживания цели.
+perks.group.security,Security and access,Безопасность и доступ
+perks.name.stealth,Stealth,Скрытность
+perks.description.stealth,Moving without drawing attention.,Перемещение без привлечения внимания.
+perks.name.access_systems,Access systems,Системы доступа
+perks.description.access_systems,Working with airlocks and electronic locks.,Работа со шлюзами и электронными замками.
+perks.name.investigation,Investigation,Расследование
+perks.description.investigation,Examining evidence and reconstructing incidents.,Изучение улик и восстановление хода событий.
+perks.group.engineering,Engineering,Инженерия
+perks.name.engineering,Construction and repair,Строительство и ремонт
+perks.description.engineering,Building structures and repairing the station hull.,Возведение конструкций и ремонт корпуса станции.
+perks.name.power_systems,Power systems,Энергосистемы
+perks.description.power_systems,Maintaining generators and electrical grids.,Обслуживание генераторов и электросетей.
+perks.name.atmospherics,Atmospherics,Атмосферные системы
+perks.description.atmospherics,Maintaining pressure and breathable air.,Поддержание давления и пригодного для дыхания воздуха.
+perks.name.fabrication,Fabrication,Производство
+perks.description.fabrication,Using fabricators to make equipment and spare parts.,Изготовление оборудования и запчастей на фабрикаторах.
+perks.group.medical,Medicine,Медицина
+perks.name.field_medic,First aid,Первая помощь
+perks.description.field_medic,Triage and stabilising injured crew members.,Сортировка пострадавших и стабилизация раненых.
+perks.name.surgery,Surgery,Хирургия
+perks.description.surgery,Operating on injured crew members and fitting implants.,Операции и установка имплантов.
+perks.name.chemistry,Chemistry,Химия
+perks.description.chemistry,Preparing medicines and other reagents.,Приготовление лекарств и других реагентов.
+perks.group.science,Science,Наука
+perks.name.research,Research,Исследования
+perks.description.research,Developing technology and studying experimental data.,Разработка технологий и изучение экспериментальных данных.
+perks.name.robotics,Robotics,Робототехника
+perks.description.robotics,Building and repairing bots and cyborgs.,Сборка и ремонт ботов и киборгов.
+perks.name.anomalies,Anomalies and artefacts,Аномалии и артефакты
+perks.description.anomalies,Studying unusual phenomena and recovered artefacts.,Изучение необычных явлений и найденных артефактов.
+perks.group.cargo,Cargo and expeditions,Снабжение и экспедиции
+perks.name.logistics,Logistics,Логистика
+perks.description.logistics,Organising supplies and moving cargo.,Организация снабжения и перевозка грузов.
+perks.name.salvage,Salvage,Разбор обломков
+perks.description.salvage,Recovering materials and equipment from wrecks.,Извлечение материалов и оборудования из обломков.
+perks.name.piloting,Piloting,Пилотирование
+perks.description.piloting,Navigating and docking shuttles.,Управление шаттлами и стыковка.
+perks.group.service,Service,Обслуживание
+perks.name.cooking,Cooking,Кулинария
+perks.description.cooking,Preparing food for the crew.,Приготовление еды для экипажа.
+perks.name.farming,Hydroponics,Гидропоника
+perks.description.farming,Growing food and other plants aboard the station.,Выращивание еды и других растений на станции.

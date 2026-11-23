@@ -8,6 +8,7 @@ const SquadGenerator := preload("res://scripts/game/squad_generator.gd")
 const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 const CAPTION_SCENE := preload("res://scenes/ui/caption.tscn")
 const SCENARIO_EXTRA_HEIGHT := 36
+const SQUAD_EDITOR_SIZE := Vector2i(960, 690)
 const STEP_TITLES := ["storyteller.choose", "scenario.choose", "squad.edit"]
 
 @export var button_sounds: ButtonSounds
@@ -17,6 +18,7 @@ var _storyteller_group := ButtonGroup.new()
 var _scenario_group := ButtonGroup.new()
 var _step := Step.STORYTELLER
 var _scenario_extra_height := 0
+var _size_before_squad := Vector2i.ZERO
 var _edited_scenario: StringName = &""
 
 @onready var _storytellers: VBoxContainer = %Storytellers
@@ -74,33 +76,45 @@ func _add_option(list: VBoxContainer, group: ButtonGroup, id: StringName, catego
 	return option
 
 func _show_step(step: Step) -> void:
-	if (step == Step.STORYTELLER) != (_step == Step.STORYTELLER):
-		_resize_for_later_steps(step != Step.STORYTELLER)
+	var previous_step := _step
 	_step = step
 	_storytellers.visible = step == Step.STORYTELLER
 	_scenarios.visible = step == Step.SCENARIO
 	%ScrollArea.visible = step != Step.SQUAD
 	_squad_editor.visible = step == Step.SQUAD
+	_resize_for_step(previous_step)
 	_scroll.scroll_vertical = 0
 	_back.text = "ui.cancel" if step == Step.STORYTELLER else "ui.back"
 	_advance.text = "menu.start_game" if step == Step.SQUAD else "ui.next"
 	_caption = STEP_TITLES[step]
 	_update_caption()
 
-func _resize_for_later_steps(expand_window: bool) -> void:
+func _resize_for_step(previous_step: Step) -> void:
+	if previous_step == _step:
+		return
+	var target_size := _size_before_squad if previous_step == Step.SQUAD else size
+	if _step == Step.SQUAD:
+		_size_before_squad = size
+		target_size = size.max(SQUAD_EDITOR_SIZE)
+	elif previous_step == Step.STORYTELLER:
+		target_size.y += SCENARIO_EXTRA_HEIGHT
+	elif _step == Step.STORYTELLER:
+		target_size.y -= _scenario_extra_height
+
+	var previous_size := size
+	_resize_centered(target_size)
+	if previous_step == Step.STORYTELLER:
+		_scenario_extra_height = size.y - previous_size.y
+
+func _resize_centered(target_size: Vector2i) -> void:
 	var bounds := DisplayServer.screen_get_usable_rect(current_screen)
 	if is_embedded():
 		bounds = Rect2i(get_parent().get_viewport().get_visible_rect())
-	var previous_height := size.y
-	if expand_window:
-		_scenario_extra_height = clampi(bounds.size.y - previous_height, 0, SCENARIO_EXTRA_HEIGHT)
-		size.y += _scenario_extra_height
-	else:
-		size.y = maxi(min_size.y, previous_height - _scenario_extra_height)
-		_scenario_extra_height = 0
+	var previous_size := size
+	size = target_size.clamp(min_size, bounds.size.max(min_size))
 	if visible:
-		var centered_y := position.y + roundi((previous_height - size.y) / 2.0)
-		position.y = clampi(centered_y, bounds.position.y, maxi(bounds.position.y, bounds.end.y - size.y))
+		var centered := position + Vector2i((Vector2(previous_size - size) / 2.0).round())
+		position = centered.clamp(bounds.position, (bounds.end - size).max(bounds.position))
 
 func _on_back_pressed() -> void:
 	match _step:

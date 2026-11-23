@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/select_input.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/ui/color_input.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/ui/percentage_stepper.tscn" id="11"]
+[ext_resource type="Script" path="res://scripts/ui/panel/perk_editor.gd" id="12"]
 
 [node name="SquadEditor" type="HBoxContainer"]
 theme_override_constants/separation = 16
@@ -85,6 +86,31 @@ layout_mode = 2
 disabled = true
 text = "squad.randomize"
 theme_override_font_sizes/font_size = 18
+
+[node name="PerkEditor" parent="DetailsScrollArea/Scroll/Details" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("12")
+title = "perks.title"
+
+[node name="Allocation" type="VBoxContainer" parent="DetailsScrollArea/Scroll/Details/PerkEditor/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Points" parent="DetailsScrollArea/Scroll/Details/PerkEditor/Body/Allocation" instance=ExtResource("2")]
+layout_mode = 2
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="Reroll" parent="DetailsScrollArea/Scroll/Details/PerkEditor/Body/Allocation" instance=ExtResource("3")]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "perks.reroll"
+theme_override_font_sizes/font_size = 18
+
+[node name="Groups" type="VBoxContainer" parent="DetailsScrollArea/Scroll/Details/PerkEditor/Body/Allocation"]
+layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="Identity" parent="DetailsScrollArea/Scroll/Details" instance=ExtResource("5")]
 layout_mode = 2
