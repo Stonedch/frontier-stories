@@ -13,9 +13,14 @@ static func capture(game: Node, speed: float) -> Dictionary:
 	var camera := game.get_node("Camera2D")
 	var squad := game.get_node("Systems/SquadSystem")
 	var characters: Array[Dictionary] = []
-	for unit in game.get_node("Entities").get_children():
-		if unit is CharacterUnit and not unit.is_queued_for_deletion():
-			characters.append(_capture_unit(unit, unit is SquadUnit and squad.is_active_member(unit)))
+	var world_items: Array[Dictionary] = []
+	for entity in game.get_node("Entities").get_children():
+		if entity.is_queued_for_deletion():
+			continue
+		if entity is CharacterUnit:
+			characters.append(_capture_unit(entity, entity is SquadUnit and squad.is_active_member(entity)))
+		elif entity is WorldItem:
+			world_items.append({"id": entity.item_id, "position": entity.global_position})
 	var lamps: Array[Dictionary] = []
 	for lamp in map.lights.get_children():
 		if lamp is StationLight and not lamp.is_queued_for_deletion():
@@ -24,10 +29,10 @@ static func capture(game: Node, speed: float) -> Dictionary:
 	return {
 		"storyteller": GameSession.storyteller, "scenario": GameSession.scenario,
 		"hours": clock.elapsed_hours, "speed": speed, "resume_speed": clock.get_resume_speed(),
-		"camera_position": camera.global_position, "zoom": camera.zoom.x,
+		"camera_position": camera.global_position, "zoom": camera.get_zoom_level(),
 		"map_transform": map.transform, "ambient": map.ambient_color,
 		"floor": map.floor_layer.tile_map_data, "walls": map.walls.tile_map_data,
-		"lamps": lamps, "characters": characters,
+		"lamps": lamps, "characters": characters, "world_items": world_items,
 	}
 
 static func _capture_unit(unit: CharacterUnit, active: bool) -> Dictionary:
@@ -46,6 +51,8 @@ static func _capture_unit(unit: CharacterUnit, active: bool) -> Dictionary:
 		"voice": unit.voice.voice_id, "perks": perks, "route": movement.path,
 		"next_point": movement.next_point, "velocity": movement.velocity,
 		"base_speed": unit.stats.speed,
+		"carry_limit_grams": unit.stats.carry_limit_grams,
+		"inventory": unit.inventory.entries(), "pda_light_on": unit.inventory.pda_light_on,
 		"athletics_distance": movement.athletics_distance,
 		"eva_distance": movement.eva_distance,
 		"wander_wait": wandering.wait_remaining if wandering != null else -1.0,
@@ -71,6 +78,12 @@ static func is_valid(state: Variant) -> bool:
 		return false
 	if not state.get("lamps") is Array or state.lamps.size() > 2048:
 		return false
+	var world_items: Variant = state.get("world_items", [])
+	if not world_items is Array or world_items.size() > 2048:
+		return false
+	for item in world_items:
+		if not item is Dictionary or not ItemCatalog.has_item(item.get("id")) or not _point(item.get("position")):
+			return false
 	for record in state.characters:
 		if not _valid_character(record):
 			return false
@@ -105,6 +118,11 @@ static func _valid_character(record: Variant) -> bool:
 		return false
 	if not _number(record.get("base_speed", UnitStatsComponent.DEFAULT_SPEED),
 			UnitStatsComponent.MIN_SPEED, UnitStatsComponent.MAX_SPEED):
+		return false
+	if not InventoryComponent.is_valid(record.get("inventory", [])) or not record.get("pda_light_on", false) is bool:
+		return false
+	var carry_limit: Variant = record.get("carry_limit_grams", UnitStatsComponent.DEFAULT_CARRY_LIMIT_GRAMS)
+	if not carry_limit is int or carry_limit < 0 or carry_limit > UnitStatsComponent.MAX_CARRY_LIMIT_GRAMS:
 		return false
 	if not _number(record.get("eva_distance", 0.0), 0.0, 1.0e12):
 		return false
@@ -152,9 +170,14 @@ static func restore(game: Node, state: Dictionary) -> void:
 	map.queue_rebuild()
 
 	var entities := game.get_node("Entities")
-	for unit in entities.get_children():
-		entities.remove_child(unit)
-		unit.queue_free()
+	for entity in entities.get_children():
+		if entity is CharacterUnit or (entity is WorldItem and state.has("world_items")):
+			entities.remove_child(entity)
+			entity.queue_free()
+	if state.has("world_items"):
+		var inventory_system := game.get_node("Systems/InventorySystem") as InventorySystem
+		for item in state.world_items:
+			inventory_system.spawn_item(item.id, item.position)
 	var selection: Array[SquadUnit] = []
 	for record in state.characters:
 		var unit := _restore_unit(record, entities)
@@ -185,6 +208,8 @@ static func _restore_unit(record: Dictionary, entities: Node) -> CharacterUnit:
 	unit.appearance.width_percent = record.width
 	unit.voice.voice_id = record.voice
 	unit.stats.speed = record.get("base_speed", unit.stats.speed)
+	unit.stats.carry_limit_grams = record.get("carry_limit_grams", unit.stats.carry_limit_grams)
+	unit.inventory.restore(record.get("inventory", []), record.get("pda_light_on", false))
 	for perk in record.perks:
 		var progress: Array = record.perks[perk]
 		unit.perks.set_level(perk, progress[0])

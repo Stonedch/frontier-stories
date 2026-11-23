@@ -15,6 +15,7 @@ var _nickname: LineEdit
 @onready var _details: GridContainer = %Details
 @onready var _ground_speed: Label = %GroundSpeed
 @onready var _space_speed: Label = %SpaceSpeed
+@onready var _carry_weight: Label = %CarryWeight
 
 func _ready() -> void:
 	for field: StringName in FIELDS:
@@ -39,14 +40,18 @@ func show_unit(unit: CharacterUnit) -> void:
 		_unit = unit
 		_unit.personal_data.display_name_changed.connect(_refresh_details)
 		_unit.stats.speed_changed.connect(_refresh_speed)
+		_unit.stats.carry_limit_changed.connect(_refresh_weight)
 		_unit.perks.progress_changed.connect(_refresh_speed)
+		_unit.inventory.changed.connect(_refresh_weight)
 	_refresh_details()
 
 func clear_unit() -> void:
 	if is_instance_valid(_unit):
 		_unit.personal_data.display_name_changed.disconnect(_refresh_details)
 		_unit.stats.speed_changed.disconnect(_refresh_speed)
+		_unit.stats.carry_limit_changed.disconnect(_refresh_weight)
 		_unit.perks.progress_changed.disconnect(_refresh_speed)
+		_unit.inventory.changed.disconnect(_refresh_weight)
 	_unit = null
 
 func _update_nickname(value: String) -> void:
@@ -73,6 +78,13 @@ func _refresh_details() -> void:
 	_fields[&"sex"].text = tr("squad.sex.%s" % _unit.species_data.sex)
 	_fields[&"species"].text = tr("entity.%s.name" % _unit.species_data.species)
 	_refresh_speed()
+	_refresh_weight()
+
+func _refresh_weight() -> void:
+	var stats := _unit.stats
+	_carry_weight.text = tr("inventory.carry_weight") % [
+		stats.carried_weight_grams / 1000.0, stats.carry_limit_grams / 1000.0,
+	]
 
 func _refresh_speed() -> void:
 	var tile_width := PathMovementSystem.get_tile_width(floor_layer)

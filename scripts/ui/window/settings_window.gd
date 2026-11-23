@@ -16,6 +16,8 @@ const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 var _audio: Dictionary[StringName, float] = {}
 var _volume_steppers: Dictionary[StringName, PercentageStepper] = {}
 var _developer_mode: UICheckbox
+var _interface_scale: PercentageStepper
+var _interface_scale_percent := GameSettings.DEFAULT_INTERFACE_SCALE
 var _control_keys: Dictionary[StringName, int] = {}
 var _control_buttons: Dictionary[StringName, Button] = {}
 var _control_prompt: Label
@@ -37,6 +39,7 @@ func open(caption: String, previous_focus: Control = null) -> void:
 		_refresh_controls()
 		_audio = GameSettings.audio_volumes()
 		_refresh_audio()
+		_set_interface_scale(GameSettings.interface_scale_percent())
 	super(caption, previous_focus)
 
 func _add_section(section_title: String) -> VBoxContainer:
@@ -163,6 +166,30 @@ func _build_interface(column: VBoxContainer) -> void:
 	button.custom_minimum_size.x = 144
 	button.target_window = language_picker
 	row.add_child(button)
+
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override("separation", 8)
+	column.add_child(scale_row)
+	var scale_label := _caption_label("settings.interface_size")
+	scale_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_row.add_child(scale_label)
+	_interface_scale = STEPPER_SCENE.instantiate() as PercentageStepper
+	_interface_scale.minimum = GameSettings.MIN_INTERFACE_SCALE
+	_interface_scale.maximum = GameSettings.MAX_INTERFACE_SCALE
+	_interface_scale.value_changed.connect(_on_interface_scale_changed)
+	scale_row.add_child(_interface_scale)
+	_set_interface_scale(GameSettings.interface_scale_percent())
+	_add_actions(column, _set_interface_scale.bind(GameSettings.DEFAULT_INTERFACE_SCALE), _save_interface)
+
+func _on_interface_scale_changed(percent: float) -> void:
+	_interface_scale_percent = roundi(percent)
+
+func _set_interface_scale(percent: int) -> void:
+	_interface_scale_percent = percent
+	_interface_scale.set_value_no_signal(percent)
+
+func _save_interface() -> void:
+	_show_save_feedback(GameSettings.save_interface_scale(_interface_scale_percent))
 
 func _add_actions(column: VBoxContainer, reset: Callable, save: Callable) -> void:
 	var row := RESET_SAVE_ROW_SCENE.instantiate()

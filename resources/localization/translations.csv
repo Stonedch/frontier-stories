@@ -3,6 +3,7 @@ unit.info,Unit,Юнит
 unit.stats,Stats,Характеристики
 unit.ground_speed,Ground speed,Скорость по полу
 unit.space_speed,Space speed,Скорость в космосе
+unit.carry_weight,Carried weight,Переносимый вес
 unit.speed_value,%s px/s,%s пикс./с
 unit.perk_level,Level,Уровень
 unit.perk_experience,XP,Опыт
@@ -144,6 +145,20 @@ inventory.shoes,Shoes,Обувь
 inventory.suit,Outerwear,Верхняя одежда
 inventory.uniform,Jumpsuit,Комбинезон
 inventory.menu,Inventory,Инвентарь
+inventory.equipment,Equipment,Экипировка
+inventory.empty,Inventory is empty,Инвентарь пуст
+inventory.nearby,Nearby,Рядом
+inventory.worn,Equipped,Экипировано
+inventory.carried,Carried items,В инвентаре
+inventory.pick_up,Pick up,Поднять
+inventory.too_heavy,Carry weight limit exceeded,Превышен лимит веса
+inventory.item_weight,%.2f kg,%.2f кг
+inventory.carry_weight,%.2f / %.2f kg,%.2f / %.2f кг
+inventory.equip,Equip,Надеть
+inventory.unequip,Unequip,Снять
+inventory.drop,Drop,Выбросить
+inventory.light_on,Light on,Включить свет
+inventory.light_off,Light off,Выключить свет
 entity.pda.description,Pocket personal computer.,Карманный персональный компьютер.
 entity.passenger_jumpsuit.name,Passenger jumpsuit,Комбинезон пассажира
 entity.passenger_jumpsuit.description,A grey jumpsuit that reminds you of the good old days.,Серый комбинезон напоминает о старых добрых временах.
@@ -244,6 +259,7 @@ menu.return_to_main,Return to main menu,В главное меню
 menu.load_game,Load game,Загрузить игру
 menu.settings,Settings,Настройки
 settings.saved,Settings saved.,Настройки сохранены.
+settings.interface_size,Interface size,Размер интерфейса
 settings.save_failed,Could not save settings.,Не удалось сохранить настройки.
 controls.camera_pan_up,Camera up,Камера вверх
 controls.camera_pan_down,Camera down,Камера вниз

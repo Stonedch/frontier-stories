@@ -7,6 +7,7 @@
 [node name="EventLog" instance=ExtResource("1")]
 script = ExtResource("2")
 title = "chat.title"
+starts_expanded = false
 expanded_tooltip = "chat.hide"
 collapsed_tooltip = "chat.show"
 

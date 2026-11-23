@@ -5,6 +5,7 @@ const Facing := SquadPortraitRenderer.Facing
 
 var _facing := Facing.SOUTH
 var _direction_textures: Dictionary[int, Texture2D] = {}
+var _wears_uniform := false
 
 var personal_data: PersonalDataComponent:
 	get:
@@ -29,6 +30,16 @@ var perks: PerksComponent:
 var stats: UnitStatsComponent:
 	get:
 		return get_component(UnitStatsComponent) as UnitStatsComponent
+
+var inventory: InventoryComponent:
+	get:
+		return get_component(InventoryComponent) as InventoryComponent
+
+func _on_inventory_changed() -> void:
+	var wears_uniform := inventory.get_slot_item(&"uniform") == &"passenger_jumpsuit"
+	if wears_uniform != _wears_uniform:
+		_wears_uniform = wears_uniform
+		refresh_appearance()
 
 func get_display_name() -> String:
 	var display_name := personal_data.display_name()
@@ -59,5 +70,5 @@ func face_motion(world_motion: Vector2) -> void:
 
 func _refresh_sprite() -> void:
 	if not _direction_textures.has(_facing):
-		_direction_textures[_facing] = SquadPortraitRenderer.portrait(species_data.species, appearance, _facing)
+		_direction_textures[_facing] = SquadPortraitRenderer.portrait(species_data.species, appearance, _facing, _wears_uniform)
 	$Sprite.texture = _direction_textures[_facing]

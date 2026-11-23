@@ -86,9 +86,7 @@ func _finish_selection() -> void:
 		var unit := _unit_at(_pointer)
 		if unit is SquadUnit:
 			click_member(unit, _extend_selection, _double_click)
-		else:
-			if unit == null and not _extend_selection:
-				_squad.select_members([])
+		elif unit != null:
 			npc_selected.emit(unit)
 	_cancel_selection()
 

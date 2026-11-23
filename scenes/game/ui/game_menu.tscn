@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/quit_window.tscn" id="14"]
 
 [ext_resource type="PackedScene" path="res://scenes/menu/save_game_window.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide.tscn" id="16"]
 
 [node name="GameMenu" type="CanvasLayer"]
 layer = 20
@@ -53,8 +54,8 @@ text = "≡"
 script = ExtResource("7")
 
 [node name="MenuWindow" parent="Windows" instance=ExtResource("5")]
-min_size = Vector2i(280, 372)
-preferred_size = Vector2i(320, 380)
+min_size = Vector2i(280, 408)
+preferred_size = Vector2i(320, 416)
 
 [node name="Padding" type="MarginContainer" parent="Windows/MenuWindow/Panel/Rows/Body"]
 layout_mode = 2
@@ -110,6 +111,13 @@ text = "menu.settings"
 script = ExtResource("8")
 target_window = NodePath("%SettingsWindow")
 
+[node name="Guide" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("2")]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "guide.title"
+script = ExtResource("8")
+target_window = NodePath("%GuideWindow")
+
 [node name="Changelog" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("2")]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
@@ -143,6 +151,9 @@ language_picker = NodePath("../LanguagePicker")
 [node name="SettingsFeedbackWindow" parent="Windows" instance=ExtResource("10")]
 
 [node name="LanguagePicker" parent="Windows" instance=ExtResource("11")]
+
+[node name="GuideWindow" parent="Windows" instance=ExtResource("16")]
+unique_name_in_owner = true
 
 [node name="ChangelogWindow" parent="Windows" instance=ExtResource("12")]
 unique_name_in_owner = true

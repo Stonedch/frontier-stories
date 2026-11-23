@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://scripts/navigation/route_controller.gd" id="15"]
 
 [ext_resource type="Script" path="res://scripts/game/game_scene.gd" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/game/items/world_item.tscn" id="17"]
+[ext_resource type="Script" path="res://scripts/ecs/system/inventory_system.gd" id="18"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 script = ExtResource("16")
@@ -82,6 +84,66 @@ position = Vector2(298, -196)
 [node name="VoxNPC7" parent="Entities" unique_id=126464607 instance=ExtResource("6_otnwt")]
 position = Vector2(91, -104)
 
+[node name="PassengerJumpsuit" parent="Entities" instance=ExtResource("17")]
+position = Vector2(304, 176)
+item_id = &"passenger_jumpsuit"
+
+[node name="PDA" parent="Entities" instance=ExtResource("17")]
+position = Vector2(336, 176)
+item_id = &"pda"
+
+[node name="Wrench" parent="Entities" instance=ExtResource("17")]
+position = Vector2(368, 176)
+item_id = &"wrench"
+
+[node name="PassengerJumpsuit2" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-48, -176)
+item_id = &"passenger_jumpsuit"
+
+[node name="PDA2" parent="Entities" instance=ExtResource("17")]
+position = Vector2(-16, -176)
+item_id = &"pda"
+
+[node name="Wrench2" parent="Entities" instance=ExtResource("17")]
+position = Vector2(16, -176)
+item_id = &"wrench"
+
+[node name="PassengerJumpsuit3" parent="Entities" instance=ExtResource("17")]
+position = Vector2(144, 16)
+item_id = &"passenger_jumpsuit"
+
+[node name="PDA3" parent="Entities" instance=ExtResource("17")]
+position = Vector2(176, 16)
+item_id = &"pda"
+
+[node name="Wrench3" parent="Entities" instance=ExtResource("17")]
+position = Vector2(208, 16)
+item_id = &"wrench"
+
+[node name="PassengerJumpsuit4" parent="Entities" instance=ExtResource("17")]
+position = Vector2(592, 144)
+item_id = &"passenger_jumpsuit"
+
+[node name="PDA4" parent="Entities" instance=ExtResource("17")]
+position = Vector2(624, 144)
+item_id = &"pda"
+
+[node name="Wrench4" parent="Entities" instance=ExtResource("17")]
+position = Vector2(656, 144)
+item_id = &"wrench"
+
+[node name="PassengerJumpsuit5" parent="Entities" instance=ExtResource("17")]
+position = Vector2(400, -112)
+item_id = &"passenger_jumpsuit"
+
+[node name="PDA5" parent="Entities" instance=ExtResource("17")]
+position = Vector2(432, -112)
+item_id = &"pda"
+
+[node name="Wrench5" parent="Entities" instance=ExtResource("17")]
+position = Vector2(464, -112)
+item_id = &"wrench"
+
 [node name="Systems" type="Node" parent="." unique_id=525278106]
 script = ExtResource("4")
 
@@ -103,6 +165,10 @@ map = NodePath("../../Map")
 floor_layer = NodePath("../../Map/Floor")
 wall_layer = NodePath("../../Map/Walls")
 
+[node name="InventorySystem" type="Node" parent="Systems" node_paths=PackedStringArray("entities")]
+script = ExtResource("18")
+entities = NodePath("../../Entities")
+
 [node name="GameClock" type="Node" parent="." unique_id=1872279567]
 script = ExtResource("8")
 
@@ -112,13 +178,14 @@ entities = NodePath("../Entities")
 systems = NodePath("../Systems")
 clock = NodePath("../GameClock")
 
-[node name="GameTimeHUD" parent="." unique_id=570126983 node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system", "floor_layer", "wall_layer") instance=ExtResource("9")]
+[node name="GameTimeHUD" parent="." unique_id=570126983 node_paths=PackedStringArray("clock", "entities", "speech_system", "squad_system", "floor_layer", "wall_layer", "inventory_system") instance=ExtResource("9")]
 clock = NodePath("../GameClock")
 entities = NodePath("../Entities")
 speech_system = NodePath("../Systems/IdleSpeechSystem")
 squad_system = NodePath("../Systems/SquadSystem")
 floor_layer = NodePath("../Map/Floor")
 wall_layer = NodePath("../Map/Walls")
+inventory_system = NodePath("../Systems/InventorySystem")
 
 [node name="GameMenu" parent="." unique_id=1486833820 node_paths=PackedStringArray("clock", "camera") instance=ExtResource("11")]
 clock = NodePath("../GameClock")

@@ -11,11 +11,16 @@ const BODY_TEXTURES := {
 const REPTILIAN_TAIL_BACK := preload("res://assets/sprites/mobs/reptilian/tail_smooth_behind.png")
 const REPTILIAN_TAIL_FRONT := preload("res://assets/sprites/mobs/reptilian/tail_smooth_front.png")
 const REPTILIAN_TAIL_HIGHLIGHT := Color("fcfcfd")
+const PASSENGER_UNIFORM := preload("res://assets/sprites/items/clothing/passenger_jumpsuit/equipped.png")
 # The south-facing frame comes first in each imported four-direction sheet.
 const FRONT_FRAME := Rect2i(0, 0, 32, 32)
 
-static func portrait(species: StringName, appearance: AppearanceComponent, facing := Facing.SOUTH) -> ImageTexture:
-	return ImageTexture.create_from_image(_body_image(species, appearance, facing))
+static func portrait(species: StringName, appearance: AppearanceComponent, facing := Facing.SOUTH, wears_uniform := false) -> ImageTexture:
+	var frame := _body_image(species, appearance, facing)
+	if wears_uniform:
+		var region := Rect2i(Vector2i(facing % 2, facing >> 1) * FRONT_FRAME.size, FRONT_FRAME.size)
+		frame.blend_rect(PASSENGER_UNIFORM.get_image(), region, Vector2i.ZERO)
+	return ImageTexture.create_from_image(frame)
 
 static func preview_portrait(species: StringName, appearance: AppearanceComponent) -> ImageTexture:
 	var frame := _body_image(species, appearance, Facing.SOUTH)

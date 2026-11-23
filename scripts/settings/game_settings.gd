@@ -1,10 +1,14 @@
 extends Node
 
 signal developer_mode_changed(enabled: bool)
+signal interface_scale_changed
 
 const ControlBindings := preload("res://scripts/settings/control_bindings.gd")
 const DEFAULT_DEVELOPER_MODE := false
 const DEFAULT_VOLUME := 100.0
+const DEFAULT_INTERFACE_SCALE := 100
+const MIN_INTERFACE_SCALE := 25
+const MAX_INTERFACE_SCALE := 120
 const AUDIO_CHANNELS := {
 	&"Master": "Общая громкость",
 	&"Music": "Фоновая музыка",
@@ -20,10 +24,14 @@ var developer_mode := DEFAULT_DEVELOPER_MODE:
 		developer_mode_changed.emit(value)
 
 var _saved_audio: Dictionary[StringName, float] = {}
+var _interface_scale := DEFAULT_INTERFACE_SCALE
 var controls := ControlBindings.new()
 
 func _ready() -> void:
 	controls.load_bindings()
+	var saved_scale: Variant = SaveSystem.load_setting("interface", "scale_percent", DEFAULT_INTERFACE_SCALE)
+	var scale_percent := clampi(saved_scale, MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE) if saved_scale is int else DEFAULT_INTERFACE_SCALE
+	_apply_interface_scale(scale_percent)
 	var saved_mode: Variant = SaveSystem.load_setting("general", "developer_mode", DEFAULT_DEVELOPER_MODE)
 	if saved_mode is bool:
 		developer_mode = saved_mode
@@ -41,6 +49,21 @@ func save_developer_mode(enabled: bool) -> Error:
 	if error == OK:
 		developer_mode = enabled
 	return error
+
+func interface_scale_percent() -> int:
+	return _interface_scale
+
+func save_interface_scale(percent: int) -> Error:
+	var scale_percent := clampi(percent, MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE)
+	var error := SaveSystem.save_setting("interface", "scale_percent", scale_percent)
+	if error == OK:
+		_apply_interface_scale(scale_percent)
+	return error
+
+func _apply_interface_scale(percent: int) -> void:
+	_interface_scale = percent
+	get_tree().root.content_scale_factor = percent / 100.0
+	interface_scale_changed.emit()
 
 func audio_volumes() -> Dictionary[StringName, float]:
 	return _saved_audio.duplicate()

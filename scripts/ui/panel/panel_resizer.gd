@@ -46,7 +46,6 @@ func resize_with_column(column: Control, panel_above: PanelResizer = null) -> vo
 	_panel_above = panel_above
 	if _panel_above != null:
 		_panel_above._panel_below = self
-		body.visibility_changed.connect(_panel_above._apply_size, CONNECT_DEFERRED)
 	_preferred_size.x = column.size.x
 	get_viewport().size_changed.connect(_apply_size)
 	_panel.item_rect_changed.connect(_apply_size, CONNECT_DEFERRED)
@@ -55,7 +54,10 @@ func resize_with_column(column: Control, panel_above: PanelResizer = null) -> vo
 func _on_body_visibility_changed() -> void:
 	_bottom_handle.visible = body.visible
 	_corner_handle.visible = body.visible
-	_apply_size.call_deferred()
+	var panel := self
+	while panel != null:
+		panel._apply_size.call_deferred()
+		panel = panel._panel_above
 
 func _apply_size() -> void:
 	if is_instance_valid(_column):
@@ -97,6 +99,8 @@ func _reserved_height() -> float:
 	var height := _panel.get_combined_minimum_size().y
 	if body.visible:
 		height += minimum_body_height - body.get_combined_minimum_size().y
+	if _panel_below != null:
+		height += _panel_below._reserved_height() + _column.get_theme_constant("separation")
 	return height
 
 func _begin_resize(event: InputEvent, handle: Control, edges: Vector2i) -> void:
@@ -112,7 +116,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var delta: Vector2 = event.position - _resize_origin
 		if _resize_edges.x != 0:
-			var width_owner := _panel_above if _panel_above != null else self
+			var width_owner := self
+			while width_owner._panel_above != null:
+				width_owner = width_owner._panel_above
 			width_owner._preferred_size.x = maxf(_resize_size.x - delta.x, width_owner.minimum_width)
 			if width_owner != self:
 				width_owner._apply_size()

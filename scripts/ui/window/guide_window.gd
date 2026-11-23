@@ -1,4 +1,4 @@
-extends CollapsiblePanel
+extends FloatingWindow
 
 const GameClock := preload("res://scripts/time/game_clock.gd")
 const PerkCatalog := preload("res://scripts/game/perks/perk_catalog.gd")
@@ -7,15 +7,17 @@ const SECTION_SCENE := preload("res://scenes/ui/collapsible_section.tscn")
 
 var _season_order: Label
 
+@onready var _sections: VBoxContainer = %Sections
+
 func _ready() -> void:
 	super()
-	var seasons := _add_section(content, "guide.seasons")
+	var seasons := _add_section(_sections, "guide.seasons")
 	_season_order = _add_label(seasons, "")
 	_season_order.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_update_season_order()
 	_add_label(seasons, "guide.seasons_intro")
 
-	var perks := _add_section(content, "perks.title")
+	var perks := _add_section(_sections, "perks.title")
 	for group: StringName in PerkCatalog.GROUPS:
 		var rows := _add_section(perks, "perks.group.%s" % group)
 		for perk: StringName in PerkCatalog.GROUPS[group]:
@@ -50,5 +52,6 @@ func _update_season_order() -> void:
 	_season_order.text = " → ".join(names)
 
 func _notification(what: int) -> void:
+	super(what)
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(_season_order):
 		_update_season_order()

@@ -23,6 +23,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/menu/save_game_window.tscn" id="26"]
 [ext_resource type="Script" path="res://scripts/ui/button/continue_game_button.gd" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide.tscn" id="28"]
 
 [node name="MainMenu" type="Control" unique_id=1289135400]
 layout_mode = 3
@@ -137,6 +138,13 @@ script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/SettingsWindow")
 window_title = ""
 
+[node name="Guide" parent="Layout/MenuControls/MenuPanel/Content/Options" node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "guide.title"
+script = ExtResource("16")
+target_window = NodePath("../../../../../../Windows/GuideWindow")
+
 [node name="Credits" parent="Layout/MenuControls/MenuPanel/Content/Options" unique_id=93890889 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
@@ -166,6 +174,8 @@ save_feedback = NodePath("../SettingsFeedbackWindow")
 language_picker = NodePath("../LanguagePicker")
 
 [node name="SettingsFeedbackWindow" parent="Windows" unique_id=1847870217 instance=ExtResource("25")]
+
+[node name="GuideWindow" parent="Windows" instance=ExtResource("28")]
 
 [node name="CreditsWindow" parent="Windows" unique_id=1974735404 node_paths=PackedStringArray("button_sounds") instance=ExtResource("21")]
 button_sounds = NodePath("../../ButtonSounds")

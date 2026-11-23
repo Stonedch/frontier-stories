@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ecs/component/idle_speech_component.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/ecs/component/path_movement_component.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/ecs/component/unit_stats_component.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/ecs/component/inventory_component.gd" id="12"]
 
 [node name="Unit" type="Node2D" node_paths=PackedStringArray("components")]
 script = ExtResource("1")
@@ -39,8 +40,14 @@ script = ExtResource("9")
 [node name="PathMovement" type="Node" parent="Components"]
 script = ExtResource("10")
 
-[node name="Stats" type="Node" parent="Components"]
+[node name="Stats" type="Node" parent="Components" node_paths=PackedStringArray("inventory")]
 script = ExtResource("11")
+inventory = NodePath("../Inventory")
+
+[node name="Inventory" type="Node" parent="Components"]
+script = ExtResource("12")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1
+
+[connection signal="changed" from="Components/Inventory" to="." method="_on_inventory_changed"]
