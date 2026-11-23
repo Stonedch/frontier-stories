@@ -39,5 +39,6 @@ entities = NodePath("../Entities")
 systems = NodePath("../Systems")
 clock = NodePath("../GameClock")
 
-[node name="GameTimeHUD" parent="." node_paths=PackedStringArray("clock") instance=ExtResource("9")]
+[node name="GameTimeHUD" parent="." node_paths=PackedStringArray("clock", "entities") instance=ExtResource("9")]
 clock = NodePath("../GameClock")
+entities = NodePath("../Entities")

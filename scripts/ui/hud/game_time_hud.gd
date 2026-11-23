@@ -1,18 +1,23 @@
 extends CanvasLayer
 
 const GameClock := preload("res://scripts/time/game_clock.gd")
+const StationMinimap := preload("res://scripts/ui/hud/station_minimap.gd")
 const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 const BUTTON_STYLES := [&"normal", &"hover", &"pressed", &"hover_pressed"]
 
 @export var clock: GameClock
+@export var entities: EntityContainer
 
 var _speed_buttons: Dictionary[float, Button] = {}
 
 @onready var _date: Label = %Date
 @onready var _speeds: HBoxContainer = %Speeds
 @onready var _button_sounds: ButtonSounds = $ButtonSounds
+@onready var _minimap: StationMinimap = %Minimap/Body/Map
 
 func _ready() -> void:
+	_minimap.entities = entities
+	_button_sounds.bind_buttons(%Minimap)
 	var group := ButtonGroup.new()
 	var compact_styles: Dictionary[StringName, StyleBox] = {}
 	for multiplier: float in GameClock.SPEEDS:
@@ -27,11 +32,12 @@ func _ready() -> void:
 		for style_name: StringName in BUTTON_STYLES:
 			if not compact_styles.has(style_name):
 				var style := button.get_theme_stylebox(style_name).duplicate() as StyleBox
-				style.content_margin_left = 5.0
-				style.content_margin_right = 5.0
+				style.content_margin_left = 3.0
+				style.content_margin_right = 3.0
 				compact_styles[style_name] = style
 			button.add_theme_stylebox_override(style_name, compact_styles[style_name])
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.focus_mode = Control.FOCUS_NONE
 		button.toggle_mode = true
 		button.button_group = group
