@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/primary_button.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/scrollbar.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/scroll/separated_scroll_area.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/danger_button.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/menu/delete_save_window.tscn" id="10"]
 
 [node name="SaveGameWindow" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -74,3 +76,12 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 32)
 text = "save.load"
+
+[node name="Delete" parent="Panel/Rows/Body/Padding/Rows/Actions" instance=ExtResource("9")]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "save.delete"
+
+[node name="ConfirmDelete" parent="." instance=ExtResource("10")]
+unique_name_in_owner = true

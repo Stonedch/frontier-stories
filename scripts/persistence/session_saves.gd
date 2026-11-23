@@ -49,6 +49,16 @@ func save_game(name: String, speed: float, slot := "") -> bool:
 func quick_save(speed: float) -> bool:
 	return save_game(tr("save.quick"), speed, QUICK_SLOT)
 
+func delete_game(slot: String) -> bool:
+	last_error = ""
+	if not _valid_slot(slot):
+		return _fail("save.delete_failed")
+	var path := ProjectSettings.globalize_path(DIRECTORY.path_join(slot))
+	if not FileAccess.file_exists(path) or DirAccess.remove_absolute(path) != OK:
+		return _fail("save.delete_failed")
+	saves_changed.emit()
+	return true
+
 func list_saves() -> Array[Dictionary]:
 	var saves: Array[Dictionary] = []
 	var directory := DirAccess.open(DIRECTORY)
