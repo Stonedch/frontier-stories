@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://p81psw5tv30c" path="res://scripts/ecs/ecs_manager.gd" id="2"]
 [ext_resource type="Script" uid="uid://bufronwvev3tv" path="res://scripts/ecs/entity/entity_container.gd" id="3"]
 [ext_resource type="Script" uid="uid://b7dw7b5q2payr" path="res://scripts/ecs/system/system_container.gd" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/audio/background_music.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/ecs/system/squad_system.gd" id="6"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
@@ -31,5 +30,3 @@ spawn_origin = NodePath("../../Camera2D")
 script = ExtResource("2")
 entities = NodePath("../Entities")
 systems = NodePath("../Systems")
-
-[node name="BackgroundMusic" parent="." unique_id=630011351 instance=ExtResource("5")]
