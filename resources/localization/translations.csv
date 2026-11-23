@@ -232,6 +232,13 @@ menu.load_game,Load game,Загрузить игру
 menu.settings,Settings,Настройки
 settings.saved,Settings saved.,Настройки сохранены.
 settings.save_failed,Could not save settings.,Не удалось сохранить настройки.
+controls.camera_pan_up,Camera up,Камера вверх
+controls.camera_pan_down,Camera down,Камера вниз
+controls.camera_pan_left,Camera left,Камера влево
+controls.camera_pan_right,Camera right,Камера вправо
+controls.camera_pan_boost,Camera speed boost,Ускорение камеры
+controls.press_key,Press a key. Esc to cancel.,Нажмите клавишу. Esc отменяет назначение.
+controls.key_in_use,Key already assigned. Press another key or Esc.,Клавиша уже назначена. Нажмите другую или Esc.
 menu.credits_unavailable,Credits are unavailable,Сведения об авторах недоступны
 menu.credits,Credits,Авторы
 menu.quit,Quit,Выход

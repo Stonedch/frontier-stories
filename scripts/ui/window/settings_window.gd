@@ -6,6 +6,7 @@ const CHECKBOX_SCENE := preload("res://scenes/ui/checkbox.tscn")
 const STEPPER_SCENE := preload("res://scenes/ui/percentage_stepper.tscn")
 const RESET_SAVE_ROW_SCENE := preload("res://scenes/ui/reset_save_row.tscn")
 const LANGUAGE_BUTTON_SCENE := preload("res://scenes/ui/language_button.tscn")
+const BUTTON_SCENE := preload("res://scenes/ui/button.tscn")
 
 @export var save_feedback: FloatingWindow
 @export var language_picker: FloatingWindow
@@ -15,11 +16,15 @@ const LANGUAGE_BUTTON_SCENE := preload("res://scenes/ui/language_button.tscn")
 var _audio: Dictionary[StringName, float] = {}
 var _volume_steppers: Dictionary[StringName, PercentageStepper] = {}
 var _developer_mode: UICheckbox
+var _control_keys: Dictionary[StringName, int] = {}
+var _control_buttons: Dictionary[StringName, Button] = {}
+var _control_prompt: Label
+var _pending_control: StringName = &""
 
 func _ready() -> void:
 	super()
 	_build_general(_add_section("Общие"))
-	_add_section("Управление")
+	_build_controls(_add_section("Управление"))
 	_add_section("Видео")
 	_build_audio(_add_section("Звук"))
 	_build_interface(_add_section("Интерфейс"))
@@ -28,6 +33,8 @@ func _ready() -> void:
 func open(caption: String, previous_focus: Control = null) -> void:
 	if not visible:
 		_developer_mode.set_checked_no_signal(GameSettings.developer_mode)
+		_control_keys = GameSettings.controls.keys()
+		_refresh_controls()
 		_audio = GameSettings.audio_volumes()
 		_refresh_audio()
 	super(caption, previous_focus)
@@ -54,6 +61,69 @@ func _reset_general() -> void:
 
 func _save_general() -> void:
 	_show_save_feedback(GameSettings.save_developer_mode(_developer_mode.button_pressed))
+
+func _build_controls(column: VBoxContainer) -> void:
+	for action: StringName in GameSettings.ControlBindings.ACTIONS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		column.add_child(row)
+		var label := _caption_label(GameSettings.ControlBindings.ACTIONS[action])
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var button := BUTTON_SCENE.instantiate() as Button
+		button.custom_minimum_size.x = 104
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.pressed.connect(_begin_control_capture.bind(action))
+		row.add_child(button)
+		_control_buttons[action] = button
+	_control_prompt = _caption_label("")
+	_control_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_control_prompt.hide()
+	column.add_child(_control_prompt)
+	_add_actions(column, _reset_controls, _save_controls)
+
+func _begin_control_capture(action: StringName) -> void:
+	_pending_control = action
+	_control_prompt.text = "controls.press_key"
+	_control_prompt.show()
+
+func _cancel_control_capture() -> void:
+	_pending_control = &""
+	_control_prompt.hide()
+
+func _on_window_input(event: InputEvent) -> void:
+	if _pending_control == &"" or not event is InputEventKey:
+		super(event)
+		return
+	set_input_as_handled()
+	if not event.pressed or event.echo:
+		return
+	var key: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if key == KEY_ESCAPE:
+		_cancel_control_capture()
+		return
+	if not GameSettings.controls.is_bindable_key(key):
+		return
+	for action: StringName in _control_keys:
+		if action != _pending_control and _control_keys[action] == key:
+			_control_prompt.text = "controls.key_in_use"
+			return
+	_control_keys[_pending_control] = key
+	_cancel_control_capture()
+	_refresh_controls()
+
+func _refresh_controls() -> void:
+	for action: StringName in _control_buttons:
+		_control_buttons[action].text = OS.get_keycode_string(_control_keys[action])
+
+func _reset_controls() -> void:
+	_cancel_control_capture()
+	_control_keys = GameSettings.controls.default_keys()
+	_refresh_controls()
+
+func _save_controls() -> void:
+	_cancel_control_capture()
+	_show_save_feedback(GameSettings.controls.save(_control_keys))
 
 func _build_audio(column: VBoxContainer) -> void:
 	var grid := GridContainer.new()
@@ -119,6 +189,7 @@ func _show_save_feedback(error: Error) -> void:
 
 func _on_visibility_changed() -> void:
 	if not visible:
+		_cancel_control_capture()
 		var saved := GameSettings.audio_volumes()
 		for channel in saved:
 			GameSettings.preview_volume(channel, saved[channel])

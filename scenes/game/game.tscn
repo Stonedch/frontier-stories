@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bufronwvev3tv" path="res://scripts/ecs/entity/entity_container.gd" id="3"]
 [ext_resource type="Script" uid="uid://b7dw7b5q2payr" path="res://scripts/ecs/system/system_container.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ecs/system/squad_system.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/render/entity_camera.gd" id="7"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
@@ -14,6 +15,7 @@
 process_priority = -10
 position = Vector2(320, 192)
 zoom = Vector2(1.5, 1.5)
+script = ExtResource("7")
 
 [node name="Entities" type="Node2D" parent="." unique_id=2118134150]
 script = ExtResource("3")

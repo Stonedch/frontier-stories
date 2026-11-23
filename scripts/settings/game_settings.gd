@@ -2,6 +2,7 @@ extends Node
 
 signal developer_mode_changed(enabled: bool)
 
+const ControlBindings := preload("res://scripts/settings/control_bindings.gd")
 const DEFAULT_DEVELOPER_MODE := false
 const DEFAULT_VOLUME := 100.0
 const AUDIO_CHANNELS := {
@@ -19,8 +20,10 @@ var developer_mode := DEFAULT_DEVELOPER_MODE:
 		developer_mode_changed.emit(value)
 
 var _saved_audio: Dictionary[StringName, float] = {}
+var controls := ControlBindings.new()
 
 func _ready() -> void:
+	controls.load_bindings()
 	var saved_mode: Variant = SaveSystem.load_setting("general", "developer_mode", DEFAULT_DEVELOPER_MODE)
 	if saved_mode is bool:
 		developer_mode = saved_mode
