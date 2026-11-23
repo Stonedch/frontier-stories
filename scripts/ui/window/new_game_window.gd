@@ -41,7 +41,7 @@ func _ready() -> void:
 	var scenarios := Scenarios.SQUAD_SIZES.keys()
 	for scenario: StringName in scenarios:
 		var option := _add_option(_scenarios, _scenario_group, scenario, "scenario")
-		option.disabled = scenario != scenarios[0] and scenario != &"shared_shift"
+		option.disabled = scenario != scenarios[0]
 		if scenario == scenarios[0]:
 			option.button_pressed = true
 
