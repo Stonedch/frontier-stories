@@ -1,6 +1,8 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+uniform float animation_time = 0.0;
+
 float dust_hash(vec2 cell) {
 	return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -17,7 +19,7 @@ float dust_noise(vec2 position) {
 
 void fragment() {
 	vec2 pixel = floor(FRAGCOORD.xy / 4.0) * 4.0 * SCREEN_PIXEL_SIZE;
-	vec2 drift = vec2(TIME * 0.035, -TIME * 0.018);
+	vec2 drift = animation_time * vec2(0.035, -0.018);
 	vec2 position = pixel * vec2(5.0, 3.0) - drift;
 	float clouds = dust_noise(position) * 0.75 + dust_noise(position * 3.1) * 0.25;
 	float tint = dust_noise(position * 0.8 + vec2(7.0, 3.0));

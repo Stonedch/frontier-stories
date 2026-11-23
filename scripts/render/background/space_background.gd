@@ -8,17 +8,19 @@ const DriftingObjects = preload("background_drifting_objects.gd")
 var _layers: Array[Dictionary] = []
 var _last_view_transform := Transform2D.IDENTITY
 var _last_view_rect := Rect2()
-var _background_time := 0.0
+var _last_draw_time := 0.0
 var _redraw_interval: float
 var _background_redraw_elapsed := 0.0
 var _drifting_objects: DriftingObjects
+
+@onready var _backdrop := get_parent() as SpaceBackdrop
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = -100
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	var backdrop := get_parent() as SpaceBackdrop
+	var backdrop := _backdrop
 	if backdrop == null:
 		push_error("SpaceBackground requires a SpaceBackdrop parent.")
 		set_process(false)
@@ -49,11 +51,11 @@ func _ready() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	_background_time += delta
 	_background_redraw_elapsed += delta
 	if _background_redraw_elapsed >= _redraw_interval:
 		_background_redraw_elapsed = fmod(_background_redraw_elapsed, _redraw_interval)
-		queue_redraw()
+		if _backdrop.animation_time != _last_draw_time:
+			queue_redraw()
 
 	var view_transform := get_global_transform_with_canvas()
 	var view_rect := get_viewport_rect()
@@ -65,6 +67,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _drifting_objects == null:
 		return
+	var background_time := _backdrop.animation_time
+	_last_draw_time = background_time
 	var screen_to_local := get_global_transform_with_canvas().affine_inverse()
 	var viewport_rect := get_viewport_rect()
 	var top_left := screen_to_local * viewport_rect.position
@@ -78,17 +82,17 @@ func _draw() -> void:
 		var tile_size := texture.get_size()
 		var origin: Vector2 = view_center * layer.slowness - tile_size * 0.5
 		var drift: Vector2 = layer.get("drift", Vector2.ZERO)
-		origin += (drift * _background_time).posmodv(tile_size)
+		origin += (drift * background_time).posmodv(tile_size)
 		var start := origin + ((bounds.position - origin) / tile_size).floor() * tile_size
 		var tiles := ((bounds.end - start) / tile_size).ceil() + Vector2.ONE
 		draw_texture_rect(texture, Rect2(start, tiles * tile_size), true)
 		if layer.has("twinkling_stars"):
-			Stars.draw_twinkling_stars(self, _background_time, layer.twinkling_stars, start, tile_size, bounds)
+			Stars.draw_twinkling_stars(self, background_time, layer.twinkling_stars, start, tile_size, bounds)
 		if layer.has("binary_stars"):
-			Stars.draw_binary_stars(self, _background_time, layer.binary_stars, start, tile_size, bounds)
+			Stars.draw_binary_stars(self, background_time, layer.binary_stars, start, tile_size, bounds)
 		if layer.has("pulsars"):
-			Stars.draw_pulsars(self, _background_time, layer.pulsars, start, tile_size, bounds)
+			Stars.draw_pulsars(self, background_time, layer.pulsars, start, tile_size, bounds)
 		if layer.has("solar_systems"):
-			Stars.draw_solar_systems(self, _background_time, layer.solar_systems, start, tile_size, bounds)
+			Stars.draw_solar_systems(self, background_time, layer.solar_systems, start, tile_size, bounds)
 
-	_drifting_objects.draw(self, bounds, _background_time)
+	_drifting_objects.draw(self, bounds, background_time)

@@ -13,7 +13,8 @@
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 
-[node name="SpaceBackdrop" parent="." unique_id=1813882658 instance=ExtResource("1")]
+[node name="SpaceBackdrop" parent="." unique_id=1813882658 node_paths=PackedStringArray("clock") instance=ExtResource("1")]
+clock = NodePath("../GameClock")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1561687119]
 process_priority = -10
