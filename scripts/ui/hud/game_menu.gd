@@ -16,6 +16,7 @@ var _previous_speed := 1.0
 func _ready() -> void:
 	_button.pressed.connect(_toggle_menu)
 	%Resume.pressed.connect(_menu.close_requested.emit)
+	%QuickSave.pressed.connect(_quick_save)
 	_menu.visibility_changed.connect(_on_menu_visibility_changed)
 
 func _toggle_menu() -> void:
@@ -39,9 +40,16 @@ func _on_menu_visibility_changed() -> void:
 	camera.input_enabled = not opened
 	if opened:
 		_previous_speed = clock.speed
+		%SaveWindow.simulation_speed = _previous_speed
 		clock.set_speed(0.0)
 	else:
 		for window in _windows.get_children():
 			if window is Window and window != _menu and window.visible:
 				window.close_requested.emit()
 		clock.set_speed(_previous_speed)
+
+func _quick_save() -> void:
+	var feedback := $Windows/SettingsFeedbackWindow as FloatingWindow
+	var message := feedback.get_node("%Message") as Label
+	message.text = "save.saved" if SessionSaves.quick_save(_previous_speed) else SessionSaves.last_error
+	feedback.open("save.quick", %QuickSave)

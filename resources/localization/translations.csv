@@ -180,9 +180,10 @@ save.delete_failed,Could not delete this save.,Не удалось удалит�
 save.name,Save name,Название сохранения
 save.name_required,Enter a save name.,Введите название сохранения.
 save.no_map,There is no active game to save.,Нет активной игры для сохранения.
-save.empty,No saved games yet.,Сохранений пока нет.
 save.write_failed,Could not write the save file.,Не удалось записать файл сохранения.
 save.read_failed,Could not load this save.,Не удалось загрузить это сохранение.
+save.saved,Game saved.,Игра сохранена.
+save.load_busy,A scene is already loading.,Уже загружается другая сцена.
 menu.new_game,New game,Новая игра
 menu.start_game,Start game,Начать игру
 storyteller.choose,Storyteller selection,Выбор рассказчика

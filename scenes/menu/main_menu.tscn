@@ -21,6 +21,9 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/settings_window.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/menu/settings_feedback_window.tscn" id="25"]
 
+[ext_resource type="PackedScene" path="res://scenes/menu/save_game_window.tscn" id="26"]
+[ext_resource type="Script" path="res://scripts/ui/button/continue_game_button.gd" id="27"]
+
 [node name="MainMenu" type="Control" unique_id=1289135400]
 layout_mode = 3
 anchors_preset = 15
@@ -106,19 +109,17 @@ target_window = NodePath("../../../../../../Windows/NewGameWindow")
 window_title = "storyteller.choose"
 focus_on_ready = true
 
-[node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" unique_id=851597129 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
+[node name="Continue" parent="Layout/MenuControls/MenuPanel/Content/Play" unique_id=851597129 node_paths=PackedStringArray("feedback") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 disabled = true
 text = "menu.continue"
-script = ExtResource("16")
-target_window = NodePath("../../../../../../Windows/ContinueWindow")
-window_title = ""
+script = ExtResource("27")
+feedback = NodePath("../../../../../../Windows/SettingsFeedbackWindow")
 
 [node name="LoadGame" parent="Layout/MenuControls/MenuPanel/Content/Play" unique_id=1263522166 node_paths=PackedStringArray("target_window") instance=ExtResource("15")]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-disabled = true
 text = "menu.load_game"
 script = ExtResource("16")
 target_window = NodePath("../../../../../../Windows/LoadGameWindow")
@@ -158,9 +159,7 @@ script = ExtResource("18")
 [node name="NewGameWindow" parent="Windows" unique_id=808114651 node_paths=PackedStringArray("button_sounds") instance=ExtResource("23")]
 button_sounds = NodePath("../../ButtonSounds")
 
-[node name="ContinueWindow" parent="Windows" unique_id=357607529 instance=ExtResource("17")]
-
-[node name="LoadGameWindow" parent="Windows" unique_id=935760498 instance=ExtResource("17")]
+[node name="LoadGameWindow" parent="Windows" unique_id=935760498 instance=ExtResource("26")]
 
 [node name="SettingsWindow" parent="Windows" unique_id=1000938788 node_paths=PackedStringArray("save_feedback", "language_picker") instance=ExtResource("24")]
 save_feedback = NodePath("../SettingsFeedbackWindow")

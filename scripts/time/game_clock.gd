@@ -25,6 +25,9 @@ func set_speed(multiplier: float) -> void:
 		speed = multiplier
 		speed_changed.emit(speed)
 
+func get_resume_speed() -> float:
+	return _resume_speed
+
 func toggle_pause() -> void:
 	set_speed(_resume_speed if speed == 0.0 else 0.0)
 

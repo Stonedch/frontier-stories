@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/return_to_menu_window.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/menu/quit_window.tscn" id="14"]
 
+[ext_resource type="PackedScene" path="res://scenes/menu/save_game_window.tscn" id="15"]
+
 [node name="GameMenu" type="CanvasLayer"]
 layer = 20
 script = ExtResource("1")
@@ -80,20 +82,22 @@ theme_override_constants/separation = 4
 [node name="QuickSave" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Saves" instance=ExtResource("2")]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-disabled = true
+unique_name_in_owner = true
 text = "save.quick"
 
-[node name="Save" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Saves" instance=ExtResource("2")]
+[node name="Save" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Saves" node_paths=PackedStringArray("target_window") instance=ExtResource("2")]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-disabled = true
 text = "save.save"
+script = ExtResource("8")
+target_window = NodePath("%SaveWindow")
 
-[node name="Load" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Saves" instance=ExtResource("2")]
+[node name="Load" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions/Saves" node_paths=PackedStringArray("target_window") instance=ExtResource("2")]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-disabled = true
 text = "save.load"
+script = ExtResource("8")
+target_window = NodePath("%LoadWindow")
 
 [node name="Options" type="VBoxContainer" parent="Windows/MenuWindow/Panel/Rows/Body/Padding/Actions"]
 layout_mode = 2
@@ -144,6 +148,13 @@ language_picker = NodePath("../LanguagePicker")
 unique_name_in_owner = true
 
 [node name="ReturnToMenuWindow" parent="Windows" instance=ExtResource("13")]
+unique_name_in_owner = true
+
+[node name="SaveWindow" parent="Windows" instance=ExtResource("15")]
+unique_name_in_owner = true
+save_mode = true
+
+[node name="LoadWindow" parent="Windows" instance=ExtResource("15")]
 unique_name_in_owner = true
 
 [node name="QuitWindow" parent="Windows" instance=ExtResource("14")]

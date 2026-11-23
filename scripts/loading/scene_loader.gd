@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+signal load_failed
+
 @export_range(0.0, 10.0, 0.1, "or_greater") var minimum_duration := 0.25
 @export_range(0.0, 1.0, 0.01) var fade_duration := 0.24
 
@@ -98,5 +100,6 @@ func _finish_loading() -> void:
 	set_process_input(false)
 
 func _fail_loading(error: Error) -> void:
+	load_failed.emit()
 	push_error("SceneLoader: %s: %s" % [_scene_path, error_string(error)])
 	_fade_out()

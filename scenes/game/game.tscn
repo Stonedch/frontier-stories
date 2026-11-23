@@ -18,7 +18,10 @@
 [ext_resource type="Script" path="res://scripts/ecs/system/path_movement_system.gd" id="14"]
 [ext_resource type="Script" path="res://scripts/navigation/route_controller.gd" id="15"]
 
+[ext_resource type="Script" path="res://scripts/game/game_scene.gd" id="16"]
+
 [node name="Game" type="Node2D" unique_id=1947683296]
+script = ExtResource("16")
 
 [node name="SpaceBackdrop" parent="." unique_id=1813882658 node_paths=PackedStringArray("clock") instance=ExtResource("1")]
 clock = NodePath("../GameClock")

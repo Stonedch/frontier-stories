@@ -28,6 +28,7 @@ GameSettings="*res://scripts/settings/game_settings.gd"
 BackgroundMusic="*res://scenes/audio/background_music.tscn"
 SceneLoader="*res://scenes/loading/loading_screen.tscn"
 GameSession="*res://scripts/game/game_session.gd"
+SessionSaves="*res://scripts/persistence/session_saves.gd"
 
 [display]
 
