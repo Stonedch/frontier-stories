@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.14.0
+
+### Added
+- add storyteller and scenario selection and an ECS-backed squad editor with station-themed perks and starting point allocation
+- add a station map with separate floor and wall layers, dynamic lighting, and NPC presets for each species
+- add squad movement, drag formations, and NPC wandering
+- add weighted inventory and equipment, station supplies, layered equipment sprites, and NPC loadouts
+- add unit and perk panels, creature hover outlines, movement XP, and perk-adjusted ground and space speed displays
+- add a game calendar, simulation speed controls, and a rebindable pause control
+- add WASD camera movement with a configurable speed boost, mouse-wheel zoom, and middle-click reset
+- add a zoom-aware minimap, a resizable event log, idle squad dialogue, and an in-game guide
+- add named saves, quicksave, resume from the latest save, and save deletion with confirmation
+- show the scenario and storyteller in the save list
+- add a music player and expand the soundtrack
+- add interface scaling, a loading screen, a credits window, and quit confirmation
+
+### Changed
+- rebuild the main menu and pause menu with reusable windows, including audio, language, and developer mode settings
+- add a non-blocking English and Russian language picker and persist language preferences separately
+- move the music player to an autoload for seamless scene transitions and sync the space backdrop with simulation speed
+- migrate to node-based ECS, give items individual scenes, and convert floor lamps to ECS entities
+- move the station map directly into the game scene
+- disable the Station Residents scenario in the new game menu
+
+### Fixed
+- keep squad cards fixed-width and display up to six name characters
+- remove a redundant collapsible panel from the in-game changelog
+- restore hover and click sounds on credits buttons and links
+- resolve GDScript warnings in controls, saves, and lighting
+
 ## 0.13.0
 
 ### Added
