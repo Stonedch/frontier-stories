@@ -28,11 +28,7 @@ func drop(unit: CharacterUnit, index: int) -> void:
 		unit.inventory.remove_item(index)
 
 func spawn_item(id: StringName, point: Vector2) -> WorldItem:
-	var scene: PackedScene = ItemCatalog.ITEMS[id].scene
-	var item := scene.instantiate() as WorldItem
-	item.position = entities.to_local(point)
-	entities.add_child(item)
-	return item
+	return WorldEntityState.spawn_item(id, point, entities)
 
 func _can_manage(unit: CharacterUnit) -> bool:
 	return is_instance_valid(unit) and unit is SquadUnit and unit.get_parent() == entities and not unit.is_queued_for_deletion()

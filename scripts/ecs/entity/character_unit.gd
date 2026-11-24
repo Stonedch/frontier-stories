@@ -70,9 +70,16 @@ func face_motion(world_motion: Vector2) -> void:
 		facing = Facing.EAST if motion.x > 0.0 else Facing.WEST
 	else:
 		facing = Facing.SOUTH if motion.y > 0.0 else Facing.NORTH
+	set_facing(facing)
+
+func get_facing() -> Facing:
+	return _facing
+
+func set_facing(facing: Facing) -> void:
 	if facing != _facing:
 		_facing = facing
-		_refresh_sprite()
+		if is_inside_tree():
+			_refresh_sprite()
 
 func _refresh_sprite() -> void:
 	if not _direction_textures.has(_facing):

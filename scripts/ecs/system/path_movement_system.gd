@@ -7,6 +7,7 @@ const FORMATION_RADIUS := 3
 const FORMATION_SPACING := 32.0
 const DEFAULT_TILE_SIZE := Vector2(32, 32)
 const TILE_DISTANCE_EPSILON := 0.00001
+const ROUTE_BUDGET_USEC := 2500
 
 @export var map: Node2D
 @export var floor_layer: TileMapLayer
@@ -14,6 +15,9 @@ const TILE_DISTANCE_EPSILON := 0.00001
 
 var _orders: Dictionary[SquadUnit, Vector2] = {}
 var _pathfinder := GridPathfinder.new()
+var _route_unit: SquadUnit
+var _route_frame := -1
+var _route_deadline := 0
 var _shape := CircleShape2D.new()
 var _query := PhysicsShapeQueryParameters2D.new()
 
@@ -103,24 +107,46 @@ func physics_update(delta: float, entities: EntityContainer) -> void:
 	var tile_width := get_tile_width(floor_layer)
 	var world_to_tiles := floor_layer.global_transform.affine_inverse()
 	world_to_tiles = world_to_tiles.scaled(Vector2.ONE / tile_size)
-	for entity in entities.get_entities_with(PathMovementComponent):
+	for entity in entities.get_simulated_entities_with(PathMovementComponent):
 		var unit := entity as CharacterUnit
-		if unit == null:
+		if unit == null or (unit is SquadUnit and (unit == _route_unit or _orders.has(unit))):
 			continue
 		var movement := unit.get_component(PathMovementComponent) as PathMovementComponent
 		_update_motion(unit, movement, delta, space, world_to_tiles, tile_width)
 
 func _apply_orders(entities: EntityContainer) -> void:
-	for unit in _orders:
-		if not is_instance_valid(unit) or unit.get_parent() != entities or unit.is_queued_for_deletion():
-			continue
-		var movement := unit.get_component(PathMovementComponent) as PathMovementComponent
-		if movement != null:
-			var path := _pathfinder.find_path(map, unit.global_position, _orders[unit], movement.radius,
-				movement.collision_mask, floor_layer)
-			if not path.is_empty():
-				movement.follow_path(path)
-	_orders.clear()
+	if not _can_route(_route_unit, entities) or _orders.has(_route_unit):
+		_route_unit = null
+		_pathfinder.cancel_path()
+	if _route_unit == null and _orders.is_empty():
+		return
+	var frame := Engine.get_physics_frames()
+	if frame != _route_frame:
+		_route_frame = frame
+		_route_deadline = Time.get_ticks_usec() + ROUTE_BUDGET_USEC
+	while Time.get_ticks_usec() < _route_deadline:
+		if _route_unit == null:
+			if _orders.is_empty():
+				return
+			var unit: SquadUnit = _orders.keys()[0]
+			var target := _orders[unit]
+			_orders.erase(unit)
+			if not _can_route(unit, entities):
+				continue
+			var movement := unit.get_component(PathMovementComponent) as PathMovementComponent
+			if movement == null:
+				continue
+			_route_unit = unit
+			_pathfinder.start_path(map, unit.global_position, target, movement.radius, movement.collision_mask, floor_layer)
+		if not _pathfinder.advance_path(_route_deadline):
+			return
+		var movement := _route_unit.get_component(PathMovementComponent) as PathMovementComponent
+		if movement != null and not _pathfinder.route.is_empty():
+			movement.follow_path(_pathfinder.route)
+		_route_unit = null
+
+func _can_route(unit: SquadUnit, entities: EntityContainer) -> bool:
+	return is_instance_valid(unit) and unit.get_parent() == entities and not unit.is_queued_for_deletion()
 
 func _update_motion(unit: CharacterUnit, movement: PathMovementComponent, delta: float,
 		space: PhysicsDirectSpaceState2D, world_to_tiles: Transform2D, tile_width: float) -> void:

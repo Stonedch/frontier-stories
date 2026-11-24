@@ -105,7 +105,7 @@
 [ext_resource type="Script" uid="uid://hdam77a7tk7r" path="res://scripts/maps/station_tile_layer.gd" id="map_floor_script"]
 [ext_resource type="TileSet" uid="uid://dlg1kwr61pij5" path="res://resources/tilesets/station_floors.tres" id="map_floor_tiles"]
 [ext_resource type="Script" uid="uid://d0mamjtdymcav" path="res://scripts/maps/lighting.gd" id="map_lighting"]
-[ext_resource type="Script" uid="uid://deasyas7svi8k" path="res://scripts/maps/wall_layer.gd" id="map_wall_script"]
+[ext_resource type="Script" uid="uid://bfpwmlejo3hti" path="res://scripts/maps/wall_layer.gd" id="map_wall_script"]
 [ext_resource type="TileSet" uid="uid://c527k7x2ymqfj" path="res://resources/tilesets/station_walls.tres" id="map_wall_tiles"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
@@ -133,19 +133,21 @@ tile_map_data = PackedByteArray("AAD+//7/AQAEAAEAAAAAAP7/AQACAAAAAAABAP7/AQAEAAE
 tile_set = ExtResource("map_wall_tiles")
 script = ExtResource("map_wall_script")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1561687119]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1561687119 node_paths=PackedStringArray("squad_system")]
 process_priority = -10
 position = Vector2(320, 192)
 zoom = Vector2(1.5, 1.5)
 script = ExtResource("7")
+squad_system = NodePath("../Systems/SquadSystem")
 
 [node name="Routes" type="Node2D" parent="." unique_id=70681944 node_paths=PackedStringArray("squad_system", "movement_system")]
 script = ExtResource("15")
 squad_system = NodePath("../Systems/SquadSystem")
 movement_system = NodePath("../Systems/PathMovementSystem")
 
-[node name="Entities" type="Node2D" parent="." unique_id=2118134150]
+[node name="Entities" type="Node2D" parent="." unique_id=2118134150 node_paths=PackedStringArray("simulation_floor")]
 script = ExtResource("3")
+simulation_floor = NodePath("../Map/Floor")
 
 [node name="FloorLamp" parent="Entities" unique_id=986111072 instance=ExtResource("floor_lamp")]
 position = Vector2(513, 80)

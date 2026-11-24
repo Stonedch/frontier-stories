@@ -29,8 +29,10 @@ func _simulation_speed() -> float:
 
 func update(delta: float) -> void:
 	if is_instance_valid(systems) and is_instance_valid(entities):
+		entities.refresh_simulation_chunks()
 		systems.update(delta, entities)
 
 func physics_update(delta: float) -> void:
 	if is_instance_valid(systems) and is_instance_valid(entities):
+		entities.refresh_simulation_chunks()
 		systems.physics_update(delta, entities)

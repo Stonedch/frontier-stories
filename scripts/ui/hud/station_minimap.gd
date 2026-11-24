@@ -15,31 +15,36 @@ const VIEW_COLOR := Color("#67757a")
 var entities: EntityContainer
 var squad_system: SquadSystem
 
-var _tiles: Dictionary[TileMapLayer, PackedVector2Array] = {}
-var _tiles_dirty := true
-
-func _ready() -> void:
-	_watch_layers()
-
 func set_station_layers(floor_layer: TileMapLayer, wall_layer: TileMapLayer) -> void:
 	floor_layers.assign([floor_layer] if floor_layer != null else [])
 	wall_layers.assign([wall_layer] if wall_layer != null else [])
-	_watch_layers()
-	_invalidate_tiles()
-
-func _watch_layers() -> void:
-	for layer in floor_layers + wall_layers:
-		if is_instance_valid(layer) and not layer.changed.is_connected(_invalidate_tiles):
-			layer.changed.connect(_invalidate_tiles)
-		if layer is StationTileLayer and not layer.cells_edited.is_connected(_invalidate_tiles):
-			layer.cells_edited.connect(_invalidate_tiles)
-
-func _invalidate_tiles() -> void:
-	_tiles_dirty = true
 
 func _process(_delta: float) -> void:
 	if is_visible_in_tree():
 		queue_redraw()
+
+func _get_tooltip(at_position: Vector2) -> String:
+	var viewport := get_viewport()
+	var camera := viewport.get_camera_2d()
+	if camera == null or not Rect2(Vector2.ZERO, size).has_point(at_position):
+		return ""
+	var world_to_minimap := _get_world_to_minimap(camera, viewport.get_visible_rect(),
+		viewport.get_canvas_transform().affine_inverse())
+	var world_position := world_to_minimap.affine_inverse() * at_position
+	var has_tile := false
+	for layer in floor_layers + wall_layers:
+		if not is_instance_valid(layer) or not layer.enabled or layer.tile_set == null:
+			continue
+		var cell := layer.local_to_map(layer.to_local(world_position))
+		if layer.get_cell_source_id(cell) < 0:
+			continue
+		has_tile = true
+		if layer is StationTileLayer:
+			var fragment: StationTileLayer.Fragment = layer.debris_by_cell.get(cell)
+			if fragment != null:
+				var name_key := "minimap.shuttle_wreck_name" if fragment.is_shuttle else "minimap.debris_name"
+				return tr(name_key) % fragment.number
+	return tr("minimap.unnamed") if has_tile else ""
 
 func _draw() -> void:
 	var bounds := Rect2(Vector2.ZERO, size)
@@ -53,8 +58,6 @@ func _draw() -> void:
 	var screen_to_world := viewport.get_canvas_transform().affine_inverse()
 	var world_to_minimap := _get_world_to_minimap(camera, view, screen_to_world)
 
-	if _tiles_dirty:
-		_cache_tiles()
 	_draw_tiles(floor_layers, FLOOR_COLOR, world_to_minimap, bounds)
 	_draw_tiles(wall_layers, WALL_COLOR, world_to_minimap, bounds)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -74,26 +77,17 @@ func _get_world_to_minimap(camera: Camera2D, view: Rect2, screen_to_world: Trans
 	var scale_factor := size.y / maxf(view_height * VIEW_HEIGHT_MULTIPLIER, 0.001)
 	return Transform2D(0.0, Vector2.ONE * scale_factor, 0.0, size * 0.5 - center * scale_factor)
 
-func _cache_tiles() -> void:
-	_tiles.clear()
-	for layer in floor_layers + wall_layers:
-		if not is_instance_valid(layer) or not layer.enabled or layer.tile_set == null:
-			continue
-		var centers := PackedVector2Array()
-		for cell in layer.get_used_cells():
-			centers.append(layer.map_to_local(cell))
-		_tiles[layer] = centers
-	_tiles_dirty = false
-
 func _draw_tiles(layers: Array[TileMapLayer], color: Color, world_to_minimap: Transform2D, bounds: Rect2) -> void:
 	for layer in layers:
-		if not is_instance_valid(layer) or not _tiles.has(layer):
+		if not is_instance_valid(layer) or not layer.enabled or layer.tile_set == null:
 			continue
 		var tile_size := Vector2(layer.tile_set.tile_size) * 0.9
 		var layer_to_minimap := world_to_minimap * layer.global_transform
 		var visible_area := (layer_to_minimap.affine_inverse() * bounds).grow(tile_size.length() * 0.5)
 		draw_set_transform_matrix(layer_to_minimap)
-		for center in _tiles[layer]:
+		var cells := (layer as StationTileLayer).cells_in_local_rect(visible_area) if layer is StationTileLayer else layer.get_used_cells()
+		for cell in cells:
+			var center := layer.map_to_local(cell)
 			if visible_area.has_point(center):
 				draw_rect(Rect2(center - tile_size * 0.5, tile_size), color)
 

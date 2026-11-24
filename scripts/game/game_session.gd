@@ -14,7 +14,7 @@ func start_new_game(selected_storyteller: StringName, selected_scenario: StringN
 		return ERR_INVALID_PARAMETER
 	if selected_squad.size() != Scenarios.SQUAD_SIZES[selected_scenario]:
 		return ERR_INVALID_PARAMETER
-	var error := SceneLoader.change_scene(GAME_SCENE)
+	var error := SceneLoader.change_scene(GAME_SCENE, true)
 	if error == OK:
 		storyteller = selected_storyteller
 		scenario = selected_scenario

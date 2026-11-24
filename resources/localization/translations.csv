@@ -283,6 +283,9 @@ player.next,Next track,Следующий трек
 minimap.title,Minimap,Миникарта
 minimap.show,Show minimap,Развернуть миникарту
 minimap.hide,Hide minimap,Свернуть миникарту
+minimap.debris_name,Debris #%05d,Обломок #%05d
+minimap.shuttle_wreck_name,Shuttle wreck #%05d,Разбитый шаттл #%05d
+minimap.unnamed,Unnamed,Неназванный
 calendar.date,%d · %s · Day %d · %02d h,%d · %s · День %d · %02d ч
 calendar.pause,Pause,Пауза
 calendar.thaw,Thaw,Оттепель

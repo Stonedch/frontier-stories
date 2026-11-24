@@ -36,6 +36,8 @@ func bind_squad(squad: SquadSystem) -> void:
 
 func click_member(member: SquadUnit, extend_selection: bool, double_click: bool) -> void:
 	if double_click:
+		if not _squad.is_active_member(member):
+			_squad.select_member(member)
 		var camera := get_viewport().get_camera_2d() as EntityCamera
 		if camera != null:
 			camera.center_on(member.global_position)

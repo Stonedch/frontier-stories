@@ -22,10 +22,13 @@ const CARDINAL_DIRECTIONS: Array[Vector2i] = [
 var _emitters: Array[Dictionary] = []
 var _strengths: Dictionary[Vector2i, float] = {}
 var _local_lights: Dictionary[Vector2i, Color] = {}
+var _light_cells: Dictionary[Vector2i, bool] = {}
+var _opaque_walls: Dictionary[Vector2i, bool] = {}
 var _grid_transform := Transform2D.IDENTITY
 var _material: ShaderMaterial
 var _background_copy: BackBufferCopy
 var _update_queued := false
+var _preparation_suspended := false
 var _lighting_state: Array = []
 
 func _ready() -> void:
@@ -36,13 +39,16 @@ func _ready() -> void:
 	queue_rebuild()
 
 func _process(_delta: float) -> void:
-	var state: Array = [ambient_color]
-	for layer in [floor_layer, walls]:
-		if is_instance_valid(layer):
-			state.append_array([layer.global_transform, layer.enabled])
-	if state != _lighting_state or _read_emitters() != _emitters:
+	if _preparation_suspended:
+		return
+	var state := _get_lighting_state()
+	if state != _lighting_state:
 		_lighting_state = state
 		queue_rebuild()
+	elif not _update_queued:
+		var emitters := _read_emitters()
+		if emitters != _emitters:
+			_rebuild_lamps(emitters)
 	if Engine.is_editor_hint():
 		return
 	if is_instance_valid(entities):
@@ -50,6 +56,13 @@ func _process(_delta: float) -> void:
 			var sprite := entity.get_node_or_null("Sprite") as Sprite2D
 			if sprite != null:
 				sprite.self_modulate = color_at(sprite.global_position)
+
+func _get_lighting_state() -> Array:
+	var state: Array = [ambient_color]
+	for layer in [floor_layer, walls]:
+		if is_instance_valid(layer):
+			state.append_array([layer.global_transform, layer.enabled])
+	return state
 
 func _read_emitters() -> Array[Dictionary]:
 	var emitters: Array[Dictionary] = []
@@ -65,6 +78,8 @@ func _read_emitters() -> Array[Dictionary]:
 				"color": Color(entity.light.light_color, entity.light.intensity),
 			})
 		elif not Engine.is_editor_hint() and entity is CharacterUnit and entity.inventory.pda_light_on:
+			if entities is EntityContainer and not entities.is_simulated(entity):
+				continue
 			emitters.append({
 				"cell": floor_layer.local_to_map(floor_layer.to_local(entity.global_position)),
 				"radius": 4,
@@ -96,19 +111,28 @@ func color_at(world_position: Vector2) -> Color:
 	return color
 
 func queue_rebuild() -> void:
-	if is_inside_tree() and not _update_queued:
+	if is_inside_tree() and not _update_queued and not _preparation_suspended:
 		_update_queued = true
 		_rebuild.call_deferred()
 
-func _rebuild() -> void:
+func suspend_preparation() -> void:
+	_preparation_suspended = true
+
+func prepare_lighting(progress: Callable) -> void:
+	await _rebuild(progress)
+	_lighting_state = _get_lighting_state()
+	_preparation_suspended = false
+
+func _rebuild(progress := Callable()) -> void:
 	_update_queued = false
 	if not is_inside_tree():
 		return
 	_strengths.clear()
-	_local_lights.clear()
-	_emitters = _read_emitters()
+	_light_cells.clear()
+	_opaque_walls.clear()
 	if not is_instance_valid(floor_layer) or floor_layer.tile_set == null or not floor_layer.enabled:
 		_update_material()
+		_rebuild_lamps([])
 		if not Engine.is_editor_hint():
 			_update_glass_backdrops([], [])
 		return
@@ -119,7 +143,6 @@ func _rebuild() -> void:
 
 	var floor_cells: Dictionary[Vector2i, bool] = {}
 	var wall_cells: Dictionary[Vector2i, bool] = {}
-	var opaque_walls: Dictionary[Vector2i, bool] = {}
 	var wall_rows: Dictionary[int, Vector2i] = {}
 	var wall_columns: Dictionary[int, Vector2i] = {}
 	var glass_floor_cells: Array[Vector2i] = []
@@ -128,30 +151,55 @@ func _rebuild() -> void:
 		floor_cells[cell] = _transmits_light(floor_layer, cell)
 		if floor_cells[cell]:
 			glass_floor_cells.append(cell)
-	var light_cells := floor_cells.duplicate()
+	_light_cells = floor_cells.duplicate()
 	if is_instance_valid(walls) and walls.enabled and walls.tile_set != null:
 		for cell in walls.get_used_cells():
 			var floor_cell := Vector2i((_grid_transform * walls.to_global(walls.map_to_local(cell))).floor())
 			wall_cells[floor_cell] = true
 			if _transmits_light(walls, cell):
 				glass_wall_cells.append(cell)
-				if not light_cells.has(floor_cell):
-					light_cells[floor_cell] = false
+				if not _light_cells.has(floor_cell):
+					_light_cells[floor_cell] = false
 				continue
-			opaque_walls[floor_cell] = true
-			_include_in_extent(wall_rows, floor_cell.y, floor_cell.x)
-			_include_in_extent(wall_columns, floor_cell.x, floor_cell.y)
+			_opaque_walls[floor_cell] = true
+			# Distant wreck hulls still block light locally but don't extend the station hull.
+			if not floor_layer.debris_by_cell.has(floor_cell):
+				_include_in_extent(wall_rows, floor_cell.y, floor_cell.x)
+				_include_in_extent(wall_columns, floor_cell.x, floor_cell.y)
 
-	for cell in light_cells:
-		if not opaque_walls.has(cell) and (
-				light_cells[cell] or _is_exposed_to_space(cell, floor_cells, wall_cells, wall_rows, wall_columns)):
-			_spread_light(cell, light_cells, opaque_walls)
-	for emitter in _emitters:
-		if floor_cells.has(emitter.cell) and not opaque_walls.has(emitter.cell):
-			_spread_light(emitter.cell, light_cells, opaque_walls, emitter.radius, emitter.color)
+	var completed := 0
+	var deadline := Time.get_ticks_usec() + 6000
+	for cell in _light_cells:
+		if not _opaque_walls.has(cell) and (
+				_light_cells[cell] or _is_exposed_to_space(cell, floor_cells, wall_cells, wall_rows, wall_columns)):
+			_spread_light(cell, _light_cells, _opaque_walls)
+		completed += 1
+		if progress.is_valid() and Time.get_ticks_usec() >= deadline:
+			progress.call(0.95 * float(completed) / _light_cells.size())
+			await get_tree().process_frame
+			deadline = Time.get_ticks_usec() + 6000
 	_update_material()
+	_rebuild_lamps(_read_emitters())
 	if not Engine.is_editor_hint():
 		_update_glass_backdrops(glass_floor_cells, glass_wall_cells)
+
+func _rebuild_lamps(emitters: Array[Dictionary]) -> void:
+	_emitters = emitters
+	_local_lights.clear()
+	for emitter in _emitters:
+		if _light_cells.has(emitter.cell) and not _opaque_walls.has(emitter.cell):
+			_spread_light(emitter.cell, _light_cells, _opaque_walls, emitter.radius, emitter.color)
+	var bounds := _texture_bounds(_local_lights)
+	var resolution := _texture_resolution(bounds)
+	var lamps := Image.create_empty(resolution.x, resolution.y, false, Image.FORMAT_RGBA8)
+	var pixel_scale := Vector2(resolution) / Vector2(bounds.size)
+	for cell in _local_lights:
+		var pixel := Vector2i((Vector2(cell - bounds.position) * pixel_scale).floor())
+		if _local_lights[cell].a > lamps.get_pixelv(pixel).a:
+			lamps.set_pixelv(pixel, _local_lights[cell])
+	_material.set_shader_parameter("lamp_map", ImageTexture.create_from_image(lamps))
+	_material.set_shader_parameter("lamp_map_origin", Vector2(bounds.position))
+	_material.set_shader_parameter("lamp_map_size", Vector2(bounds.size))
 
 func _transmits_light(layer: TileMapLayer, cell: Vector2i) -> bool:
 	var source_id := layer.get_cell_source_id(cell)
@@ -244,26 +292,24 @@ func _spread_light(opening: Vector2i, floors: Dictionary[Vector2i, bool],
 			if floors.has(neighbor) or wall_cells.has(neighbor):
 				pending.append(neighbor)
 
-func _update_material() -> void:
+func _texture_bounds(cells: Dictionary) -> Rect2i:
 	var bounds := Rect2i()
-	for cell in _strengths:
+	for cell in cells:
 		bounds = Rect2i(cell, Vector2i.ONE) if not bounds.has_area() else bounds.merge(Rect2i(cell, Vector2i.ONE))
-	for cell in _local_lights:
-		bounds = Rect2i(cell, Vector2i.ONE) if not bounds.has_area() else bounds.merge(Rect2i(cell, Vector2i.ONE))
-	bounds = bounds.grow(1) if bounds.has_area() else Rect2i(Vector2i.ZERO, Vector2i.ONE)
-	var resolution := Vector2i(mini(bounds.size.x, MAX_LIGHT_MAP_SIZE),
-		mini(bounds.size.y, MAX_LIGHT_MAP_SIZE))
+	return bounds.grow(1) if bounds.has_area() else Rect2i(Vector2i.ZERO, Vector2i.ONE)
+
+func _texture_resolution(bounds: Rect2i) -> Vector2i:
+	return bounds.size.min(Vector2i(MAX_LIGHT_MAP_SIZE, MAX_LIGHT_MAP_SIZE))
+
+func _update_material() -> void:
+	var bounds := _texture_bounds(_strengths)
+	var resolution := _texture_resolution(bounds)
 	var image := Image.create_empty(resolution.x, resolution.y, false, Image.FORMAT_R8)
-	var lamps := Image.create_empty(resolution.x, resolution.y, false, Image.FORMAT_RGBA8)
 	var pixel_scale := Vector2(resolution) / Vector2(bounds.size)
 	for cell in _strengths:
 		var pixel := Vector2i((Vector2(cell - bounds.position) * pixel_scale).floor())
 		var strength := maxf(image.get_pixelv(pixel).r, _strengths[cell])
 		image.set_pixelv(pixel, Color(strength, 0, 0))
-	for cell in _local_lights:
-		var pixel := Vector2i((Vector2(cell - bounds.position) * pixel_scale).floor())
-		if _local_lights[cell].a > lamps.get_pixelv(pixel).a:
-			lamps.set_pixelv(pixel, _local_lights[cell])
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = LIGHT_SHADER
@@ -271,7 +317,6 @@ func _update_material() -> void:
 		_material.set_shader_parameter("blocks_per_tile", LIGHT_BLOCKS_PER_TILE)
 		_material.set_shader_parameter("brightness_steps", LIGHT_BRIGHTNESS_STEPS)
 	_material.set_shader_parameter("light_map", ImageTexture.create_from_image(image))
-	_material.set_shader_parameter("lamp_map", ImageTexture.create_from_image(lamps))
 	_material.set_shader_parameter("ambient_color", Vector3(ambient_color.r, ambient_color.g, ambient_color.b))
 	_material.set_shader_parameter("light_map_origin", Vector2(bounds.position))
 	_material.set_shader_parameter("light_map_size", Vector2(bounds.size))

@@ -3,12 +3,9 @@ extends RefCounted
 const GameClock := preload("res://scripts/time/game_clock.gd")
 const Scenarios := preload("res://scripts/game/new_game_scenarios.gd")
 const Catalog := preload("res://scripts/game/perks/perk_catalog.gd")
-const SQUAD := preload("res://scenes/game/units/squad_unit.tscn")
-const NPC := preload("res://scenes/game/units/npc/npc_unit.tscn")
-const LAMP := preload("res://scenes/game/maps/floor_lamp.tscn")
-
 # Lamp positions in saved games are relative to the original Map/Lights node.
 const LAMP_SAVE_OFFSET := Vector2(451, 7)
+const MAX_WORLD_ITEMS := 65_536
 
 static func capture(game: Node, speed: float) -> Dictionary:
 	var map := game.get_node("Map")
@@ -18,47 +15,32 @@ static func capture(game: Node, speed: float) -> Dictionary:
 	var characters: Array[Dictionary] = []
 	var world_items: Array[Dictionary] = []
 	var lamps: Array[Dictionary] = []
-	for entity in game.get_node("Entities").get_children():
-		if entity.is_queued_for_deletion():
-			continue
-		if entity is CharacterUnit:
-			characters.append(_capture_unit(entity, entity is SquadUnit and squad.is_active_member(entity)))
-		elif entity is WorldItem:
-			world_items.append({"id": entity.item_id, "position": entity.global_position})
-		elif entity is StationLight:
-			lamps.append({"position": map.to_local(entity.global_position) - LAMP_SAVE_OFFSET,
-				"color": entity.light.light_color, "radius": entity.light.radius,
-				"intensity": entity.light.intensity, "visible": entity.visible})
+	var entities := game.get_node("Entities") as EntityContainer
+	var records := entities.unloaded_entity_records()
+	for entity in entities.get_children():
+		if entity is Entity and not entity.is_queued_for_deletion():
+			var selected: bool = entity is SquadUnit and squad.is_active_member(entity)
+			var entry := WorldEntityState.capture(entity, selected)
+			if not entry.is_empty():
+				records.append(entry)
+	for entry in records:
+		match entry.kind:
+			WorldEntityState.Kind.CHARACTER:
+				characters.append(entry.data)
+			WorldEntityState.Kind.ITEM:
+				world_items.append(entry.data)
+			WorldEntityState.Kind.LAMP:
+				var lamp: Dictionary = entry.data.duplicate()
+				lamp.position = map.to_local(lamp.position) - LAMP_SAVE_OFFSET
+				lamps.append(lamp)
 	return {
 		"storyteller": GameSession.storyteller, "scenario": GameSession.scenario,
 		"hours": clock.elapsed_hours, "speed": speed, "resume_speed": clock.get_resume_speed(),
 		"camera_position": camera.global_position, "zoom": camera.get_zoom_level(),
 		"map_transform": map.transform, "ambient": map.ambient_color,
 		"floor": map.floor_layer.tile_map_data, "walls": map.walls.tile_map_data,
+		"shuttle_anchors": map.floor_layer.shuttle_anchors.duplicate(),
 		"lamps": lamps, "characters": characters, "world_items": world_items,
-	}
-
-static func _capture_unit(unit: CharacterUnit, active: bool) -> Dictionary:
-	var movement := unit.get_component(PathMovementComponent) as PathMovementComponent
-	var wandering := unit.get_component(WanderingComponent) as WanderingComponent
-	var perks := {}
-	for perk in Catalog.ids():
-		perks[perk] = [unit.perks.get_level(perk), unit.perks.get_experience(perk)]
-	return {
-		"node_name": String(unit.name), "squad": unit is SquadUnit, "active": active,
-		"position": unit.global_position, "rotation": unit.global_rotation,
-		"first_name": unit.personal_data.first_name, "last_name": unit.personal_data.last_name,
-		"nickname": unit.personal_data.nickname, "species": unit.species_data.species, "sex": unit.species_data.sex,
-		"skin": unit.appearance.skin_color, "eyes": unit.appearance.eye_color,
-		"height": unit.appearance.height_percent, "width": unit.appearance.width_percent,
-		"voice": unit.voice.voice_id, "perks": perks, "route": movement.path,
-		"next_point": movement.next_point, "velocity": movement.velocity,
-		"base_speed": unit.stats.speed,
-		"carry_limit_grams": unit.stats.carry_limit_grams,
-		"inventory": unit.inventory.entries(), "pda_light_on": unit.inventory.pda_light_on,
-		"athletics_distance": movement.athletics_distance,
-		"eva_distance": movement.eva_distance,
-		"wander_wait": wandering.wait_remaining if wandering != null else -1.0,
 	}
 
 static func is_valid(state: Variant) -> bool:
@@ -77,21 +59,27 @@ static func is_valid(state: Variant) -> bool:
 		return false
 	if not state.get("ambient") is Color or not _tile_data(state.get("floor")) or not _tile_data(state.get("walls")):
 		return false
+	var shuttle_anchors: Variant = state.get("shuttle_anchors", [])
+	if not shuttle_anchors is Array or shuttle_anchors.size() > 256:
+		return false
+	for anchor in shuttle_anchors:
+		if not anchor is Vector2i:
+			return false
 	if not state.get("characters") is Array or state.characters.size() > 2048:
 		return false
 	if not state.get("lamps") is Array or state.lamps.size() > 2048:
 		return false
 	var world_items: Variant = state.get("world_items", [])
-	if not world_items is Array or world_items.size() > 2048:
+	if not world_items is Array or world_items.size() > MAX_WORLD_ITEMS:
 		return false
 	for item in world_items:
-		if not item is Dictionary or not ItemCatalog.has_item(item.get("id")) or not _point(item.get("position")):
+		if not item is Dictionary or not ItemCatalog.has_item(item.get("id")) or not _valid_entity_pose(item):
 			return false
 	for record in state.characters:
 		if not _valid_character(record):
 			return false
 	for lamp in state.lamps:
-		if not lamp is Dictionary or not _point(lamp.get("position")) or not lamp.get("color") is Color:
+		if not lamp is Dictionary or not _valid_entity_pose(lamp) or not lamp.get("color") is Color:
 			return false
 		if not lamp.get("radius") is int or not _number(lamp.radius, 1, 32):
 			return false
@@ -111,11 +99,22 @@ static func _valid_character(record: Variant) -> bool:
 		return false
 	if not _number(record.get("height"), 75.0, 125.0) or not _number(record.get("width"), 75.0, 125.0):
 		return false
-	if not _point(record.get("position")) or not _point(record.get("velocity")) or not _number(record.get("rotation"), -1.0e8, 1.0e8):
+	if not _valid_entity_pose(record) or not record.has("rotation") or not _point(record.get("velocity")):
+		return false
+	var facing: Variant = record.get("facing", CharacterUnit.Facing.SOUTH)
+	if not facing is int or facing < CharacterUnit.Facing.SOUTH or facing > CharacterUnit.Facing.WEST:
+		return false
+	var speech: Variant = record.get("speech", [])
+	if not speech is Array or (not speech.is_empty() and (speech.size() != 3 or
+			not _number(speech[0], -1.0, 60.0) or not speech[1] is int or not speech[2] is bool)):
 		return false
 	if not record.get("route") is PackedVector2Array or not record.get("next_point") is int:
 		return false
 	if record.next_point < 0 or record.next_point > record.route.size() or not _number(record.get("wander_wait"), -1, 10):
+		return false
+	var collision_mask: Variant = record.get("collision_mask", 1)
+	if not collision_mask is int or collision_mask < 0 or collision_mask > 0xffffffff or (
+			not _number(record.get("movement_radius", 6.0), 0.1, 16.0)):
 		return false
 	if not _number(record.get("athletics_distance", 0.0), 0.0, 1.0e12):
 		return false
@@ -142,6 +141,11 @@ static func _valid_character(record: Variant) -> bool:
 			return false
 	return true
 
+static func _valid_entity_pose(record: Dictionary) -> bool:
+	var node_name: Variant = record.get("node_name", "")
+	return node_name is String and node_name.length() <= 256 and _point(record.get("position")) and (
+		_point(record.get("scale", Vector2.ONE)) and _number(record.get("rotation", 0.0), -1.0e8, 1.0e8))
+
 static func _number(value: Variant, low: float, high: float) -> bool:
 	return (value is float or value is int) and is_finite(value) and value >= low and value <= high
 
@@ -159,30 +163,23 @@ static func restore(game: Node, state: Dictionary) -> void:
 	map.ambient_color = state.ambient
 	map.floor_layer.tile_map_data = state.floor
 	map.walls.tile_map_data = state.walls
+	map.floor_layer.shuttle_anchors.assign(state.get("shuttle_anchors", []))
 	var entities := game.get_node("Entities") as EntityContainer
-	for entity in entities.get_children():
-		if entity is CharacterUnit or entity is StationLight or (entity is WorldItem and state.has("world_items")):
-			entities.remove_child(entity)
-			entity.queue_free()
+	entities.clear_persisted_entities(state.has("world_items"))
 	for record in state.lamps:
-		var lamp := LAMP.instantiate() as StationLight
-		lamp.position = entities.to_local(map.to_global(record.position + LAMP_SAVE_OFFSET))
-		lamp.light.light_color = record.color
-		lamp.light.radius = record.radius
-		lamp.light.intensity = record.intensity
-		lamp.visible = record.visible
-		entities.add_child(lamp)
+		var lamp: Dictionary = record.duplicate()
+		lamp.position = map.to_global(lamp.position + LAMP_SAVE_OFFSET)
+		entities.add_persisted_entity(WorldEntityState.Kind.LAMP, lamp)
 	map.queue_rebuild()
 
-	if state.has("world_items"):
-		var inventory_system := game.get_node("Systems/InventorySystem") as InventorySystem
-		for item in state.world_items:
-			inventory_system.spawn_item(item.id, item.position)
+	for item in state.get("world_items", []):
+		entities.add_persisted_entity(WorldEntityState.Kind.ITEM, item)
 	var selection: Array[SquadUnit] = []
 	for record in state.characters:
-		var unit := _restore_unit(record, entities)
+		var unit := entities.add_persisted_entity(WorldEntityState.Kind.CHARACTER, record)
 		if unit is SquadUnit and record.active:
 			selection.append(unit)
+	entities.refresh_simulation_chunks()
 	game.get_node("Systems/SquadSystem").select_members(selection)
 
 	var clock := game.get_node("GameClock")
@@ -192,40 +189,3 @@ static func restore(game: Node, state: Dictionary) -> void:
 	var camera := game.get_node("Camera2D")
 	camera.center_on(state.camera_position)
 	camera.set_zoom_level(state.zoom)
-
-static func _restore_unit(record: Dictionary, entities: Node) -> CharacterUnit:
-	var unit := (SQUAD if record.squad else NPC).instantiate() as CharacterUnit
-	if not record.node_name.is_empty() and record.node_name == record.node_name.validate_node_name():
-		unit.name = record.node_name
-	unit.personal_data.first_name = record.first_name
-	unit.personal_data.last_name = record.last_name
-	unit.personal_data.nickname = record.nickname
-	unit.species_data.species = record.species
-	unit.species_data.sex = record.sex
-	unit.appearance.skin_color = record.skin
-	unit.appearance.eye_color = record.eyes
-	unit.appearance.height_percent = record.height
-	unit.appearance.width_percent = record.width
-	unit.voice.voice_id = record.voice
-	unit.stats.speed = record.get("base_speed", unit.stats.speed)
-	unit.stats.carry_limit_grams = record.get("carry_limit_grams", unit.stats.carry_limit_grams)
-	unit.inventory.restore(record.get("inventory", []), record.get("pda_light_on", false))
-	for perk in record.perks:
-		var progress: Array = record.perks[perk]
-		unit.perks.set_level(perk, progress[0])
-		unit.perks.add_experience(perk, progress[1])
-	var movement := unit.get_component(PathMovementComponent) as PathMovementComponent
-	movement.path = record.route
-	movement.next_point = record.next_point
-	movement.velocity = record.velocity
-	movement.athletics_distance = record.get("athletics_distance", 0.0)
-	movement.eva_distance = record.get("eva_distance", 0.0)
-	var wandering := unit.get_component(WanderingComponent) as WanderingComponent
-	if wandering != null:
-		wandering.wait_remaining = record.wander_wait
-	if unit is SquadUnit:
-		unit.refresh_appearance()
-	entities.add_child(unit, true)
-	unit.global_position = record.position
-	unit.global_rotation = record.rotation
-	return unit

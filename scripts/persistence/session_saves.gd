@@ -98,17 +98,19 @@ func load_game(slot: String) -> bool:
 	var state: Variant = file.get_var(false)
 	if file.get_error() != OK or not Snapshot.is_valid(state):
 		return _fail("save.read_failed")
-	var error := SceneLoader.change_scene(GameSession.GAME_SCENE)
+	var error := SceneLoader.change_scene(GameSession.GAME_SCENE, true)
 	if error != OK:
 		return _fail("save.load_busy" if error == ERR_BUSY else "save.read_failed")
 	_pending = state
 	return true
 
-func apply_pending(game: Node) -> void:
-	if not _pending.is_empty():
-		var state := _pending
-		_pending = {}
-		Snapshot.restore(game, state)
+func apply_pending(game: Node) -> bool:
+	if _pending.is_empty():
+		return false
+	var state := _pending
+	_pending = {}
+	Snapshot.restore(game, state)
+	return true
 
 func _open_save(slot: String) -> FileAccess:
 	if not _valid_slot(slot):

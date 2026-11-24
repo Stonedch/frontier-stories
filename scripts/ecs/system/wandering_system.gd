@@ -8,7 +8,7 @@ const MAX_STEPS := 8
 var _pathfinder := GridPathfinder.new()
 
 func physics_update(delta: float, entities: EntityContainer) -> void:
-	for entity in entities.get_entities_with(WanderingComponent):
+	for entity in entities.get_simulated_entities_with(WanderingComponent):
 		var wandering := entity.get_component(WanderingComponent) as WanderingComponent
 		var movement := entity.get_component(PathMovementComponent) as PathMovementComponent
 		if movement == null:

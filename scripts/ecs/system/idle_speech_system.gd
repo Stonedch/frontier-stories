@@ -9,7 +9,7 @@ const SPEECH_DURATION := 4.0
 func update(delta: float, entities: EntityContainer) -> void:
 	if delta <= 0.0:
 		return
-	for entity in entities.get_entities_with(IdleSpeechComponent):
+	for entity in entities.get_simulated_entities_with(IdleSpeechComponent):
 		var unit := entity as CharacterUnit
 		if unit == null:
 			continue

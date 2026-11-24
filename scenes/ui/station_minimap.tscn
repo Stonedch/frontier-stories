@@ -19,6 +19,6 @@ visible = false
 [node name="Map" type="Control" parent="Content/Body" index="2"]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 1
 clip_contents = true
 script = ExtResource("2")
