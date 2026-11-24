@@ -8,7 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 
-final class SettingsProperties {
+public final class SettingsProperties {
     private final String path;
     private final Properties properties;
 
@@ -17,7 +17,7 @@ final class SettingsProperties {
         this.properties = properties;
     }
 
-    static SettingsProperties load(String path) {
+    public static SettingsProperties load(String path) {
         var properties = new Properties();
         try (var input = SettingsProperties.class.getResourceAsStream(path)) {
             if (input == null) {
@@ -30,15 +30,15 @@ final class SettingsProperties {
         return new SettingsProperties(path, properties);
     }
 
-    String text(String key) {
+    public String text(String key) {
         return properties.getProperty(key);
     }
 
-    boolean flag(String key) {
+    public boolean flag(String key) {
         return Boolean.parseBoolean(text(key));
     }
 
-    int positiveInt(String key) {
+    public int positiveInt(String key) {
         int value = Integer.parseInt(text(key));
         if (value <= 0) {
             throw new IllegalArgumentException(key + " in " + path + " must be positive");
@@ -46,7 +46,7 @@ final class SettingsProperties {
         return value;
     }
 
-    float positiveFloat(String key) {
+    public float positiveFloat(String key) {
         float value = Float.parseFloat(properties.getProperty(key, ""));
         if (!Float.isFinite(value) || value <= 0) {
             throw new IllegalArgumentException(key + " in " + path + " must be positive and finite");
@@ -54,7 +54,7 @@ final class SettingsProperties {
         return value;
     }
 
-    List<Integer> keys(String action) {
+    public List<Integer> keys(String action) {
         return Arrays.stream(properties.getProperty(action, "").split(",", -1))
             .map(String::strip)
             .map(name -> key(name, action))

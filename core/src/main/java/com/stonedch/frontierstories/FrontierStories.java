@@ -6,9 +6,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.config.CameraSettings;
-import com.stonedch.frontierstories.config.ControlSettings;
-import com.stonedch.frontierstories.config.DisplaySettings;
+import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 
 public final class FrontierStories extends ApplicationAdapter {
@@ -18,9 +16,10 @@ public final class FrontierStories extends ApplicationAdapter {
     private SpaceBackdrop backdrop;
     private double animationTime;
 
-    public FrontierStories(DisplaySettings display, CameraSettings cameraSettings, ControlSettings controls) {
-        viewport = new ExtendViewport(display.viewportWidth(), display.viewportHeight(), screenCamera);
-        camera = new CameraController(cameraSettings, controls);
+    public FrontierStories() {
+        var settings = SettingsLoader.getInstance();
+        viewport = new ExtendViewport(settings.display.viewportWidth, settings.display.viewportHeight, screenCamera);
+        camera = new CameraController(settings.camera, settings.controls);
     }
 
     @Override
