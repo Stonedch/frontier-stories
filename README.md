@@ -1,0 +1,9 @@
+# Frontier Stories
+
+A space sandbox RPG featuring squad management, space station construction and automation, exploration, and faction warfare.
+
+## License
+
+The project’s source code is licensed under the [GNU General Public License v3.0](LICENSE).
+
+Some game assets are distributed under Creative Commons licenses. See the attribution files alongside the assets for specific license terms, author credits, and sources.
