@@ -1,3 +1,5 @@
 dependencies {
     implementation "com.badlogicgames.gdx:gdx:${gdxVersion}"
 }
+
+sourceSets.main.resources.srcDir(rootProject.file('resources'))
