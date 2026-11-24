@@ -24,6 +24,10 @@ Run the appropriate command from the repository root.
 
 The first run needs internet access to download Gradle and the project dependencies.
 
+## Contributing
+
+Read the [contribution guidelines](CONTRIBUTING.md) before opening a pull request.
+
 ## License
 
 The project’s source code is licensed under the [GNU General Public License v3.0](LICENSE).
