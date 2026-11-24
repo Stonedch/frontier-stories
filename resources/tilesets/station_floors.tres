@@ -2,6 +2,16 @@
 
 [ext_resource type="Texture2D" uid="uid://bwkm0wt2nix2g" path="res://assets/tiles/floors/steel/tile.png" id="1_idb8b"]
 [ext_resource type="Texture2D" uid="uid://t0okjypsm3rx" path="res://assets/tiles/floors/glass/tile.png" id="3_2ly34"]
+[ext_resource type="Texture2D" uid="uid://besfkl17cbs0l" path="res://assets/tiles/floors/checker_dark/tile.png" id="checker_dark"]
+[ext_resource type="Texture2D" uid="uid://cbb2137dj0l56" path="res://assets/tiles/floors/checker_light/tile.png" id="checker_light"]
+[ext_resource type="Texture2D" uid="uid://c8edhn3uf65jl" path="res://assets/tiles/floors/freezer/tile.png" id="freezer"]
+[ext_resource type="Texture2D" uid="uid://bbbk6gjsyph8h" path="res://assets/tiles/floors/gold/tile.png" id="gold"]
+[ext_resource type="Texture2D" uid="uid://c722raxoym2pm" path="res://assets/tiles/floors/grating/tile.png" id="grating"]
+[ext_resource type="Texture2D" uid="uid://c3w7576nkhj34" path="res://assets/tiles/floors/lattice/tile.png" id="lattice"]
+[ext_resource type="Texture2D" uid="uid://cau41j1meofj1" path="res://assets/tiles/floors/linoleum/tile.png" id="linoleum"]
+[ext_resource type="Texture2D" uid="uid://kkwl4naq32gv" path="res://assets/tiles/floors/plating/tile.png" id="plating"]
+[ext_resource type="Texture2D" uid="uid://4lk7e3vw1ifo" path="res://assets/tiles/floors/reinforced/tile.png" id="reinforced"]
+[ext_resource type="Texture2D" uid="uid://bl46fx7qqq41f" path="res://assets/tiles/floors/wood/tile.png" id="wood"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_idb8b"]
 resource_name = "tile.steel_floor.name"
@@ -12,6 +22,36 @@ texture_region_size = Vector2i(32, 32)
 metadata/name_key = "tile.steel_floor.name"
 metadata/description_key = "tile.steel_floor.description"
 metadata/prototype_id = "SteelFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_plating"]
+resource_name = "tile.plating_floor.name"
+texture = ExtResource("plating")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "PlatingFloor"
+metadata/name_key = "tile.plating_floor.name"
+metadata/description_key = "tile.plating_floor.description"
+metadata/prototype_id = "PlatingFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_linoleum"]
+resource_name = "tile.linoleum_floor.name"
+texture = ExtResource("linoleum")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "LinoleumFloor"
+metadata/name_key = "tile.linoleum_floor.name"
+metadata/description_key = "tile.linoleum_floor.description"
+metadata/prototype_id = "LinoleumFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gold"]
+resource_name = "tile.gold_floor.name"
+texture = ExtResource("gold")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "GoldFloor"
+metadata/name_key = "tile.gold_floor.name"
+metadata/description_key = "tile.gold_floor.description"
+metadata/prototype_id = "GoldFloor"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2ly34"]
 resource_name = "tile.glass_floor.name"
@@ -24,9 +64,93 @@ metadata/description_key = "tile.glass_floor.description"
 metadata/prototype_id = "GlassFloor"
 metadata/transmits_light = true
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_checker_light"]
+resource_name = "tile.checker_light_floor.name"
+texture = ExtResource("checker_light")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "SteelCheckerLightFloor"
+metadata/name_key = "tile.checker_light_floor.name"
+metadata/description_key = "tile.checker_light_floor.description"
+metadata/prototype_id = "SteelCheckerLightFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_checker_dark"]
+resource_name = "tile.checker_dark_floor.name"
+texture = ExtResource("checker_dark")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "SteelCheckerDarkFloor"
+metadata/name_key = "tile.checker_dark_floor.name"
+metadata/description_key = "tile.checker_dark_floor.description"
+metadata/prototype_id = "SteelCheckerDarkFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wood"]
+resource_name = "tile.wood_floor.name"
+texture = ExtResource("wood")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "WoodFloor"
+metadata/name_key = "tile.wood_floor.name"
+metadata/description_key = "tile.wood_floor.description"
+metadata/prototype_id = "WoodFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_reinforced"]
+resource_name = "tile.reinforced_floor.name"
+texture = ExtResource("reinforced")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "ReinforcedFloor"
+metadata/name_key = "tile.reinforced_floor.name"
+metadata/description_key = "tile.reinforced_floor.description"
+metadata/prototype_id = "ReinforcedFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_freezer"]
+resource_name = "tile.freezer_floor.name"
+texture = ExtResource("freezer")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "FreezerFloor"
+metadata/name_key = "tile.freezer_floor.name"
+metadata/description_key = "tile.freezer_floor.description"
+metadata/prototype_id = "FreezerFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_grating"]
+resource_name = "tile.grating_floor.name"
+texture = ExtResource("grating")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "GratingFloor"
+metadata/name_key = "tile.grating_floor.name"
+metadata/description_key = "tile.grating_floor.description"
+metadata/prototype_id = "GratingFloor"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lattice"]
+resource_name = "tile.lattice_floor.name"
+texture = ExtResource("lattice")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/custom_data_0 = "LatticeFloor"
+1:0/0 = 0
+1:0/0/custom_data_0 = "LatticeFloor"
+2:0/0 = 0
+2:0/0/custom_data_0 = "LatticeFloor"
+metadata/name_key = "tile.lattice_floor.name"
+metadata/description_key = "tile.lattice_floor.description"
+metadata/prototype_id = "LatticeFloor"
+
 [resource]
 tile_size = Vector2i(32, 32)
 custom_data_layer_0/name = "prototype_id"
 custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_idb8b")
 sources/2 = SubResource("TileSetAtlasSource_2ly34")
+sources/3 = SubResource("TileSetAtlasSource_checker_light")
+sources/4 = SubResource("TileSetAtlasSource_checker_dark")
+sources/5 = SubResource("TileSetAtlasSource_wood")
+sources/6 = SubResource("TileSetAtlasSource_reinforced")
+sources/7 = SubResource("TileSetAtlasSource_freezer")
+sources/8 = SubResource("TileSetAtlasSource_grating")
+sources/9 = SubResource("TileSetAtlasSource_lattice")
+sources/10 = SubResource("TileSetAtlasSource_plating")
+sources/11 = SubResource("TileSetAtlasSource_linoleum")
+sources/12 = SubResource("TileSetAtlasSource_gold")

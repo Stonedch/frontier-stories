@@ -13,11 +13,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game_time_hud.tscn" id="9"]
 [ext_resource type="Script" uid="uid://cat1vrevajsi0" path="res://scripts/ecs/system/idle_speech_system.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/game/ui/game_menu.tscn" id="11"]
-[ext_resource type="TileSet" path="res://resources/tilesets/station_floors.tres" id="map_floor_tiles"]
-[ext_resource type="TileSet" path="res://resources/tilesets/station_walls.tres" id="map_wall_tiles"]
-[ext_resource type="Script" uid="uid://hdam77a7tk7r" path="res://scripts/maps/station_tile_layer.gd" id="map_floor_script"]
-[ext_resource type="Script" uid="uid://bfpwmlejo3hti" path="res://scripts/maps/wall_layer.gd" id="map_wall_script"]
-[ext_resource type="Script" path="res://scripts/maps/lighting.gd" id="map_lighting"]
 [ext_resource type="Script" uid="uid://y55xychnh5f" path="res://scripts/ecs/system/wandering_system.gd" id="13"]
 [ext_resource type="Script" uid="uid://5jtuwcsjiua2" path="res://scripts/ecs/system/path_movement_system.gd" id="14"]
 [ext_resource type="Script" uid="uid://cs88orhcwenjb" path="res://scripts/navigation/route_controller.gd" id="15"]
@@ -107,6 +102,11 @@
 [ext_resource type="PackedScene" path="res://scenes/game/items/wirecutters.tscn" id="item_wirecutters"]
 [ext_resource type="PackedScene" path="res://scenes/game/items/wrench.tscn" id="item_wrench"]
 [ext_resource type="PackedScene" path="res://scenes/game/items/zebra_scarf.tscn" id="item_zebra_scarf"]
+[ext_resource type="Script" uid="uid://hdam77a7tk7r" path="res://scripts/maps/station_tile_layer.gd" id="map_floor_script"]
+[ext_resource type="TileSet" uid="uid://dlg1kwr61pij5" path="res://resources/tilesets/station_floors.tres" id="map_floor_tiles"]
+[ext_resource type="Script" uid="uid://d0mamjtdymcav" path="res://scripts/maps/lighting.gd" id="map_lighting"]
+[ext_resource type="Script" uid="uid://deasyas7svi8k" path="res://scripts/maps/wall_layer.gd" id="map_wall_script"]
+[ext_resource type="TileSet" uid="uid://c527k7x2ymqfj" path="res://resources/tilesets/station_walls.tres" id="map_wall_tiles"]
 
 [node name="Game" type="Node2D" unique_id=1947683296]
 script = ExtResource("16")

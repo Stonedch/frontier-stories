@@ -48,6 +48,26 @@ tile.steel_wall.name,Steel wall,Стальная стена
 tile.steel_wall.description,A sturdy wall made of steel.,Прочная стена из стали.
 tile.glass_floor.name,Glass floor,Стеклянный пол
 tile.glass_floor.description,A transparent floor tile.,Прозрачная плитка пола.
+tile.checker_light_floor.name,Light checker floor,Светлый шахматный пол
+tile.checker_light_floor.description,Light steel tiles in a checker pattern.,Светлые стальные плиты с шахматным узором.
+tile.checker_dark_floor.name,Dark checker floor,Тёмный шахматный пол
+tile.checker_dark_floor.description,Dark steel tiles in a checker pattern.,Тёмные стальные плиты с шахматным узором.
+tile.wood_floor.name,Wood floor,Деревянный пол
+tile.wood_floor.description,A floor made of wooden planks.,Пол из деревянных досок.
+tile.reinforced_floor.name,Reinforced floor,Укреплённый пол
+tile.reinforced_floor.description,Reinforced metal floor tiles.,Укреплённые металлические плиты пола.
+tile.freezer_floor.name,Freezer floor,Пол морозильной камеры
+tile.freezer_floor.description,Floor tiles for cold storage.,Плитка для холодильных помещений.
+tile.grating_floor.name,Metal grating floor,Металлический решётчатый пол
+tile.grating_floor.description,A maintenance floor made of metal bars.,Настил техтоннелей из металлических прутьев.
+tile.lattice_floor.name,Steel lattice,Стальная решётка
+tile.lattice_floor.description,An open lattice made of steel rods.,Открытая решётка из стальных прутьев.
+tile.plating_floor.name,Metal plating,Металлический настил
+tile.plating_floor.description,Bare metal plates for station flooring.,Настил из металлических плит.
+tile.linoleum_floor.name,Linoleum floor,Линолеумный пол
+tile.linoleum_floor.description,A floor covered in linoleum tiles.,Пол из линолеумной плитки.
+tile.gold_floor.name,Gold floor,Золотой пол
+tile.gold_floor.description,A floor made of gold tiles.,Пол из золотой плитки.
 tile.glass_wall.name,Glass wall,Стеклянная стена
 tile.glass_wall.description,A transparent wall panel.,Прозрачная стеновая панель.
 Общие,General,Общие
