@@ -2,6 +2,28 @@
 
 A space sandbox RPG featuring squad management, space station construction and automation, exploration, and faction warfare.
 
+## Build requirements
+
+- JDK 21
+
+## Running locally
+
+Run the appropriate command from the repository root.
+
+**Linux and macOS**
+
+```sh
+./gradlew :lwjgl3:run
+```
+
+**Windows PowerShell**
+
+```powershell
+.\gradlew.bat :lwjgl3:run
+```
+
+The first run needs internet access to download Gradle and the project dependencies.
+
 ## License
 
 The project’s source code is licensed under the [GNU General Public License v3.0](LICENSE).
