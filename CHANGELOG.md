@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.15.0
+
+### Added
+
+- add ten station floor types with English and Russian names and descriptions
+- generate space debris and shuttle wrecks from ten debris layouts and five shuttle layouts with damaged decks and separate compartments
+- scatter equipment, clothing, tools, and working floor lamps across wrecks, with one-third the loot density on shuttle wrecks
+- show numbered wreck names and unnamed structures when hovering over the minimap
+
+### Changed
+
+- simulate and stream entities in 64 × 64 tile chunks around squad members, preserving NPCs, items, and lights when chunks unload
+- limit camera movement to a continuous radius around selected squad members
+- use a chunk index for nearby terrain queries and check route cells as needed across physics frames
+- show progress through map generation, wall preparation, and lighting when starting or loading a game
+
+### Fixed
+
+- avoid rebuilding the entire lighting map when issuing a ground movement order or moving a PDA light
+- keep NPC movement from querying the squad-only order queue
+
 ## 0.14.0
 
 ### Added
