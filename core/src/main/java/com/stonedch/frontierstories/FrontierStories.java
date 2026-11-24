@@ -5,21 +5,27 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.stonedch.frontierstories.camera.CameraController;
+import com.stonedch.frontierstories.config.CameraSettings;
+import com.stonedch.frontierstories.config.ControlSettings;
+import com.stonedch.frontierstories.config.DisplaySettings;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 
 public final class FrontierStories extends ApplicationAdapter {
-    private final OrthographicCamera camera = new OrthographicCamera();
+    private final OrthographicCamera screenCamera = new OrthographicCamera();
     private final ExtendViewport viewport;
+    private final CameraController camera;
     private SpaceBackdrop backdrop;
     private double animationTime;
 
-    public FrontierStories(GameSettings settings) {
-        viewport = new ExtendViewport(settings.viewportWidth(), settings.viewportHeight(), camera);
+    public FrontierStories(DisplaySettings display, CameraSettings cameraSettings, ControlSettings controls) {
+        viewport = new ExtendViewport(display.viewportWidth(), display.viewportHeight(), screenCamera);
+        camera = new CameraController(cameraSettings, controls);
     }
 
     @Override
     public void create() {
-        camera.setToOrtho(true, viewport.getMinWorldWidth(), viewport.getMinWorldHeight());
+        screenCamera.setToOrtho(true, viewport.getMinWorldWidth(), viewport.getMinWorldHeight());
         backdrop = new SpaceBackdrop();
     }
 
@@ -32,9 +38,12 @@ public final class FrontierStories extends ApplicationAdapter {
 
     @Override
     public void render() {
-        animationTime += Gdx.graphics.getDeltaTime();
+        float delta = Gdx.graphics.getDeltaTime();
+        animationTime += delta;
+        camera.update(Gdx.input, delta);
         ScreenUtils.clear(0f, 0f, 0f, 1f);
-        backdrop.draw(camera.combined, viewport.getWorldWidth(), viewport.getWorldHeight(), 0, 0, animationTime);
+        backdrop.draw(screenCamera.combined, viewport.getWorldWidth(), viewport.getWorldHeight(),
+            camera.x(), camera.y(), animationTime);
     }
 
     @Override

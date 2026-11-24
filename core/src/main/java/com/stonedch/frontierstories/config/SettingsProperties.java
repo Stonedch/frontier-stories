@@ -1,0 +1,71 @@
+package com.stonedch.frontierstories.config;
+
+import com.badlogic.gdx.Input.Keys;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Properties;
+
+final class SettingsProperties {
+    private final String path;
+    private final Properties properties;
+
+    private SettingsProperties(String path, Properties properties) {
+        this.path = path;
+        this.properties = properties;
+    }
+
+    static SettingsProperties load(String path) {
+        var properties = new Properties();
+        try (var input = SettingsProperties.class.getResourceAsStream(path)) {
+            if (input == null) {
+                throw new IllegalStateException("Missing settings resource " + path);
+            }
+            properties.load(input);
+        } catch (IOException exception) {
+            throw new UncheckedIOException("Could not load settings resource " + path, exception);
+        }
+        return new SettingsProperties(path, properties);
+    }
+
+    String text(String key) {
+        return properties.getProperty(key);
+    }
+
+    boolean flag(String key) {
+        return Boolean.parseBoolean(text(key));
+    }
+
+    int positiveInt(String key) {
+        int value = Integer.parseInt(text(key));
+        if (value <= 0) {
+            throw new IllegalArgumentException(key + " in " + path + " must be positive");
+        }
+        return value;
+    }
+
+    float positiveFloat(String key) {
+        float value = Float.parseFloat(properties.getProperty(key, ""));
+        if (!Float.isFinite(value) || value <= 0) {
+            throw new IllegalArgumentException(key + " in " + path + " must be positive and finite");
+        }
+        return value;
+    }
+
+    List<Integer> keys(String action) {
+        return Arrays.stream(properties.getProperty(action, "").split(",", -1))
+            .map(String::strip)
+            .map(name -> key(name, action))
+            .toList();
+    }
+
+    private int key(String name, String action) {
+        int code = Keys.valueOf(name);
+        if (code <= Keys.UNKNOWN) {
+            throw new IllegalArgumentException("Invalid key for " + action + " in " + path + ": " + name);
+        }
+        return code;
+    }
+}
