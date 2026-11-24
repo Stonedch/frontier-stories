@@ -11,10 +11,12 @@ public final class CameraController {
     private final Vector2 position = new Vector2();
     private final Vector2 direction = new Vector2();
     private final float panSpeed;
+    private final float boostedPanSpeed;
     private final ControlSettings controls;
 
     public CameraController(CameraSettings settings, ControlSettings controls) {
         panSpeed = settings.panSpeed();
+        boostedPanSpeed = panSpeed * settings.boostMultiplier();
         this.controls = controls;
     }
 
@@ -22,7 +24,8 @@ public final class CameraController {
         int horizontal = pressed(input, controls.cameraRight()) - pressed(input, controls.cameraLeft());
         int vertical = pressed(input, controls.cameraDown()) - pressed(input, controls.cameraUp());
         direction.set(horizontal, vertical).nor();
-        position.mulAdd(direction, panSpeed * delta);
+        float speed = pressed(input, controls.cameraBoost()) == 1 ? boostedPanSpeed : panSpeed;
+        position.mulAdd(direction, speed * delta);
     }
 
     public float x() {
