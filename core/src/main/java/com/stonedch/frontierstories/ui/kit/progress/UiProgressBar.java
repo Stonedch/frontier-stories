@@ -1,10 +1,10 @@
-package com.stonedch.frontierstories.ui.progress;
+package com.stonedch.frontierstories.ui.kit.progress;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
-import com.stonedch.frontierstories.ui.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public final class UiProgressBar {
     private final UiDrawables drawables;

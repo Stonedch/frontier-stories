@@ -4,8 +4,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.config.SettingsLoader;
@@ -13,15 +15,21 @@ import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.render.font.UiFonts;
-import com.stonedch.frontierstories.ui.button.DangerButton;
-import com.stonedch.frontierstories.ui.button.PrimaryButton;
-import com.stonedch.frontierstories.ui.button.UiButton;
-import com.stonedch.frontierstories.ui.drawable.UiDrawables;
-import com.stonedch.frontierstories.ui.text.UiTitle;
+import com.stonedch.frontierstories.ui.kit.button.DangerButton;
+import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
+import com.stonedch.frontierstories.ui.kit.button.UiButton;
+import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.text.UiTitle;
+import com.stonedch.frontierstories.ui.window.LanguagePicker;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class MainMenuScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
     private final Stage stage;
+    private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
+    private final UiButton languageButton;
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
@@ -39,15 +47,15 @@ public final class MainMenuScreen extends ScreenAdapter {
 
         var controls = new Table();
         controls.defaults().width(226f).height(36f).space(4f);
-        controls.add(new PrimaryButton(translations.get("menu.newGame"), buttonFont, palette, drawables)).height(42f).row();
-        var resume = new UiButton(translations.get("menu.continue"), buttonFont, palette, drawables);
+        controls.add(menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables))).height(42f).row();
+        var resume = menuButton("menu.continue", new UiButton("", buttonFont, palette, drawables));
         resume.setDisabled(true);
         controls.add(resume).row();
-        controls.add(new UiButton(translations.get("menu.loadGame"), buttonFont, palette, drawables)).row();
-        controls.add(new UiButton(translations.get("menu.settings"), buttonFont, palette, drawables)).padTop(10f).row();
-        controls.add(new UiButton(translations.get("menu.guide"), buttonFont, palette, drawables)).row();
-        controls.add(new UiButton(translations.get("menu.credits"), buttonFont, palette, drawables)).row();
-        controls.add(new DangerButton(translations.get("menu.quit"), buttonFont, palette, drawables));
+        controls.add(menuButton("menu.loadGame", new UiButton("", buttonFont, palette, drawables))).row();
+        controls.add(menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables))).padTop(10f).row();
+        controls.add(menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables))).row();
+        controls.add(menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables))).row();
+        controls.add(menuButton("menu.quit", new DangerButton("", buttonFont, palette, drawables)));
 
         var layout = new Table();
         layout.setFillParent(true);
@@ -56,9 +64,30 @@ public final class MainMenuScreen extends ScreenAdapter {
         layout.add(title).height(ScreenLayout.TITLE_HEIGHT).colspan(2).expandX().left().row();
         layout.add().expand();
         layout.add(controls).right().row();
-        layout.add(new UiButton(translations.languageName(), buttonFont, palette, drawables))
-            .width(116f).height(32f).left();
+        languageButton = new UiButton(translations.languageName(), buttonFont, palette, drawables);
+        languageButton.getLabel().setEllipsis(true);
+        var languagePicker = new LanguagePicker(this::updateLanguage);
+        languageButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(languageButton);
+                languagePicker.open(stage);
+            }
+        });
+        layout.add(languageButton).width(116f).height(32f).left();
+        updateLanguage();
         stage.addActor(layout);
+    }
+
+    private UiButton menuButton(String key, UiButton button) {
+        menuButtons.put(key, button);
+        return button;
+    }
+
+    private void updateLanguage() {
+        var localization = Localization.getInstance();
+        menuButtons.forEach((key, button) -> button.setText(localization.get(key)));
+        languageButton.setText(localization.languageName());
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.screen.MainMenuScreen;
 import com.stonedch.frontierstories.screen.SceneLoader;
-import com.stonedch.frontierstories.ui.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public final class FrontierStories extends Game {
     private SceneLoader scenes;

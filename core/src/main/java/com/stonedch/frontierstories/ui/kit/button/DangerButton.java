@@ -1,8 +1,8 @@
-package com.stonedch.frontierstories.ui.button;
+package com.stonedch.frontierstories.ui.kit.button;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
-import com.stonedch.frontierstories.ui.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public final class DangerButton extends UiButton {
     public DangerButton(String text, BitmapFont font, PaletteSettings palette, UiDrawables drawables) {

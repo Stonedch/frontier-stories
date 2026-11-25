@@ -9,18 +9,17 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
-import com.stonedch.frontierstories.ui.drawable.UiDrawables;
-import com.stonedch.frontierstories.ui.progress.UiProgressBar;
-import com.stonedch.frontierstories.ui.progress.UiProgressPercent;
-import com.stonedch.frontierstories.ui.text.UiText;
-import com.stonedch.frontierstories.ui.text.UiTitle;
+import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.progress.UiProgressBar;
+import com.stonedch.frontierstories.ui.kit.progress.UiProgressPercent;
+import com.stonedch.frontierstories.ui.kit.text.UiText;
+import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 
 final class LoadingOverlay implements Disposable {
     private final SpriteBatch batch = new SpriteBatch();
     private final UiTitle title;
     private final UiText statusText;
-    private final String loadingStatus;
-    private final String loadingFailed;
+    private final Localization translations = Localization.getInstance();
     private final UiProgressPercent progressPercent;
     private final Texture stars = new Texture(Gdx.files.internal("sprites/backgrounds/space/space.png"));
     private final UiDrawables drawables;
@@ -30,7 +29,6 @@ final class LoadingOverlay implements Disposable {
 
     LoadingOverlay() {
         var settings = SettingsLoader.getInstance();
-        var translations = Localization.getInstance();
         var display = settings.display;
         var palette = settings.palette;
         var fonts = UiFonts.getInstance();
@@ -40,8 +38,6 @@ final class LoadingOverlay implements Disposable {
         viewport = new ExtendViewport(display.viewportWidth, display.viewportHeight);
         title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
         statusText = new UiText(fonts.primary(), palette);
-        loadingStatus = translations.get("loading.status");
-        loadingFailed = translations.get("loading.failed");
         progressPercent = new UiProgressPercent(fonts.primary(), palette);
     }
 
@@ -69,7 +65,8 @@ final class LoadingOverlay implements Disposable {
         title.setBounds(left, height - ScreenLayout.VERTICAL_MARGIN - ScreenLayout.TITLE_HEIGHT,
             title.getPrefWidth(), ScreenLayout.TITLE_HEIGHT);
         title.draw(batch, opacity);
-        statusText.draw(batch, failed ? loadingFailed : loadingStatus, left, bottom + 40f, opacity);
+        statusText.draw(batch, translations.get(failed ? "loading.failed" : "loading.status"),
+            left, bottom + 40f, opacity);
         if (!failed) {
             progressPercent.draw(batch, progress, left, bottom + 40f, barWidth, opacity);
             progressBar.draw(batch, left, bottom, barWidth, 8f, progress, opacity);

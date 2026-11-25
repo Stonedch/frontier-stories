@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.ui.drawable;
+package com.stonedch.frontierstories.ui.kit.drawable;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;

@@ -6,34 +6,38 @@ import com.stonedch.frontierstories.config.SettingsLoader;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Collections;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
+import java.util.TreeMap;
 
 public final class Localization {
     private static final Localization INSTANCE = new Localization();
-
-    private final I18NBundle translations;
-    private final String languageName;
+    private final Map<String, String> languages;
+    private I18NBundle translations;
+    private String language;
 
     private Localization() {
-        var languages = new Properties();
+        var entries = new Properties();
         try (var reader = Gdx.files.internal("i18n/languages.properties").reader("UTF-8")) {
-            languages.load(reader);
+            entries.load(reader);
         } catch (IOException exception) {
             throw new UncheckedIOException("Could not load i18n/languages.properties", exception);
         }
 
-        String language = SettingsLoader.getInstance().localization.defaultLanguage;
-        Locale locale = new Locale.Builder().setLanguageTag(language).build();
-        languageName = languages.getProperty(locale.toLanguageTag());
-        if (languageName == null || languageName.isBlank()) {
-            throw new IllegalArgumentException("Missing name for language " + language + " in i18n/languages.properties");
+        var names = new TreeMap<String, String>();
+        for (String code : entries.stringPropertyNames()) {
+            String name = entries.getProperty(code).strip();
+            if (name.isEmpty()) {
+                throw new IllegalArgumentException("Missing name for language " + code + " in i18n/languages.properties");
+            }
+            names.put(code, name);
         }
-
-        translations = I18NBundle.createBundle(Gdx.files.internal("i18n/localize"), locale);
-        if (!locale.equals(translations.getLocale())) {
-            throw new IllegalStateException("Missing translation bundle for language " + language);
-        }
+        languages = Collections.unmodifiableMap(names);
+        String defaultLanguage = Locale.forLanguageTag(SettingsLoader.getInstance().localization.defaultLanguage)
+            .toLanguageTag();
+        selectLanguage(defaultLanguage);
     }
 
     public static Localization getInstance() {
@@ -45,6 +49,34 @@ public final class Localization {
     }
 
     public String languageName() {
-        return languageName;
+        return languages.get(language);
+    }
+
+    public String language() {
+        return language;
+    }
+
+    public Map<String, String> languages() {
+        return languages;
+    }
+
+    public void selectLanguage(String code) {
+        if (code.equals(language)) {
+            return;
+        }
+        if (!languages.containsKey(code)) {
+            throw new IllegalArgumentException("Language " + code + " is missing from i18n/languages.properties");
+        }
+        translations = loadBundle(code);
+        language = code;
+    }
+
+    private static I18NBundle loadBundle(String code) {
+        Locale locale = new Locale.Builder().setLanguageTag(code).build();
+        var bundle = I18NBundle.createBundle(Gdx.files.internal("i18n/localize"), locale);
+        if (!locale.equals(bundle.getLocale())) {
+            throw new IllegalStateException("Missing translation bundle for language " + code);
+        }
+        return bundle;
     }
 }
