@@ -56,7 +56,7 @@ public final class MainMenuScreen extends ScreenAdapter {
         layout.add(title).height(ScreenLayout.TITLE_HEIGHT).colspan(2).expandX().left().row();
         layout.add().expand();
         layout.add(controls).right().row();
-        layout.add(new UiButton(translations.get("menu.language"), buttonFont, palette, drawables))
+        layout.add(new UiButton(translations.languageName(), buttonFont, palette, drawables))
             .width(116f).height(32f).left();
         stage.addActor(layout);
     }
@@ -86,7 +86,6 @@ public final class MainMenuScreen extends ScreenAdapter {
         var viewport = stage.getViewport();
         viewport.apply();
         float height = viewport.getWorldHeight();
-        // The backdrop uses a top-left origin, while Scene2D uses a bottom-left origin.
         backdropProjection.set(viewport.getCamera().combined).translate(0f, height, 0f).scale(1f, -1f, 1f);
         animationTime += delta;
         ScreenUtils.clear(0f, 0f, 0f, 1f);
