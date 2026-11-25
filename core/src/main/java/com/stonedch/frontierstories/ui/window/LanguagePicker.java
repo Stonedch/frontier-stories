@@ -77,7 +77,6 @@ public final class LanguagePicker extends FloatingWindow {
                 }
             }
         });
-        // A scroll pane's own minimum size does not include the list it displays.
         getContentTable().add(optionsPane).grow().minSize(new Value() {
             @Override
             public float get(Actor context) {

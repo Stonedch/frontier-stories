@@ -27,6 +27,26 @@ public class FloatingWindow extends Dialog {
     private static final float RESIZE_EDGE = 6f;
     private static final float RESIZE_CORNER = 10f;
     private static final float OPEN_WIDTH_SCALE = 1.5f;
+    private static final InputListener CLOSE_TOP_WINDOW = new InputListener() {
+        @Override
+        public boolean keyDown(InputEvent event, int keycode) {
+            if (keycode != Keys.ESCAPE) {
+                return false;
+            }
+            var stage = event.getStage();
+            var window = topWindow(stage);
+            if (window == null) {
+                return false;
+            }
+            event.stop();
+            window.hide(null);
+            var next = topWindow(stage);
+            if (next != null) {
+                stage.setKeyboardFocus(next);
+            }
+            return true;
+        }
+    };
 
     protected FloatingWindow(String caption) {
         super(caption, windowStyle());
@@ -48,19 +68,10 @@ public class FloatingWindow extends Dialog {
                 hide(null);
             }
         });
-        addListener(new InputListener() {
-            @Override
-            public boolean keyDown(InputEvent event, int keycode) {
-                if (keycode != Keys.ESCAPE) {
-                    return false;
-                }
-                hide(null);
-                return true;
-            }
-        });
     }
 
     public void open(Stage stage) {
+        stage.addCaptureListener(CLOSE_TOP_WINDOW);
         if (getStage() == stage) {
             toFront();
             stage.setKeyboardFocus(this);
@@ -76,6 +87,16 @@ public class FloatingWindow extends Dialog {
         setBounds(Math.round((stage.getWidth() - width) / 2f),
             Math.round((stage.getHeight() - height) / 2f), width, height);
         validate();
+    }
+
+    private static FloatingWindow topWindow(Stage stage) {
+        var actors = stage.getActors();
+        for (int index = actors.size - 1; index >= 0; index--) {
+            if (actors.get(index) instanceof FloatingWindow window && window.isVisible()) {
+                return window;
+            }
+        }
+        return null;
     }
 
     @Override
