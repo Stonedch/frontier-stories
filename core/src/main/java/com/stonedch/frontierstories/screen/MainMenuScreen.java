@@ -21,6 +21,7 @@ import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
+import com.stonedch.frontierstories.ui.window.QuitWindow;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -55,7 +56,15 @@ public final class MainMenuScreen extends ScreenAdapter {
         controls.add(menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables))).padTop(10f).row();
         controls.add(menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables))).row();
         controls.add(menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables))).row();
-        controls.add(menuButton("menu.quit", new DangerButton("", buttonFont, palette, drawables)));
+        var quit = menuButton("menu.quit", new DangerButton("", buttonFont, palette, drawables));
+        quit.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(quit);
+                new QuitWindow().open(stage);
+            }
+        });
+        controls.add(quit);
 
         var layout = new Table();
         layout.setFillParent(true);

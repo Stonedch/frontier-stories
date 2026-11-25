@@ -33,6 +33,7 @@ public class FloatingWindow extends Dialog {
         setModal(false);
         setMovable(true);
         pad(40f, 16f, 14f, 16f);
+        getContentTable().top();
         addCaptureListener(new ResizeListener());
 
         var palette = SettingsLoader.getInstance().palette;
