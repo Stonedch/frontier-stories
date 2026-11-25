@@ -12,12 +12,16 @@ public final class CameraController {
     private final Vector2 direction = new Vector2();
     private final float panSpeed;
     private final float boostedPanSpeed;
+    private final CameraSettings settings;
     private final ControlSettings controls;
+    private float zoom;
 
     public CameraController(CameraSettings camera, ControlSettings controls) {
+        settings = camera;
         panSpeed = camera.panSpeed;
         boostedPanSpeed = panSpeed * camera.boostMultiplier;
         this.controls = controls;
+        resetZoom();
     }
 
     public void update(Input input, float delta) {
@@ -25,7 +29,20 @@ public final class CameraController {
         int vertical = pressed(input, controls.cameraDown) - pressed(input, controls.cameraUp);
         direction.set(horizontal, vertical).nor();
         float speed = pressed(input, controls.cameraBoost) == 1 ? boostedPanSpeed : panSpeed;
-        position.mulAdd(direction, speed * delta);
+        position.mulAdd(direction, speed * delta / zoom);
+    }
+
+    public void scrollZoom(float amountY) {
+        zoom = (float) Math.clamp(zoom * Math.pow(settings.zoomFactor, -amountY),
+            settings.minZoom, settings.maxZoom);
+    }
+
+    public void resetZoom() {
+        zoom = settings.initialZoom;
+    }
+
+    public float zoom() {
+        return zoom;
     }
 
     public float x() {

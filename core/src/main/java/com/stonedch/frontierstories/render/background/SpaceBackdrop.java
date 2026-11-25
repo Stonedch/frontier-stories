@@ -14,6 +14,7 @@ import static com.stonedch.frontierstories.render.background.BackgroundSprites.w
 
 public final class SpaceBackdrop implements Disposable {
     private final SpriteBatch batch = new SpriteBatch();
+    private final Matrix4 backdropProjection = new Matrix4();
     private final ShaderProgram dustShader = new ShaderProgram(
         Gdx.files.classpath("shaders/backgrounds/dust.vert"),
         Gdx.files.classpath("shaders/backgrounds/dust.frag"));
@@ -45,15 +46,18 @@ public final class SpaceBackdrop implements Disposable {
     }
 
     public void draw(Matrix4 projection, float width, float height, float cameraX, float cameraY,
-                     double animationTime) {
+                     float zoom, double animationTime) {
         float time = (float) (Math.floor(animationTime * updatesPerSecond) / updatesPerSecond);
-        batch.setProjectionMatrix(projection);
+        float visibleWidth = width / zoom;
+        float visibleHeight = height / zoom;
+        batch.setProjectionMatrix(backdropProjection.set(projection).scale(zoom, zoom, 1f));
         batch.begin();
         for (var layer : layers) {
-            drawLayer(layer, width, height, cameraX, cameraY, time);
+            drawLayer(layer, visibleWidth, visibleHeight, cameraX, cameraY, time);
         }
-        drift.draw(width, height, cameraX, cameraY, time);
+        drift.draw(visibleWidth, visibleHeight, cameraX, cameraY, time);
         batch.end();
+        batch.setProjectionMatrix(projection);
         drawDustOverlay(width, height, (float) animationTime);
     }
 
