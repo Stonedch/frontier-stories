@@ -1,25 +1,20 @@
 package com.stonedch.frontierstories.render.background;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.JsonValue;
-
-import java.util.HashMap;
-import java.util.Map;
 
 final class BackgroundSprites implements Disposable {
-    private final FileHandle assets = Gdx.files.internal("sprites/backgrounds");
-    private final Map<String, Texture> textures = new HashMap<>();
+    private final AssetManager assets;
     private final SpriteBatch batch;
     private final Texture white;
 
-    BackgroundSprites(SpriteBatch batch) {
+    BackgroundSprites(SpriteBatch batch, AssetManager assets) {
         this.batch = batch;
+        this.assets = assets;
         var pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixel.setColor(Color.WHITE);
         pixel.fill();
@@ -44,8 +39,8 @@ final class BackgroundSprites implements Disposable {
         batch.draw(texture, floor(x - width * 0.5f), floor(y - height * 0.5f), width, height, 0, 0, 1, 1);
     }
 
-    Texture texture(JsonValue data) {
-        return textures.computeIfAbsent(data.getString("texture"), name -> new Texture(assets.child(name)));
+    Texture texture(String path) {
+        return assets.get(path, Texture.class);
     }
 
     static float wrap(float value, float size) {
@@ -59,6 +54,5 @@ final class BackgroundSprites implements Disposable {
     @Override
     public void dispose() {
         white.dispose();
-        textures.values().forEach(Texture::dispose);
     }
 }

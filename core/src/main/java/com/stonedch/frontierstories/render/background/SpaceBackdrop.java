@@ -1,14 +1,17 @@
 package com.stonedch.frontierstories.render.background;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.JsonReader;
-import com.badlogic.gdx.utils.JsonValue;
+import com.stonedch.frontierstories.data.background.BackdropData;
+import com.stonedch.frontierstories.data.background.BackdropData.Layer;
+
+import java.util.List;
 
 import static com.stonedch.frontierstories.render.background.BackgroundSprites.wrap;
 
@@ -21,28 +24,25 @@ public final class SpaceBackdrop implements Disposable {
     private final BackgroundSprites sprites;
     private final BackgroundStars stars;
     private final BackgroundDrift drift;
-    private final JsonValue layers;
+    private final List<Layer> layers;
     private final float updatesPerSecond;
 
-    public SpaceBackdrop() {
+    public SpaceBackdrop(AssetManager assets, BackdropData data) {
         if (!dustShader.isCompiled()) {
-            throw new IllegalStateException(dustShader.getLog());
+            String log = dustShader.getLog();
+            disposeGraphics();
+            throw new IllegalStateException(log);
         }
 
-        var data = new JsonReader().parse(Gdx.files.classpath("data/backgrounds/backdrop.json"));
-        var settings = data.get("settings");
-        updatesPerSecond = settings.getFloat("updatesPerSecond");
-        if (!(updatesPerSecond > 0) || !Float.isFinite(updatesPerSecond)) {
-            throw new IllegalArgumentException("updatesPerSecond must be positive and finite");
-        }
-        layers = data.get("layers");
-        sprites = new BackgroundSprites(batch);
+        var settings = data.settings();
+        updatesPerSecond = settings.updatesPerSecond();
+        layers = data.layers();
+        sprites = new BackgroundSprites(batch, assets);
         stars = new BackgroundStars(sprites, settings);
         for (var layer : layers) {
-            sprites.texture(layer).setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
-            stars.loadTextures(layer);
+            sprites.texture(layer.texture()).setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
         }
-        drift = new BackgroundDrift(sprites, data.get("objects"), settings);
+        drift = new BackgroundDrift(sprites, data.objects(), settings);
     }
 
     public void draw(Matrix4 projection, float width, float height, float cameraX, float cameraY,
@@ -61,18 +61,15 @@ public final class SpaceBackdrop implements Disposable {
         drawDustOverlay(width, height, (float) animationTime);
     }
 
-    private void drawLayer(JsonValue layer, float width, float height, float cameraX, float cameraY, float time) {
-        var texture = sprites.texture(layer);
+    private void drawLayer(Layer layer, float width, float height, float cameraX, float cameraY, float time) {
+        var texture = sprites.texture(layer.texture());
         float tileWidth = texture.getWidth();
         float tileHeight = texture.getHeight();
-        float parallax = 1f - layer.getFloat("slowness");
+        float parallax = 1f - layer.slowness();
         float originX = (width - tileWidth) * 0.5f - cameraX * parallax;
         float originY = (height - tileHeight) * 0.5f - cameraY * parallax;
-        var velocity = layer.get("velocity");
-        if (velocity != null) {
-            originX += velocity.getFloat(0) * time;
-            originY += velocity.getFloat(1) * time;
-        }
+        originX += layer.velocity().x() * time;
+        originY += layer.velocity().y() * time;
 
         float u = wrap(-originX, tileWidth) / tileWidth;
         float v = wrap(-originY, tileHeight) / tileHeight;
@@ -93,8 +90,12 @@ public final class SpaceBackdrop implements Disposable {
 
     @Override
     public void dispose() {
+        sprites.dispose();
+        disposeGraphics();
+    }
+
+    private void disposeGraphics() {
         batch.dispose();
         dustShader.dispose();
-        sprites.dispose();
     }
 }

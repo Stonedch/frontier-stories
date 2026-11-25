@@ -1,6 +1,9 @@
 package com.stonedch.frontierstories.render.background;
 
-import com.badlogic.gdx.utils.JsonValue;
+import com.stonedch.frontierstories.data.background.BackdropData.DriftingObject;
+import com.stonedch.frontierstories.data.background.BackdropData.Settings;
+
+import java.util.List;
 
 import static com.stonedch.frontierstories.render.background.BackgroundSprites.wrap;
 
@@ -10,23 +13,15 @@ final class BackgroundDrift {
     private final float tileHeight;
     private final float satelliteFlashPeriod;
     private final float satelliteFlashDuration;
-    private final JsonValue objects;
+    private final List<DriftingObject> objects;
 
-    BackgroundDrift(BackgroundSprites sprites, JsonValue objects, JsonValue settings) {
+    BackgroundDrift(BackgroundSprites sprites, List<DriftingObject> objects, Settings settings) {
         this.sprites = sprites;
-        tileWidth = settings.getFloat("tileWidth");
-        tileHeight = settings.getFloat("tileHeight");
-        satelliteFlashPeriod = settings.getFloat("satelliteFlashPeriod");
-        satelliteFlashDuration = settings.getFloat("satelliteFlashDuration");
-        if (!(tileWidth > 0 && tileHeight > 0) || !Float.isFinite(tileWidth) || !Float.isFinite(tileHeight)) {
-            throw new IllegalArgumentException("Background tile dimensions must be positive and finite");
-        }
+        tileWidth = settings.tileWidth();
+        tileHeight = settings.tileHeight();
+        satelliteFlashPeriod = settings.satelliteFlashPeriod();
+        satelliteFlashDuration = settings.satelliteFlashDuration();
         this.objects = objects;
-        for (var object : objects) {
-            if (object.has("texture")) {
-                sprites.texture(object);
-            }
-        }
     }
 
     void draw(float width, float height, float cameraX, float cameraY, float time) {
@@ -35,25 +30,25 @@ final class BackgroundDrift {
         }
     }
 
-    private void drawDriftingObject(JsonValue object, float width, float height,
+    private void drawDriftingObject(DriftingObject object, float width, float height,
                                     float cameraX, float cameraY, float time) {
-        var start = object.get("start");
-        var velocity = object.get("velocity");
-        float dx = velocity.getFloat(0);
-        float dy = velocity.getFloat(1);
-        float x = start.getFloat(0) + dx * time + width * 0.5f - cameraX;
-        float y = start.getFloat(1) + dy * time + height * 0.5f - cameraY;
-        var texture = object.has("texture") ? sprites.texture(object) : null;
+        var start = object.start();
+        var velocity = object.velocity();
+        float dx = velocity.x();
+        float dy = velocity.y();
+        float x = start.x() + dx * time + width * 0.5f - cameraX;
+        float y = start.y() + dy * time + height * 0.5f - cameraY;
+        var texture = object.texture() == null ? null : sprites.texture(object.texture());
         float marginX = texture == null ? 13 : texture.getWidth() * 0.5f + 1;
         float marginY = texture == null ? 13 : texture.getHeight() * 0.5f + 1;
         for (float px = wrap(x + marginX, tileWidth) - marginX; px < width + marginX; px += tileWidth) {
             for (float py = wrap(y + marginY, tileHeight) - marginY; py < height + marginY; py += tileHeight) {
                 if (texture != null) {
                     sprites.drawCentered(texture, px, py);
-                } else if (object.getString("kind").equals("meteor")) {
+                } else if (object.meteor()) {
                     drawMeteor(px, py, dx, dy);
                 } else {
-                    drawSatellite(px, py, time + start.getFloat(0) * 0.02f);
+                    drawSatellite(px, py, time + start.x() * 0.02f);
                 }
             }
         }
