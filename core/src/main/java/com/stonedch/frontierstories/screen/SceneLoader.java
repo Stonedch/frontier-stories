@@ -8,6 +8,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.loading.LoadingSettings;
 
 import java.util.Objects;
@@ -30,10 +31,10 @@ public final class SceneLoader implements Disposable {
     private boolean revealing;
     private boolean failed;
 
-    public SceneLoader(Game game, LoadingSettings settings) {
+    public SceneLoader(Game game) {
         this.game = game;
+        settings = SettingsLoader.getInstance().loading;
         overlay = new LoadingOverlay();
-        this.settings = settings;
     }
 
     public <T> boolean changeScene(Function<AssetManager, T> queueAssets, BiFunction<AssetManager, T, Screen> create) {

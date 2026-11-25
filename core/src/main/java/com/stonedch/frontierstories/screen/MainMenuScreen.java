@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.data.background.BackdropData;
+import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.button.DangerButton;
@@ -26,6 +27,7 @@ public final class MainMenuScreen extends ScreenAdapter {
 
     public MainMenuScreen(AssetManager assets, BackdropData data) {
         var settings = SettingsLoader.getInstance();
+        var translations = Localization.getInstance();
         var display = settings.display;
         var palette = settings.palette;
         var fonts = UiFonts.getInstance();
@@ -37,15 +39,15 @@ public final class MainMenuScreen extends ScreenAdapter {
 
         var controls = new Table();
         controls.defaults().width(226f).height(36f).space(4f);
-        controls.add(new PrimaryButton("New game", buttonFont, palette, drawables)).height(42f).row();
-        var resume = new UiButton("Continue", buttonFont, palette, drawables);
+        controls.add(new PrimaryButton(translations.get("menu.newGame"), buttonFont, palette, drawables)).height(42f).row();
+        var resume = new UiButton(translations.get("menu.continue"), buttonFont, palette, drawables);
         resume.setDisabled(true);
         controls.add(resume).row();
-        controls.add(new UiButton("Load game", buttonFont, palette, drawables)).row();
-        controls.add(new UiButton("Settings", buttonFont, palette, drawables)).padTop(10f).row();
-        controls.add(new UiButton("Guide", buttonFont, palette, drawables)).row();
-        controls.add(new UiButton("Credits", buttonFont, palette, drawables)).row();
-        controls.add(new DangerButton("Quit", buttonFont, palette, drawables));
+        controls.add(new UiButton(translations.get("menu.loadGame"), buttonFont, palette, drawables)).row();
+        controls.add(new UiButton(translations.get("menu.settings"), buttonFont, palette, drawables)).padTop(10f).row();
+        controls.add(new UiButton(translations.get("menu.guide"), buttonFont, palette, drawables)).row();
+        controls.add(new UiButton(translations.get("menu.credits"), buttonFont, palette, drawables)).row();
+        controls.add(new DangerButton(translations.get("menu.quit"), buttonFont, palette, drawables));
 
         var layout = new Table();
         layout.setFillParent(true);
@@ -54,7 +56,8 @@ public final class MainMenuScreen extends ScreenAdapter {
         layout.add(title).height(ScreenLayout.TITLE_HEIGHT).colspan(2).expandX().left().row();
         layout.add().expand();
         layout.add(controls).right().row();
-        layout.add(new UiButton("English", buttonFont, palette, drawables)).width(116f).height(32f).left();
+        layout.add(new UiButton(translations.get("menu.language"), buttonFont, palette, drawables))
+            .width(116f).height(32f).left();
         stage.addActor(layout);
     }
 

@@ -5,6 +5,7 @@ import com.stonedch.frontierstories.config.controls.ControlSettings;
 import com.stonedch.frontierstories.config.display.DisplaySettings;
 import com.stonedch.frontierstories.config.fonts.FontSettings;
 import com.stonedch.frontierstories.config.loading.LoadingSettings;
+import com.stonedch.frontierstories.config.localization.LocalizationSettings;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
 
 public final class SettingsLoader {
@@ -14,6 +15,7 @@ public final class SettingsLoader {
     public final CameraSettings camera = new CameraSettings();
     public final ControlSettings controls = new ControlSettings();
     public final LoadingSettings loading = new LoadingSettings();
+    public final LocalizationSettings localization = new LocalizationSettings();
     public final FontSettings fonts = new FontSettings();
     public final PaletteSettings palette = new PaletteSettings();
 

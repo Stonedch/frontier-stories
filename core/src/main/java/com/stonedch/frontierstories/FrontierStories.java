@@ -20,7 +20,7 @@ public final class FrontierStories extends Game {
         fonts = UiFonts.initialize(settings.fonts);
         try {
             drawables = UiDrawables.initialize();
-            scenes = new SceneLoader(this, settings.loading);
+            scenes = new SceneLoader(this);
         } catch (RuntimeException exception) {
             if (drawables != null) {
                 drawables.dispose();
