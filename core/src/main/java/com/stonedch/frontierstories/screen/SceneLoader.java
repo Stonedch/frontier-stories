@@ -8,9 +8,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.stonedch.frontierstories.config.display.DisplaySettings;
 import com.stonedch.frontierstories.config.loading.LoadingSettings;
-import com.stonedch.frontierstories.render.font.UiFonts;
 
 import java.util.Objects;
 import java.util.function.BiFunction;
@@ -32,9 +30,9 @@ public final class SceneLoader implements Disposable {
     private boolean revealing;
     private boolean failed;
 
-    public SceneLoader(Game game, DisplaySettings display, LoadingSettings settings, UiFonts fonts) {
+    public SceneLoader(Game game, LoadingSettings settings) {
         this.game = game;
-        overlay = new LoadingOverlay(display, fonts);
+        overlay = new LoadingOverlay();
         this.settings = settings;
     }
 

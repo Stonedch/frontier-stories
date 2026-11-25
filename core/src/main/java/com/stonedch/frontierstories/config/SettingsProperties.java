@@ -34,6 +34,15 @@ public final class SettingsProperties {
         return properties.getProperty(key);
     }
 
+    public int rgba(String key) {
+        String value = properties.getProperty(key, "").strip();
+        if (!value.matches("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) {
+            throw new IllegalArgumentException(key + " in " + path + " must be #RRGGBB or #RRGGBBAA");
+        }
+        int color = Integer.parseUnsignedInt(value.substring(1), 16);
+        return value.length() == 7 ? (color << 8) | 0xff : color;
+    }
+
     public boolean flag(String key) {
         return Boolean.parseBoolean(text(key));
     }
