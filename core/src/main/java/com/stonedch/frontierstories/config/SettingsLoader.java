@@ -3,6 +3,7 @@ package com.stonedch.frontierstories.config;
 import com.stonedch.frontierstories.config.camera.CameraSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings;
 import com.stonedch.frontierstories.config.display.DisplaySettings;
+import com.stonedch.frontierstories.config.fonts.FontSettings;
 import com.stonedch.frontierstories.config.loading.LoadingSettings;
 
 public final class SettingsLoader {
@@ -12,6 +13,7 @@ public final class SettingsLoader {
     public final CameraSettings camera = new CameraSettings();
     public final ControlSettings controls = new ControlSettings();
     public final LoadingSettings loading = new LoadingSettings();
+    public final FontSettings fonts = new FontSettings();
 
     private SettingsLoader() {
     }

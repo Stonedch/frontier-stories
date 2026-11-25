@@ -4,16 +4,24 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.data.background.BackdropData;
+import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.screen.GameScreen;
 import com.stonedch.frontierstories.screen.SceneLoader;
 
 public final class FrontierStories extends Game {
     private SceneLoader scenes;
+    private UiFonts fonts;
 
     @Override
     public void create() {
         var settings = SettingsLoader.getInstance();
-        scenes = new SceneLoader(this, settings.display, settings.loading);
+        fonts = new UiFonts(settings.fonts);
+        try {
+            scenes = new SceneLoader(this, settings.display, settings.loading, fonts);
+        } catch (RuntimeException exception) {
+            fonts.dispose();
+            throw exception;
+        }
         scenes.changeScene(BackdropData::queueAssets, GameScreen::new);
         scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
@@ -33,6 +41,10 @@ public final class FrontierStories extends Game {
 
     @Override
     public void dispose() {
-        scenes.dispose();
+        try {
+            scenes.dispose();
+        } finally {
+            fonts.dispose();
+        }
     }
 }

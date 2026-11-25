@@ -4,12 +4,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.config.display.DisplaySettings;
+import com.stonedch.frontierstories.render.font.UiFonts;
 
 final class LoadingOverlay implements Disposable {
     private static final Color BACKGROUND = new Color(0.039f, 0.047f, 0.063f, 1f);
@@ -19,15 +20,18 @@ final class LoadingOverlay implements Disposable {
     private static final Color PERCENT = new Color(0.64f, 0.79f, 0.70f, 1f);
 
     private final SpriteBatch batch = new SpriteBatch();
-    private final BitmapFont font = new BitmapFont();
+    private final BitmapFontCache titleText;
+    private final BitmapFontCache statusText;
     private final Texture stars = new Texture(Gdx.files.internal("sprites/backgrounds/space/space.png"));
     private final Texture pixel;
     private final ExtendViewport viewport;
     private final String title;
 
-    LoadingOverlay(DisplaySettings display) {
+    LoadingOverlay(DisplaySettings display, UiFonts fonts) {
         viewport = new ExtendViewport(display.viewportWidth, display.viewportHeight);
         title = display.windowTitle;
+        titleText = fonts.secondary().newFontCache();
+        statusText = fonts.primary().newFontCache();
         var pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
         pixmap.fill();
@@ -55,15 +59,16 @@ final class LoadingOverlay implements Disposable {
         batch.setColor(1f, 1f, 1f, opacity * 0.42f);
         batch.draw(stars, (width - starsWidth) * 0.5f, (height - starsHeight) * 0.5f, starsWidth, starsHeight);
 
-        font.getData().setScale(2f);
-        font.setColor(1f, 1f, 1f, opacity);
-        font.draw(batch, title, margin, height - margin);
-        font.getData().setScale(1.5f);
-        font.setColor(STATUS.r, STATUS.g, STATUS.b, opacity);
-        font.draw(batch, failed ? "Could not load scene" : "Loading", margin, margin + 40f);
+        titleText.setColor(1f, 1f, 1f, opacity);
+        titleText.setText(title, margin, height - margin);
+        titleText.draw(batch);
+        statusText.setColor(STATUS.r, STATUS.g, STATUS.b, opacity);
+        statusText.setText(failed ? "Could not load scene" : "Loading", margin, margin + 40f);
+        statusText.draw(batch);
         if (!failed) {
-            font.setColor(PERCENT.r, PERCENT.g, PERCENT.b, opacity);
-            font.draw(batch, (int) (progress * 100f) + "%", margin, margin + 40f, barWidth, Align.right, false);
+            statusText.setColor(PERCENT.r, PERCENT.g, PERCENT.b, opacity);
+            statusText.setText((int) (progress * 100f) + "%", margin, margin + 40f, barWidth, Align.right, false);
+            statusText.draw(batch);
             rectangle(margin, margin, barWidth, 8f, TRACK, opacity);
             rectangle(margin, margin, barWidth * progress, 8f, FILL, opacity);
         }
@@ -79,7 +84,6 @@ final class LoadingOverlay implements Disposable {
     public void dispose() {
         pixel.dispose();
         stars.dispose();
-        font.dispose();
         batch.dispose();
     }
 }
