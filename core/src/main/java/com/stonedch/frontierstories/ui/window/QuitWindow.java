@@ -1,8 +1,11 @@
 package com.stonedch.frontierstories.ui.window;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
@@ -22,8 +25,10 @@ public final class QuitWindow extends FloatingWindow {
         var drawables = UiDrawables.getInstance();
         var cancel = new UiButton(localization.get("ui.cancel"), font, palette, drawables);
         var confirm = new DangerButton(localization.get("menu.quitConfirm"), font, palette, drawables);
-        cancel.padRight(16f);
-        confirm.padRight(16f);
+        cancel.pad(0f, 18f, 0f, 18f);
+        confirm.pad(0f, 18f, 0f, 18f);
+        cancel.getLabel().setAlignment(Align.center);
+        confirm.getLabel().setAlignment(Align.center);
 
         cancel.addListener(new ChangeListener() {
             @Override
@@ -38,9 +43,10 @@ public final class QuitWindow extends FloatingWindow {
             }
         });
 
-        var actions = getContentTable();
-        actions.defaults().growX().height(36f).space(8f);
-        actions.add(cancel).row();
-        actions.add(confirm);
+        var prompt = new Label(localization.get("menu.quitPrompt"), new Label.LabelStyle(font, new Color(palette.text)));
+        var content = getContentTable();
+        content.add(prompt).growX().padBottom(18f).row();
+        content.add(cancel).growX().height(38f).padBottom(8f).row();
+        content.add(confirm).growX().height(38f);
     }
 }

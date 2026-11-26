@@ -20,7 +20,7 @@ public final class LanguagePicker extends FloatingWindow {
     private final ScrollPane optionsPane;
 
     public LanguagePicker(Runnable onLanguageChanged) {
-        super(Localization.getInstance().languageName());
+        super(Localization.getInstance().get("ui.language"));
         var localization = Localization.getInstance();
         var palette = SettingsLoader.getInstance().palette;
         var font = UiFonts.getInstance().primary();
@@ -44,7 +44,7 @@ public final class LanguagePicker extends FloatingWindow {
                 public void changed(ChangeEvent event, Actor actor) {
                     if (option.isChecked() && !localization.language().equals(code)) {
                         localization.selectLanguage(code);
-                        getTitleLabel().setText(localization.languageName());
+                        getTitleLabel().setText(localization.get("ui.language"));
                         onLanguageChanged.run();
                     }
                 }
@@ -77,7 +77,7 @@ public final class LanguagePicker extends FloatingWindow {
                 }
             }
         });
-        getContentTable().add(optionsPane).grow().minSize(new Value() {
+        getContentTable().add(optionsPane).grow().prefWidth(240f).minSize(new Value() {
             @Override
             public float get(Actor context) {
                 var stage = getStage();

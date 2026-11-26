@@ -14,19 +14,20 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.render.font.UiFonts;
-import com.stonedch.frontierstories.ui.kit.button.DangerButton;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public class FloatingWindow extends Dialog {
     private static final float RESIZE_EDGE = 6f;
     private static final float RESIZE_CORNER = 10f;
-    private static final float OPEN_WIDTH_SCALE = 1.5f;
+    private static final float HEADER_HEIGHT = 38f;
+    private static final float HORIZONTAL_PADDING = 20f;
     private static final InputListener CLOSE_TOP_WINDOW = new InputListener() {
         @Override
         public boolean keyDown(InputEvent event, int keycode) {
@@ -52,16 +53,21 @@ public class FloatingWindow extends Dialog {
         super(caption, windowStyle());
         setModal(false);
         setMovable(true);
-        pad(40f, 16f, 14f, 16f);
+        pad(HEADER_HEIGHT + 12f, HORIZONTAL_PADDING, 20f, HORIZONTAL_PADDING);
         getContentTable().top();
         addCaptureListener(new ResizeListener());
 
         var palette = SettingsLoader.getInstance().palette;
-        var close = new DangerButton("×", UiFonts.getInstance().primary(), palette, UiDrawables.getInstance());
-        close.pad(0f);
-        close.getLabel().setAlignment(Align.center);
+        var drawables = UiDrawables.getInstance();
+        var closeStyle = new TextButton.TextButtonStyle(null,
+            new FramedDrawable(drawables, palette.surface, palette.border), null, UiFonts.getInstance().primary());
+        closeStyle.fontColor = new Color(palette.mutedText);
+        closeStyle.overFontColor = new Color(palette.text);
+        var close = new TextButton("×", closeStyle);
         getTitleLabel().setEllipsis(true);
-        getTitleTable().add(close).size(32f, 26f).padLeft(12f);
+        // Window uses the top padding as its drag area and title-table height.
+        getTitleTable().padBottom(getPadTop() - HEADER_HEIGHT);
+        getTitleTable().add(close).size(32f, 28f).padLeft(16f);
         close.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -82,7 +88,7 @@ public class FloatingWindow extends Dialog {
         if (!isModal()) {
             stage.setScrollFocus(scrollFocus);
         }
-        float width = Math.min(stage.getWidth(), getMinWidth() * OPEN_WIDTH_SCALE);
+        float width = Math.min(stage.getWidth(), Math.max(getMinWidth(), getPrefWidth()));
         float height = Math.min(stage.getHeight(), getMinHeight());
         setBounds(Math.round((stage.getWidth() - width) / 2f),
             Math.round((stage.getHeight() - height) / 2f), width, height);
@@ -210,10 +216,26 @@ public class FloatingWindow extends Dialog {
     private static WindowStyle windowStyle() {
         var palette = SettingsLoader.getInstance().palette;
         var drawables = UiDrawables.getInstance();
-        var style = new WindowStyle(UiFonts.getInstance().primary(), new Color(palette.text),
-            new FramedDrawable(drawables, palette.background, palette.border));
+        var frame = new FramedDrawable(drawables, palette.background, palette.border);
+        var background = new BaseDrawable() {
+            private final Color header = new Color(palette.tint(palette.background, palette.accent, 0.10f));
+            private final Color divider = new Color(palette.border);
+
+            @Override
+            public void draw(Batch batch, float x, float y, float width, float height) {
+                frame.draw(batch, x, y, width, height);
+                if (width <= 2f || height <= HEADER_HEIGHT) {
+                    return;
+                }
+                float alpha = batch.getColor().a;
+                float headerBottom = y + height - HEADER_HEIGHT;
+                drawables.rectangle(batch, x + 1f, headerBottom, width - 2f, HEADER_HEIGHT - 1f, header, alpha);
+                drawables.rectangle(batch, x + 1f, headerBottom, width - 2f, 1f, divider, alpha);
+            }
+        };
+        var style = new WindowStyle(UiFonts.getInstance().primary(), new Color(palette.text), background);
         style.stageBackground = new BaseDrawable() {
-            private final Color shade = new Color(0f, 0f, 0f, 0.45f);
+            private final Color shade = new Color(0f, 0f, 0f, 0.62f);
 
             @Override
             public void draw(Batch batch, float x, float y, float width, float height) {
