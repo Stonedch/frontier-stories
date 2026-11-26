@@ -41,11 +41,11 @@ public final class FrontierStories extends Game {
             graphics.apply(windowed, false);
             graphics.confirm(windowed);
         }
-        scenes.changeScene(BackdropData::queueAssets, MainMenuScreen::new);
-        scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         if (settings.audio.enabled) {
             music = new BackgroundMusic(settings.audio);
         }
+        scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new MainMenuScreen(assets, data, music));
+        scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     @Override

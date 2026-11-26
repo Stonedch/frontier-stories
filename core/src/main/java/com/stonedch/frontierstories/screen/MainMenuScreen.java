@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.data.background.BackdropData;
@@ -25,6 +26,7 @@ import com.stonedch.frontierstories.ui.kit.panel.BlurredPanel;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 import com.stonedch.frontierstories.ui.kit.window.MarkdownWindow;
+import com.stonedch.frontierstories.ui.components.MusicPlayer;
 import com.stonedch.frontierstories.ui.window.CreditsWindow;
 import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
@@ -46,7 +48,7 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
-    public MainMenuScreen(AssetManager assets, BackdropData data) {
+    public MainMenuScreen(AssetManager assets, BackdropData data, BackgroundMusic music) {
         var settings = SettingsLoader.getInstance();
         var translations = Localization.getInstance();
         var display = settings.display;
@@ -119,7 +121,13 @@ public final class MainMenuScreen extends ScreenAdapter {
         layout.setFillParent(true);
         layout.pad(ScreenLayout.VERTICAL_MARGIN, ScreenLayout.HORIZONTAL_MARGIN,
             ScreenLayout.VERTICAL_MARGIN, ScreenLayout.HORIZONTAL_MARGIN);
-        layout.add(title).height(ScreenLayout.TITLE_HEIGHT).colspan(2).expandX().left().row();
+        layout.add(title).height(ScreenLayout.TITLE_HEIGHT).expandX().left();
+        if (music != null) {
+            var player = new MusicPlayer(music);
+            layout.add(player).fillX().top();
+            stage.bindLanguage(player::refreshLanguage);
+        }
+        layout.row();
         layout.add().expand();
         layout.add(controls).right().row();
         languageButton = new UiButton(translations.languageName(), buttonFont, palette, drawables);
