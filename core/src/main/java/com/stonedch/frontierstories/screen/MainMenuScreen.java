@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -20,6 +21,7 @@ import com.stonedch.frontierstories.ui.kit.button.DangerButton;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.panel.BlurredPanel;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 import com.stonedch.frontierstories.ui.kit.window.MarkdownWindow;
@@ -36,6 +38,9 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
     private final ExtendViewport backdropViewport;
     private final UiStage stage;
+    private final BlurredPanel panel = new BlurredPanel();
+    private final Table controls = new Table();
+    private final Vector2 panelEdge = new Vector2();
     private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
     private final UiButton languageButton;
     private final Matrix4 backdropProjection = new Matrix4();
@@ -55,7 +60,6 @@ public final class MainMenuScreen extends ScreenAdapter {
         var title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
         var buttonFont = fonts.primary();
 
-        var controls = new Table();
         controls.defaults().minWidth(226f).uniformX().fillX().height(36f).space(4f);
         controls.add(menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables))).height(42f).row();
         var resume = menuButton("menu.continue", new UiButton("", buttonFont, palette, drawables));
@@ -170,14 +174,29 @@ public final class MainMenuScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        if (Gdx.graphics.getBackBufferWidth() <= 0 || Gdx.graphics.getBackBufferHeight() <= 0) {
+            return;
+        }
+        stage.act(delta);
+        float panelPadding = ScreenLayout.HORIZONTAL_MARGIN / 2f;
+        panelEdge.set(-panelPadding, 0f);
+        controls.localToStageCoordinates(panelEdge);
+        stage.getViewport().project(panelEdge);
+
+        float panelLeft = panelEdge.x / Gdx.graphics.getWidth();
+        panelEdge.set(controls.getWidth() + panelPadding, 0f);
+        controls.localToStageCoordinates(panelEdge);
+        stage.getViewport().project(panelEdge);
+        float panelRight = panelEdge.x / Gdx.graphics.getWidth();
+
         var viewport = backdropViewport;
-        viewport.apply();
         float height = viewport.getWorldHeight();
         backdropProjection.set(viewport.getCamera().combined).translate(0f, height, 0f).scale(1f, -1f, 1f);
         animationTime += delta;
+        panel.begin();
         ScreenUtils.clear(0f, 0f, 0f, 1f);
         backdrop.draw(backdropProjection, viewport.getWorldWidth(), height, 0f, 0f, 1f, animationTime);
-        stage.act(delta);
+        panel.end(panelLeft, panelRight);
         stage.draw();
     }
 
@@ -185,5 +204,6 @@ public final class MainMenuScreen extends ScreenAdapter {
     public void dispose() {
         stage.dispose();
         backdrop.dispose();
+        panel.dispose();
     }
 }
