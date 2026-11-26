@@ -23,6 +23,7 @@ import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 import com.stonedch.frontierstories.ui.window.CreditsWindow;
+import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
 import com.stonedch.frontierstories.ui.window.QuitWindow;
 
@@ -35,6 +36,7 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
     private final UiButton languageButton;
     private final CreditsWindow creditsWindow;
+    private final GuideWindow guideWindow;
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
@@ -58,7 +60,16 @@ public final class MainMenuScreen extends ScreenAdapter {
         controls.add(resume).row();
         controls.add(menuButton("menu.loadGame", new UiButton("", buttonFont, palette, drawables))).row();
         controls.add(menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables))).padTop(10f).row();
-        controls.add(menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables))).row();
+        guideWindow = new GuideWindow();
+        var guide = menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables));
+        guide.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(guide);
+                guideWindow.open(stage);
+            }
+        });
+        controls.add(guide).row();
         creditsWindow = new CreditsWindow();
         var credits = menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables));
         credits.addListener(new ChangeListener() {
@@ -114,6 +125,7 @@ public final class MainMenuScreen extends ScreenAdapter {
         menuButtons.forEach((key, button) -> button.setText(localization.get(key)));
         languageButton.setText(localization.languageName());
         creditsWindow.updateLanguage();
+        guideWindow.updateLanguage();
     }
 
     @Override
