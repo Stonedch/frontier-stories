@@ -3,3 +3,11 @@ dependencies {
 }
 
 sourceSets.main.resources.srcDir(rootProject.file('resources'))
+
+tasks.named('processResources') {
+    def gameVersion = project.version.toString()
+    inputs.property('gameVersion', gameVersion)
+    filesMatching('build-info.properties') {
+        expand(gameVersion: gameVersion)
+    }
+}

@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.config.SettingsLoader;
+import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
@@ -19,6 +20,7 @@ import com.stonedch.frontierstories.ui.kit.button.DangerButton;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
+import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
 import com.stonedch.frontierstories.ui.window.QuitWindow;
@@ -84,6 +86,9 @@ public final class MainMenuScreen extends ScreenAdapter {
             }
         });
         layout.add(languageButton).width(116f).height(32f).left();
+        var buildInfo = SettingsProperties.load("/build-info.properties");
+        var versionLabel = new UiLabel("v" + buildInfo.text("version"), buttonFont, palette.mutedText);
+        layout.add(versionLabel).right();
         updateLanguage();
         stage.addActor(layout);
     }
