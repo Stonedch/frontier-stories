@@ -1,0 +1,14 @@
+{
+    "authors": [
+        {
+            "name": "stonedch",
+            "url": "https://github.com/Stonedch",
+            "role": "Lead developer"
+        }
+    ],
+    "assets": [
+        "fonts/press_start_2p",
+        "fonts/tiny5",
+        "sprites/backgrounds/space"
+    ]
+}

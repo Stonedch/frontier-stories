@@ -22,6 +22,7 @@ import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
+import com.stonedch.frontierstories.ui.window.CreditsWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
 import com.stonedch.frontierstories.ui.window.QuitWindow;
 
@@ -33,6 +34,7 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final Stage stage;
     private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
     private final UiButton languageButton;
+    private final CreditsWindow creditsWindow;
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
@@ -57,7 +59,16 @@ public final class MainMenuScreen extends ScreenAdapter {
         controls.add(menuButton("menu.loadGame", new UiButton("", buttonFont, palette, drawables))).row();
         controls.add(menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables))).padTop(10f).row();
         controls.add(menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables))).row();
-        controls.add(menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables))).row();
+        creditsWindow = new CreditsWindow();
+        var credits = menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables));
+        credits.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(credits);
+                creditsWindow.open(stage);
+            }
+        });
+        controls.add(credits).row();
         var quit = menuButton("menu.quit", new DangerButton("", buttonFont, palette, drawables));
         quit.addListener(new ChangeListener() {
             @Override
@@ -102,6 +113,7 @@ public final class MainMenuScreen extends ScreenAdapter {
         var localization = Localization.getInstance();
         menuButtons.forEach((key, button) -> button.setText(localization.get(key)));
         languageButton.setText(localization.languageName());
+        creditsWindow.updateLanguage();
     }
 
     @Override
