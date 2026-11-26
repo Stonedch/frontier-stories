@@ -40,7 +40,7 @@ public class FloatingWindow extends Dialog {
                 return false;
             }
             event.stop();
-            window.hide(null);
+            window.requestClose();
             var next = topWindow(stage);
             if (next != null) {
                 stage.setKeyboardFocus(next);
@@ -71,9 +71,13 @@ public class FloatingWindow extends Dialog {
         close.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                hide(null);
+                requestClose();
             }
         });
+    }
+
+    protected void requestClose() {
+        hide(null);
     }
 
     public void open(Stage stage) {

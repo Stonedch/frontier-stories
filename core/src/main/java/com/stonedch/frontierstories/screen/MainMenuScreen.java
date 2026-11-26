@@ -27,6 +27,7 @@ import com.stonedch.frontierstories.ui.window.CreditsWindow;
 import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
 import com.stonedch.frontierstories.ui.window.QuitWindow;
+import com.stonedch.frontierstories.ui.window.SettingsWindow;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,6 +39,7 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final UiButton languageButton;
     private final CreditsWindow creditsWindow;
     private final GuideWindow guideWindow;
+    private final SettingsWindow settingsWindow;
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
@@ -60,7 +62,16 @@ public final class MainMenuScreen extends ScreenAdapter {
         resume.setDisabled(true);
         controls.add(resume).row();
         controls.add(menuButton("menu.loadGame", new UiButton("", buttonFont, palette, drawables))).row();
-        controls.add(menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables))).padTop(10f).row();
+        settingsWindow = new SettingsWindow();
+        var settingsButton = menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables));
+        settingsButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(settingsButton);
+                settingsWindow.open(stage);
+            }
+        });
+        controls.add(settingsButton).padTop(10f).row();
         guideWindow = new GuideWindow();
         var guide = menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables));
         guide.addListener(new ChangeListener() {
@@ -136,6 +147,7 @@ public final class MainMenuScreen extends ScreenAdapter {
         languageButton.setText(localization.languageName());
         creditsWindow.updateLanguage();
         guideWindow.updateLanguage();
+        settingsWindow.updateLanguage();
     }
 
     @Override
