@@ -22,6 +22,7 @@ import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
+import com.stonedch.frontierstories.ui.kit.window.MarkdownWindow;
 import com.stonedch.frontierstories.ui.window.CreditsWindow;
 import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
@@ -80,6 +81,15 @@ public final class MainMenuScreen extends ScreenAdapter {
             }
         });
         controls.add(credits).row();
+        var changes = menuButton("menu.changelog", new UiButton("", buttonFont, palette, drawables));
+        changes.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(changes);
+                new MarkdownWindow(translations.get("menu.changelog"), "CHANGELOG.md").open(stage);
+            }
+        });
+        controls.add(changes).row();
         var quit = menuButton("menu.quit", new DangerButton("", buttonFont, palette, drawables));
         quit.addListener(new ChangeListener() {
             @Override
@@ -88,7 +98,7 @@ public final class MainMenuScreen extends ScreenAdapter {
                 new QuitWindow().open(stage);
             }
         });
-        controls.add(quit);
+        controls.add(quit).padTop(10f);
 
         var layout = new Table();
         layout.setFillParent(true);

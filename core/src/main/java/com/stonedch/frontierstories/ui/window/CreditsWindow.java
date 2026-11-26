@@ -20,6 +20,7 @@ import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
+import com.stonedch.frontierstories.ui.kit.window.MarkdownWindow;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -66,7 +67,7 @@ public final class CreditsWindow extends FloatingWindow {
             addEntry(name, credit.role(), !credit.role().isEmpty());
         }
         for (String directory : credits.assets()) {
-            var link = entryLink(directory, () -> new AttributionWindow(directory).open(getStage()));
+            var link = entryLink(directory, () -> new MarkdownWindow(directory, directory + "/ATTRIBUTION.md").open(getStage()));
             addEntry(link, "", true);
         }
     }

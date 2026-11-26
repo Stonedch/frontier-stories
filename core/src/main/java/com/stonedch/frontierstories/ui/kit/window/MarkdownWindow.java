@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.ui.window;
+package com.stonedch.frontierstories.ui.kit.window;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -9,20 +9,19 @@ import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLinkedText;
-import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 import com.stonedch.frontierstories.util.Markdown;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class AttributionWindow extends FloatingWindow {
+public final class MarkdownWindow extends FloatingWindow {
     private final ScrollPane document;
 
-    public AttributionWindow(String directory) {
-        this(directory, directory, Markdown.parse(readText(directory + "/ATTRIBUTION.md")));
+    public MarkdownWindow(String title, String path) {
+        this(title, path, Markdown.parse(readText(path)));
     }
 
-    private AttributionWindow(String title, String directory, Markdown.Document attribution) {
+    private MarkdownWindow(String title, String path, Markdown.Document page) {
         super(title);
         setModal(true);
 
@@ -30,14 +29,14 @@ public final class AttributionWindow extends FloatingWindow {
         var drawables = UiDrawables.getInstance();
         var font = UiFonts.getInstance().primary();
         var links = new ArrayList<UiLinkedText.Link>();
-        for (var link : attribution.links()) {
-            String label = attribution.text().substring(link.start(), link.end());
-            Runnable action = linkAction(directory, label, link.target());
+        for (var link : page.links()) {
+            String label = page.text().substring(link.start(), link.end());
+            Runnable action = linkAction(path, label, link.target());
             if (action != null) {
                 links.add(new UiLinkedText.Link(link.start(), link.end(), action));
             }
         }
-        var content = new UiLinkedText(attribution.text(), font, palette.text, palette.accent, links);
+        var content = new UiLinkedText(page.text(), font, palette.text, palette.accent, links);
 
         var track = new FramedDrawable(drawables, palette.background, palette.background);
         var thumb = new FramedDrawable(drawables, palette.border, palette.border);
@@ -59,20 +58,18 @@ public final class AttributionWindow extends FloatingWindow {
         stage.setScrollFocus(document);
     }
 
-    private Runnable linkAction(String directory, String label, String target) {
+    private Runnable linkAction(String path, String label, String target) {
         if (target.startsWith("https://") || target.startsWith("http://")) {
             return () -> Gdx.net.openURI(target);
         }
-        // Resolve bundled text documents relative to their attribution directory.
         if (!target.matches("[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*\\.(txt|md)")) {
             return null;
         }
         return () -> {
-            String text = readText(directory + "/" + target);
+            String linkedPath = path.substring(0, path.lastIndexOf('/') + 1) + target;
+            String text = readText(linkedPath);
             var page = target.endsWith(".md") ? Markdown.parse(text) : new Markdown.Document(text, List.of());
-            int separator = target.lastIndexOf('/');
-            String parent = separator < 0 ? directory : directory + "/" + target.substring(0, separator);
-            new AttributionWindow(label, parent, page).open(getStage());
+            new MarkdownWindow(label, linkedPath, page).open(getStage());
         };
     }
 
@@ -80,7 +77,7 @@ public final class AttributionWindow extends FloatingWindow {
         try {
             return Gdx.files.classpath(path).readString("UTF-8");
         } catch (GdxRuntimeException exception) {
-            Gdx.app.error("AttributionWindow", "Could not read " + path, exception);
+            Gdx.app.error("MarkdownWindow", "Could not read " + path, exception);
             return "";
         }
     }
