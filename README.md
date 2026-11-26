@@ -13,16 +13,18 @@ Run the appropriate command from the repository root.
 **Linux and macOS**
 
 ```sh
-./gradlew :lwjgl3:run
+./gradlew desktop:run
 ```
 
 **Windows PowerShell**
 
 ```powershell
-.\gradlew.bat :lwjgl3:run
+.\gradlew.bat desktop:run
 ```
 
-The first run needs internet access to download Gradle and the project dependencies.
+## Building a desktop JAR
+
+Run `./gradlew desktop:dist` on Linux and macOS, or `.\gradlew.bat desktop:dist` in Windows PowerShell.
 
 ## Contributing
 
