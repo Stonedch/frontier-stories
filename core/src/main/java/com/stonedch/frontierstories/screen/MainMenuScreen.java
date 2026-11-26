@@ -5,7 +5,6 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -16,6 +15,7 @@ import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStage;
 import com.stonedch.frontierstories.ui.kit.button.DangerButton;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
@@ -34,12 +34,9 @@ import java.util.Map;
 
 public final class MainMenuScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
-    private final Stage stage;
+    private final UiStage stage;
     private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
     private final UiButton languageButton;
-    private final CreditsWindow creditsWindow;
-    private final GuideWindow guideWindow;
-    private final SettingsWindow settingsWindow;
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
@@ -51,18 +48,18 @@ public final class MainMenuScreen extends ScreenAdapter {
         var fonts = UiFonts.getInstance();
         var drawables = UiDrawables.getInstance();
         backdrop = new SpaceBackdrop(assets, data);
-        stage = new Stage(new ExtendViewport(display.viewportWidth, display.viewportHeight));
+        stage = new UiStage(new ExtendViewport(display.viewportWidth, display.viewportHeight));
         var title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
         var buttonFont = fonts.primary();
 
         var controls = new Table();
-        controls.defaults().width(226f).height(36f).space(4f);
+        controls.defaults().minWidth(226f).uniformX().fillX().height(36f).space(4f);
         controls.add(menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables))).height(42f).row();
         var resume = menuButton("menu.continue", new UiButton("", buttonFont, palette, drawables));
         resume.setDisabled(true);
         controls.add(resume).row();
         controls.add(menuButton("menu.loadGame", new UiButton("", buttonFont, palette, drawables))).row();
-        settingsWindow = new SettingsWindow();
+        var settingsWindow = new SettingsWindow();
         var settingsButton = menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables));
         settingsButton.addListener(new ChangeListener() {
             @Override
@@ -72,7 +69,7 @@ public final class MainMenuScreen extends ScreenAdapter {
             }
         });
         controls.add(settingsButton).padTop(10f).row();
-        guideWindow = new GuideWindow();
+        var guideWindow = new GuideWindow();
         var guide = menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables));
         guide.addListener(new ChangeListener() {
             @Override
@@ -82,7 +79,7 @@ public final class MainMenuScreen extends ScreenAdapter {
             }
         });
         controls.add(guide).row();
-        creditsWindow = new CreditsWindow();
+        var creditsWindow = new CreditsWindow();
         var credits = menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables));
         credits.addListener(new ChangeListener() {
             @Override
@@ -120,7 +117,7 @@ public final class MainMenuScreen extends ScreenAdapter {
         layout.add(controls).right().row();
         languageButton = new UiButton(translations.languageName(), buttonFont, palette, drawables);
         languageButton.getLabel().setEllipsis(true);
-        var languagePicker = new LanguagePicker(this::updateLanguage);
+        var languagePicker = new LanguagePicker();
         languageButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -128,12 +125,12 @@ public final class MainMenuScreen extends ScreenAdapter {
                 languagePicker.open(stage);
             }
         });
-        layout.add(languageButton).width(116f).height(32f).left();
+        layout.add(languageButton).minWidth(116f).height(32f).left();
         var buildInfo = SettingsProperties.load("/build-info.properties");
         var versionLabel = new UiLabel("v" + buildInfo.text("version"), buttonFont, palette.mutedText);
         layout.add(versionLabel).right();
-        updateLanguage();
         stage.addActor(layout);
+        stage.bindLanguage(this::updateLanguage);
     }
 
     private UiButton menuButton(String key, UiButton button) {
@@ -145,9 +142,6 @@ public final class MainMenuScreen extends ScreenAdapter {
         var localization = Localization.getInstance();
         menuButtons.forEach((key, button) -> button.setText(localization.get(key)));
         languageButton.setText(localization.languageName());
-        creditsWindow.updateLanguage();
-        guideWindow.updateLanguage();
-        settingsWindow.updateLanguage();
     }
 
     @Override
@@ -165,9 +159,7 @@ public final class MainMenuScreen extends ScreenAdapter {
 
     @Override
     public void resize(int width, int height) {
-        if (width > 0 && height > 0) {
-            stage.getViewport().update(width, height, true);
-        }
+        stage.resize(width, height);
     }
 
     @Override

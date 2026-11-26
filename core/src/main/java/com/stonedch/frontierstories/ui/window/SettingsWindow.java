@@ -17,16 +17,19 @@ import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
+import com.stonedch.frontierstories.ui.kit.button.UiSelectBox;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.window.ConfirmationWindow;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class SettingsWindow extends FloatingWindow {
     private static final String GENERAL_TAB = "settings.general";
+    private static final String INTERFACE_TAB = "settings.interface";
     private static final String GRAPHICS_TAB = "settings.graphics";
     private static final long DISPLAY_PREVIEW_MILLIS = 15_000L;
 
@@ -34,11 +37,15 @@ public final class SettingsWindow extends FloatingWindow {
     private final GeneralSettings general = SettingsLoader.getInstance().general;
     private final GraphicsSettings graphics = SettingsLoader.getInstance().graphics;
     private final GraphicsSettingsPage graphicsPage;
+    private final List<String> languageCodes;
+    private final UiLabel languageLabel;
+    private final UiSelectBox<String> languageSelect;
     private final UiLabel developerModeLabel;
     private final UiButton developerMode;
     private final UiButton resetButton;
     private final UiButton applyButton;
     private String activeTab;
+    private String appliedLanguage;
 
     public SettingsWindow() {
         super(Localization.getInstance().get("menu.settings"));
@@ -77,11 +84,29 @@ public final class SettingsWindow extends FloatingWindow {
         });
         graphicsPage = new GraphicsSettingsPage(graphics, this::updateControls);
         graphicsPage.setValue(graphics.current());
+        var localization = Localization.getInstance();
+        languageCodes = List.copyOf(localization.languages().keySet());
+        languageLabel = new UiLabel("", font, palette.text);
+        languageSelect = new UiSelectBox<>(font, palette, drawables);
+        languageSelect.setItems(localization.languages().values().toArray(String[]::new));
+        appliedLanguage = localization.language();
+        selectLanguage(appliedLanguage);
+        languageSelect.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (event.getTarget() == languageSelect) {
+                    updateControls();
+                }
+            }
+        });
         resetButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if (GRAPHICS_TAB.equals(activeTab)) {
                     graphicsPage.setValue(graphics.defaultsForCurrentMonitor());
+                    updateControls();
+                } else if (INTERFACE_TAB.equals(activeTab)) {
+                    selectLanguage(localization.defaultLanguage());
                     updateControls();
                 } else if (GENERAL_TAB.equals(activeTab)) {
                     developerMode.setChecked(general.defaultDeveloperMode);
@@ -93,6 +118,8 @@ public final class SettingsWindow extends FloatingWindow {
             public void changed(ChangeEvent event, Actor actor) {
                 if (GRAPHICS_TAB.equals(activeTab)) {
                     applyGraphics();
+                } else if (INTERFACE_TAB.equals(activeTab)) {
+                    localization.selectLanguage(selectedLanguage());
                 } else if (GENERAL_TAB.equals(activeTab)) {
                     general.setDeveloperMode(developerMode.isChecked());
                     updateControls();
@@ -100,7 +127,7 @@ public final class SettingsWindow extends FloatingWindow {
             }
         });
 
-        for (String key : new String[]{GENERAL_TAB, "settings.interface", GRAPHICS_TAB,
+        for (String key : new String[]{GENERAL_TAB, INTERFACE_TAB, GRAPHICS_TAB,
             "settings.audio", "settings.controls"}) {
             var tab = new UiButton("", font, palette, drawables);
             tab.pad(0f, 10f, 0f, 10f);
@@ -113,6 +140,9 @@ public final class SettingsWindow extends FloatingWindow {
             if (GENERAL_TAB.equals(key)) {
                 page.add(developerModeLabel).expandX().left().padRight(12f);
                 page.add(developerMode).minWidth(110f).height(36f);
+            } else if (INTERFACE_TAB.equals(key)) {
+                page.add(languageLabel).expandX().left().padRight(12f);
+                page.add(languageSelect).height(34f);
             }
             tab.addListener(new ChangeListener() {
                 @Override
@@ -128,7 +158,7 @@ public final class SettingsWindow extends FloatingWindow {
             tabs.put(key, tab);
             tabBar.add(tab);
         }
-        updateLanguage();
+        refreshLanguage();
     }
 
     @Override
@@ -136,6 +166,7 @@ public final class SettingsWindow extends FloatingWindow {
         if (getStage() != stage) {
             developerMode.setChecked(general.developerMode());
             graphicsPage.setValue(graphics.current());
+            selectLanguage(Localization.getInstance().language());
             updateControls();
         }
         super.open(stage);
@@ -144,6 +175,10 @@ public final class SettingsWindow extends FloatingWindow {
     @Override
     protected void requestClose() {
         if (GRAPHICS_TAB.equals(activeTab) && graphicsPage.closeOpenSelector()) {
+            return;
+        }
+        if (INTERFACE_TAB.equals(activeTab) && languageSelect.getList().isTouchable()) {
+            languageSelect.hideScrollPane();
             return;
         }
         if (!hasUnappliedChanges()) {
@@ -155,13 +190,19 @@ public final class SettingsWindow extends FloatingWindow {
             localization.get("settings.discard"), () -> hide(null)).open(getStage());
     }
 
-    public void updateLanguage() {
+    @Override
+    protected void updateLanguage() {
         var localization = Localization.getInstance();
         getTitleLabel().setText(localization.get("menu.settings"));
         tabs.forEach((key, tab) -> tab.setText(localization.get(key)));
         resetButton.setText(localization.get("settings.reset"));
         applyButton.setText(localization.get("settings.apply"));
         developerModeLabel.setText(localization.get("settings.developerMode"));
+        languageLabel.setText(localization.get("ui.language"));
+        if (getStage() == null || appliedLanguage.equals(selectedLanguage())) {
+            selectLanguage(localization.language());
+        }
+        appliedLanguage = localization.language();
         graphicsPage.updateLanguage();
         updateControls();
     }
@@ -173,6 +214,10 @@ public final class SettingsWindow extends FloatingWindow {
             var draft = graphicsPage.value();
             resetButton.setDisabled(draft.equals(graphics.defaultsForCurrentMonitor()));
             applyButton.setDisabled(draft.equals(graphics.current()));
+        } else if (INTERFACE_TAB.equals(activeTab)) {
+            var localization = Localization.getInstance();
+            resetButton.setDisabled(selectedLanguage().equals(localization.defaultLanguage()));
+            applyButton.setDisabled(selectedLanguage().equals(localization.language()));
         } else {
             boolean inGeneral = GENERAL_TAB.equals(activeTab);
             resetButton.setDisabled(!inGeneral || enabled == general.defaultDeveloperMode);
@@ -181,7 +226,16 @@ public final class SettingsWindow extends FloatingWindow {
     }
 
     private boolean hasUnappliedChanges() {
-        return developerMode.isChecked() != general.developerMode() || !graphicsPage.value().equals(graphics.current());
+        return developerMode.isChecked() != general.developerMode() || !graphicsPage.value().equals(graphics.current())
+            || !selectedLanguage().equals(Localization.getInstance().language());
+    }
+
+    private String selectedLanguage() {
+        return languageCodes.get(languageSelect.getSelectedIndex());
+    }
+
+    private void selectLanguage(String code) {
+        languageSelect.setSelectedIndex(languageCodes.indexOf(code));
     }
 
     private void applyGraphics() {

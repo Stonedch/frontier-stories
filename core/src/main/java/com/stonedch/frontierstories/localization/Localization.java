@@ -15,6 +15,7 @@ import java.util.TreeMap;
 public final class Localization {
     private static final Localization INSTANCE = new Localization();
     private final Map<String, String> languages;
+    private final String defaultLanguage;
     private I18NBundle translations;
     private String language;
 
@@ -35,7 +36,7 @@ public final class Localization {
             names.put(code, name);
         }
         languages = Collections.unmodifiableMap(names);
-        String defaultLanguage = Locale.forLanguageTag(SettingsLoader.getInstance().localization.defaultLanguage)
+        defaultLanguage = Locale.forLanguageTag(SettingsLoader.getInstance().localization.defaultLanguage)
             .toLanguageTag();
         selectLanguage(defaultLanguage);
     }
@@ -54,6 +55,10 @@ public final class Localization {
 
     public String language() {
         return language;
+    }
+
+    public String defaultLanguage() {
+        return defaultLanguage;
     }
 
     public Map<String, String> languages() {

@@ -45,10 +45,11 @@ public final class CreditsWindow extends FloatingWindow {
                 return Math.min(entries.getPrefHeight(), 248f);
             }
         });
-        updateLanguage();
+        refreshLanguage();
     }
 
-    public void updateLanguage() {
+    @Override
+    protected void updateLanguage() {
         var localization = Localization.getInstance();
         var palette = SettingsLoader.getInstance().palette;
         var font = UiFonts.getInstance().primary();

@@ -9,7 +9,8 @@ public final class GuideWindow extends FloatingWindow {
         getCell(getContentTable()).minSize(320f, 160f);
     }
 
-    public void updateLanguage() {
+    @Override
+    protected void updateLanguage() {
         getTitleLabel().setText(Localization.getInstance().get("menu.guide"));
     }
 }

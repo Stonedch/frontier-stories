@@ -16,10 +16,14 @@ import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class LanguagePicker extends FloatingWindow {
     private final ScrollPane optionsPane;
+    private final Map<String, UiButton> languageButtons = new HashMap<>();
 
-    public LanguagePicker(Runnable onLanguageChanged) {
+    public LanguagePicker() {
         super(Localization.getInstance().get("ui.language"));
         var localization = Localization.getInstance();
         var palette = SettingsLoader.getInstance().palette;
@@ -44,11 +48,10 @@ public final class LanguagePicker extends FloatingWindow {
                 public void changed(ChangeEvent event, Actor actor) {
                     if (option.isChecked() && !localization.language().equals(code)) {
                         localization.selectLanguage(code);
-                        getTitleLabel().setText(localization.get("ui.language"));
-                        onLanguageChanged.run();
                     }
                 }
             });
+            languageButtons.put(code, option);
             options.add(option).row();
         });
         optionsPane = new ScrollPane(options);
@@ -93,6 +96,13 @@ public final class LanguagePicker extends FloatingWindow {
                 return stage == null ? height : Math.min(height, Math.max(0f, stage.getHeight() - chromeHeight));
             }
         });
+    }
+
+    @Override
+    protected void updateLanguage() {
+        var localization = Localization.getInstance();
+        getTitleLabel().setText(localization.get("ui.language"));
+        languageButtons.get(localization.language()).setChecked(true);
     }
 
     @Override

@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.config.SettingsLoader;
+import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
@@ -48,6 +49,7 @@ public class FloatingWindow extends Dialog {
             return true;
         }
     };
+    private String language;
 
     protected FloatingWindow(String caption) {
         super(caption, windowStyle());
@@ -65,7 +67,6 @@ public class FloatingWindow extends Dialog {
         closeStyle.overFontColor = new Color(palette.text);
         var close = new TextButton("×", closeStyle);
         getTitleLabel().setEllipsis(true);
-        // Window uses the top padding as its drag area and title-table height.
         getTitleTable().padBottom(getPadTop() - HEADER_HEIGHT);
         getTitleTable().add(close).size(32f, 28f).padLeft(16f);
         close.addListener(new ChangeListener() {
@@ -81,6 +82,7 @@ public class FloatingWindow extends Dialog {
     }
 
     public void open(Stage stage) {
+        refreshLanguage();
         stage.addCaptureListener(CLOSE_TOP_WINDOW);
         if (getStage() == stage) {
             toFront();
@@ -97,6 +99,28 @@ public class FloatingWindow extends Dialog {
         setBounds(Math.round((stage.getWidth() - width) / 2f),
             Math.round((stage.getHeight() - height) / 2f), width, height);
         validate();
+    }
+
+    public final void refreshLanguage() {
+        String selected = Localization.getInstance().language();
+        if (!selected.equals(language)) {
+            updateLanguage();
+            language = selected;
+        }
+    }
+
+    protected void updateLanguage() {}
+
+    public void fitToStage() {
+        var stage = getStage();
+        if (stage == null) {
+            return;
+        }
+        float width = Math.min(stage.getWidth(), Math.max(getWidth(), getMinWidth()));
+        float height = Math.min(stage.getHeight(), Math.max(getHeight(), getMinHeight()));
+        float x = MathUtils.clamp(getX(), 0f, stage.getWidth() - width);
+        float y = MathUtils.clamp(getY() + getHeight() - height, 0f, stage.getHeight() - height);
+        setBounds(x, y, width, height);
     }
 
     private static FloatingWindow topWindow(Stage stage) {
