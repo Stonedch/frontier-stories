@@ -1,3 +1,7 @@
+allprojects {
+    version = providers.gradleProperty('gameVersion').get()
+}
+
 subprojects {
     apply plugin: 'java'
 
