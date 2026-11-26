@@ -5,10 +5,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiViewport;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.progress.UiProgressBar;
 import com.stonedch.frontierstories.ui.kit.progress.UiProgressPercent;
@@ -25,7 +25,7 @@ final class LoadingOverlay implements Disposable {
     private final UiDrawables drawables;
     private final UiProgressBar progressBar;
     private final Color background;
-    private final ExtendViewport viewport;
+    private final UiViewport viewport;
 
     LoadingOverlay() {
         var settings = SettingsLoader.getInstance();
@@ -35,7 +35,7 @@ final class LoadingOverlay implements Disposable {
         drawables = UiDrawables.getInstance();
         progressBar = new UiProgressBar(drawables, palette);
         background = new Color(palette.background);
-        viewport = new ExtendViewport(display.viewportWidth, display.viewportHeight);
+        viewport = new UiViewport(display.viewportWidth, display.viewportHeight);
         title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
         statusText = new UiText(fonts.primary(), palette);
         progressPercent = new UiProgressPercent(fonts.primary(), palette);
@@ -46,6 +46,7 @@ final class LoadingOverlay implements Disposable {
     }
 
     void draw(float opacity, float progress, boolean failed) {
+        viewport.refreshScale();
         viewport.apply();
         float width = viewport.getWorldWidth();
         float height = viewport.getWorldHeight();

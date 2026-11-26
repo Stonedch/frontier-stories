@@ -4,7 +4,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.utils.Layout;
-import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
@@ -13,11 +12,17 @@ import java.util.List;
 
 public final class UiStage extends Stage {
     private final List<Runnable> languageBindings = new ArrayList<>();
+    private final UiViewport viewport;
     private String language = Localization.getInstance().language();
     private boolean layoutDirty = true;
 
-    public UiStage(Viewport viewport) {
+    public UiStage(float width, float height) {
+        this(new UiViewport(width, height));
+    }
+
+    private UiStage(UiViewport viewport) {
         super(viewport);
+        this.viewport = viewport;
     }
 
     public void bindLanguage(Runnable updateText) {
@@ -28,19 +33,28 @@ public final class UiStage extends Stage {
 
     public void resize(int width, int height) {
         if (width > 0 && height > 0) {
-            getViewport().update(width, height, true);
+            viewport.update(width, height, true);
             layoutDirty = true;
         }
     }
 
     @Override
     public void act(float delta) {
+        if (viewport.refreshScale()) {
+            layoutDirty = true;
+        }
         refreshLanguage();
         if (layoutDirty) {
             layoutDirty = false;
             refreshLayout();
         }
         super.act(delta);
+    }
+
+    @Override
+    public void draw() {
+        viewport.apply();
+        super.draw();
     }
 
     private void refreshLanguage() {

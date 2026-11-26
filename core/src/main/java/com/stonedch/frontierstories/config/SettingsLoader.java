@@ -9,6 +9,7 @@ import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
 import com.stonedch.frontierstories.config.loading.LoadingSettings;
 import com.stonedch.frontierstories.config.localization.LocalizationSettings;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
+import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 
 public final class SettingsLoader {
     private static final SettingsLoader INSTANCE = new SettingsLoader();
@@ -22,6 +23,7 @@ public final class SettingsLoader {
     public final PaletteSettings palette = new PaletteSettings();
     public final GeneralSettings general = new GeneralSettings();
     public final GraphicsSettings graphics = new GraphicsSettings();
+    public final InterfaceSettings userInterface = new InterfaceSettings();
 
     private SettingsLoader() {
     }

@@ -34,6 +34,7 @@ import java.util.Map;
 
 public final class MainMenuScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
+    private final ExtendViewport backdropViewport;
     private final UiStage stage;
     private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
     private final UiButton languageButton;
@@ -48,7 +49,9 @@ public final class MainMenuScreen extends ScreenAdapter {
         var fonts = UiFonts.getInstance();
         var drawables = UiDrawables.getInstance();
         backdrop = new SpaceBackdrop(assets, data);
-        stage = new UiStage(new ExtendViewport(display.viewportWidth, display.viewportHeight));
+        backdropViewport = new ExtendViewport(display.viewportWidth, display.viewportHeight);
+        backdropViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+        stage = new UiStage(display.viewportWidth, display.viewportHeight);
         var title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
         var buttonFont = fonts.primary();
 
@@ -159,12 +162,15 @@ public final class MainMenuScreen extends ScreenAdapter {
 
     @Override
     public void resize(int width, int height) {
+        if (width > 0 && height > 0) {
+            backdropViewport.update(width, height, true);
+        }
         stage.resize(width, height);
     }
 
     @Override
     public void render(float delta) {
-        var viewport = stage.getViewport();
+        var viewport = backdropViewport;
         viewport.apply();
         float height = viewport.getWorldHeight();
         backdropProjection.set(viewport.getCamera().combined).translate(0f, height, 0f).scale(1f, -1f, 1f);

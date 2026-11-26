@@ -13,6 +13,7 @@ import com.stonedch.frontierstories.config.general.GeneralSettings;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
+import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
@@ -36,10 +37,13 @@ public final class SettingsWindow extends FloatingWindow {
     private final Map<String, UiButton> tabs = new LinkedHashMap<>();
     private final GeneralSettings general = SettingsLoader.getInstance().general;
     private final GraphicsSettings graphics = SettingsLoader.getInstance().graphics;
+    private final InterfaceSettings userInterface = SettingsLoader.getInstance().userInterface;
     private final GraphicsSettingsPage graphicsPage;
     private final List<String> languageCodes;
     private final UiLabel languageLabel;
     private final UiSelectBox<String> languageSelect;
+    private final UiLabel scaleLabel;
+    private final UiSelectBox<String> scaleSelect;
     private final UiLabel developerModeLabel;
     private final UiButton developerMode;
     private final UiButton resetButton;
@@ -91,14 +95,20 @@ public final class SettingsWindow extends FloatingWindow {
         languageSelect.setItems(localization.languages().values().toArray(String[]::new));
         appliedLanguage = localization.language();
         selectLanguage(appliedLanguage);
-        languageSelect.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                if (event.getTarget() == languageSelect) {
-                    updateControls();
+        scaleLabel = new UiLabel("", font, palette.text);
+        scaleSelect = new UiSelectBox<>(font, palette, drawables);
+        scaleSelect.setItems(userInterface.scaleOptions.stream().map(percent -> percent + "%").toArray(String[]::new));
+        selectScale(userInterface.scalePercent());
+        for (var selector : List.of(languageSelect, scaleSelect)) {
+            selector.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    if (event.getTarget() == selector) {
+                        updateControls();
+                    }
                 }
-            }
-        });
+            });
+        }
         resetButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -107,6 +117,7 @@ public final class SettingsWindow extends FloatingWindow {
                     updateControls();
                 } else if (INTERFACE_TAB.equals(activeTab)) {
                     selectLanguage(localization.defaultLanguage());
+                    selectScale(userInterface.defaultScalePercent);
                     updateControls();
                 } else if (GENERAL_TAB.equals(activeTab)) {
                     developerMode.setChecked(general.defaultDeveloperMode);
@@ -120,6 +131,8 @@ public final class SettingsWindow extends FloatingWindow {
                     applyGraphics();
                 } else if (INTERFACE_TAB.equals(activeTab)) {
                     localization.selectLanguage(selectedLanguage());
+                    userInterface.setScalePercent(selectedScale());
+                    updateControls();
                 } else if (GENERAL_TAB.equals(activeTab)) {
                     general.setDeveloperMode(developerMode.isChecked());
                     updateControls();
@@ -141,8 +154,11 @@ public final class SettingsWindow extends FloatingWindow {
                 page.add(developerModeLabel).expandX().left().padRight(12f);
                 page.add(developerMode).minWidth(110f).height(36f);
             } else if (INTERFACE_TAB.equals(key)) {
+                page.defaults().spaceBottom(6f);
                 page.add(languageLabel).expandX().left().padRight(12f);
-                page.add(languageSelect).height(34f);
+                page.add(languageSelect).fillX().height(34f).row();
+                page.add(scaleLabel).expandX().left().padRight(12f);
+                page.add(scaleSelect).fillX().height(34f);
             }
             tab.addListener(new ChangeListener() {
                 @Override
@@ -167,6 +183,7 @@ public final class SettingsWindow extends FloatingWindow {
             developerMode.setChecked(general.developerMode());
             graphicsPage.setValue(graphics.current());
             selectLanguage(Localization.getInstance().language());
+            selectScale(userInterface.scalePercent());
             updateControls();
         }
         super.open(stage);
@@ -177,9 +194,13 @@ public final class SettingsWindow extends FloatingWindow {
         if (GRAPHICS_TAB.equals(activeTab) && graphicsPage.closeOpenSelector()) {
             return;
         }
-        if (INTERFACE_TAB.equals(activeTab) && languageSelect.getList().isTouchable()) {
-            languageSelect.hideScrollPane();
-            return;
+        if (INTERFACE_TAB.equals(activeTab)) {
+            for (var selector : List.of(languageSelect, scaleSelect)) {
+                if (selector.getList().isTouchable()) {
+                    selector.hideScrollPane();
+                    return;
+                }
+            }
         }
         if (!hasUnappliedChanges()) {
             super.requestClose();
@@ -199,6 +220,7 @@ public final class SettingsWindow extends FloatingWindow {
         applyButton.setText(localization.get("settings.apply"));
         developerModeLabel.setText(localization.get("settings.developerMode"));
         languageLabel.setText(localization.get("ui.language"));
+        scaleLabel.setText(localization.get("settings.interfaceScale"));
         if (getStage() == null || appliedLanguage.equals(selectedLanguage())) {
             selectLanguage(localization.language());
         }
@@ -216,8 +238,9 @@ public final class SettingsWindow extends FloatingWindow {
             applyButton.setDisabled(draft.equals(graphics.current()));
         } else if (INTERFACE_TAB.equals(activeTab)) {
             var localization = Localization.getInstance();
-            resetButton.setDisabled(selectedLanguage().equals(localization.defaultLanguage()));
-            applyButton.setDisabled(selectedLanguage().equals(localization.language()));
+            resetButton.setDisabled(selectedLanguage().equals(localization.defaultLanguage())
+                && selectedScale() == userInterface.defaultScalePercent);
+            applyButton.setDisabled(!hasInterfaceChanges());
         } else {
             boolean inGeneral = GENERAL_TAB.equals(activeTab);
             resetButton.setDisabled(!inGeneral || enabled == general.defaultDeveloperMode);
@@ -227,7 +250,19 @@ public final class SettingsWindow extends FloatingWindow {
 
     private boolean hasUnappliedChanges() {
         return developerMode.isChecked() != general.developerMode() || !graphicsPage.value().equals(graphics.current())
-            || !selectedLanguage().equals(Localization.getInstance().language());
+            || hasInterfaceChanges();
+    }
+
+    private boolean hasInterfaceChanges() {
+        return !selectedLanguage().equals(Localization.getInstance().language()) || selectedScale() != userInterface.scalePercent();
+    }
+
+    private int selectedScale() {
+        return userInterface.scaleOptions.get(scaleSelect.getSelectedIndex());
+    }
+
+    private void selectScale(int percent) {
+        scaleSelect.setSelectedIndex(userInterface.scaleOptions.indexOf(percent));
     }
 
     private String selectedLanguage() {
