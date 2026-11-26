@@ -3,6 +3,7 @@ package com.stonedch.frontierstories.localization;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.I18NBundle;
 import com.stonedch.frontierstories.config.SettingsLoader;
+import com.stonedch.frontierstories.save.SettingsSave;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -74,6 +75,7 @@ public final class Localization {
         }
         translations = loadBundle(code);
         language = code;
+        SettingsSave.settingsChanged();
     }
 
     private static I18NBundle loadBundle(String code) {

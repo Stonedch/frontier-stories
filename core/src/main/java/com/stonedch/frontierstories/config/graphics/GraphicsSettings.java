@@ -3,6 +3,7 @@ package com.stonedch.frontierstories.config.graphics;
 import com.badlogic.gdx.Gdx;
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.config.SettingsSection;
+import com.stonedch.frontierstories.save.SettingsSave;
 
 import java.util.Comparator;
 import java.util.List;
@@ -35,11 +36,21 @@ public final class GraphicsSettings implements SettingsSection {
     }
 
     public void confirm(Options options) {
-        current = options;
+        if (!current.equals(options)) {
+            current = options;
+            SettingsSave.settingsChanged();
+        }
     }
 
     public Options defaultsForCurrentMonitor() {
         return forCurrentMonitor(defaults);
+    }
+
+    public Options currentForCurrentMonitor() {
+        if (!current.fullscreen() && !resolutions(false).contains(current.resolution())) {
+            return new Options(false, defaults.resolution(), current.vsync(), current.fpsLimit());
+        }
+        return forCurrentMonitor(current);
     }
 
     private Options forCurrentMonitor(Options options) {

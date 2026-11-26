@@ -2,6 +2,7 @@ package com.stonedch.frontierstories.config.audio;
 
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.config.SettingsSection;
+import com.stonedch.frontierstories.save.SettingsSave;
 
 public final class AudioSettings implements SettingsSection {
     public static final int MAX_VOLUME = 100;
@@ -27,7 +28,10 @@ public final class AudioSettings implements SettingsSection {
     }
 
     public void apply(Volumes volumes) {
-        current = volumes;
+        if (!current.equals(volumes)) {
+            current = volumes;
+            SettingsSave.settingsChanged();
+        }
     }
 
     public record Volumes(int master, int music) {
