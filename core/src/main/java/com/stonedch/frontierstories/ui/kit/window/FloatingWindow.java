@@ -244,21 +244,22 @@ public class FloatingWindow extends Dialog {
     private static WindowStyle windowStyle() {
         var palette = SettingsLoader.getInstance().palette;
         var drawables = UiDrawables.getInstance();
-        var frame = new FramedDrawable(drawables, palette.background, palette.border);
-        var background = new BaseDrawable() {
+        var background = new FramedDrawable(drawables, palette.background, palette.border) {
             private final Color header = new Color(palette.tint(palette.background, palette.accent, 0.10f));
             private final Color divider = new Color(palette.border);
 
             @Override
-            public void draw(Batch batch, float x, float y, float width, float height) {
-                frame.draw(batch, x, y, width, height);
-                if (width <= 2f || height <= HEADER_HEIGHT) {
+            protected void drawInterior(Batch batch, float x, float y, float width, float height, float strokeY, float alpha) {
+                float headerHeight = Math.min(height, (Math.round(HEADER_HEIGHT / strokeY) - 1) * strokeY);
+                if (height + 2f * strokeY <= HEADER_HEIGHT || headerHeight <= strokeY) {
+                    super.drawInterior(batch, x, y, width, height, strokeY, alpha);
                     return;
                 }
-                float alpha = batch.getColor().a;
-                float headerBottom = y + height - HEADER_HEIGHT;
-                drawables.rectangle(batch, x + 1f, headerBottom, width - 2f, HEADER_HEIGHT - 1f, header, alpha);
-                drawables.rectangle(batch, x + 1f, headerBottom, width - 2f, 1f, divider, alpha);
+                float bodyHeight = height - headerHeight;
+                float headerBottom = y + bodyHeight;
+                super.drawInterior(batch, x, y, width, bodyHeight, strokeY, alpha);
+                drawables.rectangle(batch, x, headerBottom, width, strokeY, divider, alpha);
+                drawables.rectangle(batch, x, headerBottom + strokeY, width, headerHeight - strokeY, header, alpha);
             }
         };
         var style = new WindowStyle(UiFonts.getInstance().primary(), new Color(palette.text), background);
