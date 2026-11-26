@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.stonedch.frontierstories.config.SettingsLoader;
+import com.stonedch.frontierstories.config.audio.AudioSettings;
 import com.stonedch.frontierstories.config.general.GeneralSettings;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
@@ -32,9 +33,12 @@ public final class SettingsWindow extends FloatingWindow {
     private static final String GENERAL_TAB = "settings.general";
     private static final String INTERFACE_TAB = "settings.interface";
     private static final String GRAPHICS_TAB = "settings.graphics";
+    private static final String AUDIO_TAB = "settings.audio";
     private static final long DISPLAY_PREVIEW_MILLIS = 15_000L;
 
     private final Map<String, UiButton> tabs = new LinkedHashMap<>();
+    private final AudioSettings audio = SettingsLoader.getInstance().audio;
+    private final AudioSettingsPage audioPage;
     private final GeneralSettings general = SettingsLoader.getInstance().general;
     private final GraphicsSettings graphics = SettingsLoader.getInstance().graphics;
     private final InterfaceSettings userInterface = SettingsLoader.getInstance().userInterface;
@@ -86,6 +90,8 @@ public final class SettingsWindow extends FloatingWindow {
                 updateControls();
             }
         });
+        audioPage = new AudioSettingsPage(this::updateControls);
+        audioPage.setValue(audio.current());
         graphicsPage = new GraphicsSettingsPage(graphics, this::updateControls);
         graphicsPage.setValue(graphics.current());
         var localization = Localization.getInstance();
@@ -112,7 +118,10 @@ public final class SettingsWindow extends FloatingWindow {
         resetButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                if (GRAPHICS_TAB.equals(activeTab)) {
+                if (AUDIO_TAB.equals(activeTab)) {
+                    audioPage.setValue(audio.defaults);
+                    updateControls();
+                } else if (GRAPHICS_TAB.equals(activeTab)) {
                     graphicsPage.setValue(graphics.defaultsForCurrentMonitor());
                     updateControls();
                 } else if (INTERFACE_TAB.equals(activeTab)) {
@@ -127,7 +136,10 @@ public final class SettingsWindow extends FloatingWindow {
         applyButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                if (GRAPHICS_TAB.equals(activeTab)) {
+                if (AUDIO_TAB.equals(activeTab)) {
+                    audio.apply(audioPage.value());
+                    updateControls();
+                } else if (GRAPHICS_TAB.equals(activeTab)) {
                     applyGraphics();
                 } else if (INTERFACE_TAB.equals(activeTab)) {
                     localization.selectLanguage(selectedLanguage());
@@ -141,14 +153,18 @@ public final class SettingsWindow extends FloatingWindow {
         });
 
         for (String key : new String[]{GENERAL_TAB, INTERFACE_TAB, GRAPHICS_TAB,
-            "settings.audio", "settings.controls"}) {
+            AUDIO_TAB, "settings.controls"}) {
             var tab = new UiButton("", font, palette, drawables);
             tab.pad(0f, 10f, 0f, 10f);
             tab.getLabel().setAlignment(Align.center);
             tab.getLabel().setEllipsis(true);
             styleSelection(tab);
 
-            var page = GRAPHICS_TAB.equals(key) ? graphicsPage : new Table();
+            var page = switch (key) {
+                case GRAPHICS_TAB -> graphicsPage;
+                case AUDIO_TAB -> audioPage;
+                default -> new Table();
+            };
             page.top().left();
             if (GENERAL_TAB.equals(key)) {
                 page.add(developerModeLabel).expandX().left().padRight(12f);
@@ -184,6 +200,7 @@ public final class SettingsWindow extends FloatingWindow {
             graphicsPage.setValue(graphics.current());
             selectLanguage(Localization.getInstance().language());
             selectScale(userInterface.scalePercent());
+            audioPage.setValue(audio.current());
             updateControls();
         }
         super.open(stage);
@@ -226,13 +243,18 @@ public final class SettingsWindow extends FloatingWindow {
         }
         appliedLanguage = localization.language();
         graphicsPage.updateLanguage();
+        audioPage.updateLanguage();
         updateControls();
     }
 
     private void updateControls() {
         boolean enabled = developerMode.isChecked();
         developerMode.setText(Localization.getInstance().get(enabled ? "ui.on" : "ui.off"));
-        if (GRAPHICS_TAB.equals(activeTab)) {
+        if (AUDIO_TAB.equals(activeTab)) {
+            var draft = audioPage.value();
+            resetButton.setDisabled(draft.equals(audio.defaults));
+            applyButton.setDisabled(draft.equals(audio.current()));
+        } else if (GRAPHICS_TAB.equals(activeTab)) {
             var draft = graphicsPage.value();
             resetButton.setDisabled(draft.equals(graphics.defaultsForCurrentMonitor()));
             applyButton.setDisabled(draft.equals(graphics.current()));
@@ -250,7 +272,7 @@ public final class SettingsWindow extends FloatingWindow {
 
     private boolean hasUnappliedChanges() {
         return developerMode.isChecked() != general.developerMode() || !graphicsPage.value().equals(graphics.current())
-            || hasInterfaceChanges();
+            || hasInterfaceChanges() || !audioPage.value().equals(audio.current());
     }
 
     private boolean hasInterfaceChanges() {

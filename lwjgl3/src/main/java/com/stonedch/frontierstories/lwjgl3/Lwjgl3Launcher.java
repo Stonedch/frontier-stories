@@ -15,7 +15,7 @@ public final class Lwjgl3Launcher {
         configuration.setWindowedMode(graphics.resolution().width(), graphics.resolution().height());
         configuration.useVsync(graphics.vsync());
         configuration.setForegroundFPS(graphics.fpsLimit());
-        configuration.disableAudio(!display.audioEnabled);
+        configuration.disableAudio(!settings.audio.enabled);
 
         new Lwjgl3Application(new FrontierStories(), configuration);
     }

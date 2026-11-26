@@ -1,5 +1,6 @@
 package com.stonedch.frontierstories.config;
 
+import com.stonedch.frontierstories.config.audio.AudioSettings;
 import com.stonedch.frontierstories.config.camera.CameraSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings;
 import com.stonedch.frontierstories.config.display.DisplaySettings;
@@ -14,6 +15,7 @@ import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 public final class SettingsLoader {
     private static final SettingsLoader INSTANCE = new SettingsLoader();
 
+    public final AudioSettings audio = new AudioSettings();
     public final DisplaySettings display = new DisplaySettings();
     public final CameraSettings camera = new CameraSettings();
     public final ControlSettings controls = new ControlSettings();

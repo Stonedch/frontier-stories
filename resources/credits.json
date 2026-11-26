@@ -9,6 +9,7 @@
     "assets": [
         "fonts/press_start_2p",
         "fonts/tiny5",
-        "sprites/backgrounds/space"
+        "sprites/backgrounds/space",
+        "audio/music"
     ]
 }
