@@ -7,11 +7,14 @@ import com.stonedch.frontierstories.config.SettingsLoader;
 
 public final class Lwjgl3Launcher {
     public static void main(String[] args) {
-        var display = SettingsLoader.getInstance().display;
+        var settings = SettingsLoader.getInstance();
+        var display = settings.display;
+        var graphics = settings.graphics.defaults;
         var configuration = new Lwjgl3ApplicationConfiguration();
         configuration.setTitle(display.windowTitle);
-        configuration.setWindowedMode(display.windowWidth, display.windowHeight);
-        configuration.useVsync(display.vsync);
+        configuration.setWindowedMode(graphics.resolution().width(), graphics.resolution().height());
+        configuration.useVsync(graphics.vsync());
+        configuration.setForegroundFPS(graphics.fpsLimit());
         configuration.disableAudio(!display.audioEnabled);
 
         new Lwjgl3Application(new FrontierStories(), configuration);

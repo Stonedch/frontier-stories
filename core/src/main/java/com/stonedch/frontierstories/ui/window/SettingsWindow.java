@@ -1,13 +1,18 @@
 package com.stonedch.frontierstories.ui.window;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ButtonGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.TimeUtils;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.general.GeneralSettings;
+import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
+import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
+import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
@@ -22,13 +27,17 @@ import java.util.Map;
 
 public final class SettingsWindow extends FloatingWindow {
     private static final String GENERAL_TAB = "settings.general";
+    private static final String GRAPHICS_TAB = "settings.graphics";
+    private static final long DISPLAY_PREVIEW_MILLIS = 15_000L;
 
     private final Map<String, UiButton> tabs = new LinkedHashMap<>();
     private final GeneralSettings general = SettingsLoader.getInstance().general;
+    private final GraphicsSettings graphics = SettingsLoader.getInstance().graphics;
+    private final GraphicsSettingsPage graphicsPage;
     private final UiLabel developerModeLabel;
     private final UiButton developerMode;
     private final UiButton resetButton;
-    private final UiButton saveButton;
+    private final UiButton applyButton;
     private String activeTab;
 
     public SettingsWindow() {
@@ -43,10 +52,10 @@ public final class SettingsWindow extends FloatingWindow {
         var pageCell = content.add((Table) null).grow().minHeight(220f).prefWidth(560f).padTop(12f);
         content.row();
         var actions = new Table();
-        actions.defaults().minWidth(110f).height(36f).space(8f);
+        actions.defaults().uniformX().fillX().minWidth(110f).height(36f).space(8f);
         resetButton = new UiButton("", font, palette, drawables);
-        saveButton = new PrimaryButton("", font, palette, drawables);
-        for (var button : new UiButton[]{resetButton, saveButton}) {
+        applyButton = new PrimaryButton("", font, palette, drawables);
+        for (var button : new UiButton[]{resetButton, applyButton}) {
             button.pad(0f, 12f, 0f, 12f);
             button.getLabel().setAlignment(Align.center);
             button.setDisabled(true);
@@ -63,24 +72,35 @@ public final class SettingsWindow extends FloatingWindow {
         developerMode.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                updateGeneralControls();
+                updateControls();
             }
         });
+        graphicsPage = new GraphicsSettingsPage(graphics, this::updateControls);
+        graphicsPage.setValue(graphics.current());
         resetButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                developerMode.setChecked(general.defaultDeveloperMode);
+                if (GRAPHICS_TAB.equals(activeTab)) {
+                    graphicsPage.setValue(graphics.defaultsForCurrentMonitor());
+                    updateControls();
+                } else if (GENERAL_TAB.equals(activeTab)) {
+                    developerMode.setChecked(general.defaultDeveloperMode);
+                }
             }
         });
-        saveButton.addListener(new ChangeListener() {
+        applyButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                general.saveDeveloperMode(developerMode.isChecked());
-                updateGeneralControls();
+                if (GRAPHICS_TAB.equals(activeTab)) {
+                    applyGraphics();
+                } else if (GENERAL_TAB.equals(activeTab)) {
+                    general.setDeveloperMode(developerMode.isChecked());
+                    updateControls();
+                }
             }
         });
 
-        for (String key : new String[]{GENERAL_TAB, "settings.interface", "settings.graphics",
+        for (String key : new String[]{GENERAL_TAB, "settings.interface", GRAPHICS_TAB,
             "settings.audio", "settings.controls"}) {
             var tab = new UiButton("", font, palette, drawables);
             tab.pad(0f, 10f, 0f, 10f);
@@ -88,7 +108,7 @@ public final class SettingsWindow extends FloatingWindow {
             tab.getLabel().setEllipsis(true);
             styleSelection(tab);
 
-            var page = new Table();
+            var page = GRAPHICS_TAB.equals(key) ? graphicsPage : new Table();
             page.top().left();
             if (GENERAL_TAB.equals(key)) {
                 page.add(developerModeLabel).expandX().left().padRight(12f);
@@ -100,7 +120,7 @@ public final class SettingsWindow extends FloatingWindow {
                     if (tab.isChecked()) {
                         pageCell.setActor(page);
                         activeTab = key;
-                        updateGeneralControls();
+                        updateControls();
                     }
                 }
             });
@@ -115,18 +135,23 @@ public final class SettingsWindow extends FloatingWindow {
     public void open(Stage stage) {
         if (getStage() != stage) {
             developerMode.setChecked(general.developerMode());
+            graphicsPage.setValue(graphics.current());
+            updateControls();
         }
         super.open(stage);
     }
 
     @Override
     protected void requestClose() {
-        if (!hasUnsavedChanges()) {
+        if (GRAPHICS_TAB.equals(activeTab) && graphicsPage.closeOpenSelector()) {
+            return;
+        }
+        if (!hasUnappliedChanges()) {
             super.requestClose();
             return;
         }
         var localization = Localization.getInstance();
-        new ConfirmationWindow(localization.get("settings.unsavedTitle"), localization.get("settings.unsavedPrompt"),
+        new ConfirmationWindow(localization.get("settings.unappliedTitle"), localization.get("settings.unappliedPrompt"),
             localization.get("settings.discard"), () -> hide(null)).open(getStage());
     }
 
@@ -135,21 +160,107 @@ public final class SettingsWindow extends FloatingWindow {
         getTitleLabel().setText(localization.get("menu.settings"));
         tabs.forEach((key, tab) -> tab.setText(localization.get(key)));
         resetButton.setText(localization.get("settings.reset"));
-        saveButton.setText(localization.get("settings.save"));
+        applyButton.setText(localization.get("settings.apply"));
         developerModeLabel.setText(localization.get("settings.developerMode"));
-        updateGeneralControls();
+        graphicsPage.updateLanguage();
+        updateControls();
     }
 
-    private void updateGeneralControls() {
+    private void updateControls() {
         boolean enabled = developerMode.isChecked();
         developerMode.setText(Localization.getInstance().get(enabled ? "ui.on" : "ui.off"));
-        boolean inGeneral = GENERAL_TAB.equals(activeTab);
-        resetButton.setDisabled(!inGeneral || enabled == general.defaultDeveloperMode);
-        saveButton.setDisabled(!inGeneral || !hasUnsavedChanges());
+        if (GRAPHICS_TAB.equals(activeTab)) {
+            var draft = graphicsPage.value();
+            resetButton.setDisabled(draft.equals(graphics.defaultsForCurrentMonitor()));
+            applyButton.setDisabled(draft.equals(graphics.current()));
+        } else {
+            boolean inGeneral = GENERAL_TAB.equals(activeTab);
+            resetButton.setDisabled(!inGeneral || enabled == general.defaultDeveloperMode);
+            applyButton.setDisabled(!inGeneral || enabled == general.developerMode());
+        }
     }
 
-    private boolean hasUnsavedChanges() {
-        return developerMode.isChecked() != general.developerMode();
+    private boolean hasUnappliedChanges() {
+        return developerMode.isChecked() != general.developerMode() || !graphicsPage.value().equals(graphics.current());
+    }
+
+    private void applyGraphics() {
+        var draft = graphicsPage.value();
+        var rollback = currentDisplay(graphics.current());
+        boolean changeDisplay = draft.changesDisplayFrom(graphics.current()) || draft.fullscreen() != rollback.fullscreen();
+        if (!graphics.apply(draft, changeDisplay)) {
+            restoreGraphics(rollback);
+            showGraphicsError("graphics.applyFailed");
+            return;
+        }
+        if (!changeDisplay) {
+            confirmGraphics(draft);
+            return;
+        }
+
+        var localization = Localization.getInstance();
+        long openedAt = TimeUtils.millis();
+        var confirmation = new ConfirmationWindow(localization.get("graphics.keepTitle"),
+            localization.get("graphics.keepPrompt"), localization.get("graphics.keep"),
+            () -> {
+                if (TimeUtils.timeSinceMillis(openedAt) < DISPLAY_PREVIEW_MILLIS) {
+                    confirmGraphics(draft);
+                } else {
+                    restoreGraphics(rollback);
+                }
+            }, () -> restoreGraphics(rollback)) {
+            @Override
+            public void act(float delta) {
+                super.act(delta);
+                if (TimeUtils.timeSinceMillis(openedAt) >= DISPLAY_PREVIEW_MILLIS) {
+                    requestClose();
+                }
+            }
+        };
+        confirmation.open(getStage());
+    }
+
+    private void confirmGraphics(Options draft) {
+        graphics.confirm(draft);
+        updateControls();
+    }
+
+    private void restoreGraphics(Options rollback) {
+        if (!graphics.apply(rollback, true)) {
+            Gdx.app.error("GraphicsSettings", "Could not restore the previous display mode");
+            var size = graphics.defaults.resolution();
+            var windowed = new Options(false, size, rollback.vsync(), rollback.fpsLimit());
+            if (graphics.apply(windowed, true)) {
+                graphics.confirm(windowed);
+            }
+        }
+        graphicsPage.setValue(graphics.current());
+        updateControls();
+    }
+
+    private static Options currentDisplay(Options applied) {
+        var display = Gdx.graphics;
+        var size = new Resolution(display.getWidth(), display.getHeight());
+        if (display.isFullscreen()) {
+            var mode = display.getDisplayMode(display.getMonitor());
+            size = new Resolution(mode.width, mode.height);
+        }
+        return new Options(display.isFullscreen(), size, applied.vsync(), applied.fpsLimit());
+    }
+
+    private void showGraphicsError(String key) {
+        var localization = Localization.getInstance();
+        var window = new GraphicsErrorWindow(localization.get("settings.graphics"), localization.get(key));
+        window.open(getStage());
+    }
+
+    private static final class GraphicsErrorWindow extends FloatingWindow {
+        GraphicsErrorWindow(String title, String message) {
+            super(title);
+            setModal(true);
+            var palette = SettingsLoader.getInstance().palette;
+            getContentTable().add(new UiLabel(message, UiFonts.getInstance().primary(), palette.text));
+        }
     }
 
     private static void styleSelection(UiButton button) {

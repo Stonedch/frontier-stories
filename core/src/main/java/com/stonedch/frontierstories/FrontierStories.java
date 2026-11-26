@@ -3,6 +3,7 @@ package com.stonedch.frontierstories;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.stonedch.frontierstories.config.SettingsLoader;
+import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.screen.MainMenuScreen;
@@ -27,6 +28,16 @@ public final class FrontierStories extends Game {
             }
             fonts.dispose();
             throw exception;
+        }
+        var graphics = settings.graphics;
+        var options = graphics.defaultsForCurrentMonitor();
+        if (graphics.apply(options, options.fullscreen())) {
+            graphics.confirm(options);
+        } else {
+            Gdx.app.error("GraphicsSettings", "Could not apply the default display mode");
+            var windowed = new Options(false, graphics.defaults.resolution(), options.vsync(), options.fpsLimit());
+            graphics.apply(windowed, false);
+            graphics.confirm(windowed);
         }
         scenes.changeScene(BackdropData::queueAssets, MainMenuScreen::new);
         scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());

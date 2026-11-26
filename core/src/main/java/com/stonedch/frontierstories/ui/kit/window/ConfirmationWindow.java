@@ -12,8 +12,15 @@ import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 public class ConfirmationWindow extends FloatingWindow {
+    private final Runnable onCancel;
+
     public ConfirmationWindow(String title, String prompt, String confirmText, Runnable onConfirm) {
+        this(title, prompt, confirmText, onConfirm, null);
+    }
+
+    public ConfirmationWindow(String title, String prompt, String confirmText, Runnable onConfirm, Runnable onCancel) {
         super(title);
+        this.onCancel = onCancel;
         setModal(true);
 
         var localization = Localization.getInstance();
@@ -30,7 +37,7 @@ public class ConfirmationWindow extends FloatingWindow {
         cancel.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                hide(null);
+                requestClose();
             }
         });
         confirm.addListener(new ChangeListener() {
@@ -45,5 +52,13 @@ public class ConfirmationWindow extends FloatingWindow {
         content.add(new UiLabel(prompt, font, palette.text)).growX().padBottom(18f).row();
         content.add(cancel).growX().height(38f).padBottom(8f).row();
         content.add(confirm).growX().height(38f);
+    }
+
+    @Override
+    protected void requestClose() {
+        super.requestClose();
+        if (onCancel != null) {
+            onCancel.run();
+        }
     }
 }
