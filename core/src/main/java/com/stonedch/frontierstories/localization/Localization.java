@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
+import java.util.MissingResourceException;
 import java.util.Properties;
 import java.util.TreeMap;
 
@@ -47,7 +48,11 @@ public final class Localization {
     }
 
     public String get(String key) {
-        return translations.get(key);
+        try {
+            return translations.get(key);
+        } catch (MissingResourceException exception) {
+            return key;
+        }
     }
 
     public String languageName() {

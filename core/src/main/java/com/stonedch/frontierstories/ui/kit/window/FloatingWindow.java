@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -30,6 +31,7 @@ public class FloatingWindow extends Dialog {
     private static final float RESIZE_CORNER = 10f;
     private static final float HEADER_HEIGHT = 38f;
     private static final float HORIZONTAL_PADDING = 20f;
+    private static final float MODAL_SCROLL_PADDING = 12f;
     private static final InputListener CLOSE_TOP_WINDOW = new InputListener() {
         @Override
         public boolean keyDown(InputEvent event, int keycode) {
@@ -78,7 +80,7 @@ public class FloatingWindow extends Dialog {
         });
     }
 
-    protected static ScrollPane verticalScrollPane(Actor content) {
+    protected ScrollPane verticalScrollPane(Actor content) {
         var palette = SettingsLoader.getInstance().palette;
         var drawables = UiDrawables.getInstance();
         var track = new FramedDrawable(drawables, palette.background, palette.background);
@@ -88,6 +90,12 @@ public class FloatingWindow extends Dialog {
         var style = new ScrollPane.ScrollPaneStyle();
         style.vScroll = track;
         style.vScrollKnob = thumb;
+        if (isModal()) {
+            var paddedContent = new Table();
+            paddedContent.top();
+            paddedContent.add(content).growX().padRight(MODAL_SCROLL_PADDING);
+            content = paddedContent;
+        }
         var scrollPane = new ScrollPane(content, style);
         scrollPane.setFadeScrollBars(false);
         scrollPane.setScrollingDisabled(true, false);

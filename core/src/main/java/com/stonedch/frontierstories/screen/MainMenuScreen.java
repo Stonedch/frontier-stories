@@ -14,6 +14,7 @@ import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.data.background.BackdropData;
+import com.stonedch.frontierstories.data.prototype.StorytellerPrototype;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.render.font.UiFonts;
@@ -32,6 +33,7 @@ import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
 import com.stonedch.frontierstories.ui.window.QuitWindow;
 import com.stonedch.frontierstories.ui.window.SettingsWindow;
+import com.stonedch.frontierstories.ui.window.StorytellerWindow;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -63,7 +65,16 @@ public final class MainMenuScreen extends ScreenAdapter {
         var buttonFont = fonts.primary();
 
         controls.defaults().minWidth(226f).uniformX().fillX().height(36f).space(4f);
-        controls.add(menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables))).height(42f).row();
+        var newGame = menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables));
+        var storytellerWindow = new StorytellerWindow(StorytellerPrototype.loadAll());
+        newGame.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                stage.setKeyboardFocus(newGame);
+                storytellerWindow.open(stage);
+            }
+        });
+        controls.add(newGame).height(42f).row();
         var resume = menuButton("menu.continue", new UiButton("", buttonFont, palette, drawables));
         resume.setDisabled(true);
         controls.add(resume).row();
