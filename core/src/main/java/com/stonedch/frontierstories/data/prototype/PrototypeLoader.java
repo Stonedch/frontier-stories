@@ -12,6 +12,26 @@ import java.util.function.BiFunction;
 final class PrototypeLoader {
     private PrototypeLoader() {}
 
+    static <T extends NewGameOption> List<T> loadOptions(String file, OptionFactory<T> create) {
+        var options = load(file, (id, value) -> {
+            boolean enabled = value.getBoolean("enabled");
+            boolean defaultSelection = value.getBoolean("default", false);
+            if (defaultSelection && !enabled) {
+                throw new IllegalArgumentException("Default option must be enabled in " + file + ": " + id);
+            }
+            return create.create(id, enabled, defaultSelection, value.getString("name"), value.getString("description"));
+        });
+        if (options.stream().filter(NewGameOption::defaultSelection).count() > 1) {
+            throw new IllegalArgumentException("Only one option can be marked as default in " + file);
+        }
+        return options;
+    }
+
+    @FunctionalInterface
+    interface OptionFactory<T> {
+        T create(String id, boolean enabled, boolean defaultSelection, String name, String description);
+    }
+
     static <T> List<T> load(String file, BiFunction<String, JsonValue, T> read) {
         String path = "data/prototypes/" + file;
         var values = new JsonReader().parse(Gdx.files.classpath(path));

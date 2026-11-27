@@ -1,0 +1,9 @@
+[
+  {
+    "id": "outcast",
+    "enabled": true,
+    "default": true,
+    "name": "scenario.outcast.name",
+    "description": "scenario.outcast.description"
+  }
+]
