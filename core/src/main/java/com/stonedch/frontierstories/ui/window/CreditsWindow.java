@@ -31,14 +31,12 @@ public final class CreditsWindow extends FloatingWindow {
 
     private final Credits credits = loadCredits();
     private final Table entries = new Table();
-    private final ScrollPane scrollPane = new ScrollPane(entries);
+    private final ScrollPane scrollPane = verticalScrollPane(entries);
 
     public CreditsWindow() {
         super(Localization.getInstance().get("menu.credits"));
         entries.top().left();
         entries.defaults().growX().left().spaceBottom(8f);
-        scrollPane.setScrollingDisabled(true, false);
-        scrollPane.setOverscroll(false, false);
         getContentTable().add(scrollPane).grow().minWidth(280f).prefWidth(420f).minHeight(new Value() {
             @Override
             public float get(Actor context) {

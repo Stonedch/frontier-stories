@@ -6,8 +6,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.render.font.UiFonts;
-import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLinkedText;
 import com.stonedch.frontierstories.util.Markdown;
 
@@ -26,7 +24,6 @@ public final class MarkdownWindow extends FloatingWindow {
         setModal(true);
 
         var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
         var font = UiFonts.getInstance().primary();
         var links = new ArrayList<UiLinkedText.Link>();
         for (var link : page.links()) {
@@ -38,17 +35,7 @@ public final class MarkdownWindow extends FloatingWindow {
         }
         var content = new UiLinkedText(page.text(), font, palette.text, palette.accent, links);
 
-        var track = new FramedDrawable(drawables, palette.background, palette.background);
-        var thumb = new FramedDrawable(drawables, palette.border, palette.border);
-        thumb.setMinWidth(6f);
-        thumb.setMinHeight(24f);
-        var style = new ScrollPane.ScrollPaneStyle();
-        style.vScroll = track;
-        style.vScrollKnob = thumb;
-        document = new ScrollPane(content, style);
-        document.setFadeScrollBars(false);
-        document.setScrollingDisabled(true, false);
-        document.setOverscroll(false, false);
+        document = verticalScrollPane(content);
         getContentTable().add(document).grow().minSize(340f, 260f).prefWidth(620f);
     }
 

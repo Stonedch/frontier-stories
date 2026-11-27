@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -75,6 +76,23 @@ public class FloatingWindow extends Dialog {
                 requestClose();
             }
         });
+    }
+
+    protected static ScrollPane verticalScrollPane(Actor content) {
+        var palette = SettingsLoader.getInstance().palette;
+        var drawables = UiDrawables.getInstance();
+        var track = new FramedDrawable(drawables, palette.background, palette.background);
+        var thumb = new FramedDrawable(drawables, palette.border, palette.border);
+        thumb.setMinWidth(6f);
+        thumb.setMinHeight(24f);
+        var style = new ScrollPane.ScrollPaneStyle();
+        style.vScroll = track;
+        style.vScrollKnob = thumb;
+        var scrollPane = new ScrollPane(content, style);
+        scrollPane.setFadeScrollBars(false);
+        scrollPane.setScrollingDisabled(true, false);
+        scrollPane.setOverscroll(false, false);
+        return scrollPane;
     }
 
     protected void requestClose() {
