@@ -19,7 +19,8 @@ final class PrototypeLoader {
             if (defaultSelection && !enabled) {
                 throw new IllegalArgumentException("Default option must be enabled in " + file + ": " + id);
             }
-            return create.create(id, enabled, defaultSelection, value.getString("name"), value.getString("description"));
+            return create.create(id, enabled, defaultSelection, value.getString("name"), value.getString("description"),
+                value);
         });
         if (options.stream().filter(NewGameOption::defaultSelection).count() > 1) {
             throw new IllegalArgumentException("Only one option can be marked as default in " + file);
@@ -29,7 +30,7 @@ final class PrototypeLoader {
 
     @FunctionalInterface
     interface OptionFactory<T> {
-        T create(String id, boolean enabled, boolean defaultSelection, String name, String description);
+        T create(String id, boolean enabled, boolean defaultSelection, String name, String description, JsonValue value);
     }
 
     static <T> List<T> load(String file, BiFunction<String, JsonValue, T> read) {

@@ -10,6 +10,7 @@
         "fonts/press_start_2p",
         "fonts/tiny5",
         "sprites/backgrounds/space",
+        "sprites/mobs/human",
         "audio/music"
     ]
 }
