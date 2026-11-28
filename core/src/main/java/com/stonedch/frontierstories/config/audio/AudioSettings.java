@@ -15,7 +15,8 @@ public final class AudioSettings implements SettingsSection {
         var config = SettingsProperties.load("/config/audio.properties");
         enabled = config.flag("enabled");
         defaults = new Volumes(Integer.parseInt(config.text("volume.master.default")),
-            Integer.parseInt(config.text("volume.music.default")));
+            Integer.parseInt(config.text("volume.music.default")),
+            Integer.parseInt(config.text("volume.ui.default")));
         trackGain = Float.parseFloat(config.text("music.trackGain"));
         if (!Float.isFinite(trackGain) || trackGain < 0f || trackGain > 1f) {
             throw new IllegalArgumentException("music.trackGain in /config/audio.properties must be between 0 and 1");
@@ -34,11 +35,15 @@ public final class AudioSettings implements SettingsSection {
         }
     }
 
-    public record Volumes(int master, int music) {
+    public record Volumes(int master, int music, int ui) {
         public Volumes {
-            if (master < 0 || master > MAX_VOLUME || music < 0 || music > MAX_VOLUME) {
+            if (master < 0 || master > MAX_VOLUME || music < 0 || music > MAX_VOLUME || ui < 0 || ui > MAX_VOLUME) {
                 throw new IllegalArgumentException("Volume must be between 0 and " + MAX_VOLUME);
             }
+        }
+
+        public float uiGain() {
+            return (float) master / MAX_VOLUME * ui / MAX_VOLUME;
         }
 
         public float musicGain() {

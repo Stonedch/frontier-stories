@@ -3,6 +3,7 @@ package com.stonedch.frontierstories;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
+import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
@@ -16,6 +17,7 @@ import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 public final class FrontierStories extends Game {
     private SceneLoader scenes;
     private BackgroundMusic music;
+    private UserInterfaceAudio userInterfaceAudio;
     private UiFonts fonts;
     private UiDrawables drawables;
 
@@ -51,6 +53,7 @@ public final class FrontierStories extends Game {
         SettingsSave.enableAutosave();
         if (settings.audio.enabled) {
             music = new BackgroundMusic(settings.audio);
+            userInterfaceAudio = UserInterfaceAudio.initialize(settings.audio);
         }
         scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new MainMenuScreen(assets, data, music));
         scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -79,6 +82,9 @@ public final class FrontierStories extends Game {
         } finally {
             if (music != null) {
                 music.dispose();
+            }
+            if (userInterfaceAudio != null) {
+                userInterfaceAudio.dispose();
             }
             drawables.dispose();
             fonts.dispose();

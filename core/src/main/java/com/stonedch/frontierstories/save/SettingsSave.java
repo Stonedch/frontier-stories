@@ -50,7 +50,8 @@ public final class SettingsSave {
         var audio = data.get("audio");
         var volumes = settings.audio.defaults;
         settings.audio.apply(new Volumes(readInt(audio, "master", volumes.master(), 0, AudioSettings.MAX_VOLUME),
-            readInt(audio, "music", volumes.music(), 0, AudioSettings.MAX_VOLUME)));
+            readInt(audio, "music", volumes.music(), 0, AudioSettings.MAX_VOLUME),
+            readInt(audio, "ui", volumes.ui(), 0, AudioSettings.MAX_VOLUME)));
 
         var graphics = data.get("graphics");
         var defaults = settings.graphics.defaults;
@@ -83,6 +84,7 @@ public final class SettingsSave {
         var audio = new JsonValue(JsonValue.ValueType.object);
         audio.addChild("master", new JsonValue(volumes.master()));
         audio.addChild("music", new JsonValue(volumes.music()));
+        audio.addChild("ui", new JsonValue(volumes.ui()));
         data.addChild("audio", audio);
 
         var options = settings.graphics.current();

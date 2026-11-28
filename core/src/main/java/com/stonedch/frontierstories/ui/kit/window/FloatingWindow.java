@@ -20,6 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
+import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
@@ -69,6 +70,7 @@ public class FloatingWindow extends Dialog {
         closeStyle.fontColor = new Color(palette.mutedText);
         closeStyle.overFontColor = new Color(palette.text);
         var close = new TextButton("×", closeStyle);
+        UserInterfaceAudio.bind(close);
         getTitleLabel().setEllipsis(true);
         getTitleTable().padBottom(getPadTop() - HEADER_HEIGHT);
         getTitleTable().add(close).size(32f, 28f).padLeft(16f);

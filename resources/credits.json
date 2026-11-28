@@ -11,6 +11,7 @@
         "fonts/tiny5",
         "sprites/backgrounds/space",
         "sprites/mobs/human",
-        "audio/music"
+        "audio/music",
+        "audio/ui"
     ]
 }

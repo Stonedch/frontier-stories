@@ -18,6 +18,7 @@ import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 final class AudioSettingsPage extends Table {
     private final VolumeRow master;
     private final VolumeRow music;
+    private final VolumeRow ui;
 
     AudioSettingsPage(Runnable onChange) {
         var palette = SettingsLoader.getInstance().palette;
@@ -29,21 +30,25 @@ final class AudioSettingsPage extends Table {
         defaults().spaceBottom(6f);
         master = addVolume("audio.masterVolume", style, onChange);
         music = addVolume("audio.musicVolume", style, onChange);
+        ui = addVolume("audio.uiVolume", style, onChange);
     }
 
     Volumes value() {
-        return new Volumes((int) master.slider().getValue(), (int) music.slider().getValue());
+        return new Volumes((int) master.slider().getValue(), (int) music.slider().getValue(),
+            (int) ui.slider().getValue());
     }
 
     void setValue(Volumes value) {
         master.slider().setValue(value.master());
         music.slider().setValue(value.music());
+        ui.slider().setValue(value.ui());
     }
 
     void updateLanguage() {
         var localization = Localization.getInstance();
         master.label().setText(localization.get("audio.masterVolume"));
         music.label().setText(localization.get("audio.musicVolume"));
+        ui.label().setText(localization.get("audio.uiVolume"));
     }
 
     private VolumeRow addVolume(String key, Slider.SliderStyle style, Runnable onChange) {
