@@ -7,9 +7,11 @@ import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
+import com.stonedch.frontierstories.data.NewGameSetup;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.save.SettingsSave;
+import com.stonedch.frontierstories.screen.GameScreen;
 import com.stonedch.frontierstories.screen.MainMenuScreen;
 import com.stonedch.frontierstories.screen.SceneLoader;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
@@ -55,8 +57,12 @@ public final class FrontierStories extends Game {
             music = new BackgroundMusic(settings.audio);
             userInterfaceAudio = UserInterfaceAudio.initialize(settings.audio);
         }
-        scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new MainMenuScreen(assets, data, music));
+        scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new MainMenuScreen(assets, data, music, this::startGame));
         scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
+    private void startGame(NewGameSetup setup) {
+        scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new GameScreen(assets, data, setup.createSession()));
     }
 
     @Override

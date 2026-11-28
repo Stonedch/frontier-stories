@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.SettingsProperties;
+import com.stonedch.frontierstories.data.NewGameSetup;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.data.prototype.ScenarioPrototype;
 import com.stonedch.frontierstories.data.prototype.StorytellerPrototype;
@@ -38,6 +39,7 @@ import com.stonedch.frontierstories.ui.window.settings.SettingsWindow;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public final class MainMenuScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
@@ -51,7 +53,8 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
 
-    public MainMenuScreen(AssetManager assets, BackdropData data, BackgroundMusic music) {
+    public MainMenuScreen(AssetManager assets, BackdropData data, BackgroundMusic music,
+                          Consumer<NewGameSetup> startGame) {
         var settings = SettingsLoader.getInstance();
         var translations = Localization.getInstance();
         var display = settings.display;
@@ -67,7 +70,7 @@ public final class MainMenuScreen extends ScreenAdapter {
 
         controls.defaults().minWidth(226f).uniformX().fillX().height(36f).space(4f);
         var newGame = menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables));
-        var newGameWindow = new NewGameWindow(StorytellerPrototype.loadAll(), ScenarioPrototype.loadAll());
+        var newGameWindow = new NewGameWindow(StorytellerPrototype.loadAll(), ScenarioPrototype.loadAll(), startGame);
         newGame.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
