@@ -1,8 +1,7 @@
-package com.stonedch.frontierstories.ui.window;
+package com.stonedch.frontierstories.ui.components.settings;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.config.SettingsLoader;
@@ -21,8 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-final class GraphicsSettingsPage extends Table {
+public final class GraphicsSettingsPage extends SettingsPage {
     private final GraphicsSettings graphics;
+    private final Runnable applyGraphics;
     private final Map<String, UiLabel> labels = new LinkedHashMap<>();
     private final UiSelectBox<String> modeSelect;
     private final UiSelectBox<Resolution> resolutionSelect;
@@ -34,8 +34,9 @@ final class GraphicsSettingsPage extends Table {
     private boolean vsync;
     private int fpsLimit;
 
-    GraphicsSettingsPage(GraphicsSettings graphics, Runnable onChange) {
+    public GraphicsSettingsPage(GraphicsSettings graphics, Runnable onChange, Runnable applyGraphics) {
         this.graphics = graphics;
+        this.applyGraphics = applyGraphics;
         top().left();
         defaults().spaceBottom(6f);
         var palette = SettingsLoader.getInstance().palette;
@@ -60,11 +61,12 @@ final class GraphicsSettingsPage extends Table {
         addOption("graphics.fps", fpsSelect, () -> fpsLimit = frameLimits().get(fpsSelect.getSelectedIndex()), onChange);
     }
 
-    Options value() {
+    public Options value() {
         return new Options(fullscreen, resolution, vsync, fpsLimit);
     }
 
-    boolean closeOpenSelector() {
+    @Override
+    public boolean closeOpenSelector() {
         for (var selector : List.of(modeSelect, resolutionSelect, fpsSelect)) {
             if (selector.getList().isTouchable()) {
                 selector.hideScrollPane();
@@ -74,7 +76,7 @@ final class GraphicsSettingsPage extends Table {
         return false;
     }
 
-    void setValue(Options options) {
+    private void setValue(Options options) {
         fullscreen = options.fullscreen();
         resolution = options.resolution();
         vsync = options.vsync();
@@ -82,7 +84,7 @@ final class GraphicsSettingsPage extends Table {
         updateLanguage();
     }
 
-    void updateLanguage() {
+    public void updateLanguage() {
         var localization = Localization.getInstance();
         labels.forEach((key, label) -> label.setText(localization.get(key)));
         modeSelect.setItems(localization.get("graphics.windowed"), localization.get("graphics.fullscreen"));
@@ -130,5 +132,30 @@ final class GraphicsSettingsPage extends Table {
             limits.add(fpsLimit);
         }
         return limits;
+    }
+
+    @Override
+    public boolean hasChanges() {
+        return !value().equals(graphics.current());
+    }
+
+    @Override
+    public boolean differsFromDefaults() {
+        return !value().equals(graphics.defaultsForCurrentMonitor());
+    }
+
+    @Override
+    public void resetToDefaults() {
+        setValue(graphics.defaultsForCurrentMonitor());
+    }
+
+    @Override
+    public void loadCurrent() {
+        setValue(graphics.current());
+    }
+
+    @Override
+    public void apply() {
+        applyGraphics.run();
     }
 }

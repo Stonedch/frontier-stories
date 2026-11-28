@@ -1,10 +1,9 @@
-package com.stonedch.frontierstories.ui.window;
+package com.stonedch.frontierstories.ui.components.settings;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.stonedch.frontierstories.config.SettingsLoader;
@@ -15,12 +14,13 @@ import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
-final class AudioSettingsPage extends Table {
+public final class AudioSettingsPage extends SettingsPage {
+    private final AudioSettings audio = SettingsLoader.getInstance().audio;
     private final VolumeRow master;
     private final VolumeRow music;
     private final VolumeRow ui;
 
-    AudioSettingsPage(Runnable onChange) {
+    public AudioSettingsPage(Runnable onChange) {
         var palette = SettingsLoader.getInstance().palette;
         var style = new Slider.SliderStyle(
             rectangle(palette.border, 0f, 4f), rectangle(palette.text, 12f, 20f));
@@ -33,18 +33,18 @@ final class AudioSettingsPage extends Table {
         ui = addVolume("audio.uiVolume", style, onChange);
     }
 
-    Volumes value() {
+    private Volumes value() {
         return new Volumes((int) master.slider().getValue(), (int) music.slider().getValue(),
             (int) ui.slider().getValue());
     }
 
-    void setValue(Volumes value) {
+    private void setValue(Volumes value) {
         master.slider().setValue(value.master());
         music.slider().setValue(value.music());
         ui.slider().setValue(value.ui());
     }
 
-    void updateLanguage() {
+    public void updateLanguage() {
         var localization = Localization.getInstance();
         master.label().setText(localization.get("audio.masterVolume"));
         music.label().setText(localization.get("audio.musicVolume"));
@@ -84,5 +84,30 @@ final class AudioSettingsPage extends Table {
     }
 
     private record VolumeRow(UiLabel label, Slider slider) {
+    }
+
+    @Override
+    public boolean hasChanges() {
+        return !value().equals(audio.current());
+    }
+
+    @Override
+    public boolean differsFromDefaults() {
+        return !value().equals(audio.defaults);
+    }
+
+    @Override
+    public void resetToDefaults() {
+        setValue(audio.defaults);
+    }
+
+    @Override
+    public void loadCurrent() {
+        setValue(audio.current());
+    }
+
+    @Override
+    public void apply() {
+        audio.apply(value());
     }
 }

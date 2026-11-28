@@ -34,7 +34,7 @@ import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
 import com.stonedch.frontierstories.ui.window.NewGameWindow;
 import com.stonedch.frontierstories.ui.window.QuitWindow;
-import com.stonedch.frontierstories.ui.window.SettingsWindow;
+import com.stonedch.frontierstories.ui.window.settings.SettingsWindow;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
