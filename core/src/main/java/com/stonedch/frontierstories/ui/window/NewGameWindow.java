@@ -346,9 +346,10 @@ public final class NewGameWindow extends FloatingWindow {
             return sex;
         }
 
-        private void addCard(Table roster, Slot slot) {
+        private UiButton createCard(Slot slot) {
             var palette = SettingsLoader.getInstance().palette;
-            var card = new UiButton("", UiFonts.getInstance().primary(), palette, UiDrawables.getInstance());
+            var card = new UiButton(member(slot).displayName(), UiFonts.getInstance().primary(), palette,
+                UiDrawables.getInstance());
             var style = card.getStyle();
             style.checked = style.down;
             style.checkedFontColor = style.downFontColor;
@@ -357,6 +358,11 @@ public final class NewGameWindow extends FloatingWindow {
             card.getLabelCell().minWidth(0f).growX();
             card.pad(0f, 8f, 0f, 8f);
             card.add(new SquadPortrait(portraits, () -> member(slot))).size(40f);
+            return card;
+        }
+
+        private void addCard(Table roster, Slot slot) {
+            var card = createCard(slot);
             rosterGroup.add(card);
             onChange(card, () -> {
                 if (card.isChecked()) {
@@ -374,10 +380,10 @@ public final class NewGameWindow extends FloatingWindow {
                 public DragAndDrop.Payload dragStart(InputEvent event, float x, float y, int pointer) {
                     var payload = new DragAndDrop.Payload();
                     payload.setObject(slot);
-                    var name = label("");
-                    name.setText(member(slot).displayName());
-                    name.pack();
-                    payload.setDragActor(name);
+                    var preview = createCard(slot);
+                    preview.setChecked(card.isChecked());
+                    preview.setSize(card.getWidth(), card.getHeight());
+                    payload.setDragActor(preview);
                     return payload;
                 }
             });
