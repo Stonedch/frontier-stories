@@ -10,6 +10,7 @@ import com.stonedch.frontierstories.camera.CameraController;
 import com.stonedch.frontierstories.camera.CameraInputAdapter;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.data.background.BackdropData;
+import com.stonedch.frontierstories.ecs.World;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 
 public final class GameScreen extends ScreenAdapter {
@@ -18,6 +19,7 @@ public final class GameScreen extends ScreenAdapter {
     private final CameraController camera;
     private final CameraInputAdapter cameraInput;
     private final SpaceBackdrop backdrop;
+    private final World world = new World();
     private double animationTime;
 
     public GameScreen(AssetManager assets, BackdropData backdropData) {
@@ -45,6 +47,7 @@ public final class GameScreen extends ScreenAdapter {
     public void render(float delta) {
         viewport.apply();
         animationTime += delta;
+        world.update(delta);
         camera.update(Gdx.input, delta);
         ScreenUtils.clear(0f, 0f, 0f, 1f);
         backdrop.draw(screenCamera.combined, viewport.getWorldWidth(), viewport.getWorldHeight(),
