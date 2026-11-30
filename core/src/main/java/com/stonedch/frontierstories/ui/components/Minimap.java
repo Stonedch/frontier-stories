@@ -1,8 +1,11 @@
 package com.stonedch.frontierstories.ui.components;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.camera.CameraController;
 import com.stonedch.frontierstories.config.SettingsLoader;
@@ -12,7 +15,6 @@ import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public final class Minimap extends Actor {
-    private static final float VIEW_MULTIPLIER = 5f;
     private static final float INSET = 2f;
 
     private final Squad squad;
@@ -23,6 +25,7 @@ public final class Minimap extends Actor {
     private final FramedDrawable cameraFrame;
     private final Color memberColor;
     private final Color selectedColor;
+    private MapView dragView;
 
     public Minimap(Squad squad, CameraController camera, Viewport viewport) {
         this.squad = squad;
@@ -33,6 +36,69 @@ public final class Minimap extends Actor {
         cameraFrame = new FramedDrawable(drawables, 0, palette.mutedText);
         memberColor = new Color(palette.accent);
         selectedColor = new Color(palette.text);
+        addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                if (pointer != 0 || button != Input.Buttons.LEFT) {
+                    return false;
+                }
+                var view = currentView();
+                if (!(view.scale() > 0f) || !Float.isFinite(view.scale())) {
+                    return false;
+                }
+                dragView = view;
+                moveCamera(x, y);
+                return true;
+            }
+
+            @Override
+            public void touchDragged(InputEvent event, float x, float y, int pointer) {
+                if (dragView != null) {
+                    moveCamera(x, y);
+                }
+            }
+
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                if (dragView != null && !event.isTouchFocusCancel()) {
+                    moveCamera(x, y);
+                }
+                dragView = null;
+            }
+        });
+    }
+
+    private MapView currentView() {
+        var selected = squad.selectedMembers();
+        var anchors = selected.isEmpty() ? squad.members() : selected;
+        float minX = Float.POSITIVE_INFINITY;
+        float minY = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float maxY = Float.NEGATIVE_INFINITY;
+        for (var anchor : anchors) {
+            var position = anchor.get(Position.class);
+            if (position != null) {
+                minX = Math.min(minX, position.x());
+                minY = Math.min(minY, position.y());
+                maxX = Math.max(maxX, position.x());
+                maxY = Math.max(maxY, position.y());
+            }
+        }
+        if (minX == Float.POSITIVE_INFINITY) {
+            minX = maxX = camera.x();
+            minY = maxY = camera.y();
+        }
+        float diameter = camera.viewRadius() * 2f;
+        float scale = Math.min((getWidth() - INSET * 2f) / (maxX - minX + diameter),
+            (getHeight() - INSET * 2f) / (maxY - minY + diameter));
+        return new MapView(minX + (maxX - minX) / 2f, minY + (maxY - minY) / 2f, scale);
+    }
+
+    private void moveCamera(float x, float y) {
+        float localX = Math.clamp(x, 0f, getWidth()) - getWidth() / 2f;
+        float localY = Math.clamp(y, 0f, getHeight()) - getHeight() / 2f;
+        camera.centerOn(new Position(dragView.x() + localX / dragView.scale(),
+            dragView.y() - localY / dragView.scale()));
     }
 
     @Override
@@ -45,8 +111,9 @@ public final class Minimap extends Actor {
             return;
         }
 
-        float scale = Math.min((width - INSET * 2f) / viewWidth, (height - INSET * 2f) / viewHeight)
-            / VIEW_MULTIPLIER;
+        // Keep the map anchored during a drag so the cursor continues to point at the same world position.
+        var view = dragView == null ? currentView() : dragView;
+        float scale = view.scale();
         float centerX = getX() + width / 2f;
         float centerY = getY() + height / 2f;
         float frameWidth = viewWidth * scale;
@@ -55,7 +122,13 @@ public final class Minimap extends Actor {
         float previousColor = batch.getPackedColor();
         batch.setColor(1f, 1f, 1f, parentAlpha);
         background.draw(batch, getX(), getY(), width, height);
-        cameraFrame.draw(batch, centerX - frameWidth / 2f, centerY - frameHeight / 2f, frameWidth, frameHeight);
+        float frameX = centerX + (camera.x() - view.x()) * scale - frameWidth / 2f;
+        float frameY = centerY - (camera.y() - view.y()) * scale - frameHeight / 2f;
+        float leftEdge = Math.max(frameX, getX() + INSET);
+        float bottomEdge = Math.max(frameY, getY() + INSET);
+        float rightEdge = Math.min(frameX + frameWidth, getX() + width - INSET);
+        float topEdge = Math.min(frameY + frameHeight, getY() + height - INSET);
+        cameraFrame.draw(batch, leftEdge, bottomEdge, rightEdge - leftEdge, topEdge - bottomEdge);
         var selected = squad.selectedMembers();
         for (var member : squad.members()) {
             var position = member.get(Position.class);
@@ -64,13 +137,16 @@ public final class Minimap extends Actor {
             }
             boolean active = selected.contains(member);
             float size = active ? 5f : 3f;
-            float left = centerX + (position.x() - camera.x()) * scale - size / 2f;
-            float bottom = centerY - (position.y() - camera.y()) * scale - size / 2f;
+            float left = centerX + (position.x() - view.x()) * scale - size / 2f;
+            float bottom = centerY - (position.y() - view.y()) * scale - size / 2f;
             if (left >= getX() + INSET && bottom >= getY() + INSET
                 && left + size <= getX() + width - INSET && bottom + size <= getY() + height - INSET) {
                 drawables.rectangle(batch, left, bottom, size, size, active ? selectedColor : memberColor, parentAlpha);
             }
         }
         batch.setPackedColor(previousColor);
+    }
+
+    private record MapView(float x, float y, float scale) {
     }
 }

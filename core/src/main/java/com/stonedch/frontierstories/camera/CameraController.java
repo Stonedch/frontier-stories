@@ -95,6 +95,10 @@ public final class CameraController {
         return Math.max(zoom, minimumViewZoom);
     }
 
+    public float viewRadius() {
+        return settings.viewRadius;
+    }
+
     public float x() {
         return position.x;
     }

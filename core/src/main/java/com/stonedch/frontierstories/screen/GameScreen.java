@@ -89,6 +89,7 @@ public final class GameScreen extends ScreenAdapter {
                 }
                 if (keycode == Input.Keys.ESCAPE) {
                     if (!selection.cancel() && !orders.cancel()) {
+                        hud.cancelTouchFocus();
                         pauseMenu.open(hud);
                     }
                     return true;
@@ -230,6 +231,7 @@ public final class GameScreen extends ScreenAdapter {
 
     @Override
     public void pause() {
+        hud.cancelTouchFocus();
         selection.cancel();
         orders.cancel();
     }
