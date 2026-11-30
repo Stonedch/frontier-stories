@@ -22,6 +22,7 @@ import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
+import com.stonedch.frontierstories.ui.window.PauseMenu;
 
 public final class GameScreen extends ScreenAdapter {
     private final OrthographicCamera screenCamera = new OrthographicCamera();
@@ -33,11 +34,12 @@ public final class GameScreen extends ScreenAdapter {
     private final SpriteRenderSystem sprites;
     private final UiStage hud;
     private final SquadBar squadBar;
+    private final PauseMenu pauseMenu;
     private final Vector2 pointer = new Vector2();
     private final Matrix4 squadProjection = new Matrix4();
     private double animationTime;
 
-    public GameScreen(AssetManager assets, BackdropData backdropData, GameSession session) {
+    public GameScreen(AssetManager assets, BackdropData backdropData, GameSession session, Runnable returnToMainMenu) {
         this.session = session;
         var settings = SettingsLoader.getInstance();
         viewport = new ExtendViewport(settings.display.viewportWidth, settings.display.viewportHeight, screenCamera);
@@ -59,12 +61,27 @@ public final class GameScreen extends ScreenAdapter {
         }
         squadBar = new SquadBar(sprites, this::select);
         hud.addActor(squadBar);
-        input = new InputMultiplexer(hud, new CameraInputAdapter(camera), new InputAdapter() {
+        pauseMenu = new PauseMenu(returnToMainMenu);
+        input = new InputMultiplexer(hud, new InputAdapter() {
+            @Override
+            public boolean keyDown(int keycode) {
+                if (keycode != Input.Keys.ESCAPE || isPaused()) {
+                    return false;
+                }
+                pauseMenu.open(hud);
+                return true;
+            }
+
+            @Override
+            public boolean scrolled(float amountX, float amountY) {
+                return isPaused();
+            }
+
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                return pointer == 0 && handleWorldClick(screenX, screenY, button);
+                return isPaused() || (pointer == 0 && handleWorldClick(screenX, screenY, button));
             }
-        });
+        }, new CameraInputAdapter(camera));
     }
 
     @Override
@@ -83,14 +100,19 @@ public final class GameScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
         viewport.apply();
-        animationTime += delta;
-        session.world().update(delta);
+        boolean paused = isPaused();
+        if (!paused) {
+            animationTime += delta;
+            session.world().update(delta);
+        }
         var squad = session.squad();
         var members = squad.members();
         var selected = squad.selectedMembers();
         float width = viewport.getWorldWidth();
         float height = viewport.getWorldHeight();
-        camera.update(Gdx.input, delta, width, height, selected.isEmpty() ? members : selected);
+        if (!paused) {
+            camera.update(Gdx.input, delta, width, height, selected.isEmpty() ? members : selected);
+        }
         ScreenUtils.clear(0f, 0f, 0f, 1f);
         backdrop.draw(screenCamera.combined, width, height, camera.x(), camera.y(), camera.zoom(), animationTime);
         squadProjection.setToOrtho2D(0f, 0f, width, height)
@@ -101,6 +123,10 @@ public final class GameScreen extends ScreenAdapter {
         squadBar.refresh(members, selected, hud.getWidth());
         hud.act(delta);
         hud.draw();
+    }
+
+    private boolean isPaused() {
+        return pauseMenu.getStage() != null;
     }
 
     private void select(Entity member, boolean center) {

@@ -57,12 +57,18 @@ public final class FrontierStories extends Game {
             music = new BackgroundMusic(settings.audio);
             userInterfaceAudio = UserInterfaceAudio.initialize(settings.audio);
         }
-        scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new MainMenuScreen(assets, data, music, this::startGame));
+        showMainMenu();
         scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
+    private void showMainMenu() {
+        scenes.changeScene(BackdropData::queueAssets,
+            (assets, data) -> new MainMenuScreen(assets, data, music, this::startGame));
+    }
+
     private void startGame(NewGameSetup setup) {
-        scenes.changeScene(BackdropData::queueAssets, (assets, data) -> new GameScreen(assets, data, setup.createSession()));
+        scenes.changeScene(BackdropData::queueAssets,
+            (assets, data) -> new GameScreen(assets, data, setup.createSession(), this::showMainMenu));
     }
 
     @Override
