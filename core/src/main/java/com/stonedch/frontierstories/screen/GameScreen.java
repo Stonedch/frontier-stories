@@ -22,6 +22,7 @@ import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
+import com.stonedch.frontierstories.ui.components.GameBar;
 import com.stonedch.frontierstories.ui.components.Hud;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
@@ -35,7 +36,7 @@ public final class GameScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
     private final GameSession session;
     private final SpriteRenderSystem sprites;
-    private final UiStage hud;
+    private final UiStage stage;
     private final SquadBar squadBar;
     private final SquadSelection selection;
     private final SquadOrders orders;
@@ -59,7 +60,7 @@ public final class GameScreen extends ScreenAdapter {
             throw exception;
         }
         try {
-            hud = new UiStage(settings.display.viewportWidth, settings.display.viewportHeight);
+            stage = new UiStage(settings.display.viewportWidth, settings.display.viewportHeight);
         } catch (RuntimeException exception) {
             sprites.dispose();
             backdrop.dispose();
@@ -68,20 +69,23 @@ public final class GameScreen extends ScreenAdapter {
         try {
             orders = new SquadOrders(session.squad(), viewport, camera);
         } catch (RuntimeException exception) {
-            hud.dispose();
+            stage.dispose();
             sprites.dispose();
             backdrop.dispose();
             throw exception;
         }
         selection = new SquadSelection(session.squad());
-        hud.addActor(selection);
+        stage.addActor(selection);
         squadBar = new SquadBar(sprites, this::select);
-        hud.addActor(squadBar);
-        rightHud = new Hud(session, camera, viewport, music);
-        hud.addActor(rightHud);
-        hud.bindLanguage(rightHud::refreshLanguage);
+        stage.addActor(squadBar);
         pauseMenu = new PauseMenu(returnToMainMenu);
-        input = new InputMultiplexer(hud, new InputAdapter() {
+        rightHud = new Hud(session, camera, viewport, music);
+        stage.addActor(rightHud);
+        stage.bindLanguage(rightHud::refreshLanguage);
+        var gameBar = new GameBar(this::openPauseMenu);
+        stage.addActor(gameBar);
+        stage.bindLanguage(gameBar::refreshLanguage);
+        input = new InputMultiplexer(stage, new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
                 if (isPaused()) {
@@ -89,8 +93,7 @@ public final class GameScreen extends ScreenAdapter {
                 }
                 if (keycode == Input.Keys.ESCAPE) {
                     if (!selection.cancel() && !orders.cancel()) {
-                        hud.cancelTouchFocus();
-                        pauseMenu.open(hud);
+                        openPauseMenu();
                     }
                     return true;
                 }
@@ -150,7 +153,7 @@ public final class GameScreen extends ScreenAdapter {
     public void resize(int width, int height) {
         if (width > 0 && height > 0) {
             viewport.update(width, height, true);
-            hud.resize(width, height);
+            stage.resize(width, height);
         }
     }
 
@@ -179,14 +182,19 @@ public final class GameScreen extends ScreenAdapter {
             .translate(-camera.x(), camera.y(), 0f);
         orders.draw(squadProjection);
         sprites.render(members, squadProjection);
-        squadBar.refresh(members, selected, hud.getWidth() - rightHud.reservedWidth());
+        squadBar.refresh(members, selected, stage.getWidth() - rightHud.reservedWidth());
         rightHud.refresh(paused);
-        hud.act(delta);
-        hud.draw();
+        stage.act(delta);
+        stage.draw();
     }
 
     private boolean isPaused() {
         return pauseMenu.getStage() != null;
+    }
+
+    private void openPauseMenu() {
+        cancelWorldInput();
+        pauseMenu.open(stage);
     }
 
     private void select(Entity member, boolean center) {
@@ -214,9 +222,9 @@ public final class GameScreen extends ScreenAdapter {
         if (button != Input.Buttons.LEFT && button != Input.Buttons.RIGHT) {
             return false;
         }
-        hud.screenToStageCoordinates(pointer.set(screenX, screenY));
-        var hovered = hud.hit(pointer.x, pointer.y, true);
-        if (hovered != null && hovered != hud.getRoot()) {
+        stage.screenToStageCoordinates(pointer.set(screenX, screenY));
+        var hovered = stage.hit(pointer.x, pointer.y, true);
+        if (hovered != null && hovered != stage.getRoot()) {
             return false;
         }
         if (selection.isActive() || orders.isActive()) {
@@ -231,7 +239,11 @@ public final class GameScreen extends ScreenAdapter {
 
     @Override
     public void pause() {
-        hud.cancelTouchFocus();
+        cancelWorldInput();
+    }
+
+    private void cancelWorldInput() {
+        stage.cancelTouchFocus();
         selection.cancel();
         orders.cancel();
     }
@@ -248,7 +260,7 @@ public final class GameScreen extends ScreenAdapter {
     @Override
     public void dispose() {
         orders.dispose();
-        hud.dispose();
+        stage.dispose();
         sprites.dispose();
         backdrop.dispose();
     }
