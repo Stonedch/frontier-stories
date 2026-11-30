@@ -37,7 +37,7 @@ public final class CameraController {
             return;
         }
 
-        float centerRadius = Math.max(0f, settings.viewRadius - halfDiagonal / zoom());
+        float centerRadius = centerRadius(width, height);
         constrain(position, centerRadius, members, false);
 
         var bindings = controls.current();
@@ -97,6 +97,11 @@ public final class CameraController {
 
     public float viewRadius() {
         return settings.viewRadius;
+    }
+
+    public float centerRadius(float viewportWidth, float viewportHeight) {
+        float halfDiagonal = (float) Math.hypot(viewportWidth, viewportHeight) / 2f;
+        return Math.max(0f, viewRadius() - halfDiagonal / zoom());
     }
 
     public float x() {

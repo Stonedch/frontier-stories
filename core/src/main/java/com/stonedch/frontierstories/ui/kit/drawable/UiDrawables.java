@@ -44,6 +44,19 @@ public final class UiDrawables implements Disposable {
         batch.setPackedColor(previousColor);
     }
 
+    public void line(Batch batch, float x1, float y1, float x2, float y2, float thickness, Color color, float opacity) {
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float length = (float) Math.hypot(dx, dy);
+        float degrees = (float) Math.toDegrees(Math.atan2(dy, dx));
+        float halfThickness = thickness / 2f;
+        float previousColor = batch.getPackedColor();
+        batch.setColor(color.r, color.g, color.b, color.a * opacity);
+        batch.draw(pixel, x1, y1 - halfThickness, 0f, halfThickness, length, thickness,
+            1f, 1f, degrees, 0, 0, 1, 1, false, false);
+        batch.setPackedColor(previousColor);
+    }
+
     @Override
     public void dispose() {
         if (instance != this) {

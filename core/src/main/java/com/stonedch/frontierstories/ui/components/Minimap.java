@@ -3,6 +3,8 @@ package com.stonedch.frontierstories.ui.components;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -10,12 +12,18 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.camera.CameraController;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.data.Squad;
+import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
+import java.util.List;
+import java.util.Objects;
+
 public final class Minimap extends Actor {
     private static final float INSET = 2f;
+    private static final int LIMIT_SEGMENTS = 72;
+    private static final float LIMIT_STEP = MathUtils.PI2 / LIMIT_SEGMENTS;
 
     private final Squad squad;
     private final CameraController camera;
@@ -69,13 +77,11 @@ public final class Minimap extends Actor {
     }
 
     private MapView currentView() {
-        var selected = squad.selectedMembers();
-        var anchors = selected.isEmpty() ? squad.members() : selected;
         float minX = Float.POSITIVE_INFINITY;
         float minY = Float.POSITIVE_INFINITY;
         float maxX = Float.NEGATIVE_INFINITY;
         float maxY = Float.NEGATIVE_INFINITY;
-        for (var anchor : anchors) {
+        for (var anchor : cameraAnchors()) {
             var position = anchor.get(Position.class);
             if (position != null) {
                 minX = Math.min(minX, position.x());
@@ -92,6 +98,11 @@ public final class Minimap extends Actor {
         float scale = Math.min((getWidth() - INSET * 2f) / (maxX - minX + diameter),
             (getHeight() - INSET * 2f) / (maxY - minY + diameter));
         return new MapView(minX + (maxX - minX) / 2f, minY + (maxY - minY) / 2f, scale);
+    }
+
+    private List<Entity> cameraAnchors() {
+        var selected = squad.selectedMembers();
+        return selected.isEmpty() ? squad.members() : selected;
     }
 
     private void moveCamera(float x, float y) {
@@ -122,6 +133,7 @@ public final class Minimap extends Actor {
         float previousColor = batch.getPackedColor();
         batch.setColor(1f, 1f, 1f, parentAlpha);
         background.draw(batch, getX(), getY(), width, height);
+        drawCameraLimit(batch, view, centerX, centerY, parentAlpha);
         float frameX = centerX + (camera.x() - view.x()) * scale - frameWidth / 2f;
         float frameY = centerY - (camera.y() - view.y()) * scale - frameHeight / 2f;
         float leftEdge = Math.max(frameX, getX() + INSET);
@@ -145,6 +157,43 @@ public final class Minimap extends Actor {
             }
         }
         batch.setPackedColor(previousColor);
+    }
+
+    private void drawCameraLimit(Batch batch, MapView view, float centerX, float centerY, float alpha) {
+        float radius = camera.centerRadius(viewport.getWorldWidth(), viewport.getWorldHeight());
+        if (radius <= 0f) {
+            return;
+        }
+        var anchors = cameraAnchors().stream().map(entity -> entity.get(Position.class))
+            .filter(Objects::nonNull).distinct().toList();
+        if (anchors.isEmpty()) {
+            return;
+        }
+        batch.flush();
+        if (!clipBegin(getX() + INSET, getY() + INSET, getWidth() - INSET * 2f, getHeight() - INSET * 2f)) {
+            return;
+        }
+        for (var anchor : anchors) {
+            float x = centerX + (anchor.x() - view.x()) * view.scale();
+            float y = centerY - (anchor.y() - view.y()) * view.scale();
+            float mapRadius = radius * view.scale();
+            for (int i = 0; i < LIMIT_SEGMENTS; i++) {
+                float start = i * LIMIT_STEP;
+                float middle = start + LIMIT_STEP / 2f;
+                float worldX = anchor.x() + MathUtils.cos(middle) * radius;
+                float worldY = anchor.y() - MathUtils.sin(middle) * radius;
+                // Only draw arcs on the outer edge of the combined camera area.
+                if (anchors.stream().anyMatch(other -> other != anchor
+                    && Vector2.dst2(worldX, worldY, other.x(), other.y()) < radius * radius)) {
+                    continue;
+                }
+                float end = start + LIMIT_STEP;
+                drawables.line(batch, x + MathUtils.cos(start) * mapRadius, y + MathUtils.sin(start) * mapRadius,
+                    x + MathUtils.cos(end) * mapRadius, y + MathUtils.sin(end) * mapRadius, 1f, memberColor, alpha * 0.05f);
+            }
+        }
+        batch.flush();
+        clipEnd();
     }
 
     private record MapView(float x, float y, float scale) {

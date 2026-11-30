@@ -21,6 +21,7 @@ import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
+import com.stonedch.frontierstories.ecs.system.UnitNameRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.ui.components.GameBar;
 import com.stonedch.frontierstories.ui.components.Hud;
@@ -36,6 +37,7 @@ public final class GameScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
     private final GameSession session;
     private final SpriteRenderSystem sprites;
+    private final UnitNameRenderSystem unitNames = new UnitNameRenderSystem();
     private final UiStage stage;
     private final SquadBar squadBar;
     private final SquadSelection selection;
@@ -182,6 +184,7 @@ public final class GameScreen extends ScreenAdapter {
             .translate(-camera.x(), camera.y(), 0f);
         orders.draw(squadProjection);
         sprites.render(members, squadProjection);
+        unitNames.render(stage.getBatch(), selected, squadProjection);
         squadBar.refresh(members, selected, stage.getWidth() - rightHud.reservedWidth());
         rightHud.refresh(paused);
         stage.act(delta);
