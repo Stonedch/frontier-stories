@@ -5,12 +5,16 @@ import com.badlogic.gdx.utils.JsonValue;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.audio.AudioSettings;
 import com.stonedch.frontierstories.config.audio.AudioSettings.Volumes;
+import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
 import com.stonedch.frontierstories.localization.Localization;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 
 public final class SettingsSave {
     private static final String NAME = "settings";
@@ -52,6 +56,7 @@ public final class SettingsSave {
         settings.audio.apply(new Volumes(readInt(audio, "master", volumes.master(), 0, AudioSettings.MAX_VOLUME),
             readInt(audio, "music", volumes.music(), 0, AudioSettings.MAX_VOLUME),
             readInt(audio, "ui", volumes.ui(), 0, AudioSettings.MAX_VOLUME)));
+        settings.controls.apply(readBindings(data.get("controls")));
 
         var graphics = data.get("graphics");
         var defaults = settings.graphics.defaults;
@@ -87,6 +92,20 @@ public final class SettingsSave {
         audio.addChild("ui", new JsonValue(volumes.ui()));
         data.addChild("audio", audio);
 
+        var controls = new JsonValue(JsonValue.ValueType.object);
+        for (var action : Action.values()) {
+            var binding = settings.controls.current().get(action);
+            if (binding.equals(settings.controls.defaults.get(action))) {
+                continue;
+            }
+            var keys = new JsonValue(JsonValue.ValueType.array);
+            for (int key : binding) {
+                keys.addChild(new JsonValue(key));
+            }
+            controls.addChild(action.key, keys);
+        }
+        data.addChild("controls", controls);
+
         var options = settings.graphics.current();
         var graphics = new JsonValue(JsonValue.ValueType.object);
         graphics.addChild("fullscreen", new JsonValue(options.fullscreen()));
@@ -105,6 +124,24 @@ public final class SettingsSave {
         } catch (IOException exception) {
             Gdx.app.error("SettingsSave", "Could not write saved settings", exception);
         }
+    }
+
+    private static EnumMap<Action, List<Integer>> readBindings(JsonValue section) {
+        var bindings = new EnumMap<Action, List<Integer>>(Action.class);
+        if (section == null || !section.isObject()) {
+            return bindings;
+        }
+        for (var action : Action.values()) {
+            var keys = section.get(action.key);
+            if (keys != null && keys.isArray()) {
+                var values = new ArrayList<Integer>();
+                for (var key : keys) {
+                    values.add(key.isLong() && key.asLong() == key.asInt() ? key.asInt() : 0);
+                }
+                bindings.put(action, values);
+            }
+        }
+        return bindings;
     }
 
     private static int readInt(JsonValue section, String key, int fallback, int min, int max) {

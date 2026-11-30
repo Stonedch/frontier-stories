@@ -4,6 +4,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.stonedch.frontierstories.config.camera.CameraSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings;
+import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 
@@ -39,13 +40,14 @@ public final class CameraController {
         float centerRadius = Math.max(0f, settings.viewRadius - halfDiagonal / zoom());
         constrain(position, centerRadius, members, false);
 
-        int horizontal = pressed(input, controls.cameraRight) - pressed(input, controls.cameraLeft);
-        int vertical = pressed(input, controls.cameraDown) - pressed(input, controls.cameraUp);
+        var bindings = controls.current();
+        int horizontal = pressed(input, bindings.get(Action.CAMERA_RIGHT)) - pressed(input, bindings.get(Action.CAMERA_LEFT));
+        int vertical = pressed(input, bindings.get(Action.CAMERA_DOWN)) - pressed(input, bindings.get(Action.CAMERA_UP));
         if (horizontal == 0 && vertical == 0) {
             return;
         }
         direction.set(horizontal, vertical).nor();
-        float speed = pressed(input, controls.cameraBoost) == 1 ? boostedPanSpeed : panSpeed;
+        float speed = pressed(input, bindings.get(Action.CAMERA_BOOST)) == 1 ? boostedPanSpeed : panSpeed;
         target.set(position).mulAdd(direction, speed * delta / zoom());
         constrain(target, centerRadius, members, true);
     }

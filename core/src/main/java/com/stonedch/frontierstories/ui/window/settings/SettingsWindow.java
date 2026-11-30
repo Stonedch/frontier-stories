@@ -38,6 +38,7 @@ public final class SettingsWindow extends FloatingWindow {
     private final GraphicsSettingsPage graphicsPage;
     private final GeneralSettingsPage generalPage;
     private final InterfaceSettingsPage interfacePage;
+    private final ControlsSettingsPage controlsPage;
     private final UiButton resetButton;
     private final UiButton applyButton;
     private final Map<String, SettingsPage> pages = new LinkedHashMap<>();
@@ -77,7 +78,8 @@ public final class SettingsWindow extends FloatingWindow {
         pages.put(INTERFACE_TAB, interfacePage);
         pages.put(GRAPHICS_TAB, graphicsPage);
         pages.put(AUDIO_TAB, audioPage);
-        pages.put(CONTROLS_TAB, new ControlsSettingsPage());
+        controlsPage = new ControlsSettingsPage(this::updateControls);
+        pages.put(CONTROLS_TAB, controlsPage);
         pages.values().forEach(SettingsPage::loadCurrent);
 
         resetButton.addListener(new ChangeListener() {
@@ -112,6 +114,9 @@ public final class SettingsWindow extends FloatingWindow {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     if (tab.isChecked()) {
+                        if (activePage != null && activePage != page) {
+                            activePage.closeOpenSelector();
+                        }
                         pageCell.setActor(page);
                         activePage = page;
                         updateControls();
@@ -159,6 +164,7 @@ public final class SettingsWindow extends FloatingWindow {
         interfacePage.updateLanguage(getStage() != null);
         graphicsPage.updateLanguage();
         audioPage.updateLanguage();
+        controlsPage.updateLanguage();
         updateControls();
     }
 
