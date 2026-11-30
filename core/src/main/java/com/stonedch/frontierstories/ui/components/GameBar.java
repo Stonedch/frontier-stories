@@ -9,19 +9,26 @@ import com.badlogic.gdx.scenes.scene2d.ui.Tooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.data.Squad;
+import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
+import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 import com.stonedch.frontierstories.ui.window.UnitCard;
+import com.stonedch.frontierstories.ui.window.UnitStatsWindow;
+
+import java.util.function.Consumer;
 
 public final class GameBar extends Table {
     private static final float MARGIN = 12f;
     private final Squad squad;
     private final UnitCard unitCard = new UnitCard();
+    private final UnitStatsWindow statsWindow = new UnitStatsWindow();
     private final UiButton unitCardButton;
+    private final UiButton statsButton;
     private final UiLabel menuHint;
 
     public GameBar(Squad squad, Runnable openMenu) {
@@ -33,22 +40,12 @@ public final class GameBar extends Table {
         var palette = SettingsLoader.getInstance().palette;
         var font = UiFonts.getInstance().primary();
         var drawables = UiDrawables.getInstance();
-        unitCardButton = new UiButton("", font, palette, drawables);
-        unitCardButton.pad(0f, 12f, 0f, 12f);
-        unitCardButton.setDisabled(squad.selectedMembers().isEmpty());
-        unitCardButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                var selected = squad.selectedMembers();
-                if (unitCard.getStage() != null) {
-                    unitCard.hide(null);
-                } else if (!selected.isEmpty()) {
-                    unitCard.setMember(selected.getFirst());
-                    unitCard.open(getStage());
-                }
-            }
-        });
-        add(unitCardButton).expandX().left().height(34f);
+        unitCardButton = inspectorButton(unitCard, statsWindow, unitCard::setMember);
+        statsButton = inspectorButton(statsWindow, unitCard, statsWindow::setMember);
+        var inspectorButtons = new Table();
+        inspectorButtons.add(unitCardButton).height(34f).spaceRight(4f);
+        inspectorButtons.add(statsButton).height(34f);
+        add(inspectorButtons).expandX().left();
 
         var menuButton = new UiButton("", font, palette, drawables);
         menuButton.clearChildren();
@@ -83,6 +80,7 @@ public final class GameBar extends Table {
 
     public void refreshLanguage() {
         unitCardButton.setText(Localization.getInstance().get("unit.card"));
+        statsButton.setText(Localization.getInstance().get("unit.stats"));
         menuHint.setText(Localization.getInstance().get("pause.title") + " (Esc)");
     }
 
@@ -91,12 +89,43 @@ public final class GameBar extends Table {
         super.act(delta);
         var selected = squad.selectedMembers();
         unitCardButton.setDisabled(selected.isEmpty());
-        if (unitCard.getStage() != null) {
-            if (selected.isEmpty()) {
-                unitCard.hide(null);
-            } else {
-                unitCard.setMember(selected.getFirst());
+        statsButton.setDisabled(selected.isEmpty());
+        if (selected.isEmpty()) {
+            closeInspector(unitCard);
+            closeInspector(statsWindow);
+        } else if (unitCard.getStage() != null) {
+            unitCard.setMember(selected.getFirst());
+        } else if (statsWindow.getStage() != null) {
+            statsWindow.setMember(selected.getFirst());
+        }
+    }
+
+    private UiButton inspectorButton(FloatingWindow window, FloatingWindow other, Consumer<Entity> showMember) {
+        var button = new UiButton("", UiFonts.getInstance().primary(), SettingsLoader.getInstance().palette,
+            UiDrawables.getInstance());
+        button.pad(0f, 12f, 0f, 12f);
+        button.setDisabled(squad.selectedMembers().isEmpty());
+        button.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (window.getStage() != null) {
+                    window.hide(null);
+                    return;
+                }
+                var selected = squad.selectedMembers();
+                if (!selected.isEmpty()) {
+                    closeInspector(other);
+                    showMember.accept(selected.getFirst());
+                    window.open(getStage());
+                }
             }
+        });
+        return button;
+    }
+
+    private static void closeInspector(FloatingWindow window) {
+        if (window.getStage() != null) {
+            window.hide(null);
         }
     }
 }

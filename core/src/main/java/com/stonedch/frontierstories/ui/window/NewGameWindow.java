@@ -288,6 +288,10 @@ public final class NewGameWindow extends FloatingWindow {
             details.add(label("squad.appearance")).row();
             details.add(appearance).row();
 
+            details.add(label("perks.title")).row();
+            details.add(label("perks.name.eva")).row();
+            details.add(spacewalkingInput()).row();
+
             var rosterPane = scrollPane.apply(roster);
             detailsPane = scrollPane.apply(details);
             focusOnHover(rosterPane);
@@ -529,6 +533,39 @@ public final class NewGameWindow extends FloatingWindow {
             row.add(increase).size(40f, 34f);
             row.left();
             return row;
+        }
+
+        private Table spacewalkingInput() {
+            var row = new Table();
+            row.left();
+            var level = label("");
+            var points = label("");
+            var decrease = button("-", () -> changeSpacewalkingLevel(-1));
+            var increase = button("+", () -> changeSpacewalkingLevel(1));
+            Runnable refresh = () -> {
+                int current = member().spacewalkingLevel;
+                var stats = SettingsLoader.getInstance().unitStats;
+                int budget = stats.startingPoints;
+                int remaining = budget - current;
+                level.setText(Integer.toString(current));
+                points.setText(text("perks.points_remaining").formatted(remaining, budget));
+                decrease.setDisabled(current == 0);
+                increase.setDisabled(current >= stats.startingLevelLimit());
+            };
+            memberBindings.add(refresh);
+            translations.add(refresh);
+            row.add(decrease).size(34f, 28f);
+            row.add(level).minWidth(34f).center();
+            row.add(increase).size(34f, 28f).row();
+            row.add(points).colspan(3).left().padTop(6f);
+            return row;
+        }
+
+        private void changeSpacewalkingLevel(int delta) {
+            var member = member();
+            int limit = SettingsLoader.getInstance().unitStats.startingLevelLimit();
+            member.spacewalkingLevel = Math.clamp((long) member.spacewalkingLevel + delta, 0, limit);
+            memberBindings.forEach(Runnable::run);
         }
 
         private void setSize(IntSupplier get, IntConsumer set, int delta) {
@@ -789,6 +826,7 @@ public final class NewGameWindow extends FloatingWindow {
             public String eyes;
             public int height = 100;
             public int width = 100;
+            private int spacewalkingLevel;
             private SexPrototype sex;
             private RacePrototype race;
 
@@ -804,7 +842,7 @@ public final class NewGameWindow extends FloatingWindow {
 
             private StartingMember snapshot() {
                 return new StartingMember(new PersonalData(firstName, lastName, nickname), new Species(race, sex),
-                    new Appearance(skin, eyes, width, height));
+                    new Appearance(skin, eyes, width, height), spacewalkingLevel);
             }
 
             public String displayName() {
