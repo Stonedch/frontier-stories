@@ -68,7 +68,7 @@ public final class FrontierStories extends Game {
 
     private void startGame(NewGameSetup setup) {
         scenes.changeScene(BackdropData::queueAssets,
-            (assets, data) -> new GameScreen(assets, data, setup.createSession(), this::showMainMenu));
+            (assets, data) -> new GameScreen(assets, data, setup.createSession(), music, this::showMainMenu));
     }
 
     @Override

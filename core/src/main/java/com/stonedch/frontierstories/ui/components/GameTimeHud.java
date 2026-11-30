@@ -70,6 +70,11 @@ public final class GameTimeHud extends Table {
         add(speeds).width(panelWidth);
     }
 
+    public void addMusicPlayer(MusicPlayer player) {
+        row();
+        add(player).width(panelWidth).padTop(12f);
+    }
+
     public float reservedWidth() {
         return panelWidth + MARGIN;
     }

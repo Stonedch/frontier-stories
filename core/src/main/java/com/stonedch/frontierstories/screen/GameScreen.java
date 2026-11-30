@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.camera.CameraController;
 import com.stonedch.frontierstories.camera.CameraInputAdapter;
 import com.stonedch.frontierstories.config.SettingsLoader;
@@ -22,6 +23,7 @@ import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.ui.components.GameTimeHud;
+import com.stonedch.frontierstories.ui.components.MusicPlayer;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
 import com.stonedch.frontierstories.ui.window.PauseMenu;
@@ -41,7 +43,8 @@ public final class GameScreen extends ScreenAdapter {
     private final Vector2 pointer = new Vector2();
     private final Matrix4 squadProjection = new Matrix4();
 
-    public GameScreen(AssetManager assets, BackdropData backdropData, GameSession session, Runnable returnToMainMenu) {
+    public GameScreen(AssetManager assets, BackdropData backdropData, GameSession session,
+                      BackgroundMusic music, Runnable returnToMainMenu) {
         this.session = session;
         var settings = SettingsLoader.getInstance();
         viewport = new ExtendViewport(settings.display.viewportWidth, settings.display.viewportHeight, screenCamera);
@@ -65,6 +68,11 @@ public final class GameScreen extends ScreenAdapter {
         hud.addActor(squadBar);
         gameTimeHud = new GameTimeHud(session.clock());
         hud.addActor(gameTimeHud);
+        if (music != null) {
+            var player = new MusicPlayer(music);
+            gameTimeHud.addMusicPlayer(player);
+            hud.bindLanguage(player::refreshLanguage);
+        }
         pauseMenu = new PauseMenu(returnToMainMenu);
         input = new InputMultiplexer(hud, new InputAdapter() {
             @Override
