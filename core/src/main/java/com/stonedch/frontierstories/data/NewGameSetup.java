@@ -4,6 +4,7 @@ import com.stonedch.frontierstories.ecs.World;
 import com.stonedch.frontierstories.ecs.component.Appearance;
 import com.stonedch.frontierstories.ecs.component.PersonalData;
 import com.stonedch.frontierstories.ecs.component.Position;
+import com.stonedch.frontierstories.ecs.component.Movement;
 import com.stonedch.frontierstories.ecs.component.Species;
 
 import java.util.List;
@@ -23,7 +24,7 @@ public record NewGameSetup(SessionRules rules, List<StartingMember> squad) {
             var member = squad.get(index);
             float x = (index - (squad.size() - 1) / 2f) * MEMBER_SPACING;
             var entity = world.createEntity().add(member.personalData()).add(member.species()).add(member.appearance())
-                .add(new Position(x, 0f));
+                .add(new Position(x, 0f)).add(new Movement());
             roster.add(entity);
         }
         if (!roster.members().isEmpty()) {

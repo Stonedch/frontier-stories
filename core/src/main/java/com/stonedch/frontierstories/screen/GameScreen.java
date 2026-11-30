@@ -38,6 +38,7 @@ public final class GameScreen extends ScreenAdapter {
     private final SpriteRenderSystem sprites;
     private final UiStage hud;
     private final SquadBar squadBar;
+    private final SquadOrders orders;
     private final GameTimeHud gameTimeHud;
     private final PauseMenu pauseMenu;
     private final Vector2 pointer = new Vector2();
@@ -64,6 +65,14 @@ public final class GameScreen extends ScreenAdapter {
             backdrop.dispose();
             throw exception;
         }
+        try {
+            orders = new SquadOrders(session.squad(), viewport, camera);
+        } catch (RuntimeException exception) {
+            hud.dispose();
+            sprites.dispose();
+            backdrop.dispose();
+            throw exception;
+        }
         squadBar = new SquadBar(sprites, this::select);
         hud.addActor(squadBar);
         gameTimeHud = new GameTimeHud(session.clock());
@@ -81,7 +90,9 @@ public final class GameScreen extends ScreenAdapter {
                     return false;
                 }
                 if (keycode == Input.Keys.ESCAPE) {
-                    pauseMenu.open(hud);
+                    if (!orders.cancel()) {
+                        pauseMenu.open(hud);
+                    }
                     return true;
                 }
                 if (keycode != Input.Keys.UNKNOWN && settings.controls.current().get(Action.TIME_PAUSE).contains(keycode)) {
@@ -98,7 +109,25 @@ public final class GameScreen extends ScreenAdapter {
 
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                return isPaused() || (pointer == 0 && handleWorldClick(screenX, screenY, button));
+                if (isPaused()) {
+                    return true;
+                }
+                return pointer == 0 && handleWorldClick(screenX, screenY, button);
+            }
+
+            @Override
+            public boolean touchDragged(int screenX, int screenY, int pointer) {
+                return pointer == 0 && orders.drag(screenX, screenY);
+            }
+
+            @Override
+            public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+                return pointer == 0 && button == Input.Buttons.RIGHT && orders.finish(screenX, screenY);
+            }
+
+            @Override
+            public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+                return pointer == 0 && button == Input.Buttons.RIGHT && orders.cancel();
             }
         }, new CameraInputAdapter(camera));
     }
@@ -139,6 +168,7 @@ public final class GameScreen extends ScreenAdapter {
             .translate(width / 2f, height / 2f, 0f)
             .scale(camera.zoom(), camera.zoom(), 1f)
             .translate(-camera.x(), camera.y(), 0f);
+        orders.draw(squadProjection);
         sprites.render(members, squadProjection);
         squadBar.refresh(members, selected, hud.getWidth() - gameTimeHud.reservedWidth());
         gameTimeHud.refresh(paused);
@@ -168,16 +198,18 @@ public final class GameScreen extends ScreenAdapter {
     }
 
     private boolean handleWorldClick(int screenX, int screenY, int button) {
-        if (button != Input.Buttons.LEFT) {
+        if (button != Input.Buttons.LEFT && button != Input.Buttons.RIGHT) {
             return false;
         }
         hud.screenToStageCoordinates(pointer.set(screenX, screenY));
-        if (squadBar.hit(pointer.x, pointer.y, true) != null) {
+        var hovered = hud.hit(pointer.x, pointer.y, true);
+        if (hovered != null && hovered != hud.getRoot()) {
             return false;
         }
-        viewport.unproject(pointer.set(screenX, screenY));
-        pointer.set(camera.x() + (pointer.x - viewport.getWorldWidth() / 2f) / camera.zoom(),
-            camera.y() + (pointer.y - viewport.getWorldHeight() / 2f) / camera.zoom());
+        if (button == Input.Buttons.RIGHT) {
+            return orders.begin(screenX, screenY);
+        }
+        orders.toWorld(pointer.set(screenX, screenY));
         float halfSize = SpriteRenderSystem.UNIT_SIZE / 2f;
         for (var member : session.squad().members().reversed()) {
             var position = member.get(Position.class);
@@ -191,7 +223,13 @@ public final class GameScreen extends ScreenAdapter {
     }
 
     @Override
+    public void pause() {
+        orders.cancel();
+    }
+
+    @Override
     public void hide() {
+        orders.cancel();
         if (Gdx.input.getInputProcessor() == input) {
             Gdx.input.setInputProcessor(null);
         }
@@ -199,6 +237,7 @@ public final class GameScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
+        orders.dispose();
         hud.dispose();
         sprites.dispose();
         backdrop.dispose();

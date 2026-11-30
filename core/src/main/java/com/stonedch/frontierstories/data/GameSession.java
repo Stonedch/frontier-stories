@@ -1,6 +1,7 @@
 package com.stonedch.frontierstories.data;
 
 import com.stonedch.frontierstories.ecs.World;
+import com.stonedch.frontierstories.ecs.system.MovementSystem;
 
 public final class GameSession {
     private final SessionRules rules;
@@ -12,6 +13,7 @@ public final class GameSession {
         this.rules = rules;
         this.world = world;
         squad = new Squad(world);
+        world.addSystem(new MovementSystem());
     }
 
     public SessionRules rules() {
