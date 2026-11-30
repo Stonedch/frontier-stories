@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.17.0
+
+### Added
+
+- Add drag-box squad selection and movement orders for individual units and formations, with zero-gravity drift.
+- Add an interactive squad minimap that pans the camera, scales to the view radius, and shows the camera movement boundary.
+- Add a game bar with a pause menu button and selected-unit details, including editable nicknames.
+- Add spacewalking progression with configurable starting points and a level cap. Units earn experience by traveling and move faster as they level up.
+
+### Changed
+
+- Group the time controls, a single-row music player without a playback timer, and the minimap in the right-hand HUD.
+
+### Fixed
+
+- Match the minimap background opacity to the HUD buttons.
+- Render unsupported dashes in Markdown as hyphens.
+
 ## 0.1.0–0.16.0
 
 ### Added
