@@ -46,6 +46,27 @@ public final class UnitPortrait {
     public void draw(Batch batch, List<Pixel> pixels, RacePrototype race, String skinColor, String eyeColor,
                      int widthPercent, int heightPercent, float x, float y, float boxWidth, float boxHeight,
                      float parentAlpha) {
+        float scale = Math.min(boxWidth, boxHeight) / (FRAME_SIZE * 1.25f);
+        float width = scale * widthPercent / 100f;
+        float height = scale * heightPercent / 100f;
+        float left = x + (boxWidth - FRAME_SIZE * width) / 2f;
+        float bottom = y + (boxHeight - FRAME_SIZE * height) / 2f;
+        drawPixels(batch, pixels, race, skinColor, eyeColor, left, bottom, width, height, parentAlpha);
+    }
+
+    public void drawFitted(Batch batch, List<Pixel> pixels, Bounds bounds, RacePrototype race,
+                           String skinColor, String eyeColor, int widthPercent, int heightPercent,
+                           float x, float y, float boxWidth, float boxHeight, float parentAlpha) {
+        float aspect = (float) widthPercent / heightPercent;
+        float height = Math.min(boxWidth / (bounds.width() * aspect), boxHeight / bounds.height());
+        float width = height * aspect;
+        float left = x + (boxWidth - bounds.width() * width) / 2f - bounds.x() * width;
+        float bottom = y + (boxHeight - bounds.height() * height) / 2f - bounds.y() * height;
+        drawPixels(batch, pixels, race, skinColor, eyeColor, left, bottom, width, height, parentAlpha);
+    }
+
+    private void drawPixels(Batch batch, List<Pixel> pixels, RacePrototype race, String skinColor, String eyeColor,
+                            float left, float bottom, float width, float height, float parentAlpha) {
         if (!skinColor.equals(skinHex)) {
             skinHex = skinColor;
             skin.set(Color.valueOf(skinHex));
@@ -55,11 +76,6 @@ public final class UnitPortrait {
             eyes.set(Color.valueOf(eyeHex));
         }
         boolean tintSkin = !race.defaultSkin().equalsIgnoreCase(skinHex);
-        float scale = Math.min(boxWidth, boxHeight) / (FRAME_SIZE * 1.25f);
-        float width = scale * widthPercent / 100f;
-        float height = scale * heightPercent / 100f;
-        float left = x + (boxWidth - FRAME_SIZE * width) / 2f;
-        float bottom = y + (boxHeight - FRAME_SIZE * height) / 2f;
         for (var pixel : pixels) {
             Color color = pixel.color();
             if (pixel.eye()) {
@@ -78,4 +94,23 @@ public final class UnitPortrait {
     }
 
     public record Pixel(int x, int y, Color color, boolean eye, float shade) {}
+
+    public record Bounds(int x, int y, int width, int height) {
+        public static Bounds of(List<Pixel> pixels) {
+            if (pixels.isEmpty()) {
+                return new Bounds(0, 0, FRAME_SIZE, FRAME_SIZE);
+            }
+            int left = FRAME_SIZE;
+            int bottom = FRAME_SIZE;
+            int right = 0;
+            int top = 0;
+            for (var pixel : pixels) {
+                left = Math.min(left, pixel.x());
+                bottom = Math.min(bottom, pixel.y());
+                right = Math.max(right, pixel.x() + 1);
+                top = Math.max(top, pixel.y() + 1);
+            }
+            return new Bounds(left, bottom, right - left, top - bottom);
+        }
+    }
 }

@@ -8,10 +8,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public final class World {
     private final Set<Entity> entities = new LinkedHashSet<>();
     private final List<System> systems = new ArrayList<>();
+    private final List<Consumer<Entity>> entityRemovalListeners = new ArrayList<>();
 
     public Entity createEntity() {
         var entity = new Entity();
@@ -20,7 +22,21 @@ public final class World {
     }
 
     public boolean removeEntity(Entity entity) {
-        return entities.remove(entity);
+        if (!entities.remove(entity)) {
+            return false;
+        }
+        for (var listener : List.copyOf(entityRemovalListeners)) {
+            listener.accept(entity);
+        }
+        return true;
+    }
+
+    public boolean contains(Entity entity) {
+        return entities.contains(entity);
+    }
+
+    public void onEntityRemoved(Consumer<Entity> listener) {
+        entityRemovalListeners.add(Objects.requireNonNull(listener, "listener"));
     }
 
     @SafeVarargs

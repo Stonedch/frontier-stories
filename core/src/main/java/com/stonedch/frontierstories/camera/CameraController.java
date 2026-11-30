@@ -4,17 +4,22 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.stonedch.frontierstories.config.camera.CameraSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings;
+import com.stonedch.frontierstories.ecs.Entity;
+import com.stonedch.frontierstories.ecs.component.Position;
 
 import java.util.List;
 
 public final class CameraController {
     private final Vector2 position = new Vector2();
     private final Vector2 direction = new Vector2();
+    private final Vector2 target = new Vector2();
+    private final Vector2 offset = new Vector2();
     private final float panSpeed;
     private final float boostedPanSpeed;
     private final CameraSettings settings;
     private final ControlSettings controls;
     private float zoom;
+    private float minimumViewZoom;
 
     public CameraController(CameraSettings camera, ControlSettings controls) {
         settings = camera;
@@ -24,12 +29,51 @@ public final class CameraController {
         resetZoom();
     }
 
-    public void update(Input input, float delta) {
+    public void update(Input input, float delta, float width, float height, List<Entity> members) {
+        float halfDiagonal = (float) Math.hypot(width, height) / 2f;
+        minimumViewZoom = halfDiagonal / settings.viewRadius;
+        if (members.isEmpty()) {
+            return;
+        }
+
+        float centerRadius = Math.max(0f, settings.viewRadius - halfDiagonal / zoom());
+        constrain(position, centerRadius, members, false);
+
         int horizontal = pressed(input, controls.cameraRight) - pressed(input, controls.cameraLeft);
         int vertical = pressed(input, controls.cameraDown) - pressed(input, controls.cameraUp);
+        if (horizontal == 0 && vertical == 0) {
+            return;
+        }
         direction.set(horizontal, vertical).nor();
         float speed = pressed(input, controls.cameraBoost) == 1 ? boostedPanSpeed : panSpeed;
-        position.mulAdd(direction, speed * delta / zoom);
+        target.set(position).mulAdd(direction, speed * delta / zoom());
+        constrain(target, centerRadius, members, true);
+    }
+
+    private void constrain(Vector2 target, float radius, List<Entity> members, boolean panning) {
+        float bestDistance = Float.POSITIVE_INFINITY;
+        float x = position.x;
+        float y = position.y;
+        float panRadius = radius + 0.01f;
+        for (var member : members) {
+            var anchor = member.get(Position.class);
+            if (anchor == null || (panning && position.dst2(anchor.x(), anchor.y()) > panRadius * panRadius)) {
+                continue;
+            }
+            offset.set(target.x - anchor.x(), target.y - anchor.y());
+            if (offset.len2() <= radius * radius) {
+                position.set(target);
+                return;
+            }
+            offset.limit(radius).add(anchor.x(), anchor.y());
+            float distance = offset.dst2(target);
+            if (distance < bestDistance) {
+                x = offset.x;
+                y = offset.y;
+                bestDistance = distance;
+            }
+        }
+        position.set(x, y);
     }
 
     public void scrollZoom(float amountY) {
@@ -41,8 +85,12 @@ public final class CameraController {
         zoom = settings.initialZoom;
     }
 
+    public void centerOn(Position anchor) {
+        position.set(anchor.x(), anchor.y());
+    }
+
     public float zoom() {
-        return zoom;
+        return Math.max(zoom, minimumViewZoom);
     }
 
     public float x() {

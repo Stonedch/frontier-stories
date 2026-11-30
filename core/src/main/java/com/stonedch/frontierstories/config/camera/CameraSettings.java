@@ -10,6 +10,7 @@ public final class CameraSettings implements SettingsSection {
     public final float maxZoom;
     public final float initialZoom;
     public final float zoomFactor;
+    public final float viewRadius;
 
     public CameraSettings() {
         var camera = SettingsProperties.load("/config/camera.properties");
@@ -19,6 +20,7 @@ public final class CameraSettings implements SettingsSection {
         maxZoom = camera.positiveFloat("maxZoom");
         initialZoom = camera.positiveFloat("initialZoom");
         zoomFactor = camera.positiveFloat("zoomFactor");
+        viewRadius = camera.positiveFloat("viewRadius");
         if (minZoom > initialZoom || initialZoom > maxZoom || zoomFactor <= 1f) {
             throw new IllegalArgumentException("Camera zoom requires minZoom <= initialZoom <= maxZoom and zoomFactor > 1");
         }

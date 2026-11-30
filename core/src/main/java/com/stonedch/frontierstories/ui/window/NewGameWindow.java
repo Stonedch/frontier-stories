@@ -30,7 +30,6 @@ import com.stonedch.frontierstories.data.prototype.StorytellerPrototype;
 import com.stonedch.frontierstories.ecs.component.Appearance;
 import com.stonedch.frontierstories.ecs.component.PersonalData;
 import com.stonedch.frontierstories.ecs.component.Species;
-import com.stonedch.frontierstories.ecs.component.SquadSlot;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.unit.UnitPortrait;
 import com.stonedch.frontierstories.render.font.UiFonts;
@@ -677,8 +676,8 @@ public final class NewGameWindow extends FloatingWindow {
 
         private List<StartingMember> snapshot() {
             var squad = new ArrayList<StartingMember>(members.size());
-            for (int index = 0; index < members.size(); index++) {
-                squad.add(members.get(index).snapshot(index));
+            for (var member : members) {
+                squad.add(member.snapshot());
             }
             return squad;
         }
@@ -815,9 +814,9 @@ public final class NewGameWindow extends FloatingWindow {
                 return sex;
             }
 
-            private StartingMember snapshot(int index) {
+            private StartingMember snapshot() {
                 return new StartingMember(new PersonalData(firstName, lastName, nickname), new Species(race, sex),
-                    new Appearance(skin, eyes, width, height), new SquadSlot(index));
+                    new Appearance(skin, eyes, width, height));
             }
 
             public String displayName() {
