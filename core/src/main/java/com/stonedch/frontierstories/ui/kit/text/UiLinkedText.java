@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 
 public final class UiLinkedText extends Widget {
     private static final Pattern TOKENS = Pattern.compile("\\n|[^\\S\\n]+|\\S+");
+    private static final Pattern DASHES = Pattern.compile("[\u2010-\u2015\u2212]");
     private static final float RIGHT_PADDING = 12f;
 
     private final BitmapFont font;
@@ -56,10 +57,17 @@ public final class UiLinkedText extends Widget {
     }
 
     private void addTokens(String text, Runnable action) {
-        var matcher = TOKENS.matcher(text);
+        var matcher = TOKENS.matcher(withSupportedDashes(text, font.getData()));
         while (matcher.find()) {
             tokens.add(new Token(matcher.group(), action));
         }
+    }
+
+    private static String withSupportedDashes(String text, BitmapFont.BitmapFontData fontData) {
+        return DASHES.matcher(text).replaceAll(match -> {
+            String dash = match.group();
+            return fontData.getGlyph(dash.charAt(0)) == null ? "-" : dash;
+        });
     }
 
     @Override
