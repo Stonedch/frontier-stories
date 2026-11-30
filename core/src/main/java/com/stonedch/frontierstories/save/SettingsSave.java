@@ -136,7 +136,7 @@ public final class SettingsSave {
             if (keys != null && keys.isArray()) {
                 var values = new ArrayList<Integer>();
                 for (var key : keys) {
-                    values.add(key.isLong() && key.asLong() == key.asInt() ? key.asInt() : 0);
+                    values.add(key.isLong() && key.asLong() == key.asInt() ? key.asInt() : -1);
                 }
                 bindings.put(action, values);
             }

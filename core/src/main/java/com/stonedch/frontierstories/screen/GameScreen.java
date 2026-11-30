@@ -14,12 +14,14 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.camera.CameraController;
 import com.stonedch.frontierstories.camera.CameraInputAdapter;
 import com.stonedch.frontierstories.config.SettingsLoader;
+import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
 import com.stonedch.frontierstories.data.GameSession;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
+import com.stonedch.frontierstories.ui.components.GameTimeHud;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
 import com.stonedch.frontierstories.ui.window.PauseMenu;
@@ -34,10 +36,10 @@ public final class GameScreen extends ScreenAdapter {
     private final SpriteRenderSystem sprites;
     private final UiStage hud;
     private final SquadBar squadBar;
+    private final GameTimeHud gameTimeHud;
     private final PauseMenu pauseMenu;
     private final Vector2 pointer = new Vector2();
     private final Matrix4 squadProjection = new Matrix4();
-    private double animationTime;
 
     public GameScreen(AssetManager assets, BackdropData backdropData, GameSession session, Runnable returnToMainMenu) {
         this.session = session;
@@ -61,15 +63,24 @@ public final class GameScreen extends ScreenAdapter {
         }
         squadBar = new SquadBar(sprites, this::select);
         hud.addActor(squadBar);
+        gameTimeHud = new GameTimeHud(session.clock());
+        hud.addActor(gameTimeHud);
         pauseMenu = new PauseMenu(returnToMainMenu);
         input = new InputMultiplexer(hud, new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
-                if (keycode != Input.Keys.ESCAPE || isPaused()) {
+                if (isPaused()) {
                     return false;
                 }
-                pauseMenu.open(hud);
-                return true;
+                if (keycode == Input.Keys.ESCAPE) {
+                    pauseMenu.open(hud);
+                    return true;
+                }
+                if (keycode != Input.Keys.UNKNOWN && settings.controls.current().get(Action.TIME_PAUSE).contains(keycode)) {
+                    session.clock().togglePause();
+                    return true;
+                }
+                return false;
             }
 
             @Override
@@ -101,9 +112,10 @@ public final class GameScreen extends ScreenAdapter {
     public void render(float delta) {
         viewport.apply();
         boolean paused = isPaused();
-        if (!paused) {
-            animationTime += delta;
-            session.world().update(delta);
+        var clock = session.clock();
+        float simulationDelta = paused ? 0f : clock.advance(delta);
+        if (simulationDelta > 0f) {
+            session.world().update(simulationDelta);
         }
         var squad = session.squad();
         var members = squad.members();
@@ -114,13 +126,14 @@ public final class GameScreen extends ScreenAdapter {
             camera.update(Gdx.input, delta, width, height, selected.isEmpty() ? members : selected);
         }
         ScreenUtils.clear(0f, 0f, 0f, 1f);
-        backdrop.draw(screenCamera.combined, width, height, camera.x(), camera.y(), camera.zoom(), animationTime);
+        backdrop.draw(screenCamera.combined, width, height, camera.x(), camera.y(), camera.zoom(), clock.elapsedSeconds());
         squadProjection.setToOrtho2D(0f, 0f, width, height)
             .translate(width / 2f, height / 2f, 0f)
             .scale(camera.zoom(), camera.zoom(), 1f)
             .translate(-camera.x(), camera.y(), 0f);
         sprites.render(members, squadProjection);
-        squadBar.refresh(members, selected, hud.getWidth());
+        squadBar.refresh(members, selected, hud.getWidth() - gameTimeHud.reservedWidth());
+        gameTimeHud.refresh(paused);
         hud.act(delta);
         hud.draw();
     }

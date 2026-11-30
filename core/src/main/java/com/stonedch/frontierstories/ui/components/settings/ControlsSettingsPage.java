@@ -84,7 +84,9 @@ public final class ControlsSettingsPage extends SettingsPage {
                     var keys = new ArrayList<>(draft.get(action));
                     int otherSlot = keys.indexOf(keycode);
                     if (otherSlot >= 0) {
-                        Collections.swap(keys, slot, otherSlot);
+                        if (keys.get(slot) != ControlSettings.UNBOUND || otherSlot != 0) {
+                            Collections.swap(keys, slot, otherSlot);
+                        }
                     } else {
                         keys.set(slot, keycode);
                     }
@@ -119,8 +121,12 @@ public final class ControlsSettingsPage extends SettingsPage {
             var row = buttons.get(action);
             for (int slot = 0; slot < row.size(); slot++) {
                 var button = row.get(slot);
-                button.setText(button == listening ? Localization.getInstance().get("controls.pressKey")
-                    : Keys.toString(keys.get(slot)));
+                int key = keys.get(slot);
+                if (button == listening) {
+                    button.setText(Localization.getInstance().get("controls.pressKey"));
+                } else {
+                    button.setText(key == ControlSettings.UNBOUND ? "-" : Keys.toString(key));
+                }
             }
         }
     }

@@ -10,12 +10,15 @@ import java.util.List;
 import java.util.Map;
 
 public final class ControlSettings implements SettingsSection {
+    public static final int UNBOUND = Keys.UNKNOWN;
+
     public enum Action {
         CAMERA_UP("camera.up"),
         CAMERA_LEFT("camera.left"),
         CAMERA_DOWN("camera.down"),
         CAMERA_RIGHT("camera.right"),
-        CAMERA_BOOST("camera.boost");
+        CAMERA_BOOST("camera.boost"),
+        TIME_PAUSE("time.pause");
 
         public final String key;
 
@@ -31,7 +34,7 @@ public final class ControlSettings implements SettingsSection {
         var config = SettingsProperties.load("/config/controls.properties");
         var bindings = new EnumMap<Action, List<Integer>>(Action.class);
         for (var action : Action.values()) {
-            bindings.put(action, config.keys(action.key));
+            bindings.put(action, withSecondSlot(config.keys(action.key)));
         }
         defaults = Map.copyOf(bindings);
         current = defaults;
@@ -42,18 +45,23 @@ public final class ControlSettings implements SettingsSection {
     }
 
     public void apply(Map<Action, List<Integer>> bindings) {
-        if (!current.equals(bindings)) {
-            var updated = new EnumMap<Action, List<Integer>>(Action.class);
-            for (var action : Action.values()) {
-                var fallback = defaults.get(action);
-                var keys = bindings.get(action);
-                boolean valid = keys != null && keys.size() == fallback.size()
-                    && keys.stream().allMatch(ControlSettings::isBindable);
-                updated.put(action, valid ? List.copyOf(keys) : fallback);
-            }
+        var updated = new EnumMap<Action, List<Integer>>(Action.class);
+        for (var action : Action.values()) {
+            var fallback = defaults.get(action);
+            var keys = bindings.get(action);
+            var slots = keys == null ? fallback : withSecondSlot(keys);
+            boolean valid = slots.size() == fallback.size() && isBindable(slots.getFirst())
+                && slots.stream().allMatch(key -> key == UNBOUND || isBindable(key));
+            updated.put(action, valid ? List.copyOf(slots) : fallback);
+        }
+        if (!current.equals(updated)) {
             current = Map.copyOf(updated);
             SettingsSave.settingsChanged();
         }
+    }
+
+    private static List<Integer> withSecondSlot(List<Integer> keys) {
+        return keys.size() == 1 ? List.of(keys.getFirst(), UNBOUND) : keys;
     }
 
     public static boolean isBindable(int key) {

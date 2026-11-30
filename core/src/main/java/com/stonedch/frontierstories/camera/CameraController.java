@@ -105,7 +105,7 @@ public final class CameraController {
 
     private static int pressed(Input input, List<Integer> keys) {
         for (int key : keys) {
-            if (input.isKeyPressed(key)) {
+            if (key != ControlSettings.UNBOUND && input.isKeyPressed(key)) {
                 return 1;
             }
         }
