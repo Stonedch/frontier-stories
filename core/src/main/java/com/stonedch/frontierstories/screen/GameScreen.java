@@ -22,8 +22,7 @@ import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
-import com.stonedch.frontierstories.ui.components.CompactMusicPlayer;
-import com.stonedch.frontierstories.ui.components.GameTimeHud;
+import com.stonedch.frontierstories.ui.components.Hud;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
 import com.stonedch.frontierstories.ui.window.PauseMenu;
@@ -40,7 +39,7 @@ public final class GameScreen extends ScreenAdapter {
     private final SquadBar squadBar;
     private final SquadSelection selection;
     private final SquadOrders orders;
-    private final GameTimeHud gameTimeHud;
+    private final Hud rightHud;
     private final PauseMenu pauseMenu;
     private final Vector2 pointer = new Vector2();
     private final Matrix4 squadProjection = new Matrix4();
@@ -78,13 +77,9 @@ public final class GameScreen extends ScreenAdapter {
         hud.addActor(selection);
         squadBar = new SquadBar(sprites, this::select);
         hud.addActor(squadBar);
-        gameTimeHud = new GameTimeHud(session.clock());
-        hud.addActor(gameTimeHud);
-        if (music != null) {
-            var player = new CompactMusicPlayer(music);
-            gameTimeHud.addMusicPlayer(player);
-            hud.bindLanguage(player::refreshLanguage);
-        }
+        rightHud = new Hud(session, camera, viewport, music);
+        hud.addActor(rightHud);
+        hud.bindLanguage(rightHud::refreshLanguage);
         pauseMenu = new PauseMenu(returnToMainMenu);
         input = new InputMultiplexer(hud, new InputAdapter() {
             @Override
@@ -183,8 +178,8 @@ public final class GameScreen extends ScreenAdapter {
             .translate(-camera.x(), camera.y(), 0f);
         orders.draw(squadProjection);
         sprites.render(members, squadProjection);
-        squadBar.refresh(members, selected, hud.getWidth() - gameTimeHud.reservedWidth());
-        gameTimeHud.refresh(paused);
+        squadBar.refresh(members, selected, hud.getWidth() - rightHud.reservedWidth());
+        rightHud.refresh(paused);
         hud.act(delta);
         hud.draw();
     }

@@ -17,22 +17,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public final class GameTimeHud extends Table {
-    private static final float WIDTH = 260f;
-    private static final float MARGIN = 12f;
-
+public final class GameTime extends Table {
     private final GameClock clock;
     private final UiLabel date;
     private final List<UiButton> buttons = new ArrayList<>();
-    private final float panelWidth;
     private long displayedHour = -1;
     private String language;
 
-    public GameTimeHud(GameClock clock) {
+    public GameTime(GameClock clock) {
         this.clock = clock;
-        setFillParent(true);
         setTouchable(Touchable.childrenOnly);
-        top().right().pad(MARGIN);
 
         var font = UiFonts.getInstance().primary();
         var palette = SettingsLoader.getInstance().palette;
@@ -40,8 +34,7 @@ public final class GameTimeHud extends Table {
         date.setAlignment(Align.center);
         date.setFontScale(0.72f);
         date.setTouchable(Touchable.disabled);
-        var dateCell = add(date).padBottom(2f);
-        dateCell.row();
+        add(date).growX().padBottom(2f).row();
 
         var speeds = new Table();
         speeds.defaults().uniformX().growX().height(26f).space(2f);
@@ -65,18 +58,7 @@ public final class GameTimeHud extends Table {
             buttons.add(button);
             speeds.add(button);
         }
-        panelWidth = Math.max(WIDTH, speeds.getPrefWidth());
-        dateCell.width(panelWidth);
-        add(speeds).width(panelWidth);
-    }
-
-    public void addMusicPlayer(MusicPlayer player) {
-        row();
-        add(player).width(panelWidth).padTop(12f);
-    }
-
-    public float reservedWidth() {
-        return panelWidth + MARGIN;
+        add(speeds).growX();
     }
 
     public void refresh(boolean menuOpen) {
