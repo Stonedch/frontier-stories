@@ -51,6 +51,16 @@ public final class Squad {
         }
     }
 
+    public void selectMembers(List<Entity> selection, boolean extend) {
+        var updated = extend ? new ArrayList<>(selected) : new ArrayList<Entity>();
+        for (var member : selection) {
+            if (members.contains(member) && !updated.contains(member)) {
+                updated.add(member);
+            }
+        }
+        selected = List.copyOf(updated);
+    }
+
     public void toggle(Entity member) {
         if (!members.contains(member)) {
             return;

@@ -40,6 +40,10 @@ final class SquadOrders implements Disposable {
         this.camera = camera;
     }
 
+    boolean isActive() {
+        return !ordered.isEmpty();
+    }
+
     boolean begin(int screenX, int screenY) {
         ordered = squad.selectedMembers().stream()
             .filter(member -> member.get(Position.class) != null && member.get(Movement.class) != null)

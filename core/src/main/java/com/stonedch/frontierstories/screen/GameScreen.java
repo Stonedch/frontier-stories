@@ -38,6 +38,7 @@ public final class GameScreen extends ScreenAdapter {
     private final SpriteRenderSystem sprites;
     private final UiStage hud;
     private final SquadBar squadBar;
+    private final SquadSelection selection;
     private final SquadOrders orders;
     private final GameTimeHud gameTimeHud;
     private final PauseMenu pauseMenu;
@@ -73,6 +74,8 @@ public final class GameScreen extends ScreenAdapter {
             backdrop.dispose();
             throw exception;
         }
+        selection = new SquadSelection(session.squad());
+        hud.addActor(selection);
         squadBar = new SquadBar(sprites, this::select);
         hud.addActor(squadBar);
         gameTimeHud = new GameTimeHud(session.clock());
@@ -90,7 +93,7 @@ public final class GameScreen extends ScreenAdapter {
                     return false;
                 }
                 if (keycode == Input.Keys.ESCAPE) {
-                    if (!orders.cancel()) {
+                    if (!selection.cancel() && !orders.cancel()) {
                         pauseMenu.open(hud);
                     }
                     return true;
@@ -112,22 +115,32 @@ public final class GameScreen extends ScreenAdapter {
                 if (isPaused()) {
                     return true;
                 }
-                return pointer == 0 && handleWorldClick(screenX, screenY, button);
+                return pointer == 0 && handleWorldPress(screenX, screenY, button);
             }
 
             @Override
             public boolean touchDragged(int screenX, int screenY, int pointer) {
-                return pointer == 0 && orders.drag(screenX, screenY);
+                return pointer == 0 && (selection.drag(screenX, screenY) || orders.drag(screenX, screenY));
             }
 
             @Override
             public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-                return pointer == 0 && button == Input.Buttons.RIGHT && orders.finish(screenX, screenY);
+                if (pointer != 0) {
+                    return false;
+                }
+                if (button == Input.Buttons.LEFT) {
+                    return selection.finish(Math.clamp(screenX, 0, Gdx.graphics.getWidth() - 1),
+                        Math.clamp(screenY, 0, Gdx.graphics.getHeight() - 1), orders::toWorld);
+                }
+                return button == Input.Buttons.RIGHT && orders.finish(screenX, screenY);
             }
 
             @Override
             public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
-                return pointer == 0 && button == Input.Buttons.RIGHT && orders.cancel();
+                if (pointer != 0) {
+                    return false;
+                }
+                return button == Input.Buttons.LEFT ? selection.cancel() : button == Input.Buttons.RIGHT && orders.cancel();
             }
         }, new CameraInputAdapter(camera));
     }
@@ -190,14 +203,18 @@ public final class GameScreen extends ScreenAdapter {
             if (position != null && squad.selectedMembers().contains(member)) {
                 camera.centerOn(position);
             }
-        } else if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT)) {
+        } else if (shiftPressed()) {
             squad.toggle(member);
         } else {
             squad.select(member);
         }
     }
 
-    private boolean handleWorldClick(int screenX, int screenY, int button) {
+    private static boolean shiftPressed() {
+        return Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT);
+    }
+
+    private boolean handleWorldPress(int screenX, int screenY, int button) {
         if (button != Input.Buttons.LEFT && button != Input.Buttons.RIGHT) {
             return false;
         }
@@ -206,29 +223,25 @@ public final class GameScreen extends ScreenAdapter {
         if (hovered != null && hovered != hud.getRoot()) {
             return false;
         }
+        if (selection.isActive() || orders.isActive()) {
+            return true;
+        }
         if (button == Input.Buttons.RIGHT) {
             return orders.begin(screenX, screenY);
         }
-        orders.toWorld(pointer.set(screenX, screenY));
-        float halfSize = SpriteRenderSystem.UNIT_SIZE / 2f;
-        for (var member : session.squad().members().reversed()) {
-            var position = member.get(Position.class);
-            if (position != null && Math.abs(pointer.x - position.x()) <= halfSize
-                && Math.abs(pointer.y - position.y()) <= halfSize) {
-                select(member, false);
-                return true;
-            }
-        }
-        return false;
+        selection.begin(screenX, screenY, shiftPressed());
+        return true;
     }
 
     @Override
     public void pause() {
+        selection.cancel();
         orders.cancel();
     }
 
     @Override
     public void hide() {
+        selection.cancel();
         orders.cancel();
         if (Gdx.input.getInputProcessor() == input) {
             Gdx.input.setInputProcessor(null);
