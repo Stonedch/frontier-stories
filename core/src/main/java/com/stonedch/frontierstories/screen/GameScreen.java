@@ -22,8 +22,8 @@ import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.component.Position;
 import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
+import com.stonedch.frontierstories.ui.components.CompactMusicPlayer;
 import com.stonedch.frontierstories.ui.components.GameTimeHud;
-import com.stonedch.frontierstories.ui.components.MusicPlayer;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
 import com.stonedch.frontierstories.ui.window.PauseMenu;
@@ -81,7 +81,7 @@ public final class GameScreen extends ScreenAdapter {
         gameTimeHud = new GameTimeHud(session.clock());
         hud.addActor(gameTimeHud);
         if (music != null) {
-            var player = new MusicPlayer(music);
+            var player = new CompactMusicPlayer(music);
             gameTimeHud.addMusicPlayer(player);
             hud.bindLanguage(player::refreshLanguage);
         }

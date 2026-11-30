@@ -2,6 +2,7 @@ package com.stonedch.frontierstories.ui.components;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Tooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -17,7 +18,7 @@ import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.Locale;
 
-public final class MusicPlayer extends Table {
+public class MusicPlayer extends Table {
     private final BackgroundMusic music;
     private final UiLabel track;
     private final UiLabel time;
@@ -33,11 +34,18 @@ public final class MusicPlayer extends Table {
     private int durationSeconds = -1;
 
     public MusicPlayer(BackgroundMusic music) {
+        this(music, true);
+        addTrackTitle().colspan(4).padBottom(2f).row();
+        addTransportControls();
+        add(time).expandX().right().padLeft(8f);
+    }
+
+    protected MusicPlayer(BackgroundMusic music, boolean showTime) {
         this.music = music;
         var palette = SettingsLoader.getInstance().palette;
         var font = UiFonts.getInstance().primary();
         track = new UiLabel("", font, palette.text);
-        time = new UiLabel("", font, palette.mutedText);
+        time = showTime ? new UiLabel("", font, palette.mutedText) : null;
         track.setEllipsis(true);
         previous = button("|<", () -> music.skip(-1));
         playback = button(">", music::togglePlayback);
@@ -46,13 +54,18 @@ public final class MusicPlayer extends Table {
         playbackHint = addHint(playback);
         nextHint = addHint(next);
 
-        add(track).colspan(4).growX().minWidth(0f).prefWidth(0f).height(18f).padBottom(2f).row();
+        refreshPlayback();
+        refreshLanguage();
+    }
+
+    protected final Cell<UiLabel> addTrackTitle() {
+        return add(track).growX().minWidth(0f).prefWidth(0f).height(18f);
+    }
+
+    protected final void addTransportControls() {
         add(previous).size(26f, 24f).spaceRight(2f);
         add(playback).size(26f, 24f).spaceRight(2f);
         add(next).size(26f, 24f);
-        add(time).expandX().right().padLeft(8f);
-        refreshPlayback();
-        refreshLanguage();
     }
 
     @Override
@@ -61,7 +74,7 @@ public final class MusicPlayer extends Table {
         refreshPlayback();
     }
 
-    public void refreshLanguage() {
+    public final void refreshLanguage() {
         var localization = Localization.getInstance();
         previousHint.setText(localization.get("player.previous"));
         nextHint.setText(localization.get("player.next"));
@@ -69,7 +82,9 @@ public final class MusicPlayer extends Table {
     }
 
     private void refreshPlayback() {
-        refreshTime();
+        if (time != null) {
+            refreshTime();
+        }
         String title = music.trackTitle();
         boolean isPlaying = music.isPlaying();
         if (title.equals(trackTitle) && isPlaying == playing) {
