@@ -32,7 +32,7 @@ public final class Minimap extends Actor {
         this.camera = camera;
         this.viewport = viewport;
         var palette = SettingsLoader.getInstance().palette;
-        background = new FramedDrawable(drawables, palette.background, palette.border);
+        background = new FramedDrawable(drawables, palette.surface, palette.border);
         cameraFrame = new FramedDrawable(drawables, 0, palette.mutedText);
         memberColor = new Color(palette.accent);
         selectedColor = new Color(palette.text);
