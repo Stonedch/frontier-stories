@@ -9,6 +9,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
@@ -84,7 +85,7 @@ public final class GameScreen extends ScreenAdapter {
         rightHud = new Hud(session, camera, viewport, music);
         stage.addActor(rightHud);
         stage.bindLanguage(rightHud::refreshLanguage);
-        var gameBar = new GameBar(this::openPauseMenu);
+        var gameBar = new GameBar(session.squad(), this::openPauseMenu);
         stage.addActor(gameBar);
         stage.bindLanguage(gameBar::refreshLanguage);
         input = new InputMultiplexer(stage, new InputAdapter() {
@@ -99,7 +100,8 @@ public final class GameScreen extends ScreenAdapter {
                     }
                     return true;
                 }
-                if (keycode != Input.Keys.UNKNOWN && settings.controls.current().get(Action.TIME_PAUSE).contains(keycode)) {
+                if (!isEditingText() && keycode != Input.Keys.UNKNOWN
+                    && settings.controls.current().get(Action.TIME_PAUSE).contains(keycode)) {
                     session.clock().togglePause();
                     return true;
                 }
@@ -174,7 +176,7 @@ public final class GameScreen extends ScreenAdapter {
         float width = viewport.getWorldWidth();
         float height = viewport.getWorldHeight();
         if (!paused) {
-            camera.update(Gdx.input, delta, width, height, selected.isEmpty() ? members : selected);
+            camera.update(Gdx.input, delta, width, height, selected.isEmpty() ? members : selected, !isEditingText());
         }
         ScreenUtils.clear(0f, 0f, 0f, 1f);
         backdrop.draw(screenCamera.combined, width, height, camera.x(), camera.y(), camera.zoom(), clock.elapsedSeconds());
@@ -193,6 +195,10 @@ public final class GameScreen extends ScreenAdapter {
 
     private boolean isPaused() {
         return pauseMenu.getStage() != null;
+    }
+
+    private boolean isEditingText() {
+        return stage.getKeyboardFocus() instanceof TextField;
     }
 
     private void openPauseMenu() {
@@ -229,6 +235,9 @@ public final class GameScreen extends ScreenAdapter {
         var hovered = stage.hit(pointer.x, pointer.y, true);
         if (hovered != null && hovered != stage.getRoot()) {
             return false;
+        }
+        if (isEditingText()) {
+            stage.setKeyboardFocus(null);
         }
         if (selection.isActive() || orders.isActive()) {
             return true;

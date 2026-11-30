@@ -58,7 +58,11 @@ public final class SquadBar extends Table {
                 add(card.layout()).width(CARD_WIDTH).space(GAP).top().left();
             }
         }
-        cards.forEach((member, card) -> card.button().setChecked(selected.contains(member)));
+        cards.forEach((member, card) -> {
+            card.button().setChecked(selected.contains(member));
+            var name = member.get(PersonalData.class);
+            card.label().setText(name == null ? "" : name.displayName());
+        });
     }
 
     private Card createCard(Entity member) {
@@ -94,9 +98,9 @@ public final class SquadBar extends Table {
         layout.setTouchable(Touchable.childrenOnly);
         layout.add(button).size(CARD_WIDTH, CARD_HEIGHT).padBottom(NAME_GAP).row();
         layout.add(label).minWidth(0f).growX();
-        return new Card(layout, button);
+        return new Card(layout, button, label);
     }
 
-    private record Card(Table layout, UiButton button) {
+    private record Card(Table layout, UiButton button, UiLabel label) {
     }
 }

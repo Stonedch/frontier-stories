@@ -36,9 +36,9 @@ import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.button.UiSelectBox;
-import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
+import com.stonedch.frontierstories.ui.kit.text.UiTextField;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 import com.stonedch.frontierstories.ui.kit.window.RgbColorEditor;
 
@@ -537,20 +537,8 @@ public final class NewGameWindow extends FloatingWindow {
         }
 
         private TextField input(Function<SquadDraft.Member, String> get, Consumer<String> set) {
-            var palette = SettingsLoader.getInstance().palette;
-            var drawables = UiDrawables.getInstance();
-            var background = new FramedDrawable(drawables, palette.surface, palette.border);
-            background.setLeftWidth(8f);
-            background.setRightWidth(8f);
-            var cursor = new FramedDrawable(drawables, palette.text, palette.text);
-            cursor.setMinWidth(2f);
-            var selection = new FramedDrawable(drawables, palette.border, palette.border);
-            var style = new TextField.TextFieldStyle(UiFonts.getInstance().primary(), new Color(palette.text), cursor,
-                selection, background);
-            var field = new TextField("", style);
+            var field = new UiTextField();
             field.setAlignment(Align.left);
-            field.setMaxLength(48);
-            field.setProgrammaticChangeEvents(false);
             memberBindings.add(() -> field.setText(get.apply(member())));
             field.addListener(new FocusListener() {
                 @Override

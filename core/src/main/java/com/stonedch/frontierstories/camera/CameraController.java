@@ -30,7 +30,8 @@ public final class CameraController {
         resetZoom();
     }
 
-    public void update(Input input, float delta, float width, float height, List<Entity> members) {
+    public void update(Input input, float delta, float width, float height, List<Entity> members,
+                       boolean keyboardEnabled) {
         float halfDiagonal = (float) Math.hypot(width, height) / 2f;
         minimumViewZoom = halfDiagonal / settings.viewRadius;
         if (members.isEmpty()) {
@@ -39,6 +40,9 @@ public final class CameraController {
 
         float centerRadius = centerRadius(width, height);
         constrain(position, centerRadius, members, false);
+        if (!keyboardEnabled) {
+            return;
+        }
 
         var bindings = controls.current();
         int horizontal = pressed(input, bindings.get(Action.CAMERA_RIGHT)) - pressed(input, bindings.get(Action.CAMERA_LEFT));
