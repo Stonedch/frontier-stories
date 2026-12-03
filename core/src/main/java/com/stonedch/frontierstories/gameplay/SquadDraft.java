@@ -3,9 +3,9 @@ package com.stonedch.frontierstories.gameplay;
 import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
 import com.stonedch.frontierstories.data.prototype.RacePrototype;
 import com.stonedch.frontierstories.data.prototype.SexPrototype;
-import com.stonedch.frontierstories.features.unit.Appearance;
-import com.stonedch.frontierstories.features.unit.PersonalData;
-import com.stonedch.frontierstories.features.unit.Species;
+import com.stonedch.frontierstories.module.unit.Appearance;
+import com.stonedch.frontierstories.module.unit.PersonalData;
+import com.stonedch.frontierstories.module.unit.Species;
 import com.stonedch.frontierstories.gameplay.NewGameSetup.StartingMember;
 
 import java.util.ArrayList;

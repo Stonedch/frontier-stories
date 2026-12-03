@@ -1,10 +1,10 @@
-package com.stonedch.frontierstories.features.movement.system;
+package com.stonedch.frontierstories.module.movement.system;
 
 import com.badlogic.gdx.math.Vector2;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.System;
-import com.stonedch.frontierstories.features.movement.component.Location;
-import com.stonedch.frontierstories.features.movement.component.Movement;
+import com.stonedch.frontierstories.module.movement.component.Location;
+import com.stonedch.frontierstories.module.movement.component.Movement;
 
 public final class MovementSystem implements System {
     private static final float STEERING_RATE = 5f;

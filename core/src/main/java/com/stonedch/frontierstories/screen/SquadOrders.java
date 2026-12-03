@@ -7,9 +7,9 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.features.movement.record.Position;
-import com.stonedch.frontierstories.features.squad.Squad;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.movement.record.Position;
+import com.stonedch.frontierstories.module.squad.Squad;
+import com.stonedch.frontierstories.module.unit.Unit;
 import com.stonedch.frontierstories.gameplay.Formation;
 import com.stonedch.frontierstories.render.unit.SpriteRenderSystem;
 

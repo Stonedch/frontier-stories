@@ -4,7 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.unit.Unit;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;

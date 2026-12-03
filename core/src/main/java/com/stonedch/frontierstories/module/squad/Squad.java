@@ -1,6 +1,6 @@
-package com.stonedch.frontierstories.features.squad;
+package com.stonedch.frontierstories.module.squad;
 
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.unit.Unit;
 
 import java.util.ArrayList;
 import java.util.List;

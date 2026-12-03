@@ -1,7 +1,7 @@
-package com.stonedch.frontierstories.features.movement.component;
+package com.stonedch.frontierstories.module.movement.component;
 
 import com.stonedch.frontierstories.ecs.Component;
-import com.stonedch.frontierstories.features.movement.record.Position;
+import com.stonedch.frontierstories.module.movement.record.Position;
 
 import java.util.Objects;
 

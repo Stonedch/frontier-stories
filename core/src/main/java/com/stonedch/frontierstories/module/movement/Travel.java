@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.features.movement;
+package com.stonedch.frontierstories.module.movement;
 
 @FunctionalInterface
 public interface Travel {

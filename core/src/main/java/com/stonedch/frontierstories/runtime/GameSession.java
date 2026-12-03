@@ -1,8 +1,8 @@
 package com.stonedch.frontierstories.runtime;
 
 import com.stonedch.frontierstories.ecs.World;
-import com.stonedch.frontierstories.features.squad.Squad;
-import com.stonedch.frontierstories.features.time.GameClock;
+import com.stonedch.frontierstories.module.squad.Squad;
+import com.stonedch.frontierstories.module.time.GameClock;
 
 public final class GameSession implements AutoCloseable {
     private final SessionRules rules;

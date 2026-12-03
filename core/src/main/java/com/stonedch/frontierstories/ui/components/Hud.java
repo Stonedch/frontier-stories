@@ -5,8 +5,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.features.squad.Squad;
-import com.stonedch.frontierstories.features.time.GameClock;
+import com.stonedch.frontierstories.module.squad.Squad;
+import com.stonedch.frontierstories.module.time.GameClock;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.ui.kit.UiStyle;
 

@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.unit.Unit;
 
 import java.util.List;
 

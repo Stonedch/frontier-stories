@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Disposable;
 import com.stonedch.frontierstories.data.prototype.RacePrototype;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.unit.Unit;
 import com.stonedch.frontierstories.render.unit.UnitPortrait;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 

@@ -1,9 +1,9 @@
 package com.stonedch.frontierstories.gameplay;
 
 import com.badlogic.gdx.math.Vector2;
-import com.stonedch.frontierstories.features.movement.record.Position;
-import com.stonedch.frontierstories.features.squad.Squad;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.movement.record.Position;
+import com.stonedch.frontierstories.module.squad.Squad;
+import com.stonedch.frontierstories.module.unit.Unit;
 
 import java.util.Collections;
 import java.util.Comparator;

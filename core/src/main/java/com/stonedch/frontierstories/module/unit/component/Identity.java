@@ -1,9 +1,9 @@
-package com.stonedch.frontierstories.features.unit.component;
+package com.stonedch.frontierstories.module.unit.component;
 
 import com.stonedch.frontierstories.ecs.Component;
-import com.stonedch.frontierstories.features.unit.Appearance;
-import com.stonedch.frontierstories.features.unit.PersonalData;
-import com.stonedch.frontierstories.features.unit.Species;
+import com.stonedch.frontierstories.module.unit.Appearance;
+import com.stonedch.frontierstories.module.unit.PersonalData;
+import com.stonedch.frontierstories.module.unit.Species;
 
 import java.util.Objects;
 

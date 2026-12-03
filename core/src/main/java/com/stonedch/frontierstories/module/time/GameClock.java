@@ -1,6 +1,6 @@
-package com.stonedch.frontierstories.features.time;
+package com.stonedch.frontierstories.module.time;
 
-import com.stonedch.frontierstories.features.time.config.GameClockSettings;
+import com.stonedch.frontierstories.module.time.config.GameClockSettings;
 
 import java.util.List;
 

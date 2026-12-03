@@ -1,9 +1,9 @@
-package com.stonedch.frontierstories.features.movement;
+package com.stonedch.frontierstories.module.movement;
 
 import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.features.movement.component.Location;
-import com.stonedch.frontierstories.features.movement.component.Movement;
-import com.stonedch.frontierstories.features.movement.record.Position;
+import com.stonedch.frontierstories.module.movement.component.Location;
+import com.stonedch.frontierstories.module.movement.component.Movement;
+import com.stonedch.frontierstories.module.movement.record.Position;
 
 public final class MovementHandler {
     private final Location location;

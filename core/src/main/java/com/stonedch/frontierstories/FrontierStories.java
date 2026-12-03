@@ -8,7 +8,7 @@ import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
-import com.stonedch.frontierstories.features.time.config.GameClockSettings;
+import com.stonedch.frontierstories.module.time.config.GameClockSettings;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.gameplay.NewGameSetup;
 import com.stonedch.frontierstories.localization.Localization;

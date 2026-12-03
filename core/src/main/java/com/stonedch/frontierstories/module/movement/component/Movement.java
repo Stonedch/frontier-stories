@@ -1,9 +1,9 @@
-package com.stonedch.frontierstories.features.movement.component;
+package com.stonedch.frontierstories.module.movement.component;
 
 import com.badlogic.gdx.math.Vector2;
 import com.stonedch.frontierstories.ecs.Component;
-import com.stonedch.frontierstories.features.movement.record.Position;
-import com.stonedch.frontierstories.features.movement.Travel;
+import com.stonedch.frontierstories.module.movement.record.Position;
+import com.stonedch.frontierstories.module.movement.Travel;
 
 public final class Movement implements Component {
     private final Vector2 velocity = new Vector2();

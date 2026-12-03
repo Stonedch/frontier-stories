@@ -18,7 +18,7 @@ import com.stonedch.frontierstories.camera.CameraInputAdapter;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
 import com.stonedch.frontierstories.data.background.BackdropData;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.unit.Unit;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
 import com.stonedch.frontierstories.render.unit.SpriteRenderSystem;

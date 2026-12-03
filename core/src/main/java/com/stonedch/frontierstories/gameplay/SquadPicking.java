@@ -1,7 +1,7 @@
 package com.stonedch.frontierstories.gameplay;
 
-import com.stonedch.frontierstories.features.squad.Squad;
-import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.module.squad.Squad;
+import com.stonedch.frontierstories.module.unit.Unit;
 
 import java.util.ArrayList;
 

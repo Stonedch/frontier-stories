@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.features.unit;
+package com.stonedch.frontierstories.module.unit;
 
 import com.stonedch.frontierstories.data.prototype.RacePrototype;
 import com.stonedch.frontierstories.data.prototype.SexPrototype;

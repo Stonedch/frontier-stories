@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.features.unit;
+package com.stonedch.frontierstories.module.unit;
 
 public record PersonalData(String firstName, String lastName, String nickname) {
     public String displayName() {

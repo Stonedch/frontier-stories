@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.features.unit.component;
+package com.stonedch.frontierstories.module.unit.component;
 
 import com.stonedch.frontierstories.ecs.Component;
 public record UnitStats(float spaceSpeed) implements Component {

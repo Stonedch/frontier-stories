@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.stonedch.frontierstories.features.squad.Squad;
+import com.stonedch.frontierstories.module.squad.Squad;
 import com.stonedch.frontierstories.gameplay.SquadPicking;
 import com.stonedch.frontierstories.render.unit.SpriteRenderSystem;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;

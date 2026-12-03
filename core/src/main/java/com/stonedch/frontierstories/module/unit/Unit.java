@@ -1,14 +1,14 @@
-package com.stonedch.frontierstories.features.unit;
+package com.stonedch.frontierstories.module.unit;
 
 import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.World;
-import com.stonedch.frontierstories.features.movement.MovementHandler;
-import com.stonedch.frontierstories.features.movement.record.Position;
-import com.stonedch.frontierstories.features.movement.Travel;
-import com.stonedch.frontierstories.features.unit.component.Identity;
-import com.stonedch.frontierstories.features.unit.component.Spacewalking;
-import com.stonedch.frontierstories.features.unit.component.UnitStats;
+import com.stonedch.frontierstories.module.movement.MovementHandler;
+import com.stonedch.frontierstories.module.movement.record.Position;
+import com.stonedch.frontierstories.module.movement.Travel;
+import com.stonedch.frontierstories.module.unit.component.Identity;
+import com.stonedch.frontierstories.module.unit.component.Spacewalking;
+import com.stonedch.frontierstories.module.unit.component.UnitStats;
 
 import java.util.Objects;
 
