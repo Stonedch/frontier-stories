@@ -5,7 +5,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.data.GameSession;
+import com.stonedch.frontierstories.features.squad.Squad;
+import com.stonedch.frontierstories.features.time.GameClock;
+import com.stonedch.frontierstories.localization.Localization;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 
 public final class Hud extends Table {
     private static final float MIN_WIDTH = 260f;
@@ -17,10 +20,11 @@ public final class Hud extends Table {
     private final CompactMusicPlayer player;
     private final float panelWidth;
 
-    public Hud(GameSession session, CameraController camera, Viewport viewport, BackgroundMusic music) {
-        time = new GameTime(session.clock());
-        var minimap = new Minimap(session.squad(), camera, viewport);
-        player = music == null ? null : new CompactMusicPlayer(music);
+    public Hud(UiStyle ui, Localization translations, GameClock clock, Squad squad, CameraController camera,
+               Viewport viewport, BackgroundMusic music) {
+        time = new GameTime(ui, translations, clock);
+        var minimap = new Minimap(ui, squad, camera, viewport);
+        player = music == null ? null : new CompactMusicPlayer(ui, translations, music);
         panelWidth = Math.max(MIN_WIDTH, time.getPrefWidth());
         setFillParent(true);
         setTouchable(Touchable.childrenOnly);

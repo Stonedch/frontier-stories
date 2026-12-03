@@ -1,31 +1,29 @@
-package com.stonedch.frontierstories.data;
+package com.stonedch.frontierstories.features.squad;
 
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.World;
+import com.stonedch.frontierstories.features.unit.Unit;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class Squad {
-    private final World world;
-    private List<Entity> members = List.of();
-    private List<Entity> selected = List.of();
+    private List<Unit> members = List.of();
+    private List<Unit> selected = List.of();
 
-    Squad(World world) {
-        this.world = world;
-        world.onEntityRemoved(this::remove);
+    public void clear() {
+        members = List.of();
+        selected = List.of();
     }
 
-    public List<Entity> members() {
+    public List<Unit> members() {
         return members;
     }
 
-    public List<Entity> selectedMembers() {
+    public List<Unit> selectedMembers() {
         return selected;
     }
 
-    public boolean add(Entity member) {
-        if (!world.contains(member) || members.contains(member)) {
+    public boolean add(Unit member) {
+        if (member == null || members.contains(member)) {
             return false;
         }
         var updated = new ArrayList<>(members);
@@ -34,7 +32,7 @@ public final class Squad {
         return true;
     }
 
-    public boolean remove(Entity member) {
+    public boolean dismiss(Unit member) {
         if (!members.contains(member)) {
             return false;
         }
@@ -45,14 +43,14 @@ public final class Squad {
         return true;
     }
 
-    public void select(Entity member) {
+    public void select(Unit member) {
         if (members.contains(member)) {
             selected = List.of(member);
         }
     }
 
-    public void selectMembers(List<Entity> selection, boolean extend) {
-        var updated = extend ? new ArrayList<>(selected) : new ArrayList<Entity>();
+    public void selectMembers(List<Unit> selection, boolean extend) {
+        var updated = extend ? new ArrayList<>(selected) : new ArrayList<Unit>();
         for (var member : selection) {
             if (members.contains(member) && !updated.contains(member)) {
                 updated.add(member);
@@ -61,7 +59,7 @@ public final class Squad {
         selected = List.copyOf(updated);
     }
 
-    public void toggle(Entity member) {
+    public void toggle(Unit member) {
         if (!members.contains(member)) {
             return;
         }
@@ -74,7 +72,7 @@ public final class Squad {
         }
     }
 
-    private static List<Entity> without(List<Entity> entities, Entity member) {
+    private static List<Unit> without(List<Unit> entities, Unit member) {
         var updated = new ArrayList<>(entities);
         updated.remove(member);
         return List.copyOf(updated);

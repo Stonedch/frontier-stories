@@ -7,26 +7,9 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.utils.Disposable;
 
 public final class UiDrawables implements Disposable {
-    private static UiDrawables instance;
-
     private final Texture pixel;
 
-    public static UiDrawables initialize() {
-        if (instance != null) {
-            throw new IllegalStateException("UiDrawables already initialized");
-        }
-        instance = new UiDrawables();
-        return instance;
-    }
-
-    public static UiDrawables getInstance() {
-        if (instance == null) {
-            throw new IllegalStateException("UiDrawables has not been initialized");
-        }
-        return instance;
-    }
-
-    private UiDrawables() {
+    public UiDrawables() {
         var pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         try {
             pixmap.setColor(Color.WHITE);
@@ -59,10 +42,6 @@ public final class UiDrawables implements Disposable {
 
     @Override
     public void dispose() {
-        if (instance != this) {
-            return;
-        }
-        instance = null;
         pixel.dispose();
     }
 }

@@ -20,14 +20,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.audio.UserInterfaceAudio;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public class FloatingWindow extends Dialog {
+    protected final UiStyle ui;
+    protected final Localization translations;
     private static final float RESIZE_EDGE = 6f;
     private static final float RESIZE_CORNER = 10f;
     private static final float HEADER_HEIGHT = 38f;
@@ -55,22 +54,24 @@ public class FloatingWindow extends Dialog {
     };
     private String language;
 
-    protected FloatingWindow(String caption) {
-        super(caption, windowStyle());
+    protected FloatingWindow(UiStyle ui, Localization translations, String caption) {
+        super(caption, windowStyle(ui));
+        this.ui = ui;
+        this.translations = translations;
         setModal(false);
         setMovable(true);
         pad(HEADER_HEIGHT + 12f, HORIZONTAL_PADDING, 20f, HORIZONTAL_PADDING);
         getContentTable().top();
         addCaptureListener(new ResizeListener());
 
-        var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
+        var palette = ui.palette();
+        var drawables = ui.drawables();
         var closeStyle = new TextButton.TextButtonStyle(null,
-            new FramedDrawable(drawables, palette.surface, palette.border), null, UiFonts.getInstance().primary());
+            new FramedDrawable(drawables, palette.surface, palette.border), null, ui.fonts().primary());
         closeStyle.fontColor = new Color(palette.mutedText);
         closeStyle.overFontColor = new Color(palette.text);
         var close = new TextButton("×", closeStyle);
-        UserInterfaceAudio.bind(close);
+        ui.bindSound(close);
         getTitleLabel().setEllipsis(true);
         getTitleTable().padBottom(getPadTop() - HEADER_HEIGHT);
         getTitleTable().add(close).size(32f, 28f).padLeft(16f);
@@ -83,8 +84,8 @@ public class FloatingWindow extends Dialog {
     }
 
     protected ScrollPane verticalScrollPane(Actor content) {
-        var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
+        var palette = ui.palette();
+        var drawables = ui.drawables();
         var track = new FramedDrawable(drawables, palette.background, palette.background);
         var thumb = new FramedDrawable(drawables, palette.border, palette.border);
         thumb.setMinWidth(6f);
@@ -130,7 +131,7 @@ public class FloatingWindow extends Dialog {
     }
 
     public final void refreshLanguage() {
-        String selected = Localization.getInstance().language();
+        String selected = translations.language();
         if (!selected.equals(language)) {
             updateLanguage();
             language = selected;
@@ -269,9 +270,9 @@ public class FloatingWindow extends Dialog {
         }
     }
 
-    private static WindowStyle windowStyle() {
-        var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
+    private static WindowStyle windowStyle(UiStyle ui) {
+        var palette = ui.palette();
+        var drawables = ui.drawables();
         var background = new FramedDrawable(drawables, palette.background, palette.border) {
             private final Color header = new Color(palette.tint(palette.background, palette.accent, 0.10f));
             private final Color divider = new Color(palette.border);
@@ -290,7 +291,7 @@ public class FloatingWindow extends Dialog {
                 drawables.rectangle(batch, x, headerBottom + strokeY, width, headerHeight - strokeY, header, alpha);
             }
         };
-        var style = new WindowStyle(UiFonts.getInstance().primary(), new Color(palette.text), background);
+        var style = new WindowStyle(ui.fonts().primary(), new Color(palette.text), background);
         style.stageBackground = new BaseDrawable() {
             private final Color shade = new Color(0f, 0f, 0f, 0.62f);
 

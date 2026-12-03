@@ -1,11 +1,10 @@
-package com.stonedch.frontierstories.ecs.system;
+package com.stonedch.frontierstories.features.movement.system;
 
 import com.badlogic.gdx.math.Vector2;
-import com.stonedch.frontierstories.ecs.World;
-import com.stonedch.frontierstories.ecs.component.Movement;
-import com.stonedch.frontierstories.ecs.component.Position;
-import com.stonedch.frontierstories.ecs.component.Spacewalking;
-import com.stonedch.frontierstories.ecs.component.UnitStats;
+import com.stonedch.frontierstories.ecs.Entity;
+import com.stonedch.frontierstories.ecs.System;
+import com.stonedch.frontierstories.features.movement.component.Location;
+import com.stonedch.frontierstories.features.movement.component.Movement;
 
 public final class MovementSystem implements System {
     private static final float STEERING_RATE = 5f;
@@ -14,18 +13,21 @@ public final class MovementSystem implements System {
     private final Vector2 desiredVelocity = new Vector2();
 
     @Override
-    public void update(World world, float delta) {
+    public void update(Iterable<Entity> entities, float delta) {
         if (!(delta > 0f) || !Float.isFinite(delta)) {
             return;
         }
         int steps = (int) Math.ceil(delta / MAX_STEP);
         float step = delta / steps;
-        for (var entity : world.query(Position.class, Movement.class)) {
+        for (var entity : entities) {
             var movement = entity.get(Movement.class);
-            var position = entity.get(Position.class);
-            var stats = entity.get(UnitStats.class);
-            var skill = entity.get(Spacewalking.class);
-            float travelSpeed = (stats == null ? UnitStats.DEFAULT : stats).spaceSpeed(skill);
+            var location = entity.get(Location.class);
+            if (movement == null || location == null) {
+                continue;
+            }
+            var position = location.position();
+            var travel = movement.travel();
+            float travelSpeed = travel.speed();
             float acceleration = travelSpeed * STEERING_RATE;
             float x = position.x();
             float y = position.y();
@@ -39,9 +41,7 @@ public final class MovementSystem implements System {
                     float distance = desiredVelocity.len();
                     if (distance <= ARRIVAL_DISTANCE) {
                         movement.arrive();
-                        if (skill != null) {
-                            skill.completeRoute();
-                        }
+                        travel.completeRoute();
                         target = null;
                     } else {
                         float speed = Math.min(travelSpeed, (float) Math.sqrt(2f * acceleration * distance));
@@ -56,12 +56,12 @@ public final class MovementSystem implements System {
                 float dy = (oldY + velocity.y) * 0.5f * step;
                 x += dx;
                 y += dy;
-                if (target != null && skill != null) {
-                    skill.recordTravel(Math.hypot(dx, dy));
+                if (target != null) {
+                    travel.recordDistance(Math.hypot(dx, dy));
                 }
             }
             if (x != position.x() || y != position.y()) {
-                entity.add(new Position(x, y));
+                location.moveTo(x, y);
             }
         }
     }

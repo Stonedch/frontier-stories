@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.utils.Layout;
+import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
@@ -13,16 +14,19 @@ import java.util.List;
 public final class UiStage extends Stage {
     private final List<Runnable> languageBindings = new ArrayList<>();
     private final UiViewport viewport;
-    private String language = Localization.getInstance().language();
+    private final Localization translations;
+    private String language;
     private boolean layoutDirty = true;
 
-    public UiStage(float width, float height) {
-        this(new UiViewport(width, height));
+    public UiStage(float width, float height, InterfaceSettings settings, Localization translations) {
+        this(new UiViewport(width, height, settings), translations);
     }
 
-    private UiStage(UiViewport viewport) {
+    private UiStage(UiViewport viewport, Localization translations) {
         super(viewport);
         this.viewport = viewport;
+        this.translations = translations;
+        language = translations.language();
     }
 
     public void bindLanguage(Runnable updateText) {
@@ -57,8 +61,14 @@ public final class UiStage extends Stage {
         super.draw();
     }
 
+    @Override
+    public void dispose() {
+        languageBindings.clear();
+        super.dispose();
+    }
+
     private void refreshLanguage() {
-        String selected = Localization.getInstance().language();
+        String selected = translations.language();
         if (selected.equals(language)) {
             return;
         }

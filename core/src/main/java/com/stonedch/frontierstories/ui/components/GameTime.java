@@ -5,12 +5,10 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.data.GameClock;
+import com.stonedch.frontierstories.features.time.GameClock;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.ArrayList;
@@ -18,18 +16,22 @@ import java.util.List;
 import java.util.Locale;
 
 public final class GameTime extends Table {
+    private final UiStyle ui;
+    private final Localization translations;
     private final GameClock clock;
     private final UiLabel date;
     private final List<UiButton> buttons = new ArrayList<>();
     private long displayedHour = -1;
     private String language;
 
-    public GameTime(GameClock clock) {
+    public GameTime(UiStyle ui, Localization translations, GameClock clock) {
+        this.ui = ui;
+        this.translations = translations;
         this.clock = clock;
         setTouchable(Touchable.childrenOnly);
 
-        var font = UiFonts.getInstance().primary();
-        var palette = SettingsLoader.getInstance().palette;
+        var font = ui.fonts().primary();
+        var palette = ui.palette();
         date = new UiLabel("", font, palette.text);
         date.setAlignment(Align.center);
         date.setFontScale(0.72f);
@@ -39,7 +41,7 @@ public final class GameTime extends Table {
         var speeds = new Table();
         speeds.defaults().uniformX().growX().height(26f).space(2f);
         for (float multiplier : clock.speeds()) {
-            var button = new UiButton(speedLabel(multiplier), font, palette, UiDrawables.getInstance());
+            var button = new UiButton(ui, speedLabel(multiplier));
             button.pad(0f, 3f, 0f, 3f);
             button.getLabel().setAlignment(Align.center);
             button.getLabel().setFontScale(0.67f);
@@ -62,7 +64,7 @@ public final class GameTime extends Table {
     }
 
     public void refresh(boolean menuOpen) {
-        var localization = Localization.getInstance();
+        var localization = translations;
         long hour = clock.elapsedHours();
         if (hour != displayedHour || !localization.language().equals(language)) {
             displayedHour = hour;

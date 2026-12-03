@@ -9,11 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
 import java.util.HashMap;
@@ -23,17 +21,14 @@ public final class LanguagePicker extends FloatingWindow {
     private final ScrollPane optionsPane;
     private final Map<String, UiButton> languageButtons = new HashMap<>();
 
-    public LanguagePicker() {
-        super(Localization.getInstance().get("ui.language"));
-        var localization = Localization.getInstance();
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
+    public LanguagePicker(UiStyle ui, Localization translations) {
+        super(ui, translations, translations.get("ui.language"));
+        var localization = translations;
         var options = new Table();
         options.top().defaults().growX().height(36f).space(6f);
         var group = new ButtonGroup<UiButton>();
         localization.languages().forEach((code, name) -> {
-            var option = new UiButton(name, font, palette, drawables);
+            var option = new UiButton(ui, name);
             option.padRight(16f);
             option.getLabel().setEllipsis(true);
             var style = option.getStyle();
@@ -100,7 +95,7 @@ public final class LanguagePicker extends FloatingWindow {
 
     @Override
     protected void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         getTitleLabel().setText(localization.get("ui.language"));
         languageButtons.get(localization.language()).setChecked(true);
     }

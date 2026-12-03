@@ -7,7 +7,7 @@ import com.stonedch.frontierstories.config.SettingsLoader;
 
 public final class Lwjgl3Launcher {
     public static void main(String[] args) {
-        var settings = SettingsLoader.getInstance();
+        var settings = new SettingsLoader();
         var display = settings.display;
         var graphics = settings.graphics.defaults;
         var configuration = new Lwjgl3ApplicationConfiguration();
@@ -17,6 +17,6 @@ public final class Lwjgl3Launcher {
         configuration.setForegroundFPS(graphics.fpsLimit());
         configuration.disableAudio(!settings.audio.enabled);
 
-        new Lwjgl3Application(new FrontierStories(), configuration);
+        new Lwjgl3Application(new FrontierStories(settings), configuration);
     }
 }

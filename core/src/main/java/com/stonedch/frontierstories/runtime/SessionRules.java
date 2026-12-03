@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.data;
+package com.stonedch.frontierstories.runtime;
 
 import com.stonedch.frontierstories.data.prototype.ScenarioPrototype;
 import com.stonedch.frontierstories.data.prototype.StorytellerPrototype;

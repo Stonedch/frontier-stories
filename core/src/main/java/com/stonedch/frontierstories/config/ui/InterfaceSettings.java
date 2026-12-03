@@ -2,12 +2,17 @@ package com.stonedch.frontierstories.config.ui;
 
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.config.SettingsSection;
-import com.stonedch.frontierstories.save.SettingsSave;
 
 import java.util.Arrays;
 import java.util.List;
 
 public final class InterfaceSettings implements SettingsSection {
+    private Runnable onChange = () -> {};
+
+    public void onChange(Runnable callback) {
+        onChange = java.util.Objects.requireNonNull(callback);
+    }
+
     public final int defaultScalePercent;
     public final List<Integer> scaleOptions;
     private int scalePercent;
@@ -33,7 +38,7 @@ public final class InterfaceSettings implements SettingsSection {
         }
         if (scalePercent != percent) {
             scalePercent = percent;
-            SettingsSave.settingsChanged();
+            onChange.run();
         }
     }
 }

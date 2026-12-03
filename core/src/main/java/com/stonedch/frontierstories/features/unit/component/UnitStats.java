@@ -1,10 +1,7 @@
-package com.stonedch.frontierstories.ecs.component;
+package com.stonedch.frontierstories.features.unit.component;
 
-import com.stonedch.frontierstories.config.SettingsLoader;
-
+import com.stonedch.frontierstories.ecs.Component;
 public record UnitStats(float spaceSpeed) implements Component {
-    public static final UnitStats DEFAULT = new UnitStats(SettingsLoader.getInstance().unitStats.spaceWalking.baseSpeed());
-
     public UnitStats {
         if (!(spaceSpeed >= 1f && spaceSpeed <= 512f)) {
             throw new IllegalArgumentException("Space speed must be between 1 and 512");

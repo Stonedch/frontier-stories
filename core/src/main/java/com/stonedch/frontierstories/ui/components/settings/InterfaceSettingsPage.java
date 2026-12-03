@@ -2,17 +2,17 @@ package com.stonedch.frontierstories.ui.components.settings;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiSelectBox;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.List;
 
 public final class InterfaceSettingsPage extends SettingsPage {
+    private final UiStyle ui;
+    private final Localization translations;
     private final List<String> languageCodes;
     private final UiLabel languageLabel;
     private final UiSelectBox<String> languageSelect;
@@ -21,12 +21,14 @@ public final class InterfaceSettingsPage extends SettingsPage {
     private final InterfaceSettings userInterface;
     private String appliedLanguage;
 
-    public InterfaceSettingsPage(InterfaceSettings userInterface, Runnable onChange) {
+    public InterfaceSettingsPage(UiStyle ui, Localization translations, InterfaceSettings userInterface, Runnable onChange) {
+        this.ui = ui;
+        this.translations = translations;
         this.userInterface = userInterface;
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
-        var localization = Localization.getInstance();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
+        var drawables = ui.drawables();
+        var localization = translations;
         languageCodes = List.copyOf(localization.languages().keySet());
         languageLabel = new UiLabel("", font, palette.text);
         languageSelect = new UiSelectBox<>(font, palette, drawables);
@@ -66,7 +68,7 @@ public final class InterfaceSettingsPage extends SettingsPage {
     }
 
     public void updateLanguage(boolean windowOpen) {
-        var localization = Localization.getInstance();
+        var localization = translations;
         languageLabel.setText(localization.get("ui.language"));
         scaleLabel.setText(localization.get("settings.interfaceScale"));
         if (!windowOpen || appliedLanguage.equals(selectedLanguage())) {
@@ -93,31 +95,31 @@ public final class InterfaceSettingsPage extends SettingsPage {
 
     @Override
     public boolean hasChanges() {
-        return !selectedLanguage().equals(Localization.getInstance().language())
+        return !selectedLanguage().equals(translations.language())
             || selectedScale() != userInterface.scalePercent();
     }
 
     @Override
     public boolean differsFromDefaults() {
-        return !selectedLanguage().equals(Localization.getInstance().defaultLanguage())
+        return !selectedLanguage().equals(translations.defaultLanguage())
             || selectedScale() != userInterface.defaultScalePercent;
     }
 
     @Override
     public void resetToDefaults() {
-        selectLanguage(Localization.getInstance().defaultLanguage());
+        selectLanguage(translations.defaultLanguage());
         selectScale(userInterface.defaultScalePercent);
     }
 
     @Override
     public void loadCurrent() {
-        selectLanguage(Localization.getInstance().language());
+        selectLanguage(translations.language());
         selectScale(userInterface.scalePercent());
     }
 
     @Override
     public void apply() {
-        Localization.getInstance().selectLanguage(selectedLanguage());
+        translations.selectLanguage(selectedLanguage());
         userInterface.setScalePercent(selectedScale());
     }
 }

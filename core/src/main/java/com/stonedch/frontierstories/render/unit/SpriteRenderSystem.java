@@ -1,15 +1,13 @@
-package com.stonedch.frontierstories.ecs.system;
+package com.stonedch.frontierstories.render.unit;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Disposable;
 import com.stonedch.frontierstories.data.prototype.RacePrototype;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Appearance;
-import com.stonedch.frontierstories.ecs.component.Position;
-import com.stonedch.frontierstories.ecs.component.Species;
+import com.stonedch.frontierstories.features.unit.Unit;
 import com.stonedch.frontierstories.render.unit.UnitPortrait;
+import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 import java.util.HashMap;
 import java.util.List;
@@ -19,18 +17,19 @@ public final class SpriteRenderSystem implements Disposable {
     public static final float UNIT_SIZE = 48f;
 
     private final SpriteBatch batch;
-    private final UnitPortrait portrait = new UnitPortrait();
+    private final UnitPortrait portrait;
     private final Map<RacePrototype, PortraitData> portraits = new HashMap<>();
 
-    public SpriteRenderSystem() {
+    public SpriteRenderSystem(UiDrawables drawables) {
+        portrait = new UnitPortrait(drawables);
         batch = new SpriteBatch();
     }
 
-    public void render(List<Entity> members, Matrix4 projection) {
+    public void render(List<Unit> members, Matrix4 projection) {
         batch.setProjectionMatrix(projection);
         batch.begin();
         for (var entity : members) {
-            var position = entity.get(Position.class);
+            var position = entity.position();
             if (position != null) {
                 drawPortrait(batch, entity, position.x() - UNIT_SIZE / 2f, -position.y() - UNIT_SIZE / 2f,
                     UNIT_SIZE, UNIT_SIZE, 1f, false);
@@ -39,14 +38,14 @@ public final class SpriteRenderSystem implements Disposable {
         batch.end();
     }
 
-    public void drawFittedPortrait(Batch batch, Entity member, float x, float y, float width, float height, float alpha) {
+    public void drawFittedPortrait(Batch batch, Unit member, float x, float y, float width, float height, float alpha) {
         drawPortrait(batch, member, x, y, width, height, alpha, true);
     }
 
-    private void drawPortrait(Batch batch, Entity member, float x, float y, float width, float height, float alpha,
+    private void drawPortrait(Batch batch, Unit member, float x, float y, float width, float height, float alpha,
                               boolean fitted) {
-        var species = member.get(Species.class);
-        var appearance = member.get(Appearance.class);
+        var species = member.species();
+        var appearance = member.appearance();
         if (species == null || appearance == null) {
             return;
         }

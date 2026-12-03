@@ -1,15 +1,20 @@
-package com.stonedch.frontierstories.data;
+package com.stonedch.frontierstories.features.time;
 
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.time.GameClockSettings;
 
 import java.util.List;
 
 public final class GameClock {
-    private final GameClockSettings settings = SettingsLoader.getInstance().gameClock;
+    private final GameClockSettings settings;
     private double elapsedSeconds;
-    private float speed = settings.defaultSpeed;
-    private float resumeSpeed = settings.defaultSpeed;
+    private float speed;
+    private float resumeSpeed;
+
+    public GameClock(GameClockSettings settings) {
+        this.settings = settings;
+        speed = settings.defaultSpeed;
+        resumeSpeed = speed;
+    }
 
     public float advance(float delta) {
         float simulationDelta = delta * speed;
@@ -43,18 +48,19 @@ public final class GameClock {
         return speed;
     }
 
-    public void setSpeed(float multiplier) {
+    public boolean setSpeed(float multiplier) {
         if (!speeds().contains(multiplier)) {
-            return;
+            return false;
         }
         speed = multiplier;
         if (multiplier > 0f) {
             resumeSpeed = multiplier;
         }
+        return true;
     }
 
-    public void togglePause() {
-        setSpeed(speed == 0f ? resumeSpeed : 0f);
+    public boolean togglePause() {
+        return setSpeed(speed == 0f ? resumeSpeed : 0f);
     }
 
     public record Date(long year, String season, int day, int hour) {

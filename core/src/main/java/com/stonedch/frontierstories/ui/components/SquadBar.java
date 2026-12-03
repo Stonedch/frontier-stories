@@ -7,13 +7,10 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.PersonalData;
-import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.render.unit.SpriteRenderSystem;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.LinkedHashMap;
@@ -22,6 +19,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 public final class SquadBar extends Table {
+    private final UiStyle ui;
     private static final float CARD_WIDTH = 68f;
     private static final float CARD_HEIGHT = 72f;
     private static final float NAME_SCALE = 0.5f;
@@ -29,13 +27,14 @@ public final class SquadBar extends Table {
     private static final float GAP = 6f;
     private static final float MARGIN = 12f;
 
-    private final Map<Entity, Card> cards = new LinkedHashMap<>();
+    private final Map<Unit, Card> cards = new LinkedHashMap<>();
     private final SpriteRenderSystem sprites;
-    private final BiConsumer<Entity, Boolean> select;
-    private List<Entity> members = List.of();
+    private final BiConsumer<Unit, Boolean> select;
+    private List<Unit> members = List.of();
     private int columns;
 
-    public SquadBar(SpriteRenderSystem sprites, BiConsumer<Entity, Boolean> select) {
+    public SquadBar(UiStyle ui, SpriteRenderSystem sprites, BiConsumer<Unit, Boolean> select) {
+        this.ui = ui;
         this.sprites = sprites;
         this.select = select;
         setFillParent(true);
@@ -43,7 +42,7 @@ public final class SquadBar extends Table {
         top().left().pad(MARGIN);
     }
 
-    public void refresh(List<Entity> members, List<Entity> selected, float width) {
+    public void refresh(List<Unit> members, List<Unit> selected, float width) {
         int visibleColumns = Math.max(1, (int) ((width - 2f * MARGIN + GAP) / (CARD_WIDTH + GAP)));
         if (!this.members.equals(members) || columns != visibleColumns) {
             this.members = members;
@@ -60,16 +59,16 @@ public final class SquadBar extends Table {
         }
         cards.forEach((member, card) -> {
             card.button().setChecked(selected.contains(member));
-            var name = member.get(PersonalData.class);
+            var name = member.personalData();
             card.label().setText(name == null ? "" : name.displayName());
         });
     }
 
-    private Card createCard(Entity member) {
-        var name = member.get(PersonalData.class);
-        var font = UiFonts.getInstance().primary();
-        var palette = SettingsLoader.getInstance().palette;
-        var button = new UiButton("", font, palette, UiDrawables.getInstance());
+    private Card createCard(Unit member) {
+        var name = member.personalData();
+        var font = ui.fonts().primary();
+        var palette = ui.palette();
+        var button = new UiButton(ui, "");
         button.getStyle().checked = button.getStyle().down;
         button.setProgrammaticChangeEvents(false);
         button.pad(3f);

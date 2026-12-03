@@ -10,10 +10,10 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.data.Squad;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Position;
+import com.stonedch.frontierstories.features.movement.Position;
+import com.stonedch.frontierstories.features.squad.Squad;
+import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Objects;
 
 public final class Minimap extends Actor {
+    private final UiStyle ui;
     private static final float INSET = 2f;
     private static final int LIMIT_SEGMENTS = 72;
     private static final float LIMIT_STEP = MathUtils.PI2 / LIMIT_SEGMENTS;
@@ -28,18 +29,20 @@ public final class Minimap extends Actor {
     private final Squad squad;
     private final CameraController camera;
     private final Viewport viewport;
-    private final UiDrawables drawables = UiDrawables.getInstance();
+    private final UiDrawables drawables;
     private final FramedDrawable background;
     private final FramedDrawable cameraFrame;
     private final Color memberColor;
     private final Color selectedColor;
     private MapView dragView;
 
-    public Minimap(Squad squad, CameraController camera, Viewport viewport) {
+    public Minimap(UiStyle ui, Squad squad, CameraController camera, Viewport viewport) {
+        this.ui = ui;
+        this.drawables = ui.drawables();
         this.squad = squad;
         this.camera = camera;
         this.viewport = viewport;
-        var palette = SettingsLoader.getInstance().palette;
+        var palette = ui.palette();
         background = new FramedDrawable(drawables, palette.surface, palette.border);
         cameraFrame = new FramedDrawable(drawables, 0, palette.mutedText);
         memberColor = new Color(palette.accent);
@@ -82,7 +85,7 @@ public final class Minimap extends Actor {
         float maxX = Float.NEGATIVE_INFINITY;
         float maxY = Float.NEGATIVE_INFINITY;
         for (var anchor : cameraAnchors()) {
-            var position = anchor.get(Position.class);
+            var position = anchor.position();
             if (position != null) {
                 minX = Math.min(minX, position.x());
                 minY = Math.min(minY, position.y());
@@ -100,7 +103,7 @@ public final class Minimap extends Actor {
         return new MapView(minX + (maxX - minX) / 2f, minY + (maxY - minY) / 2f, scale);
     }
 
-    private List<Entity> cameraAnchors() {
+    private List<Unit> cameraAnchors() {
         var selected = squad.selectedMembers();
         return selected.isEmpty() ? squad.members() : selected;
     }
@@ -143,7 +146,7 @@ public final class Minimap extends Actor {
         cameraFrame.draw(batch, leftEdge, bottomEdge, rightEdge - leftEdge, topEdge - bottomEdge);
         var selected = squad.selectedMembers();
         for (var member : squad.members()) {
-            var position = member.get(Position.class);
+            var position = member.position();
             if (position == null) {
                 continue;
             }
@@ -164,7 +167,7 @@ public final class Minimap extends Actor {
         if (radius <= 0f) {
             return;
         }
-        var anchors = cameraAnchors().stream().map(entity -> entity.get(Position.class))
+        var anchors = cameraAnchors().stream().map(entity -> entity.position())
             .filter(Objects::nonNull).distinct().toList();
         if (anchors.isEmpty()) {
             return;

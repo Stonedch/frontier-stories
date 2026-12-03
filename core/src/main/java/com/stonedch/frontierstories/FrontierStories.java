@@ -2,42 +2,47 @@ package com.stonedch.frontierstories;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.utils.Disposable;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
-import com.stonedch.frontierstories.data.NewGameSetup;
 import com.stonedch.frontierstories.data.background.BackdropData;
+import com.stonedch.frontierstories.gameplay.NewGameSetup;
+import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.save.SettingsSave;
 import com.stonedch.frontierstories.screen.GameScreen;
 import com.stonedch.frontierstories.screen.MainMenuScreen;
+import com.stonedch.frontierstories.screen.SceneLoader.Scene;
 import com.stonedch.frontierstories.screen.SceneLoader;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
+import java.nio.file.Path;
+
 public final class FrontierStories extends Game {
+    private final SettingsLoader settings;
+    private UiStyle ui;
+    private Localization translations;
     private SceneLoader scenes;
+    private SettingsSave settingsSave;
     private BackgroundMusic music;
     private UserInterfaceAudio userInterfaceAudio;
     private UiFonts fonts;
     private UiDrawables drawables;
 
+    public FrontierStories(SettingsLoader settings) {
+        this.settings = settings;
+    }
+
     @Override
     public void create() {
-        var settings = SettingsLoader.getInstance();
-        boolean savedGraphics = SettingsSave.load();
-        fonts = UiFonts.initialize(settings.fonts);
-        try {
-            drawables = UiDrawables.initialize();
-            scenes = new SceneLoader(this);
-        } catch (RuntimeException exception) {
-            if (drawables != null) {
-                drawables.dispose();
-            }
-            fonts.dispose();
-            throw exception;
-        }
+        translations = new Localization(Gdx.files.internal("i18n"), settings.localization);
+        settingsSave = new SettingsSave(Path.of(System.getProperty("user.home"), ".frontier-stories"),
+            settings, translations);
+        boolean savedGraphics = settingsSave.load();
         var graphics = settings.graphics;
         var options = savedGraphics ? graphics.currentForCurrentMonitor() : graphics.defaultsForCurrentMonitor();
         boolean changeDisplay = options.fullscreen() || options.resolution().width() != Gdx.graphics.getWidth()
@@ -52,10 +57,20 @@ public final class FrontierStories extends Game {
             graphics.apply(windowed, false);
             graphics.confirm(windowed);
         }
-        SettingsSave.enableAutosave();
-        if (settings.audio.enabled) {
-            music = new BackgroundMusic(settings.audio);
-            userInterfaceAudio = UserInterfaceAudio.initialize(settings.audio);
+        settingsSave.enableAutosave();
+        try {
+            if (settings.audio.enabled) {
+                music = new BackgroundMusic(settings.audio);
+                userInterfaceAudio = new UserInterfaceAudio(settings.audio);
+            }
+            fonts = new UiFonts(settings.fonts);
+            drawables = new UiDrawables();
+            ui = new UiStyle(settings.palette, fonts, drawables,
+                userInterfaceAudio == null ? button -> {} : userInterfaceAudio::bind);
+            scenes = new SceneLoader(this, settings, ui, translations);
+        } catch (RuntimeException exception) {
+            dispose();
+            throw exception;
         }
         showMainMenu();
         scenes.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -63,17 +78,28 @@ public final class FrontierStories extends Game {
 
     private void showMainMenu() {
         scenes.changeScene(BackdropData::queueAssets,
-            (assets, data) -> new MainMenuScreen(assets, data, music, this::startGame));
+            (assets, data) -> new Scene(new MainMenuScreen(assets, data, music, this::startGame,
+                settings, ui, translations)));
     }
 
     private void startGame(NewGameSetup setup) {
         scenes.changeScene(BackdropData::queueAssets,
-            (assets, data) -> new GameScreen(assets, data, setup.createSession(), music, this::showMainMenu));
+            (assets, data) -> {
+                var session = setup.createSession(settings.gameClock, settings.unitStats);
+                try {
+                    var screen = new GameScreen(assets, data, session, music, this::showMainMenu, settings, ui,
+                        translations);
+                    return new Scene(screen, session::close);
+                } catch (RuntimeException exception) {
+                    session.close();
+                    throw exception;
+                }
+            });
     }
 
     @Override
     public void resize(int width, int height) {
-        if (width > 0 && height > 0) {
+        if (scenes != null && width > 0 && height > 0) {
             super.resize(width, height);
             scenes.resize(width, height);
         }
@@ -89,17 +115,28 @@ public final class FrontierStories extends Game {
 
     @Override
     public void dispose() {
-        try {
-            scenes.dispose();
-        } finally {
-            if (music != null) {
-                music.dispose();
+        if (settingsSave != null) {
+            settingsSave.disableAutosave();
+        }
+        disposeResource(scenes);
+        disposeResource(drawables);
+        disposeResource(fonts);
+        disposeResource(userInterfaceAudio);
+        disposeResource(music);
+        scenes = null;
+        drawables = null;
+        fonts = null;
+        userInterfaceAudio = null;
+        music = null;
+    }
+
+    private static void disposeResource(Disposable resource) {
+        if (resource != null) {
+            try {
+                resource.dispose();
+            } catch (RuntimeException exception) {
+                Gdx.app.error("FrontierStories", "Could not dispose application resource", exception);
             }
-            if (userInterfaceAudio != null) {
-                userInterfaceAudio.dispose();
-            }
-            drawables.dispose();
-            fonts.dispose();
         }
     }
 }

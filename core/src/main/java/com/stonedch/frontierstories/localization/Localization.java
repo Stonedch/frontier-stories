@@ -1,9 +1,8 @@
 package com.stonedch.frontierstories.localization;
 
-import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.I18NBundle;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.save.SettingsSave;
+import com.stonedch.frontierstories.config.localization.LocalizationSettings;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -15,15 +14,22 @@ import java.util.Properties;
 import java.util.TreeMap;
 
 public final class Localization {
-    private static final Localization INSTANCE = new Localization();
+    private Runnable onChange = () -> {};
+
+    public void onChange(Runnable callback) {
+        onChange = java.util.Objects.requireNonNull(callback);
+    }
+
+    private final FileHandle directory;
     private final Map<String, String> languages;
     private final String defaultLanguage;
     private I18NBundle translations;
     private String language;
 
-    private Localization() {
+    public Localization(FileHandle directory, LocalizationSettings settings) {
+        this.directory = directory;
         var entries = new Properties();
-        try (var reader = Gdx.files.internal("i18n/languages.properties").reader("UTF-8")) {
+        try (var reader = directory.child("languages.properties").reader("UTF-8")) {
             entries.load(reader);
         } catch (IOException exception) {
             throw new UncheckedIOException("Could not load i18n/languages.properties", exception);
@@ -38,13 +44,9 @@ public final class Localization {
             names.put(code, name);
         }
         languages = Collections.unmodifiableMap(names);
-        defaultLanguage = Locale.forLanguageTag(SettingsLoader.getInstance().localization.defaultLanguage)
+        defaultLanguage = Locale.forLanguageTag(settings.defaultLanguage)
             .toLanguageTag();
         selectLanguage(defaultLanguage);
-    }
-
-    public static Localization getInstance() {
-        return INSTANCE;
     }
 
     public String get(String key) {
@@ -80,12 +82,12 @@ public final class Localization {
         }
         translations = loadBundle(code);
         language = code;
-        SettingsSave.settingsChanged();
+        onChange.run();
     }
 
-    private static I18NBundle loadBundle(String code) {
+    private I18NBundle loadBundle(String code) {
         Locale locale = new Locale.Builder().setLanguageTag(code).build();
-        var bundle = I18NBundle.createBundle(Gdx.files.internal("i18n/localize"), locale);
+        var bundle = I18NBundle.createBundle(directory.child("localize"), locale);
         if (!locale.equals(bundle.getLocale())) {
             throw new IllegalStateException("Missing translation bundle for language " + code);
         }

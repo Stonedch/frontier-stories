@@ -9,16 +9,15 @@ import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
 import com.stonedch.frontierstories.ui.components.settings.AudioSettingsPage;
 import com.stonedch.frontierstories.ui.components.settings.ControlsSettingsPage;
 import com.stonedch.frontierstories.ui.components.settings.GeneralSettingsPage;
 import com.stonedch.frontierstories.ui.components.settings.GraphicsSettingsPage;
 import com.stonedch.frontierstories.ui.components.settings.InterfaceSettingsPage;
 import com.stonedch.frontierstories.ui.components.settings.SettingsPage;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.window.ConfirmationWindow;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
@@ -44,11 +43,8 @@ public final class SettingsWindow extends FloatingWindow {
     private final Map<String, SettingsPage> pages = new LinkedHashMap<>();
     private SettingsPage activePage;
 
-    public SettingsWindow() {
-        super(Localization.getInstance().get("menu.settings"));
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
+    public SettingsWindow(UiStyle ui, Localization translations, SettingsLoader settings) {
+        super(ui, translations, translations.get("menu.settings"));
         var content = getContentTable();
         var tabBar = new Table();
         tabBar.defaults().growX().uniformX().height(36f).space(4f);
@@ -57,8 +53,8 @@ public final class SettingsWindow extends FloatingWindow {
         content.row();
         var actions = new Table();
         actions.defaults().uniformX().fillX().minWidth(110f).height(36f).space(8f);
-        resetButton = new UiButton("", font, palette, drawables);
-        applyButton = new PrimaryButton("", font, palette, drawables);
+        resetButton = new UiButton(ui, "");
+        applyButton = new PrimaryButton(ui, "");
         for (var button : new UiButton[]{resetButton, applyButton}) {
             button.pad(0f, 12f, 0f, 12f);
             button.getLabel().setAlignment(Align.center);
@@ -68,17 +64,17 @@ public final class SettingsWindow extends FloatingWindow {
         content.add(actions).right().padTop(12f);
         var selection = new ButtonGroup<UiButton>();
 
-        generalPage = new GeneralSettingsPage(this::updateControls);
-        audioPage = new AudioSettingsPage(this::updateControls);
-        GraphicsSettings graphics = SettingsLoader.getInstance().graphics;
-        displayPreview = new DisplaySettingsPreview(graphics);
-        graphicsPage = new GraphicsSettingsPage(graphics, this::updateControls, this::applyGraphics);
-        interfacePage = new InterfaceSettingsPage(SettingsLoader.getInstance().userInterface, this::updateControls);
+        generalPage = new GeneralSettingsPage(ui, translations, settings.general, this::updateControls);
+        audioPage = new AudioSettingsPage(ui, translations, settings.audio, this::updateControls);
+        GraphicsSettings graphics = settings.graphics;
+        displayPreview = new DisplaySettingsPreview(ui, translations, graphics);
+        graphicsPage = new GraphicsSettingsPage(ui, translations, graphics, this::updateControls, this::applyGraphics);
+        interfacePage = new InterfaceSettingsPage(ui, translations, settings.userInterface, this::updateControls);
         pages.put(GENERAL_TAB, generalPage);
         pages.put(INTERFACE_TAB, interfacePage);
         pages.put(GRAPHICS_TAB, graphicsPage);
         pages.put(AUDIO_TAB, audioPage);
-        controlsPage = new ControlsSettingsPage(this::updateControls);
+        controlsPage = new ControlsSettingsPage(ui, translations, settings.controls, this::updateControls);
         pages.put(CONTROLS_TAB, controlsPage);
         pages.values().forEach(SettingsPage::loadCurrent);
 
@@ -103,7 +99,7 @@ public final class SettingsWindow extends FloatingWindow {
 
         for (var entry : pages.entrySet()) {
             var page = entry.getValue();
-            var tab = new UiButton("", font, palette, drawables);
+            var tab = new UiButton(ui, "");
             tab.pad(0f, 10f, 0f, 10f);
             tab.getLabel().setAlignment(Align.center);
             tab.getLabel().setEllipsis(true);
@@ -148,14 +144,14 @@ public final class SettingsWindow extends FloatingWindow {
             super.requestClose();
             return;
         }
-        var localization = Localization.getInstance();
-        new ConfirmationWindow(localization.get("settings.unappliedTitle"), localization.get("settings.unappliedPrompt"),
+        var localization = translations;
+        new ConfirmationWindow(ui, translations, localization.get("settings.unappliedTitle"), localization.get("settings.unappliedPrompt"),
             localization.get("settings.discard"), () -> hide(null)).open(getStage());
     }
 
     @Override
     protected void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         getTitleLabel().setText(localization.get("menu.settings"));
         tabs.forEach((key, tab) -> tab.setText(localization.get(key)));
         resetButton.setText(localization.get("settings.reset"));

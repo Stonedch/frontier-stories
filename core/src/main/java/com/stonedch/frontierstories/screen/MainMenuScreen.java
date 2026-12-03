@@ -13,23 +13,22 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.SettingsProperties;
-import com.stonedch.frontierstories.data.NewGameSetup;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.data.prototype.ScenarioPrototype;
 import com.stonedch.frontierstories.data.prototype.StorytellerPrototype;
+import com.stonedch.frontierstories.gameplay.NewGameSetup;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.components.MusicPlayer;
 import com.stonedch.frontierstories.ui.kit.UiStage;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.DangerButton;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.panel.BlurredPanel;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 import com.stonedch.frontierstories.ui.kit.window.MarkdownWindow;
-import com.stonedch.frontierstories.ui.components.MusicPlayer;
 import com.stonedch.frontierstories.ui.window.CreditsWindow;
 import com.stonedch.frontierstories.ui.window.GuideWindow;
 import com.stonedch.frontierstories.ui.window.LanguagePicker;
@@ -45,122 +44,144 @@ public final class MainMenuScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
     private final ExtendViewport backdropViewport;
     private final UiStage stage;
-    private final BlurredPanel panel = new BlurredPanel();
+    private final BlurredPanel panel;
     private final Table controls = new Table();
     private final Vector2 panelEdge = new Vector2();
     private final Map<String, UiButton> menuButtons = new LinkedHashMap<>();
     private final UiButton languageButton;
     private final Matrix4 backdropProjection = new Matrix4();
     private double animationTime;
+    private final Localization translations;
 
     public MainMenuScreen(AssetManager assets, BackdropData data, BackgroundMusic music,
-                          Consumer<NewGameSetup> startGame) {
-        var settings = SettingsLoader.getInstance();
-        var translations = Localization.getInstance();
+                          Consumer<NewGameSetup> startGame, SettingsLoader settings, UiStyle ui,
+                          Localization translations) {
+        this.translations = translations;
         var display = settings.display;
-        var palette = settings.palette;
-        var fonts = UiFonts.getInstance();
-        var drawables = UiDrawables.getInstance();
-        backdrop = new SpaceBackdrop(assets, data);
+        var palette = ui.palette();
+        var fonts = ui.fonts();
         backdropViewport = new ExtendViewport(display.viewportWidth, display.viewportHeight);
         backdropViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
-        stage = new UiStage(display.viewportWidth, display.viewportHeight);
-        var title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
-        var buttonFont = fonts.primary();
-
-        controls.defaults().minWidth(226f).uniformX().fillX().height(36f).space(4f);
-        var newGame = menuButton("menu.newGame", new PrimaryButton("", buttonFont, palette, drawables));
-        var newGameWindow = new NewGameWindow(StorytellerPrototype.loadAll(), ScenarioPrototype.loadAll(), startGame);
-        newGame.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(newGame);
-                newGameWindow.open(stage);
-            }
-        });
-        controls.add(newGame).height(42f).row();
-        var resume = menuButton("menu.continue", new UiButton("", buttonFont, palette, drawables));
-        resume.setDisabled(true);
-        controls.add(resume).row();
-        controls.add(menuButton("menu.loadGame", new UiButton("", buttonFont, palette, drawables))).row();
-        var settingsWindow = new SettingsWindow();
-        var settingsButton = menuButton("menu.settings", new UiButton("", buttonFont, palette, drawables));
-        settingsButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(settingsButton);
-                settingsWindow.open(stage);
-            }
-        });
-        controls.add(settingsButton).padTop(10f).row();
-        var guideWindow = new GuideWindow();
-        var guide = menuButton("menu.guide", new UiButton("", buttonFont, palette, drawables));
-        guide.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(guide);
-                guideWindow.open(stage);
-            }
-        });
-        controls.add(guide).row();
-        var creditsWindow = new CreditsWindow();
-        var credits = menuButton("menu.credits", new UiButton("", buttonFont, palette, drawables));
-        credits.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(credits);
-                creditsWindow.open(stage);
-            }
-        });
-        controls.add(credits).row();
-        var changes = menuButton("menu.changelog", new UiButton("", buttonFont, palette, drawables));
-        changes.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(changes);
-                new MarkdownWindow(translations.get("menu.changelog"), "CHANGELOG.md").open(stage);
-            }
-        });
-        controls.add(changes).row();
-        var quit = menuButton("menu.quit", new DangerButton("", buttonFont, palette, drawables));
-        quit.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(quit);
-                new QuitWindow().open(stage);
-            }
-        });
-        controls.add(quit).padTop(10f);
-
-        var layout = new Table();
-        layout.setFillParent(true);
-        layout.pad(ScreenLayout.VERTICAL_MARGIN, ScreenLayout.HORIZONTAL_MARGIN,
-            ScreenLayout.VERTICAL_MARGIN, ScreenLayout.HORIZONTAL_MARGIN);
-        layout.add(title).height(ScreenLayout.TITLE_HEIGHT).expandX().left();
-        if (music != null) {
-            var player = new MusicPlayer(music);
-            layout.add(player).fillX().top();
-            stage.bindLanguage(player::refreshLanguage);
+        backdrop = new SpaceBackdrop(assets, data);
+        try {
+            stage = new UiStage(display.viewportWidth, display.viewportHeight, settings.userInterface, translations);
+        } catch (RuntimeException exception) {
+            backdrop.dispose();
+            throw exception;
         }
-        layout.row();
-        layout.add().expand();
-        layout.add(controls).right().row();
-        languageButton = new UiButton(translations.languageName(), buttonFont, palette, drawables);
-        languageButton.getLabel().setEllipsis(true);
-        var languagePicker = new LanguagePicker();
-        languageButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                stage.setKeyboardFocus(languageButton);
-                languagePicker.open(stage);
+        try {
+            panel = new BlurredPanel();
+        } catch (RuntimeException exception) {
+            stage.dispose();
+            backdrop.dispose();
+            throw exception;
+        }
+        try {
+            var title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
+            var buttonFont = fonts.primary();
+
+            controls.defaults().minWidth(226f).uniformX().fillX().height(36f).space(4f);
+            var newGame = menuButton("menu.newGame", new PrimaryButton(ui, ""));
+            var newGameWindow = new NewGameWindow(ui, translations, StorytellerPrototype.loadAll(),
+                ScenarioPrototype.loadAll(), startGame, settings.unitStats);
+            newGame.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(newGame);
+                    newGameWindow.open(stage);
+                }
+            });
+            controls.add(newGame).height(42f).row();
+            var resume = menuButton("menu.continue", new UiButton(ui, ""));
+            resume.setDisabled(true);
+            controls.add(resume).row();
+            controls.add(menuButton("menu.loadGame", new UiButton(ui, ""))).row();
+            var settingsWindow = new SettingsWindow(ui, translations, settings);
+            var settingsButton = menuButton("menu.settings", new UiButton(ui, ""));
+            settingsButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(settingsButton);
+                    settingsWindow.open(stage);
+                }
+            });
+            controls.add(settingsButton).padTop(10f).row();
+            var guideWindow = new GuideWindow(ui, translations);
+            var guide = menuButton("menu.guide", new UiButton(ui, ""));
+            guide.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(guide);
+                    guideWindow.open(stage);
+                }
+            });
+            controls.add(guide).row();
+            var creditsWindow = new CreditsWindow(ui, translations);
+            var credits = menuButton("menu.credits", new UiButton(ui, ""));
+            credits.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(credits);
+                    creditsWindow.open(stage);
+                }
+            });
+            controls.add(credits).row();
+            var changes = menuButton("menu.changelog", new UiButton(ui, ""));
+            changes.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(changes);
+                    new MarkdownWindow(ui, translations, translations.get("menu.changelog"), "CHANGELOG.md").open(stage);
+                }
+            });
+            controls.add(changes).row();
+            var quit = menuButton("menu.quit", new DangerButton(ui, ""));
+            quit.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(quit);
+                    new QuitWindow(ui, translations).open(stage);
+                }
+            });
+            controls.add(quit).padTop(10f);
+
+            var layout = new Table();
+            layout.setFillParent(true);
+            layout.pad(ScreenLayout.VERTICAL_MARGIN, ScreenLayout.HORIZONTAL_MARGIN,
+                ScreenLayout.VERTICAL_MARGIN, ScreenLayout.HORIZONTAL_MARGIN);
+            layout.add(title).height(ScreenLayout.TITLE_HEIGHT).expandX().left();
+            if (music != null) {
+                var player = new MusicPlayer(ui, translations, music);
+                layout.add(player).fillX().top();
+                stage.bindLanguage(player::refreshLanguage);
             }
-        });
-        layout.add(languageButton).minWidth(116f).height(32f).left();
-        var buildInfo = SettingsProperties.load("/build-info.properties");
-        var versionLabel = new UiLabel("v" + buildInfo.text("version"), buttonFont, palette.mutedText);
-        layout.add(versionLabel).right();
-        stage.addActor(layout);
-        stage.bindLanguage(this::updateLanguage);
+            layout.row();
+            layout.add().expand();
+            layout.add(controls).right().row();
+            languageButton = new UiButton(ui, translations.languageName());
+            languageButton.getLabel().setEllipsis(true);
+            var languagePicker = new LanguagePicker(ui, translations);
+            languageButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    stage.setKeyboardFocus(languageButton);
+                    languagePicker.open(stage);
+                }
+            });
+            layout.add(languageButton).minWidth(116f).height(32f).left();
+            var buildInfo = SettingsProperties.load("/build-info.properties");
+            var versionLabel = new UiLabel("v" + buildInfo.text("version"), buttonFont, palette.mutedText);
+            layout.add(versionLabel).right();
+            stage.addActor(layout);
+            stage.bindLanguage(this::updateLanguage);
+        } catch (RuntimeException exception) {
+            try {
+                dispose();
+            } catch (RuntimeException cleanupFailure) {
+                exception.addSuppressed(cleanupFailure);
+            }
+            throw exception;
+        }
     }
 
     private UiButton menuButton(String key, UiButton button) {
@@ -169,7 +190,7 @@ public final class MainMenuScreen extends ScreenAdapter {
     }
 
     private void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         menuButtons.forEach((key, button) -> button.setText(localization.get(key)));
         languageButton.setText(localization.languageName());
     }
@@ -225,8 +246,14 @@ public final class MainMenuScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
-        stage.dispose();
-        backdrop.dispose();
-        panel.dispose();
+        try {
+            panel.dispose();
+        } finally {
+            try {
+                stage.dispose();
+            } finally {
+                backdrop.dispose();
+            }
+        }
     }
 }

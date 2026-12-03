@@ -4,19 +4,20 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 
 public class UiButton extends TextButton {
-    public UiButton(String text, BitmapFont font, PaletteSettings palette, UiDrawables drawables) {
-        this(text, style(font, palette, drawables, palette.surface, palette.border, palette.accent));
+    public UiButton(UiStyle ui, String text) {
+        this(ui, text, style(ui.fonts().primary(), ui.palette(), ui.drawables(),
+            ui.palette().surface, ui.palette().border, ui.palette().accent));
     }
 
-    UiButton(String text, TextButtonStyle style) {
+    UiButton(UiStyle ui, String text, TextButtonStyle style) {
         super(text, style);
-        UserInterfaceAudio.bind(this);
+        ui.bindSound(this);
         padLeft(16f);
         getLabel().setAlignment(Align.left);
     }

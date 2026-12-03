@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.ecs.system;
+package com.stonedch.frontierstories.render.unit;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -6,11 +6,8 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.PersonalData;
-import com.stonedch.frontierstories.ecs.component.Position;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.config.palette.PaletteSettings;
+import com.stonedch.frontierstories.features.unit.Unit;
 
 import java.util.List;
 
@@ -18,15 +15,21 @@ public final class UnitNameRenderSystem {
     private static final float NAME_SCALE = 0.4f;
     private static final float NAME_GAP = 3f;
 
-    private final Color nameColor = new Color(SettingsLoader.getInstance().palette.text);
-    private final Color nameShadow = new Color(SettingsLoader.getInstance().palette.background);
+    private final Color nameColor;
+    private final Color nameShadow;
+    private final BitmapFont font;
     private final GlyphLayout nameLayout = new GlyphLayout();
 
-    public void render(Batch batch, List<Entity> selected, Matrix4 projection) {
+    public UnitNameRenderSystem(PaletteSettings palette, BitmapFont font) {
+        this.font = font;
+        nameColor = new Color(palette.text);
+        nameShadow = new Color(palette.background);
+    }
+
+    public void render(Batch batch, List<Unit> selected, Matrix4 projection) {
         if (selected.isEmpty()) {
             return;
         }
-        var font = UiFonts.getInstance().primary();
         var data = font.getData();
         float scaleX = data.scaleX;
         float scaleY = data.scaleY;
@@ -44,10 +47,10 @@ public final class UnitNameRenderSystem {
         }
     }
 
-    private void drawNames(Batch batch, BitmapFont font, List<Entity> selected) {
+    private void drawNames(Batch batch, BitmapFont font, List<Unit> selected) {
         for (var member : selected) {
-            var position = member.get(Position.class);
-            var personalData = member.get(PersonalData.class);
+            var position = member.position();
+            var personalData = member.personalData();
             if (position == null || personalData == null) {
                 continue;
             }

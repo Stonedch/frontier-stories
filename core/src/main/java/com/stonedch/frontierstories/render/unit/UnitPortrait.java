@@ -12,7 +12,11 @@ import java.util.List;
 
 public final class UnitPortrait {
     private static final int FRAME_SIZE = 32;
-    private final UiDrawables drawables = UiDrawables.getInstance();
+    private final UiDrawables drawables;
+
+    public UnitPortrait(UiDrawables drawables) {
+        this.drawables = drawables;
+    }
     private final Color skin = new Color();
     private final Color eyes = new Color();
     private final Color shaded = new Color();

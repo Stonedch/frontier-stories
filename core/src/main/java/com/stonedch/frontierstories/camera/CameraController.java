@@ -3,10 +3,10 @@ package com.stonedch.frontierstories.camera;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Vector2;
 import com.stonedch.frontierstories.config.camera.CameraSettings;
-import com.stonedch.frontierstories.config.controls.ControlSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Position;
+import com.stonedch.frontierstories.config.controls.ControlSettings;
+import com.stonedch.frontierstories.features.movement.Position;
+import com.stonedch.frontierstories.features.unit.Unit;
 
 import java.util.List;
 
@@ -30,7 +30,7 @@ public final class CameraController {
         resetZoom();
     }
 
-    public void update(Input input, float delta, float width, float height, List<Entity> members,
+    public void update(Input input, float delta, float width, float height, List<Unit> members,
                        boolean keyboardEnabled) {
         float halfDiagonal = (float) Math.hypot(width, height) / 2f;
         minimumViewZoom = halfDiagonal / settings.viewRadius;
@@ -56,13 +56,13 @@ public final class CameraController {
         constrain(target, centerRadius, members, true);
     }
 
-    private void constrain(Vector2 target, float radius, List<Entity> members, boolean panning) {
+    private void constrain(Vector2 target, float radius, List<Unit> members, boolean panning) {
         float bestDistance = Float.POSITIVE_INFINITY;
         float x = position.x;
         float y = position.y;
         float panRadius = radius + 0.01f;
         for (var member : members) {
-            var anchor = member.get(Position.class);
+            var anchor = member.position();
             if (anchor == null || (panning && position.dst2(anchor.x(), anchor.y()) > panRadius * panRadius)) {
                 continue;
             }

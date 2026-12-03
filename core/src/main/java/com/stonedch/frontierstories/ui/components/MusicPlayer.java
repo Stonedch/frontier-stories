@@ -8,17 +8,17 @@ import com.badlogic.gdx.scenes.scene2d.ui.Tooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.stonedch.frontierstories.audio.BackgroundMusic;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.Locale;
 
 public class MusicPlayer extends Table {
+    private final UiStyle ui;
+    private final Localization translations;
     private final BackgroundMusic music;
     private final UiLabel track;
     private final UiLabel time;
@@ -33,17 +33,19 @@ public class MusicPlayer extends Table {
     private int elapsedSeconds = -1;
     private int durationSeconds = -1;
 
-    public MusicPlayer(BackgroundMusic music) {
-        this(music, true);
+    public MusicPlayer(UiStyle ui, Localization translations, BackgroundMusic music) {
+        this(ui, translations, music, true);
         addTrackTitle().colspan(4).padBottom(2f).row();
         addTransportControls();
         add(time).expandX().right().padLeft(8f);
     }
 
-    protected MusicPlayer(BackgroundMusic music, boolean showTime) {
+    protected MusicPlayer(UiStyle ui, Localization translations, BackgroundMusic music, boolean showTime) {
+        this.ui = ui;
+        this.translations = translations;
         this.music = music;
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         track = new UiLabel("", font, palette.text);
         time = showTime ? new UiLabel("", font, palette.mutedText) : null;
         track.setEllipsis(true);
@@ -75,7 +77,7 @@ public class MusicPlayer extends Table {
     }
 
     public final void refreshLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         previousHint.setText(localization.get("player.previous"));
         nextHint.setText(localization.get("player.next"));
         refreshLabels();
@@ -112,14 +114,14 @@ public class MusicPlayer extends Table {
     }
 
     private void refreshLabels() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         track.setText(trackTitle.isEmpty() ? localization.get("player.unavailable") : trackTitle);
         playbackHint.setText(localization.get(playing ? "player.pause" : "player.play"));
     }
 
-    private static UiButton button(String icon, Runnable action) {
-        var palette = SettingsLoader.getInstance().palette;
-        var button = new UiButton(icon, UiFonts.getInstance().primary(), palette, UiDrawables.getInstance());
+    private UiButton button(String icon, Runnable action) {
+        var palette = ui.palette();
+        var button = new UiButton(ui, icon);
         var style = button.getStyle();
         style.up = null;
         style.over = null;
@@ -141,10 +143,10 @@ public class MusicPlayer extends Table {
         return button;
     }
 
-    private static UiLabel addHint(UiButton button) {
-        var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
-        var label = new UiLabel("", UiFonts.getInstance().primary(), palette.text);
+    private UiLabel addHint(UiButton button) {
+        var palette = ui.palette();
+        var drawables = ui.drawables();
+        var label = new UiLabel("", ui.fonts().primary(), palette.text);
         var hint = new Tooltip<>(label);
         hint.getContainer().background(new FramedDrawable(drawables, palette.surface, palette.border));
         hint.getContainer().pad(4f, 8f, 4f, 8f);

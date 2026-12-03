@@ -17,18 +17,20 @@ import com.stonedch.frontierstories.camera.CameraController;
 import com.stonedch.frontierstories.camera.CameraInputAdapter;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
-import com.stonedch.frontierstories.data.GameSession;
 import com.stonedch.frontierstories.data.background.BackdropData;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Position;
-import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
-import com.stonedch.frontierstories.ecs.system.UnitNameRenderSystem;
+import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.background.SpaceBackdrop;
+import com.stonedch.frontierstories.render.unit.SpriteRenderSystem;
+import com.stonedch.frontierstories.render.unit.UnitNameRenderSystem;
+import com.stonedch.frontierstories.runtime.GameSession;
 import com.stonedch.frontierstories.ui.components.GameBar;
 import com.stonedch.frontierstories.ui.components.Hud;
 import com.stonedch.frontierstories.ui.components.SquadBar;
 import com.stonedch.frontierstories.ui.kit.UiStage;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.window.PauseMenu;
+import com.stonedch.frontierstories.ui.window.settings.SettingsWindow;
 
 public final class GameScreen extends ScreenAdapter {
     private final OrthographicCamera screenCamera = new OrthographicCamera();
@@ -38,7 +40,7 @@ public final class GameScreen extends ScreenAdapter {
     private final SpaceBackdrop backdrop;
     private final GameSession session;
     private final SpriteRenderSystem sprites;
-    private final UnitNameRenderSystem unitNames = new UnitNameRenderSystem();
+    private final UnitNameRenderSystem unitNames;
     private final UiStage stage;
     private final SquadBar squadBar;
     private final SquadSelection selection;
@@ -49,103 +51,114 @@ public final class GameScreen extends ScreenAdapter {
     private final Matrix4 squadProjection = new Matrix4();
 
     public GameScreen(AssetManager assets, BackdropData backdropData, GameSession session,
-                      BackgroundMusic music, Runnable returnToMainMenu) {
+                      BackgroundMusic music, Runnable returnToMainMenu,
+                      SettingsLoader settings, UiStyle ui, Localization translations) {
         this.session = session;
-        var settings = SettingsLoader.getInstance();
+        unitNames = new UnitNameRenderSystem(settings.palette, ui.fonts().primary());
         viewport = new ExtendViewport(settings.display.viewportWidth, settings.display.viewportHeight, screenCamera);
         camera = new CameraController(settings.camera, settings.controls);
         screenCamera.setToOrtho(true, viewport.getMinWorldWidth(), viewport.getMinWorldHeight());
         backdrop = new SpaceBackdrop(assets, backdropData);
         try {
-            sprites = new SpriteRenderSystem();
+            sprites = new SpriteRenderSystem(ui.drawables());
         } catch (RuntimeException exception) {
             backdrop.dispose();
             throw exception;
         }
         try {
-            stage = new UiStage(settings.display.viewportWidth, settings.display.viewportHeight);
+            stage = new UiStage(settings.display.viewportWidth, settings.display.viewportHeight, settings.userInterface, translations);
         } catch (RuntimeException exception) {
             sprites.dispose();
             backdrop.dispose();
             throw exception;
         }
         try {
-            orders = new SquadOrders(session.squad(), viewport, camera);
+            orders = new SquadOrders(session.squad(), viewport, camera, settings.palette.mutedText);
         } catch (RuntimeException exception) {
             stage.dispose();
             sprites.dispose();
             backdrop.dispose();
             throw exception;
         }
-        selection = new SquadSelection(session.squad());
-        stage.addActor(selection);
-        squadBar = new SquadBar(sprites, this::select);
-        stage.addActor(squadBar);
-        pauseMenu = new PauseMenu(returnToMainMenu);
-        rightHud = new Hud(session, camera, viewport, music);
-        stage.addActor(rightHud);
-        stage.bindLanguage(rightHud::refreshLanguage);
-        var gameBar = new GameBar(session.squad(), this::openPauseMenu);
-        stage.addActor(gameBar);
-        stage.bindLanguage(gameBar::refreshLanguage);
-        input = new InputMultiplexer(stage, new InputAdapter() {
-            @Override
-            public boolean keyDown(int keycode) {
-                if (isPaused()) {
-                    return false;
-                }
-                if (keycode == Input.Keys.ESCAPE) {
-                    if (!selection.cancel() && !orders.cancel()) {
-                        openPauseMenu();
+        try {
+            selection = new SquadSelection(session.squad(), settings.palette.mutedText, ui.drawables());
+            stage.addActor(selection);
+            squadBar = new SquadBar(ui, sprites, this::select);
+            stage.addActor(squadBar);
+            pauseMenu = new PauseMenu(ui, translations, returnToMainMenu,
+                () -> new SettingsWindow(ui, translations, settings));
+            rightHud = new Hud(ui, translations, session.clock(), session.squad(), camera, viewport, music);
+            stage.addActor(rightHud);
+            stage.bindLanguage(rightHud::refreshLanguage);
+            var gameBar = new GameBar(ui, translations, session.squad(), this::openPauseMenu);
+            stage.addActor(gameBar);
+            stage.bindLanguage(gameBar::refreshLanguage);
+            input = new InputMultiplexer(stage, new InputAdapter() {
+                @Override
+                public boolean keyDown(int keycode) {
+                    if (isPaused()) {
+                        return false;
                     }
-                    return true;
-                }
-                if (!isEditingText() && keycode != Input.Keys.UNKNOWN
-                    && settings.controls.current().get(Action.TIME_PAUSE).contains(keycode)) {
-                    session.clock().togglePause();
-                    return true;
-                }
-                return false;
-            }
-
-            @Override
-            public boolean scrolled(float amountX, float amountY) {
-                return isPaused();
-            }
-
-            @Override
-            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                if (isPaused()) {
-                    return true;
-                }
-                return pointer == 0 && handleWorldPress(screenX, screenY, button);
-            }
-
-            @Override
-            public boolean touchDragged(int screenX, int screenY, int pointer) {
-                return pointer == 0 && (selection.drag(screenX, screenY) || orders.drag(screenX, screenY));
-            }
-
-            @Override
-            public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-                if (pointer != 0) {
+                    if (keycode == Input.Keys.ESCAPE) {
+                        if (!selection.cancel() && !orders.cancel()) {
+                            openPauseMenu();
+                        }
+                        return true;
+                    }
+                    if (!isEditingText() && keycode != Input.Keys.UNKNOWN
+                        && settings.controls.current().get(Action.TIME_PAUSE).contains(keycode)) {
+                        session.clock().togglePause();
+                        return true;
+                    }
                     return false;
                 }
-                if (button == Input.Buttons.LEFT) {
-                    return selection.finish(Math.clamp(screenX, 0, Gdx.graphics.getWidth() - 1),
-                        Math.clamp(screenY, 0, Gdx.graphics.getHeight() - 1), orders::toWorld);
-                }
-                return button == Input.Buttons.RIGHT && orders.finish(screenX, screenY);
-            }
 
-            @Override
-            public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
-                if (pointer != 0) {
-                    return false;
+                @Override
+                public boolean scrolled(float amountX, float amountY) {
+                    return isPaused();
                 }
-                return button == Input.Buttons.LEFT ? selection.cancel() : button == Input.Buttons.RIGHT && orders.cancel();
+
+                @Override
+                public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                    if (isPaused()) {
+                        return true;
+                    }
+                    return pointer == 0 && handleWorldPress(screenX, screenY, button);
+                }
+
+                @Override
+                public boolean touchDragged(int screenX, int screenY, int pointer) {
+                    return pointer == 0 && (selection.drag(screenX, screenY) || orders.drag(screenX, screenY));
+                }
+
+                @Override
+                public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+                    if (pointer != 0) {
+                        return false;
+                    }
+                    if (button == Input.Buttons.LEFT) {
+                        return selection.finish(Math.clamp(screenX, 0, Gdx.graphics.getWidth() - 1),
+                            Math.clamp(screenY, 0, Gdx.graphics.getHeight() - 1), orders::toWorld);
+                    }
+                    return button == Input.Buttons.RIGHT && orders.finish(screenX, screenY);
+                }
+
+                @Override
+                public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+                    if (pointer != 0) {
+                        return false;
+                    }
+                    return button == Input.Buttons.LEFT ? selection.cancel() : button == Input.Buttons.RIGHT && orders.cancel();
+                }
+            }, new CameraInputAdapter(camera));
+        } catch (RuntimeException exception) {
+            try {
+                dispose();
+            } catch (RuntimeException cleanupFailure) {
+                exception.addSuppressed(cleanupFailure);
             }
-        }, new CameraInputAdapter(camera));
+            throw exception;
+        }
     }
 
     @Override
@@ -166,10 +179,7 @@ public final class GameScreen extends ScreenAdapter {
         viewport.apply();
         boolean paused = isPaused();
         var clock = session.clock();
-        float simulationDelta = paused ? 0f : clock.advance(delta);
-        if (simulationDelta > 0f) {
-            session.world().update(simulationDelta);
-        }
+        session.update(delta, paused);
         var squad = session.squad();
         var members = squad.members();
         var selected = squad.selectedMembers();
@@ -206,13 +216,13 @@ public final class GameScreen extends ScreenAdapter {
         pauseMenu.open(stage);
     }
 
-    private void select(Entity member, boolean center) {
+    private void select(Unit member, boolean center) {
         var squad = session.squad();
         if (center) {
             if (!squad.selectedMembers().contains(member)) {
                 squad.select(member);
             }
-            var position = member.get(Position.class);
+            var position = member.position();
             if (position != null && squad.selectedMembers().contains(member)) {
                 camera.centerOn(position);
             }
@@ -271,9 +281,18 @@ public final class GameScreen extends ScreenAdapter {
 
     @Override
     public void dispose() {
-        orders.dispose();
-        stage.dispose();
-        sprites.dispose();
-        backdrop.dispose();
+        try {
+            orders.dispose();
+        } finally {
+            try {
+                stage.dispose();
+            } finally {
+                try {
+                    sprites.dispose();
+                } finally {
+                    backdrop.dispose();
+                }
+            }
+        }
     }
 }

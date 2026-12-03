@@ -1,6 +1,5 @@
 package com.stonedch.frontierstories.ui.window;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.MathUtils;
@@ -18,35 +17,29 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
 import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.data.NewGameSetup;
-import com.stonedch.frontierstories.data.NewGameSetup.StartingMember;
-import com.stonedch.frontierstories.data.SessionRules;
+import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
 import com.stonedch.frontierstories.data.prototype.NewGameOption;
 import com.stonedch.frontierstories.data.prototype.RacePrototype;
 import com.stonedch.frontierstories.data.prototype.ScenarioPrototype;
 import com.stonedch.frontierstories.data.prototype.SexPrototype;
 import com.stonedch.frontierstories.data.prototype.StorytellerPrototype;
-import com.stonedch.frontierstories.ecs.component.Appearance;
-import com.stonedch.frontierstories.ecs.component.PersonalData;
-import com.stonedch.frontierstories.ecs.component.Species;
+import com.stonedch.frontierstories.gameplay.NewGameSetup;
+import com.stonedch.frontierstories.gameplay.SquadDraft;
 import com.stonedch.frontierstories.localization.Localization;
 import com.stonedch.frontierstories.render.unit.UnitPortrait;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.runtime.SessionRules;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.PrimaryButton;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.button.UiSelectBox;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTextField;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 import com.stonedch.frontierstories.ui.kit.window.RgbColorEditor;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -55,6 +48,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public final class NewGameWindow extends FloatingWindow {
+    private final UnitStatsSettings unitStats;
     private final Page storytellerPage;
     private final Page scenarioPage;
     private final Cell<Actor> optionsCell;
@@ -67,21 +61,19 @@ public final class NewGameWindow extends FloatingWindow {
     private float previousWidth;
     private float previousHeight;
 
-    public NewGameWindow(List<StorytellerPrototype> storytellers, List<ScenarioPrototype> scenarios,
-                         Consumer<NewGameSetup> startGame) {
-        super("");
+    public NewGameWindow(UiStyle ui, Localization translations, List<StorytellerPrototype> storytellers,
+                         List<ScenarioPrototype> scenarios, Consumer<NewGameSetup> startGame, UnitStatsSettings unitStats) {
+        super(ui, translations, "");
+        this.unitStats = unitStats;
         setModal(true);
 
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
         storytellerPage = createPage("storyteller.choose", storytellers);
         scenarioPage = createPage("scenario.choose", scenarios);
         currentPage = storytellerPage;
         optionsCell = getContentTable().add(storytellerPage.content()).grow().minSize(320f, 410f).prefWidth(560f);
         getContentTable().row();
 
-        back = new UiButton("", font, palette, drawables);
+        back = new UiButton(ui, "");
         back.padRight(16f);
         back.addListener(new ChangeListener() {
             @Override
@@ -93,7 +85,7 @@ public final class NewGameWindow extends FloatingWindow {
                 }
             }
         });
-        next = new PrimaryButton("", font, palette, drawables);
+        next = new PrimaryButton(ui, "");
         next.padRight(16f);
         next.setDisabled(storytellerPage.group().getChecked() == null);
         next.addListener(new ChangeListener() {
@@ -122,15 +114,14 @@ public final class NewGameWindow extends FloatingWindow {
     }
 
     private Page createPage(String title, List<? extends NewGameOption> prototypes) {
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         var options = new ArrayList<Option>();
         var rows = new Table();
         rows.top();
         var group = new ButtonGroup<UiButton>();
         for (var prototype : prototypes) {
-            var name = new UiButton("", font, palette, drawables);
+            var name = new UiButton(ui, "");
             var style = name.getStyle();
             style.checked = style.down;
             style.checkedFontColor = style.downFontColor;
@@ -170,7 +161,8 @@ public final class NewGameWindow extends FloatingWindow {
         for (var option : scenarioPage.options()) {
             if (option.name() == selected && option.prototype() instanceof ScenarioPrototype scenario) {
                 if (!scenario.equals(editedScenario)) {
-                    squadEditor = new SquadEditor(new SquadDraft(scenario.squadSize()), this::verticalScrollPane);
+                    squadEditor = new SquadEditor(new SquadDraft(scenario.squadSize(), RacePrototype.loadAll(),
+                        SexPrototype.loadAll(), translations::get, unitStats), this::verticalScrollPane);
                     squadPage = new Page("squad.edit", squadEditor, squadEditor.detailsPane(), null, List.of());
                     editedScenario = scenario;
                 }
@@ -212,7 +204,7 @@ public final class NewGameWindow extends FloatingWindow {
 
     @Override
     protected void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         getTitleLabel().setText(localization.get(currentPage.title()));
         for (var option : currentPage.options()) {
             option.name().setText(localization.get(option.prototype().name()));
@@ -230,9 +222,9 @@ public final class NewGameWindow extends FloatingWindow {
 
     private record Option(NewGameOption prototype, UiButton name, UiLabel description) {}
 
-    private static final class SquadEditor extends Table {
+    private final class SquadEditor extends Table {
         private final SquadDraft draft;
-        private final List<Runnable> translations = new ArrayList<>();
+        private final List<Runnable> translationBindings = new ArrayList<>();
         private final List<Runnable> memberBindings = new ArrayList<>();
         private final List<Card> cards = new ArrayList<>();
         private final ButtonGroup<UiButton> rosterGroup = new ButtonGroup<>();
@@ -270,21 +262,21 @@ public final class NewGameWindow extends FloatingWindow {
             var identity = fields();
             field(identity, "squad.species", raceInput());
             field(identity, "squad.sex", sexInput());
-            field(identity, "squad.first_name", withRandom(input(member -> member.firstName,
-                value -> member().firstName = value), () -> draft.rerollName(member(), true)));
-            field(identity, "squad.last_name", withRandom(input(member -> member.lastName,
-                value -> member().lastName = value), () -> draft.rerollName(member(), false)));
-            field(identity, "squad.nickname", input(member -> member.nickname, value -> member().nickname = value));
+            field(identity, "squad.first_name", withRandom(input(member -> member.firstName(),
+                value -> draft.setFirstName(member(), value)), () -> draft.rerollName(member(), true)));
+            field(identity, "squad.last_name", withRandom(input(member -> member.lastName(),
+                value -> draft.setLastName(member(), value)), () -> draft.rerollName(member(), false)));
+            field(identity, "squad.nickname", input(member -> member.nickname(), value -> draft.setNickname(member(), value)));
             details.add(label("squad.identity")).row();
             details.add(identity).row();
 
             var appearance = fields();
-            colorField(appearance, "squad.skin_color", member -> member.skin, value -> member().skin = value,
+            colorField(appearance, "squad.skin_color", member -> member.skin(), value -> draft.setSkin(member(), value),
                 RacePrototype::skinColors);
-            colorField(appearance, "squad.eye_color", member -> member.eyes, value -> member().eyes = value,
+            colorField(appearance, "squad.eye_color", member -> member.eyes(), value -> draft.setEyes(member(), value),
                 RacePrototype::eyeColors);
-            field(appearance, "squad.height", sizeInput(() -> member().height, value -> member().height = value));
-            field(appearance, "squad.width", sizeInput(() -> member().width, value -> member().width = value));
+            field(appearance, "squad.height", sizeInput(() -> member().height(), value -> draft.setHeight(member(), value)));
+            field(appearance, "squad.width", sizeInput(() -> member().width(), value -> draft.setWidth(member(), value)));
             details.add(label("squad.appearance")).row();
             details.add(appearance).row();
 
@@ -318,19 +310,19 @@ public final class NewGameWindow extends FloatingWindow {
         }
 
         private void refreshLanguage() {
-            translations.forEach(Runnable::run);
+            translationBindings.forEach(Runnable::run);
             refreshCards();
         }
 
         private <T> UiSelectBox<T> selectBox() {
-            var palette = SettingsLoader.getInstance().palette;
-            return new UiSelectBox<>(UiFonts.getInstance().primary(), palette, UiDrawables.getInstance());
+            var palette = ui.palette();
+            return new UiSelectBox<>(ui.fonts().primary(), palette, ui.drawables());
         }
 
         private UiSelectBox<Choice<RacePrototype>> raceInput() {
             UiSelectBox<Choice<RacePrototype>> races = selectBox();
             Runnable selectMemberRace = () -> races.setSelectedIndex(draft.races().indexOf(member().race()));
-            translations.add(() -> {
+            translationBindings.add(() -> {
                 var choices = new Array<Choice<RacePrototype>>();
                 for (var race : draft.races()) {
                     choices.add(new Choice<>(race, text(race.name())));
@@ -358,16 +350,14 @@ public final class NewGameWindow extends FloatingWindow {
                 sex.setItems(choices);
                 sex.setSelectedIndex(compatible.indexOf(member.sex()));
             };
-            translations.add(updateChoices);
+            translationBindings.add(updateChoices);
             memberBindings.add(updateChoices);
             onChange(sex, () -> draft.changeSex(member(), sex.getSelected().prototype()));
             return sex;
         }
 
         private UiButton createCard(Slot slot) {
-            var palette = SettingsLoader.getInstance().palette;
-            var card = new UiButton(member(slot).displayName(), UiFonts.getInstance().primary(), palette,
-                UiDrawables.getInstance());
+            var card = new UiButton(ui, member(slot).displayName());
             var style = card.getStyle();
             style.checked = style.down;
             style.checkedFontColor = style.downFontColor;
@@ -496,7 +486,7 @@ public final class NewGameWindow extends FloatingWindow {
                                 Function<RacePrototype, List<String>> colors) {
             var currentColor = new Color();
             var swatch = button("", () -> {
-                var editor = new RgbColorEditor(title, value.apply(member()), hex -> {
+                var editor = new RgbColorEditor(ui, translations, title, value.apply(member()), hex -> {
                     setter.accept(hex);
                     currentColor.set(Color.valueOf(hex));
                 });
@@ -505,7 +495,7 @@ public final class NewGameWindow extends FloatingWindow {
             swatch.setName(title);
             swatch.clearChildren();
             swatch.pad(4f);
-            swatch.add(RgbColorEditor.swatch(currentColor)).grow();
+            swatch.add(RgbColorEditor.swatch(ui, currentColor)).grow();
             memberBindings.add(() -> currentColor.set(Color.valueOf(value.apply(member()))));
             var row = withRandom(swatch, () -> {
                 var alternatives = colors.apply(member().race()).stream()
@@ -543,8 +533,8 @@ public final class NewGameWindow extends FloatingWindow {
             var decrease = button("-", () -> changeSpacewalkingLevel(-1));
             var increase = button("+", () -> changeSpacewalkingLevel(1));
             Runnable refresh = () -> {
-                int current = member().spacewalkingLevel;
-                var stats = SettingsLoader.getInstance().unitStats;
+                int current = member().spacewalkingLevel();
+                var stats = unitStats;
                 int budget = stats.startingPoints;
                 int remaining = budget - current;
                 level.setText(Integer.toString(current));
@@ -553,7 +543,7 @@ public final class NewGameWindow extends FloatingWindow {
                 increase.setDisabled(current >= stats.startingLevelLimit());
             };
             memberBindings.add(refresh);
-            translations.add(refresh);
+            translationBindings.add(refresh);
             row.add(decrease).size(34f, 28f);
             row.add(level).minWidth(34f).center();
             row.add(increase).size(34f, 28f).row();
@@ -562,19 +552,17 @@ public final class NewGameWindow extends FloatingWindow {
         }
 
         private void changeSpacewalkingLevel(int delta) {
-            var member = member();
-            int limit = SettingsLoader.getInstance().unitStats.startingLevelLimit();
-            member.spacewalkingLevel = Math.clamp((long) member.spacewalkingLevel + delta, 0, limit);
+            draft.changeSpacewalkingLevel(member(), delta);
             memberBindings.forEach(Runnable::run);
         }
 
         private void setSize(IntSupplier get, IntConsumer set, int delta) {
-            set.accept(MathUtils.clamp(get.getAsInt() + delta, SquadDraft.MIN_SIZE, SquadDraft.MAX_SIZE));
+            set.accept(get.getAsInt() + delta);
             memberBindings.forEach(Runnable::run);
         }
 
         private TextField input(Function<SquadDraft.Member, String> get, Consumer<String> set) {
-            var field = new UiTextField();
+            var field = new UiTextField(ui);
             field.setAlignment(Align.left);
             memberBindings.add(() -> field.setText(get.apply(member())));
             field.addListener(new FocusListener() {
@@ -593,27 +581,26 @@ public final class NewGameWindow extends FloatingWindow {
         }
 
         UiLabel label(String key) {
-            var palette = SettingsLoader.getInstance().palette;
-            var label = new UiLabel("", UiFonts.getInstance().primary(), palette.text);
+            var palette = ui.palette();
+            var label = new UiLabel("", ui.fonts().primary(), palette.text);
             if (!key.isEmpty()) {
-                translations.add(() -> label.setText(text(key)));
+                translationBindings.add(() -> label.setText(text(key)));
             }
             return label;
         }
 
         UiButton button(String key, Runnable action) {
-            var palette = SettingsLoader.getInstance().palette;
-            var button = new UiButton("", UiFonts.getInstance().primary(), palette, UiDrawables.getInstance());
+            var button = new UiButton(ui, "");
             button.padRight(12f);
             if (!key.isEmpty()) {
-                translations.add(() -> button.setText(text(key)));
+                translationBindings.add(() -> button.setText(text(key)));
             }
             onChange(button, action);
             return button;
         }
 
         String text(String key) {
-            return Localization.getInstance().get(key);
+            return translations.get(key);
         }
 
         private static void onChange(Actor actor, Runnable action) {
@@ -638,10 +625,10 @@ public final class NewGameWindow extends FloatingWindow {
             }
         }
 
-        private static final class SquadPortrait extends Actor {
+        private final class SquadPortrait extends Actor {
             private final Map<RacePrototype, List<UnitPortrait.Pixel>> portraits;
             private final Supplier<SquadDraft.Member> member;
-            private final UnitPortrait portrait = new UnitPortrait();
+            private final UnitPortrait portrait = new UnitPortrait(ui.drawables());
 
             SquadPortrait(Map<RacePrototype, List<UnitPortrait.Pixel>> portraits, Supplier<SquadDraft.Member> member) {
                 this.portraits = portraits;
@@ -651,202 +638,8 @@ public final class NewGameWindow extends FloatingWindow {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 var draft = member.get();
-                portrait.draw(batch, portraits.get(draft.race()), draft.race(), draft.skin, draft.eyes,
-                    draft.width, draft.height, getX(), getY(), getWidth(), getHeight(), parentAlpha);
-            }
-        }
-    }
-
-    private static final class SquadDraft {
-        public static final int MIN_SIZE = 75;
-        public static final int MAX_SIZE = 125;
-        public static final int SIZE_STEP = 5;
-        private static final int RESERVE_COUNT = 5;
-
-        private final List<Member> members = new ArrayList<>();
-        private final List<Member> reserves = new ArrayList<>();
-        private final List<RacePrototype> races;
-        private final Map<RacePrototype, List<SexPrototype>> sexesByRace = new HashMap<>();
-
-        private SquadDraft(int size) {
-            if (size < 1) {
-                throw new IllegalArgumentException("Squad size must be positive");
-            }
-            races = RacePrototype.loadAll();
-            var sexes = new HashMap<String, SexPrototype>();
-            for (var sex : SexPrototype.loadAll()) {
-                sexes.put(sex.id(), sex);
-            }
-            for (var race : races) {
-                if (race.sexes().isEmpty()) {
-                    throw new IllegalArgumentException("No sex prototypes available for race: " + race.id());
-                }
-                var available = new ArrayList<SexPrototype>();
-                for (String id : race.sexes()) {
-                    var sex = sexes.get(id);
-                    if (sex == null || available.contains(sex)) {
-                        throw new IllegalArgumentException("Unknown or duplicate sex for race " + race.id() + ": " + id);
-                    }
-                    available.add(sex);
-                }
-                sexesByRace.put(race, List.copyOf(available));
-            }
-            for (int index = 0; index < size; index++) {
-                members.add(createMember(false));
-            }
-            for (int index = 0; index < RESERVE_COUNT; index++) {
-                reserves.add(createMember(true));
-            }
-        }
-
-        private List<StartingMember> snapshot() {
-            var squad = new ArrayList<StartingMember>(members.size());
-            for (var member : members) {
-                squad.add(member.snapshot());
-            }
-            return squad;
-        }
-
-        public List<Member> members() {
-            return List.copyOf(members);
-        }
-
-        public List<RacePrototype> races() {
-            return races;
-        }
-
-        public List<SexPrototype> sexes(RacePrototype race) {
-            return sexesByRace.get(race);
-        }
-
-        public void changeRace(Member member, RacePrototype race) {
-            if (!race.equals(member.race())) {
-                member.race = race;
-                member.skin = race.defaultSkin();
-                member.eyes = race.defaultEyes();
-            }
-            var compatible = sexes(race);
-            if (member.sex == null || !compatible.contains(member.sex)) {
-                member.sex = compatible.getFirst();
-            }
-        }
-
-        public void changeSex(Member member, SexPrototype sex) {
-            if (sexes(member.race()).contains(sex)) {
-                member.sex = sex;
-            }
-        }
-
-        public List<Member> reserves() {
-            return List.copyOf(reserves);
-        }
-
-        public Member member(int index) {
-            return members.get(index);
-        }
-
-        public Member reserve(int index) {
-            return reserves.get(index);
-        }
-
-        public void swap(int member, int reserve) {
-            reserves.set(reserve, members.set(member, reserves.get(reserve)));
-        }
-
-        public void moveReserve(int from, int to) {
-            reserves.add(to, reserves.remove(from));
-        }
-
-        public void reroll(Member member) {
-            var previousSex = member.sex();
-            var alternatives = races.stream().filter(race -> !race.equals(member.race())).toList();
-            if (!alternatives.isEmpty()) {
-                changeRace(member, pick(alternatives));
-            }
-            var otherSexes = sexes(member.race()).stream().filter(sex -> !sex.equals(previousSex)).toList();
-            if (!otherSexes.isEmpty()) {
-                member.sex = pick(otherSexes);
-            }
-            randomizeAppearanceAndNames(member);
-        }
-
-        private void randomizeAppearanceAndNames(Member member) {
-            rerollName(member, true);
-            rerollName(member, false);
-            member.nickname = "";
-            member.skin = pick(member.race().skinColors());
-            member.eyes = pick(member.race().eyeColors());
-            member.height = 100;
-            member.width = 100;
-        }
-
-        public void rerollName(Member member, boolean first) {
-            var names = first ? member.race().firstNames() : member.race().lastNames();
-            if (first) {
-                member.firstName = pickName(names, true, member.firstName);
-            } else {
-                member.lastName = pickName(names, false, member.lastName);
-            }
-        }
-
-        private Member createMember(boolean randomAppearance) {
-            var member = new Member();
-            changeRace(member, randomAppearance ? pick(races) : races.getFirst());
-            if (randomAppearance) {
-                member.sex = pick(sexes(member.race()));
-                randomizeAppearanceAndNames(member);
-            } else {
-                rerollName(member, true);
-                rerollName(member, false);
-            }
-            return member;
-        }
-
-        private String pickName(List<String> keys, boolean first, String current) {
-            var localization = Localization.getInstance();
-            var available = new ArrayList<>(keys.stream().map(localization::get).distinct().toList());
-            for (var roster : List.of(members, reserves)) {
-                for (var member : roster) {
-                    available.remove(first ? member.firstName : member.lastName);
-                }
-            }
-            available.remove(current);
-            return available.isEmpty() ? current : pick(available);
-        }
-
-        private static <T> T pick(List<T> values) {
-            return values.get(ThreadLocalRandom.current().nextInt(values.size()));
-        }
-
-        public static final class Member {
-            public String firstName = "";
-            public String lastName = "";
-            public String nickname = "";
-            public String skin;
-            public String eyes;
-            public int height = 100;
-            public int width = 100;
-            private int spacewalkingLevel;
-            private SexPrototype sex;
-            private RacePrototype race;
-
-            private Member() {}
-
-            public RacePrototype race() {
-                return race;
-            }
-
-            public SexPrototype sex() {
-                return sex;
-            }
-
-            private StartingMember snapshot() {
-                return new StartingMember(new PersonalData(firstName, lastName, nickname), new Species(race, sex),
-                    new Appearance(skin, eyes, width, height), spacewalkingLevel);
-            }
-
-            public String displayName() {
-                return nickname.isBlank() ? (firstName.strip() + " " + lastName.strip()).strip() : nickname.strip();
+                portrait.draw(batch, portraits.get(draft.race()), draft.race(), draft.skin(), draft.eyes(),
+                    draft.width(), draft.height(), getX(), getY(), getWidth(), getHeight(), parentAlpha);
             }
         }
     }

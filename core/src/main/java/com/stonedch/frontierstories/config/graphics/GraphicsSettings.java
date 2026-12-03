@@ -3,13 +3,18 @@ package com.stonedch.frontierstories.config.graphics;
 import com.badlogic.gdx.Gdx;
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.config.SettingsSection;
-import com.stonedch.frontierstories.save.SettingsSave;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
 
 public final class GraphicsSettings implements SettingsSection {
+    private Runnable onChange = () -> {};
+
+    public void onChange(Runnable callback) {
+        onChange = java.util.Objects.requireNonNull(callback);
+    }
+
     private static final List<Resolution> WINDOW_SIZES = List.of(
         new Resolution(800, 600), new Resolution(1024, 768), new Resolution(1280, 720),
         new Resolution(1366, 768), new Resolution(1600, 900), new Resolution(1920, 1080),
@@ -38,7 +43,7 @@ public final class GraphicsSettings implements SettingsSection {
     public void confirm(Options options) {
         if (!current.equals(options)) {
             current = options;
-            SettingsSave.settingsChanged();
+            onChange.run();
         }
     }
 

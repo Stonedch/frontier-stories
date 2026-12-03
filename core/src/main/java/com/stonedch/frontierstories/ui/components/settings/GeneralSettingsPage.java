@@ -3,25 +3,27 @@ package com.stonedch.frontierstories.ui.components.settings;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.general.GeneralSettings;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 public final class GeneralSettingsPage extends SettingsPage {
-    private final GeneralSettings general = SettingsLoader.getInstance().general;
+    private final UiStyle ui;
+    private final Localization translations;
+    private final GeneralSettings general;
     private final UiLabel developerModeLabel;
     private final UiButton developerMode;
 
-    public GeneralSettingsPage(Runnable onChange) {
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
+    public GeneralSettingsPage(UiStyle ui, Localization translations, GeneralSettings general, Runnable onChange) {
+        this.ui = ui;
+        this.translations = translations;
+        this.general = general;
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         developerModeLabel = new UiLabel("", font, palette.text);
-        developerMode = new UiButton("", font, palette, drawables);
+        developerMode = new UiButton(ui, "");
         developerMode.pad(0f, 12f, 0f, 12f);
         developerMode.getLabel().setAlignment(Align.center);
         var style = developerMode.getStyle();
@@ -49,12 +51,12 @@ public final class GeneralSettingsPage extends SettingsPage {
     }
 
     public void updateLanguage() {
-        developerModeLabel.setText(Localization.getInstance().get("settings.developerMode"));
+        developerModeLabel.setText(translations.get("settings.developerMode"));
         updateButtonText();
     }
 
     private void updateButtonText() {
-        developerMode.setText(Localization.getInstance().get(value() ? "ui.on" : "ui.off"));
+        developerMode.setText(translations.get(value() ? "ui.on" : "ui.off"));
     }
 
     @Override

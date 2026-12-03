@@ -7,15 +7,12 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.data.Squad;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Position;
-import com.stonedch.frontierstories.ecs.component.Movement;
-import com.stonedch.frontierstories.ecs.system.SpriteRenderSystem;
+import com.stonedch.frontierstories.features.movement.Position;
+import com.stonedch.frontierstories.features.squad.Squad;
+import com.stonedch.frontierstories.features.unit.Unit;
+import com.stonedch.frontierstories.gameplay.Formation;
+import com.stonedch.frontierstories.render.unit.SpriteRenderSystem;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -26,15 +23,16 @@ final class SquadOrders implements Disposable {
     private final Viewport viewport;
     private final CameraController camera;
     private final ShapeRenderer lines = new ShapeRenderer();
-    private final Color color = new Color(SettingsLoader.getInstance().palette.mutedText);
+    private final Color color;
     private final Vector2 originScreen = new Vector2();
     private final Vector2 pointerScreen = new Vector2();
     private final Vector2 originWorld = new Vector2();
     private final Vector2 pointerWorld = new Vector2();
-    private List<Entity> ordered = List.of();
+    private List<Unit> ordered = List.of();
     private boolean dragging;
 
-    SquadOrders(Squad squad, Viewport viewport, CameraController camera) {
+    SquadOrders(Squad squad, Viewport viewport, CameraController camera, int color) {
+        this.color = new Color(color);
         this.squad = squad;
         this.viewport = viewport;
         this.camera = camera;
@@ -45,9 +43,7 @@ final class SquadOrders implements Disposable {
     }
 
     boolean begin(int screenX, int screenY) {
-        ordered = squad.selectedMembers().stream()
-            .filter(member -> member.get(Position.class) != null && member.get(Movement.class) != null)
-            .toList();
+        ordered = squad.selectedMembers();
         if (ordered.isEmpty()) {
             return false;
         }
@@ -71,7 +67,7 @@ final class SquadOrders implements Disposable {
         if (!drag(screenX, screenY)) {
             return false;
         }
-        destinations().forEach((member, target) -> member.get(Movement.class).setTarget(target));
+        destinations().forEach(Unit::orderMove);
         return cancel();
     }
 
@@ -88,57 +84,20 @@ final class SquadOrders implements Disposable {
             camera.y() + (point.y - viewport.getWorldHeight() / 2f) / camera.zoom());
     }
 
-    private Map<Entity, Position> destinations() {
+    private Map<Unit, Position> destinations() {
         toWorld(pointerWorld.set(pointerScreen));
-        var members = ordered.stream()
-            .filter(member -> squad.members().contains(member) && member.get(Position.class) != null
-                && member.get(Movement.class) != null)
-            .toList();
-        var targets = new LinkedHashMap<Entity, Position>();
-        if (members.isEmpty()) {
-            return targets;
-        }
-        if (dragging && members.size() > 1) {
-            float length = originWorld.dst(pointerWorld);
-            var axis = new Vector2(pointerWorld).sub(originWorld);
-            if (axis.isZero()) {
-                axis.set(1f, 0f);
-            }
-            axis.nor();
-            float spacing = Math.max(SPACING, length / (members.size() - 1));
-            var sorted = members.stream().sorted(Comparator.comparingDouble(member -> {
-                var position = member.get(Position.class);
-                return axis.dot(position.x(), position.y());
-            })).toList();
-            for (int i = 0; i < sorted.size(); i++) {
-                targets.put(sorted.get(i),
-                    new Position(originWorld.x + axis.x * spacing * i, originWorld.y + axis.y * spacing * i));
-            }
-        } else {
-            targets.put(members.getFirst(), new Position(pointerWorld.x, pointerWorld.y));
-            int surrounding = members.size() - 1;
-            float radius = surrounding <= 2 ? SPACING
-                : Math.max(SPACING, (float) (SPACING / (2 * Math.sin(Math.PI / surrounding))));
-            for (int i = 0; i < surrounding; i++) {
-                double angle = 2 * Math.PI * i / surrounding;
-                targets.put(members.get(i + 1), new Position(pointerWorld.x + radius * (float) Math.cos(angle),
-                    pointerWorld.y + radius * (float) Math.sin(angle)));
-            }
-        }
-        return targets;
+        return Formation.destinations(squad, ordered, new Position(originWorld.x, originWorld.y),
+            new Position(pointerWorld.x, pointerWorld.y), dragging, SPACING);
     }
 
     void draw(Matrix4 projection) {
-        var preview = dragging ? destinations() : Map.<Entity, Position>of();
+        var preview = dragging ? destinations() : Map.<Unit, Position>of();
         float pixel = viewport.getWorldWidth() / viewport.getScreenWidth() / camera.zoom();
         lines.setProjectionMatrix(projection);
         lines.begin(ShapeRenderer.ShapeType.Filled);
         lines.setColor(color);
         for (var member : squad.selectedMembers()) {
-            var movement = member.get(Movement.class);
-            if (movement != null) {
-                drawRoute(member.get(Position.class), preview.getOrDefault(member, movement.target()), pixel);
-            }
+            drawRoute(member.position(), preview.getOrDefault(member, member.target()), pixel);
         }
         Position first = null;
         Position last = null;

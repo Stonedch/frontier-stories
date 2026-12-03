@@ -4,19 +4,16 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Appearance;
-import com.stonedch.frontierstories.ecs.component.PersonalData;
-import com.stonedch.frontierstories.ecs.component.Species;
+import com.stonedch.frontierstories.features.unit.Unit;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.text.UiTextField;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 public final class UnitCard extends FloatingWindow {
     private final Map<String, UiLabel> captions = new LinkedHashMap<>();
@@ -27,17 +24,17 @@ public final class UnitCard extends FloatingWindow {
     private final UiTextField nickname;
     private final UiLabel height;
     private final UiLabel width;
-    private Entity member;
+    private Unit member;
 
-    public UnitCard() {
-        super(Localization.getInstance().get("unit.card"));
+    public UnitCard(UiStyle ui, Localization translations, BiConsumer<Unit, String> rename) {
+        super(ui, translations, translations.get("unit.card"));
         var details = new Table();
         details.defaults().left().spaceBottom(6f);
         race = addField(details, "squad.species");
         sex = addField(details, "squad.sex");
         firstName = addField(details, "squad.first_name");
         lastName = addField(details, "squad.last_name");
-        nickname = new UiTextField();
+        nickname = new UiTextField(ui);
         nickname.setFocusTraversal(false);
         nickname.setTextFieldListener((field, character) -> {
             if ((character == '\r' || character == '\n') && getStage() != null) {
@@ -47,9 +44,9 @@ public final class UnitCard extends FloatingWindow {
         nickname.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                var identity = member == null ? null : member.get(PersonalData.class);
+                var identity = member == null ? null : member.personalData();
                 if (identity != null) {
-                    member.add(new PersonalData(identity.firstName(), identity.lastName(), nickname.getText()));
+                    rename.accept(member, nickname.getText());
                 }
             }
         });
@@ -59,7 +56,7 @@ public final class UnitCard extends FloatingWindow {
         getContentTable().add(details).growX().minWidth(270f);
     }
 
-    public void setMember(Entity member) {
+    public void setMember(Unit member) {
         if (this.member != member) {
             if (getStage() != null && getStage().getKeyboardFocus() == nickname) {
                 getStage().setKeyboardFocus(this);
@@ -71,12 +68,12 @@ public final class UnitCard extends FloatingWindow {
 
     @Override
     protected void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         getTitleLabel().setText(localization.get("unit.card"));
         captions.forEach((key, label) -> label.setText(localization.get(key)));
-        var species = member == null ? null : member.get(Species.class);
-        var identity = member == null ? null : member.get(PersonalData.class);
-        var appearance = member == null ? null : member.get(Appearance.class);
+        var species = member == null ? null : member.species();
+        var identity = member == null ? null : member.personalData();
+        var appearance = member == null ? null : member.appearance();
         race.setText(species == null ? "-" : localization.get(species.race().name()));
         sex.setText(species == null ? "-" : localization.get(species.sex().name()));
         firstName.setText(identity == null ? "-" : display(identity.firstName()));
@@ -88,14 +85,14 @@ public final class UnitCard extends FloatingWindow {
     }
 
     private UiLabel addField(Table details, String key) {
-        var value = new UiLabel("", UiFonts.getInstance().primary(), SettingsLoader.getInstance().palette.text);
+        var value = new UiLabel("", ui.fonts().primary(), ui.palette().text);
         addField(details, key, value);
         return value;
     }
 
     private <T extends Actor> Cell<T> addField(Table details, String key, T value) {
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         var caption = new UiLabel("", font, palette.mutedText);
         captions.put(key, caption);
         details.add(caption).padRight(16f);

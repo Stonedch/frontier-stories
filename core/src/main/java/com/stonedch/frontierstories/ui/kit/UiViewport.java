@@ -1,19 +1,19 @@
 package com.stonedch.frontierstories.ui.kit;
 
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 
 public final class UiViewport extends ExtendViewport {
-    private final InterfaceSettings settings = SettingsLoader.getInstance().userInterface;
+    private final InterfaceSettings settings;
     private final float baseWidth;
     private final float baseHeight;
     private int scalePercent;
     private int windowWidth;
     private int windowHeight;
 
-    public UiViewport(float width, float height) {
+    public UiViewport(float width, float height, InterfaceSettings settings) {
         super(width, height);
+        this.settings = settings;
         baseWidth = width;
         baseHeight = height;
     }

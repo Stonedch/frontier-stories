@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.UiViewport;
 import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.progress.UiProgressBar;
@@ -16,29 +16,36 @@ import com.stonedch.frontierstories.ui.kit.text.UiText;
 import com.stonedch.frontierstories.ui.kit.text.UiTitle;
 
 final class LoadingOverlay implements Disposable {
-    private final SpriteBatch batch = new SpriteBatch();
+    private final SpriteBatch batch;
     private final UiTitle title;
     private final UiText statusText;
-    private final Localization translations = Localization.getInstance();
+    private final Localization translations;
     private final UiProgressPercent progressPercent;
-    private final Texture stars = new Texture(Gdx.files.internal("sprites/backgrounds/space/space.png"));
+    private final Texture stars;
     private final UiDrawables drawables;
     private final UiProgressBar progressBar;
     private final Color background;
     private final UiViewport viewport;
 
-    LoadingOverlay() {
-        var settings = SettingsLoader.getInstance();
+    LoadingOverlay(SettingsLoader settings, UiStyle ui, Localization translations) {
+        this.translations = translations;
         var display = settings.display;
-        var palette = settings.palette;
-        var fonts = UiFonts.getInstance();
-        drawables = UiDrawables.getInstance();
+        var palette = ui.palette();
+        var fonts = ui.fonts();
+        drawables = ui.drawables();
         progressBar = new UiProgressBar(drawables, palette);
         background = new Color(palette.background);
-        viewport = new UiViewport(display.viewportWidth, display.viewportHeight);
+        viewport = new UiViewport(display.viewportWidth, display.viewportHeight, settings.userInterface);
         title = new UiTitle(display.windowTitle, fonts.secondary(), palette);
         statusText = new UiText(fonts.primary(), palette);
         progressPercent = new UiProgressPercent(fonts.primary(), palette);
+        batch = new SpriteBatch();
+        try {
+            stars = new Texture(Gdx.files.internal("sprites/backgrounds/space/space.png"));
+        } catch (RuntimeException exception) {
+            batch.dispose();
+            throw exception;
+        }
     }
 
     void resize(int width, int height) {

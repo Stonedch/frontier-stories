@@ -13,11 +13,9 @@ import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.SerializationException;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 import com.stonedch.frontierstories.ui.kit.window.MarkdownWindow;
@@ -33,8 +31,8 @@ public final class CreditsWindow extends FloatingWindow {
     private final Table entries = new Table();
     private final ScrollPane scrollPane = verticalScrollPane(entries);
 
-    public CreditsWindow() {
-        super(Localization.getInstance().get("menu.credits"));
+    public CreditsWindow(UiStyle ui, Localization translations) {
+        super(ui, translations, translations.get("menu.credits"));
         entries.top().left();
         entries.defaults().growX().left().spaceBottom(8f);
         getContentTable().add(scrollPane).grow().minWidth(280f).prefWidth(420f).minHeight(new Value() {
@@ -48,9 +46,9 @@ public final class CreditsWindow extends FloatingWindow {
 
     @Override
     protected void updateLanguage() {
-        var localization = Localization.getInstance();
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+        var localization = translations;
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         getTitleLabel().setText(localization.get("menu.credits"));
         entries.clearChildren();
 
@@ -66,14 +64,14 @@ public final class CreditsWindow extends FloatingWindow {
             addEntry(name, credit.role(), !credit.role().isEmpty());
         }
         for (String directory : credits.assets()) {
-            var link = entryLink(directory, () -> new MarkdownWindow(directory, directory + "/ATTRIBUTION.md").open(getStage()));
+            var link = entryLink(directory, () -> new MarkdownWindow(ui, translations, directory, directory + "/ATTRIBUTION.md").open(getStage()));
             addEntry(link, "", true);
         }
     }
 
     private UiButton entryLink(String text, Runnable onClick) {
-        var palette = SettingsLoader.getInstance().palette;
-        var link = new UiButton(text, UiFonts.getInstance().primary(), palette, UiDrawables.getInstance());
+        var palette = ui.palette();
+        var link = new UiButton(ui, text);
         link.pad(0f, 0f, 0f, 8f);
         var style = link.getStyle();
         style.up = null;
@@ -93,8 +91,8 @@ public final class CreditsWindow extends FloatingWindow {
     }
 
     private void addEntry(Actor name, String role, boolean showDots) {
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         var row = new Table();
         row.pad(8f, 12f, 8f, 12f);
         row.add(name).minWidth(64f).height(28f).left();

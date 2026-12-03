@@ -8,13 +8,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.config.controls.ControlSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
+import com.stonedch.frontierstories.config.controls.ControlSettings;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.ArrayList;
@@ -23,17 +21,22 @@ import java.util.EnumMap;
 import java.util.List;
 
 public final class ControlsSettingsPage extends SettingsPage {
+    private final UiStyle ui;
+    private final Localization translations;
     private final EnumMap<Action, UiLabel> labels = new EnumMap<>(Action.class);
     private final EnumMap<Action, List<UiButton>> buttons = new EnumMap<>(Action.class);
     private final EnumMap<Action, List<Integer>> draft = new EnumMap<>(Action.class);
     private final Runnable onChange;
-    private final ControlSettings controls = SettingsLoader.getInstance().controls;
+    private final ControlSettings controls;
     private UiButton listening;
 
-    public ControlsSettingsPage(Runnable onChange) {
+    public ControlsSettingsPage(UiStyle ui, Localization translations, ControlSettings controls, Runnable onChange) {
+        this.ui = ui;
+        this.translations = translations;
+        this.controls = controls;
         this.onChange = onChange;
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         defaults().height(34f).spaceBottom(6f);
         for (var action : Action.values()) {
             var label = new UiLabel("", font, palette.text);
@@ -42,7 +45,7 @@ public final class ControlsSettingsPage extends SettingsPage {
             bindings.defaults().minWidth(96f).height(34f).space(6f);
             var row = new ArrayList<UiButton>();
             for (int slot = 0; slot < controls.defaults.get(action).size(); slot++) {
-                var button = new UiButton("", font, palette, UiDrawables.getInstance());
+                var button = new UiButton(ui, "");
                 button.pad(0f, 8f, 0f, 8f);
                 button.getLabel().setAlignment(Align.center);
                 bindCapture(button, action, slot);
@@ -110,7 +113,7 @@ public final class ControlsSettingsPage extends SettingsPage {
     }
 
     public void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         labels.forEach((action, label) -> label.setText(localization.get("controls." + action.key)));
         refreshBindings();
     }
@@ -123,7 +126,7 @@ public final class ControlsSettingsPage extends SettingsPage {
                 var button = row.get(slot);
                 int key = keys.get(slot);
                 if (button == listening) {
-                    button.setText(Localization.getInstance().get("controls.pressKey"));
+                    button.setText(translations.get("controls.pressKey"));
                 } else {
                     button.setText(key == ControlSettings.UNBOUND ? "-" : Keys.toString(key));
                 }

@@ -4,8 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.GdxRuntimeException;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.localization.Localization;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.text.UiLinkedText;
 import com.stonedch.frontierstories.util.Markdown;
 
@@ -15,16 +15,16 @@ import java.util.List;
 public final class MarkdownWindow extends FloatingWindow {
     private final ScrollPane document;
 
-    public MarkdownWindow(String title, String path) {
-        this(title, path, Markdown.parse(readText(path)));
+    public MarkdownWindow(UiStyle ui, Localization translations, String title, String path) {
+        this(ui, translations, title, path, Markdown.parse(readText(path)));
     }
 
-    private MarkdownWindow(String title, String path, Markdown.Document page) {
-        super(title);
+    private MarkdownWindow(UiStyle ui, Localization translations, String title, String path, Markdown.Document page) {
+        super(ui, translations, title);
         setModal(true);
 
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         var links = new ArrayList<UiLinkedText.Link>();
         for (var link : page.links()) {
             String label = page.text().substring(link.start(), link.end());
@@ -56,7 +56,7 @@ public final class MarkdownWindow extends FloatingWindow {
             String linkedPath = path.substring(0, path.lastIndexOf('/') + 1) + target;
             String text = readText(linkedPath);
             var page = target.endsWith(".md") ? Markdown.parse(text) : new Markdown.Document(text, List.of());
-            new MarkdownWindow(label, linkedPath, page).open(getStage());
+            new MarkdownWindow(ui, translations, label, linkedPath, page).open(getStage());
         };
     }
 

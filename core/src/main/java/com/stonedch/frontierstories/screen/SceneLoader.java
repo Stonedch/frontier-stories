@@ -10,6 +10,8 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.loading.LoadingSettings;
+import com.stonedch.frontierstories.localization.Localization;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 
 import java.util.Objects;
 import java.util.function.BiFunction;
@@ -22,7 +24,8 @@ public final class SceneLoader implements Disposable {
     private final LoadingSettings settings;
     private AssetManager activeAssets;
     private AssetManager pendingAssets;
-    private Supplier<Screen> createScreen;
+    private Supplier<Scene> createScreen;
+    private Scene activeScene;
     private InputProcessor sceneInput;
     private float elapsed;
     private float progress;
@@ -31,13 +34,13 @@ public final class SceneLoader implements Disposable {
     private boolean revealing;
     private boolean failed;
 
-    public SceneLoader(Game game) {
+    public SceneLoader(Game game, SettingsLoader settings, UiStyle ui, Localization translations) {
         this.game = game;
-        settings = SettingsLoader.getInstance().loading;
-        overlay = new LoadingOverlay();
+        this.settings = settings.loading;
+        overlay = new LoadingOverlay(settings, ui, translations);
     }
 
-    public <T> boolean changeScene(Function<AssetManager, T> queueAssets, BiFunction<AssetManager, T, Screen> create) {
+    public <T> boolean changeScene(Function<AssetManager, T> queueAssets, BiFunction<AssetManager, T, Scene> create) {
         if (pendingAssets != null || revealing) {
             return false;
         }
@@ -96,7 +99,7 @@ public final class SceneLoader implements Disposable {
         if (game.getScreen() != null) {
             opacity = Interpolation.sine.apply(Math.min(elapsed / settings.fadeDuration, 1f));
         }
-        Screen next;
+        Scene next;
         try {
             boolean loaded = pendingAssets.update();
             float target = Math.min(pendingAssets.getProgress(), elapsed / settings.minimumDuration);
@@ -111,11 +114,15 @@ public final class SceneLoader implements Disposable {
         }
         Screen previous = game.getScreen();
         try {
-            game.setScreen(next);
+            game.setScreen(next.screen());
         } catch (RuntimeException exception) {
-            game.setScreen(previous);
+            try {
+                game.setScreen(previous);
+            } catch (RuntimeException rollbackFailure) {
+                exception.addSuppressed(rollbackFailure);
+            }
             Gdx.input.setInputProcessor(null);
-            next.dispose();
+            release(next, null);
             fail(exception);
             return;
         }
@@ -123,15 +130,50 @@ public final class SceneLoader implements Disposable {
         Gdx.input.setInputProcessor(null);
 
         var previousAssets = activeAssets;
+        var previousScene = activeScene;
+        activeScene = next;
         activeAssets = pendingAssets;
         pendingAssets = null;
         createScreen = null;
         beginReveal();
-        if (previous != null) {
-            previous.dispose();
+        release(previousScene, previousAssets);
+    }
+
+    private static void release(Scene scene, AssetManager assets) {
+        try {
+            if (scene != null) {
+                scene.dispose();
+            }
+        } catch (RuntimeException exception) {
+            Gdx.app.error("SceneLoader", "Could not dispose scene", exception);
+        } finally {
+            if (assets != null) {
+                try {
+                    assets.dispose();
+                } catch (RuntimeException exception) {
+                    Gdx.app.error("SceneLoader", "Could not dispose scene assets", exception);
+                }
+            }
         }
-        if (previousAssets != null) {
-            previousAssets.dispose();
+    }
+
+    public record Scene(Screen screen, Runnable closeSession) implements Disposable {
+        public Scene(Screen screen) {
+            this(screen, () -> {});
+        }
+
+        public Scene {
+            Objects.requireNonNull(screen);
+            Objects.requireNonNull(closeSession);
+        }
+
+        @Override
+        public void dispose() {
+            try {
+                screen.dispose();
+            } finally {
+                closeSession.run();
+            }
         }
     }
 
@@ -145,7 +187,7 @@ public final class SceneLoader implements Disposable {
         Gdx.app.error("SceneLoader", "Could not load scene", exception);
         createScreen = null;
         if (pendingAssets != null) {
-            pendingAssets.dispose();
+            release(null, pendingAssets);
             pendingAssets = null;
         }
         failed = true;
@@ -159,17 +201,17 @@ public final class SceneLoader implements Disposable {
 
     @Override
     public void dispose() {
-        Screen current = game.getScreen();
-        game.setScreen(null);
-        if (current != null) {
-            current.dispose();
+        try {
+            game.setScreen(null);
+        } finally {
+            release(activeScene, activeAssets);
+            release(null, pendingAssets);
+            activeScene = null;
+            activeAssets = null;
+            pendingAssets = null;
+            createScreen = null;
+            sceneInput = null;
+            overlay.dispose();
         }
-        if (activeAssets != null) {
-            activeAssets.dispose();
-        }
-        if (pendingAssets != null) {
-            pendingAssets.dispose();
-        }
-        overlay.dispose();
     }
 }

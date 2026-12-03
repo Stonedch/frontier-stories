@@ -8,11 +8,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.Locale;
@@ -28,11 +26,11 @@ public final class RgbColorEditor extends FloatingWindow {
     private final Slider blue;
     private boolean loadingColor;
 
-    public RgbColorEditor(String titleKey, String initialColor, Consumer<String> onChange) {
-        super("");
+    public RgbColorEditor(UiStyle ui, Localization translations, String titleKey, String initialColor, Consumer<String> onChange) {
+        super(ui, translations, "");
         this.titleKey = titleKey;
         setModal(true);
-        getContentTable().add(swatch(color)).width(28f).growY().padRight(10f);
+        getContentTable().add(swatch(ui, color)).width(28f).growY().padRight(10f);
 
         var channels = new Table();
         red = addChannel(channels, "R", 0xe85e5eff);
@@ -58,12 +56,12 @@ public final class RgbColorEditor extends FloatingWindow {
 
     @Override
     protected void updateLanguage() {
-        getTitleLabel().setText(Localization.getInstance().get(titleKey));
+        getTitleLabel().setText(translations.get(titleKey));
     }
 
-    public static Image swatch(Color color) {
-        var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
+    public static Image swatch(UiStyle ui, Color color) {
+        var palette = ui.palette();
+        var drawables = ui.drawables();
         return new Image(new FramedDrawable(drawables, palette.surface, palette.border) {
             @Override
             protected void drawInterior(Batch batch, float x, float y, float width, float height,
@@ -85,10 +83,10 @@ public final class RgbColorEditor extends FloatingWindow {
         }
     }
 
-    private static Slider addChannel(Table channels, String name, int accent) {
-        var palette = SettingsLoader.getInstance().palette;
-        var drawables = UiDrawables.getInstance();
-        var font = UiFonts.getInstance().primary();
+    private Slider addChannel(Table channels, String name, int accent) {
+        var palette = ui.palette();
+        var drawables = ui.drawables();
+        var font = ui.fonts().primary();
         var track = new FramedDrawable(drawables, palette.border, palette.border);
         track.setMinHeight(4f);
         var knob = new FramedDrawable(drawables, accent, accent);

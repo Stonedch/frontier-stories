@@ -4,15 +4,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
+import com.stonedch.frontierstories.config.graphics.GraphicsSettings;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.button.UiSelectBox;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 
 import java.util.ArrayList;
@@ -21,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class GraphicsSettingsPage extends SettingsPage {
+    private final UiStyle ui;
+    private final Localization translations;
     private final GraphicsSettings graphics;
     private final Runnable applyGraphics;
     private final Map<String, UiLabel> labels = new LinkedHashMap<>();
@@ -34,18 +34,20 @@ public final class GraphicsSettingsPage extends SettingsPage {
     private boolean vsync;
     private int fpsLimit;
 
-    public GraphicsSettingsPage(GraphicsSettings graphics, Runnable onChange, Runnable applyGraphics) {
+    public GraphicsSettingsPage(UiStyle ui, Localization translations, GraphicsSettings graphics, Runnable onChange, Runnable applyGraphics) {
+        this.ui = ui;
+        this.translations = translations;
         this.graphics = graphics;
         this.applyGraphics = applyGraphics;
         top().left();
         defaults().spaceBottom(6f);
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
+        var drawables = ui.drawables();
         modeSelect = new UiSelectBox<>(font, palette, drawables);
         resolutionSelect = new UiSelectBox<>(font, palette, drawables);
         fpsSelect = new UiSelectBox<>(font, palette, drawables);
-        vsyncButton = new UiButton("", font, palette, drawables);
+        vsyncButton = new UiButton(ui, "");
         vsyncButton.pad(0f, 12f, 0f, 12f);
         vsyncButton.getLabel().setAlignment(Align.center);
 
@@ -85,7 +87,7 @@ public final class GraphicsSettingsPage extends SettingsPage {
     }
 
     public void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         labels.forEach((key, label) -> label.setText(localization.get(key)));
         modeSelect.setItems(localization.get("graphics.windowed"), localization.get("graphics.fullscreen"));
         modeSelect.setSelectedIndex(fullscreen ? 1 : 0);
@@ -106,8 +108,8 @@ public final class GraphicsSettingsPage extends SettingsPage {
     }
 
     private void addOption(String key, Actor control, Runnable change, Runnable onChange) {
-        var palette = SettingsLoader.getInstance().palette;
-        var label = new UiLabel("", UiFonts.getInstance().primary(), palette.text);
+        var palette = ui.palette();
+        var label = new UiLabel("", ui.fonts().primary(), palette.text);
         control.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

@@ -7,14 +7,12 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Tooltip;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.data.Squad;
-import com.stonedch.frontierstories.ecs.Entity;
+import com.stonedch.frontierstories.features.squad.Squad;
+import com.stonedch.frontierstories.features.unit.Unit;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.button.UiButton;
 import com.stonedch.frontierstories.ui.kit.drawable.FramedDrawable;
-import com.stonedch.frontierstories.ui.kit.drawable.UiDrawables;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 import com.stonedch.frontierstories.ui.window.UnitCard;
@@ -23,23 +21,29 @@ import com.stonedch.frontierstories.ui.window.UnitStatsWindow;
 import java.util.function.Consumer;
 
 public final class GameBar extends Table {
+    private final UiStyle ui;
+    private final Localization translations;
     private static final float MARGIN = 12f;
     private final Squad squad;
-    private final UnitCard unitCard = new UnitCard();
-    private final UnitStatsWindow statsWindow = new UnitStatsWindow();
+    private final UnitCard unitCard;
+    private final UnitStatsWindow statsWindow;
     private final UiButton unitCardButton;
     private final UiButton statsButton;
     private final UiLabel menuHint;
 
-    public GameBar(Squad squad, Runnable openMenu) {
+    public GameBar(UiStyle ui, Localization translations, Squad squad, Runnable openMenu) {
+        this.ui = ui;
+        this.translations = translations;
+        statsWindow = new UnitStatsWindow(ui, translations);
+        unitCard = new UnitCard(ui, translations, Unit::rename);
         this.squad = squad;
         setFillParent(true);
         setTouchable(Touchable.childrenOnly);
         bottom().right().pad(MARGIN);
 
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
-        var drawables = UiDrawables.getInstance();
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
+        var drawables = ui.drawables();
         unitCardButton = inspectorButton(unitCard, statsWindow, unitCard::setMember);
         statsButton = inspectorButton(statsWindow, unitCard, statsWindow::setMember);
         var inspectorButtons = new Table();
@@ -47,7 +51,7 @@ public final class GameBar extends Table {
         inspectorButtons.add(statsButton).height(34f);
         add(inspectorButtons).expandX().left();
 
-        var menuButton = new UiButton("", font, palette, drawables);
+        var menuButton = new UiButton(ui, "");
         menuButton.clearChildren();
         menuButton.pad(0f);
         var menuIcon = new Actor() {
@@ -79,9 +83,9 @@ public final class GameBar extends Table {
     }
 
     public void refreshLanguage() {
-        unitCardButton.setText(Localization.getInstance().get("unit.card"));
-        statsButton.setText(Localization.getInstance().get("unit.stats"));
-        menuHint.setText(Localization.getInstance().get("pause.title") + " (Esc)");
+        unitCardButton.setText(translations.get("unit.card"));
+        statsButton.setText(translations.get("unit.stats"));
+        menuHint.setText(translations.get("pause.title") + " (Esc)");
     }
 
     @Override
@@ -100,9 +104,8 @@ public final class GameBar extends Table {
         }
     }
 
-    private UiButton inspectorButton(FloatingWindow window, FloatingWindow other, Consumer<Entity> showMember) {
-        var button = new UiButton("", UiFonts.getInstance().primary(), SettingsLoader.getInstance().palette,
-            UiDrawables.getInstance());
+    private UiButton inspectorButton(FloatingWindow window, FloatingWindow other, Consumer<Unit> showMember) {
+        var button = new UiButton(ui, "");
         button.pad(0f, 12f, 0f, 12f);
         button.setDisabled(squad.selectedMembers().isEmpty());
         button.addListener(new ChangeListener() {

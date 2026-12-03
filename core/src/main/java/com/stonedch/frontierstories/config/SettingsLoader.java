@@ -15,8 +15,6 @@ import com.stonedch.frontierstories.config.time.GameClockSettings;
 import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 
 public final class SettingsLoader {
-    private static final SettingsLoader INSTANCE = new SettingsLoader();
-
     public final AudioSettings audio = new AudioSettings();
     public final DisplaySettings display = new DisplaySettings();
     public final CameraSettings camera = new CameraSettings();
@@ -31,10 +29,7 @@ public final class SettingsLoader {
     public final GraphicsSettings graphics = new GraphicsSettings();
     public final InterfaceSettings userInterface = new InterfaceSettings();
 
-    private SettingsLoader() {
+    public SettingsLoader() {
     }
 
-    public static SettingsLoader getInstance() {
-        return INSTANCE;
-    }
 }

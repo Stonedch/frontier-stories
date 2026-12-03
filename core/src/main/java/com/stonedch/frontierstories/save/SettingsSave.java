@@ -3,8 +3,8 @@ package com.stonedch.frontierstories.save;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.JsonValue;
 import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.config.audio.AudioSettings;
 import com.stonedch.frontierstories.config.audio.AudioSettings.Volumes;
+import com.stonedch.frontierstories.config.audio.AudioSettings;
 import com.stonedch.frontierstories.config.controls.ControlSettings.Action;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
@@ -18,18 +18,20 @@ import java.util.List;
 
 public final class SettingsSave {
     private static final String NAME = "settings";
-    private static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories");
-    private static final SaveStore STORE = new SaveStore(DIRECTORY);
+    private final SaveStore store;
+    private final SettingsLoader settings;
+    private final Localization localization;
 
-    private static boolean autosave;
-
-    private SettingsSave() {
+    public SettingsSave(Path directory, SettingsLoader settings, Localization localization) {
+        this.store = new SaveStore(directory);
+        this.settings = settings;
+        this.localization = localization;
     }
 
-    public static boolean load() {
+    public boolean load() {
         JsonValue data;
         try {
-            data = STORE.read(NAME);
+            data = store.read(NAME);
         } catch (IOException exception) {
             Gdx.app.error("SettingsSave", "Could not read saved settings", exception);
             return false;
@@ -38,8 +40,6 @@ public final class SettingsSave {
             save();
             return false;
         }
-        var settings = SettingsLoader.getInstance();
-        var localization = Localization.getInstance();
         var language = data.get("language");
         if (language != null && language.isString() && localization.languages().containsKey(language.asString())) {
             localization.selectLanguage(language.asString());
@@ -68,20 +68,28 @@ public final class SettingsSave {
         return graphics != null && graphics.isObject();
     }
 
-    public static void enableAutosave() {
-        autosave = true;
+    public void enableAutosave() {
+        settings.audio.onChange(this::save);
+        settings.controls.onChange(this::save);
+        settings.general.onChange(this::save);
+        settings.graphics.onChange(this::save);
+        settings.userInterface.onChange(this::save);
+        localization.onChange(this::save);
     }
 
-    public static void settingsChanged() {
-        if (autosave) {
-            save();
-        }
+    public void disableAutosave() {
+        Runnable ignore = () -> {};
+        settings.audio.onChange(ignore);
+        settings.controls.onChange(ignore);
+        settings.general.onChange(ignore);
+        settings.graphics.onChange(ignore);
+        settings.userInterface.onChange(ignore);
+        localization.onChange(ignore);
     }
 
-    private static void save() {
-        var settings = SettingsLoader.getInstance();
+    private void save() {
         var data = new JsonValue(JsonValue.ValueType.object);
-        data.addChild("language", new JsonValue(Localization.getInstance().language()));
+        data.addChild("language", new JsonValue(localization.language()));
         data.addChild("developerMode", new JsonValue(settings.general.developerMode()));
         data.addChild("interfaceScale", new JsonValue(settings.userInterface.scalePercent()));
 
@@ -118,9 +126,9 @@ public final class SettingsSave {
         write(data);
     }
 
-    private static void write(JsonValue data) {
+    private void write(JsonValue data) {
         try {
-            STORE.write(NAME, data);
+            store.write(NAME, data);
         } catch (IOException exception) {
             Gdx.app.error("SettingsSave", "Could not write saved settings", exception);
         }

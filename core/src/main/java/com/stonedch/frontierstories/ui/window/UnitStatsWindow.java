@@ -1,11 +1,8 @@
 package com.stonedch.frontierstories.ui.window;
 
-import com.stonedch.frontierstories.config.SettingsLoader;
-import com.stonedch.frontierstories.ecs.Entity;
-import com.stonedch.frontierstories.ecs.component.Spacewalking;
-import com.stonedch.frontierstories.ecs.component.UnitStats;
+import com.stonedch.frontierstories.features.unit.Unit;
 import com.stonedch.frontierstories.localization.Localization;
-import com.stonedch.frontierstories.render.font.UiFonts;
+import com.stonedch.frontierstories.ui.kit.UiStyle;
 import com.stonedch.frontierstories.ui.kit.text.UiLabel;
 import com.stonedch.frontierstories.ui.kit.window.FloatingWindow;
 
@@ -20,15 +17,15 @@ public final class UnitStatsWindow extends FloatingWindow {
     private final UiLabel skillLabel;
     private final UiLabel speedValue;
     private final UiLabel progressValue;
-    private Spacewalking skill;
+    private Unit.TravelStats skill;
     private int level = -1;
     private long experience = -1;
     private float speed;
 
-    public UnitStatsWindow() {
-        super(Localization.getInstance().get("unit.stats"));
-        var palette = SettingsLoader.getInstance().palette;
-        var font = UiFonts.getInstance().primary();
+    public UnitStatsWindow(UiStyle ui, Localization translations) {
+        super(ui, translations, translations.get("unit.stats"));
+        var palette = ui.palette();
+        var font = ui.fonts().primary();
         skillLabel = new UiLabel("", font, palette.mutedText);
         speedValue = new UiLabel("", font, palette.text);
         progressValue = new UiLabel("", font, palette.text);
@@ -49,13 +46,12 @@ public final class UnitStatsWindow extends FloatingWindow {
         return Math.max(PREFERRED_WIDTH, getMinWidth());
     }
 
-    public void setMember(Entity member) {
-        var currentSkill = member.get(Spacewalking.class);
-        var stats = member.get(UnitStats.class);
-        float currentSpeed = (stats == null ? UnitStats.DEFAULT : stats).spaceSpeed(currentSkill);
-        int currentLevel = currentSkill == null ? -1 : currentSkill.level();
-        long currentExperience = currentSkill == null ? -1 : currentSkill.experience();
-        if (skill != currentSkill || level != currentLevel || experience != currentExperience || speed != currentSpeed) {
+    public void setMember(Unit member) {
+        var currentSkill = member.travelStats();
+        float currentSpeed = currentSkill.speed();
+        int currentLevel = currentSkill.level();
+        long currentExperience = currentSkill.experience();
+        if (!currentSkill.equals(skill) || level != currentLevel || experience != currentExperience || speed != currentSpeed) {
             skill = currentSkill;
             level = currentLevel;
             experience = currentExperience;
@@ -66,7 +62,7 @@ public final class UnitStatsWindow extends FloatingWindow {
 
     @Override
     protected void updateLanguage() {
-        var localization = Localization.getInstance();
+        var localization = translations;
         getTitleLabel().setText(localization.get("unit.stats"));
         skillLabel.setText(localization.get("perks.name.eva"));
         var number = NumberFormat.getNumberInstance(Locale.forLanguageTag(localization.language()));
@@ -74,7 +70,7 @@ public final class UnitStatsWindow extends FloatingWindow {
         speedValue.setText(skill == null ? "-" : localization.get("unit.speed_value").formatted(number.format(speed)));
         if (skill == null) {
             progressValue.setText("-");
-        } else if (skill.isMaxLevel()) {
+        } else if (skill.maxLevel()) {
             progressValue.setText(localization.get("unit.perk_max_level").formatted(level));
         } else {
             progressValue.setText(localization.get("unit.perk_progress")
