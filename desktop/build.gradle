@@ -9,7 +9,7 @@ dependencies {
 }
 
 application {
-    mainClass = 'com.stonedch.frontierstories.lwjgl3.Lwjgl3Launcher'
+    mainClass = 'com.stonedch.frontierstories.lwjgl3.DesktopLauncher'
 }
 
 tasks.named('run', JavaExec) {

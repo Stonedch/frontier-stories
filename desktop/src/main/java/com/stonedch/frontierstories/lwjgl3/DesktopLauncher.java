@@ -4,7 +4,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.stonedch.frontierstories.FrontierStories;
 
-public final class Lwjgl3Launcher {
+public final class DesktopLauncher {
     public static void main(String[] args) {
         var configuration = new Lwjgl3ApplicationConfiguration();
         configuration.setTitle("Frontier Stories");

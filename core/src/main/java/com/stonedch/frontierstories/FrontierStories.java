@@ -1,11 +1,20 @@
 package com.stonedch.frontierstories;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.Game;
+import com.stonedch.frontierstories.screen.GameScreen;
 
-public final class FrontierStories extends ApplicationAdapter {
+public final class FrontierStories extends Game {
     @Override
-    public void render() {
-        ScreenUtils.clear(0f, 0f, 0f, 1f);
+    public void create() {
+        setScreen(new GameScreen());
+    }
+
+    @Override
+    public void dispose() {
+        var current = getScreen();
+        if (current != null) {
+            setScreen(null);
+            current.dispose();
+        }
     }
 }
