@@ -8,23 +8,23 @@ A space sandbox RPG featuring squad management, space station construction and a
 
 ## Running locally
 
-Run the appropriate command from the repository root.
+Run the desktop client from the repository root.
 
 **Linux and macOS**
 
 ```sh
-./gradlew desktop:run
+./gradlew :client:desktop:run
 ```
 
 **Windows PowerShell**
 
 ```powershell
-.\gradlew.bat desktop:run
+.\gradlew.bat :client:desktop:run
 ```
 
 ## Building a desktop JAR
 
-Run `./gradlew desktop:dist` on Linux and macOS, or `.\gradlew.bat desktop:dist` in Windows PowerShell.
+Run `./gradlew :client:desktop:dist` on Linux and macOS, or `.\gradlew.bat :client:desktop:dist` in Windows PowerShell. The JAR is written to `client/desktop/build/libs/`.
 
 ## Contributing
 
