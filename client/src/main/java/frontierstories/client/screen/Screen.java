@@ -3,10 +3,12 @@ package frontierstories.client.screen;
 import com.badlogic.gdx.ScreenAdapter;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.common.ecs.EntityRegistry;
+import frontierstories.common.event.EventBus;
 import frontierstories.common.simulation.SimulationPipeline;
 
 public abstract class Screen extends ScreenAdapter {
     private EntityRegistry entityRegistry;
+    private EventBus events;
     private SimulationPipeline simulation;
     private PresentationPipeline presentation;
 
@@ -20,11 +22,13 @@ public abstract class Screen extends ScreenAdapter {
     public void show() {
         if (entityRegistry == null) {
             var entityRegistry = new EntityRegistry();
-            var simulation = new SimulationPipeline(entityRegistry);
-            var presentation = new PresentationPipeline(entityRegistry);
+            var events = new EventBus();
+            var simulation = new SimulationPipeline(entityRegistry, events);
+            var presentation = new PresentationPipeline(entityRegistry, events);
             registerSimulationSystems(simulation);
             registerPresentationSystems(presentation);
             this.entityRegistry = entityRegistry;
+            this.events = events;
             this.simulation = simulation;
             this.presentation = presentation;
         }
@@ -32,19 +36,18 @@ public abstract class Screen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        if (entityRegistry != null) {
-            simulation.update(delta);
-            presentation.update(delta);
-        }
+        simulation.update(delta);
+        events.dispatch();
+        presentation.update(delta);
     }
 
     @Override
     public void dispose() {
-        if (entityRegistry != null) {
-            entityRegistry.clear();
-            entityRegistry = null;
-            simulation = null;
-            presentation = null;
-        }
+        events.clear();
+        entityRegistry.clear();
+        entityRegistry = null;
+        events = null;
+        simulation = null;
+        presentation = null;
     }
 }
