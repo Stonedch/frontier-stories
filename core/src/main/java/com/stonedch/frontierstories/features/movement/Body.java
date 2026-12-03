@@ -3,6 +3,7 @@ package com.stonedch.frontierstories.features.movement;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.features.movement.component.Location;
 import com.stonedch.frontierstories.features.movement.component.Movement;
+import com.stonedch.frontierstories.features.movement.records.Position;
 
 public final class Body {
     private final Location location;

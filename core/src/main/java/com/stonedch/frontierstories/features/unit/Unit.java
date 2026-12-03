@@ -4,7 +4,7 @@ import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.World;
 import com.stonedch.frontierstories.features.movement.Body;
-import com.stonedch.frontierstories.features.movement.Position;
+import com.stonedch.frontierstories.features.movement.records.Position;
 import com.stonedch.frontierstories.features.movement.Travel;
 import com.stonedch.frontierstories.features.unit.component.Identity;
 import com.stonedch.frontierstories.features.unit.component.Spacewalking;
