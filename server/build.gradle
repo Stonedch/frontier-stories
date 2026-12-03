@@ -1,0 +1,17 @@
+plugins {
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    implementation 'com.stonedch.frontierstories:common'
+}
+
+application {
+    mainClass = 'com.stonedch.frontierstories.server.ServerLauncher'
+}

@@ -1,0 +1,4 @@
+rootProject.name = 'client'
+
+include 'desktop'
+includeBuild '../common'

@@ -1,0 +1,11 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'com.stonedch.frontierstories'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}

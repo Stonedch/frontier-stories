@@ -1,17 +1,17 @@
-allprojects {
-    version = providers.gradleProperty('gameVersion').get()
+plugins {
+    id 'base'
 }
 
-subprojects {
-    apply plugin: 'java'
+tasks.named('build') {
+    dependsOn gradle.includedBuild('client').task(':desktop:build')
+    dependsOn gradle.includedBuild('common').task(':build')
+    dependsOn gradle.includedBuild('client').task(':build')
+    dependsOn gradle.includedBuild('server').task(':build')
+}
 
-    repositories {
-        mavenCentral()
-    }
-
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(21)
-        }
-    }
+tasks.named('clean') {
+    dependsOn gradle.includedBuild('client').task(':desktop:clean')
+    dependsOn gradle.includedBuild('common').task(':clean')
+    dependsOn gradle.includedBuild('client').task(':clean')
+    dependsOn gradle.includedBuild('server').task(':clean')
 }
