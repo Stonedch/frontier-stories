@@ -1,9 +1,0 @@
-[
-  {
-    "id": "development",
-    "enabled": true,
-    "default": true,
-    "name": "Development",
-    "description": "Use this mode to test game mechanics during development."
-  }
-]

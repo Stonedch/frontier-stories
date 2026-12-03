@@ -12,8 +12,6 @@ application {
     mainClass = 'com.stonedch.frontierstories.lwjgl3.Lwjgl3Launcher'
 }
 
-sourceSets.main.resources.srcDir(rootProject.file('assets'))
-
 tasks.named('run', JavaExec) {
     if (System.getProperty('os.name').startsWith('Mac')) {
         jvmArgs '-XstartOnFirstThread'
