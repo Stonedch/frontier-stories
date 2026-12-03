@@ -3,7 +3,7 @@ package com.stonedch.frontierstories.gameplay;
 import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
 import com.stonedch.frontierstories.config.time.GameClockSettings;
 import com.stonedch.frontierstories.ecs.World;
-import com.stonedch.frontierstories.features.movement.records.Position;
+import com.stonedch.frontierstories.features.movement.record.Position;
 import com.stonedch.frontierstories.features.movement.system.MovementSystem;
 import com.stonedch.frontierstories.features.squad.Squad;
 import com.stonedch.frontierstories.features.time.GameClock;

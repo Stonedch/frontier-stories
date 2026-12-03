@@ -3,8 +3,8 @@ package com.stonedch.frontierstories.features.unit;
 import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.ecs.World;
-import com.stonedch.frontierstories.features.movement.Body;
-import com.stonedch.frontierstories.features.movement.records.Position;
+import com.stonedch.frontierstories.features.movement.MovementHandler;
+import com.stonedch.frontierstories.features.movement.record.Position;
 import com.stonedch.frontierstories.features.movement.Travel;
 import com.stonedch.frontierstories.features.unit.component.Identity;
 import com.stonedch.frontierstories.features.unit.component.Spacewalking;
@@ -14,11 +14,11 @@ import java.util.Objects;
 
 public final class Unit {
     private final Entity entity;
-    private final Body body;
+    private final MovementHandler body;
     private final Spacewalking skill;
     private final UnitStats stats;
 
-    private Unit(Entity entity, Body body, Spacewalking skill, UnitStats stats) {
+    private Unit(Entity entity, MovementHandler body, Spacewalking skill, UnitStats stats) {
         this.entity = entity;
         this.body = body;
         this.skill = skill;
@@ -32,7 +32,7 @@ public final class Unit {
         var skill = new Spacewalking(startingLevel, settings);
         var stats = new UnitStats(settings.spaceWalking.baseSpeed());
         var entity = world.createEntity().add(identity).add(skill).add(stats);
-        var body = Body.attach(entity, position, new UnitTravel(stats, skill));
+        var body = MovementHandler.attach(entity, position, new UnitTravel(stats, skill));
         return new Unit(entity, body, skill, stats);
     }
 

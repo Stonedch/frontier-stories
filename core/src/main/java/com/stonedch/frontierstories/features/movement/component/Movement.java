@@ -2,7 +2,7 @@ package com.stonedch.frontierstories.features.movement.component;
 
 import com.badlogic.gdx.math.Vector2;
 import com.stonedch.frontierstories.ecs.Component;
-import com.stonedch.frontierstories.features.movement.records.Position;
+import com.stonedch.frontierstories.features.movement.record.Position;
 import com.stonedch.frontierstories.features.movement.Travel;
 
 public final class Movement implements Component {

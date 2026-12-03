@@ -10,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.stonedch.frontierstories.camera.CameraController;
-import com.stonedch.frontierstories.features.movement.records.Position;
+import com.stonedch.frontierstories.features.movement.record.Position;
 import com.stonedch.frontierstories.features.squad.Squad;
 import com.stonedch.frontierstories.features.unit.Unit;
 import com.stonedch.frontierstories.ui.kit.UiStyle;

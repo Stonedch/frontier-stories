@@ -3,19 +3,19 @@ package com.stonedch.frontierstories.features.movement;
 import com.stonedch.frontierstories.ecs.Entity;
 import com.stonedch.frontierstories.features.movement.component.Location;
 import com.stonedch.frontierstories.features.movement.component.Movement;
-import com.stonedch.frontierstories.features.movement.records.Position;
+import com.stonedch.frontierstories.features.movement.record.Position;
 
-public final class Body {
+public final class MovementHandler {
     private final Location location;
     private final Movement movement;
 
-    private Body(Position position, Travel travel) {
+    private MovementHandler(Position position, Travel travel) {
         location = new Location(position);
         movement = new Movement(travel);
     }
 
-    public static Body attach(Entity entity, Position position, Travel travel) {
-        var body = new Body(position, travel);
+    public static MovementHandler attach(Entity entity, Position position, Travel travel) {
+        var body = new MovementHandler(position, travel);
         entity.add(body.location).add(body.movement);
         return body;
     }

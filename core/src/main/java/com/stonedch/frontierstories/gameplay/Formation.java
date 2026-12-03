@@ -1,7 +1,7 @@
 package com.stonedch.frontierstories.gameplay;
 
 import com.badlogic.gdx.math.Vector2;
-import com.stonedch.frontierstories.features.movement.records.Position;
+import com.stonedch.frontierstories.features.movement.record.Position;
 import com.stonedch.frontierstories.features.squad.Squad;
 import com.stonedch.frontierstories.features.unit.Unit;
 
