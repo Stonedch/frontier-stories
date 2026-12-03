@@ -1,3 +1,3 @@
 rootProject.name = 'frontier-stories'
 
-include 'common', 'client', 'client:desktop', 'server'
+include 'common', 'client', 'client:desktop'
