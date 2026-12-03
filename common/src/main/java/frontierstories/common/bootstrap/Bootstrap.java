@@ -1,9 +1,9 @@
-package com.stonedch.frontierstories.bootstrap;
+package frontierstories.common.bootstrap;
 
-import com.stonedch.frontierstories.ecs.World;
-import com.stonedch.frontierstories.loader.Loader;
-import com.stonedch.frontierstories.module.Module;
-import com.stonedch.frontierstories.module.ModuleHandler;
+import frontierstories.common.ecs.World;
+import frontierstories.common.loader.Loader;
+import frontierstories.common.module.Module;
+import frontierstories.common.module.ModuleHandler;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.ecs;
+package frontierstories.common.ecs;
 
 @FunctionalInterface
 public interface System {

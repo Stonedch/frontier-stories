@@ -1,6 +1,6 @@
-package com.stonedch.frontierstories.module;
+package frontierstories.common.module;
 
-import com.stonedch.frontierstories.ecs.World;
+import frontierstories.common.ecs.World;
 
 import java.util.Objects;
 

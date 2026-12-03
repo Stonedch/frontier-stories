@@ -1,7 +1,7 @@
-package com.stonedch.frontierstories;
+package frontierstories.client;
 
 import com.badlogic.gdx.Game;
-import com.stonedch.frontierstories.screen.GameScreen;
+import frontierstories.client.screen.GameScreen;
 
 public class FrontierStories extends Game {
     @Override

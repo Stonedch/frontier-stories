@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.module;
+package frontierstories.common.module;
 
 import java.util.List;
 

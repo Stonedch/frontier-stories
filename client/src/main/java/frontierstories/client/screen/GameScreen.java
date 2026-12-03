@@ -1,7 +1,7 @@
-package com.stonedch.frontierstories.screen;
+package frontierstories.client.screen;
 
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.stonedch.frontierstories.bootstrap.Bootstrap;
+import frontierstories.common.bootstrap.Bootstrap;
 
 import java.util.List;
 

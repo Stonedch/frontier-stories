@@ -42,7 +42,7 @@ project(':client:desktop') {
     }
 
     application {
-        mainClass = 'com.stonedch.frontierstories.lwjgl3.DesktopLauncher'
+        mainClass = 'frontierstories.client.desktop.DesktopLauncher'
     }
 
     tasks.named('run', JavaExec) {
@@ -79,7 +79,7 @@ project(':server') {
     }
 
     application {
-        mainClass = 'com.stonedch.frontierstories.server.ServerLauncher'
+        mainClass = 'frontierstories.server.ServerLauncher'
     }
 }
 

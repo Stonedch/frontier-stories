@@ -1,8 +1,8 @@
-package com.stonedch.frontierstories.lwjgl3;
+package frontierstories.client.desktop;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import com.stonedch.frontierstories.FrontierStories;
+import frontierstories.client.FrontierStories;
 
 public class DesktopLauncher {
     public static void main(String[] args) {

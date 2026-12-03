@@ -1,6 +1,6 @@
-package com.stonedch.frontierstories.server;
+package frontierstories.server;
 
-import com.stonedch.frontierstories.bootstrap.Bootstrap;
+import frontierstories.common.bootstrap.Bootstrap;
 
 import java.util.List;
 

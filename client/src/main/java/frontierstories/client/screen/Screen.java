@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.screen;
+package frontierstories.client.screen;
 
 import com.badlogic.gdx.ScreenAdapter;
 
