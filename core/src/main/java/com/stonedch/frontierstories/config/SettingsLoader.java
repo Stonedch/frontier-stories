@@ -11,7 +11,6 @@ import com.stonedch.frontierstories.config.loading.LoadingSettings;
 import com.stonedch.frontierstories.config.localization.LocalizationSettings;
 import com.stonedch.frontierstories.config.palette.PaletteSettings;
 import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
-import com.stonedch.frontierstories.config.time.GameClockSettings;
 import com.stonedch.frontierstories.config.ui.InterfaceSettings;
 
 public final class SettingsLoader {
@@ -19,7 +18,6 @@ public final class SettingsLoader {
     public final DisplaySettings display = new DisplaySettings();
     public final CameraSettings camera = new CameraSettings();
     public final ControlSettings controls = new ControlSettings();
-    public final GameClockSettings gameClock = new GameClockSettings();
     public final LoadingSettings loading = new LoadingSettings();
     public final LocalizationSettings localization = new LocalizationSettings();
     public final FontSettings fonts = new FontSettings();

@@ -8,6 +8,7 @@ import com.stonedch.frontierstories.audio.UserInterfaceAudio;
 import com.stonedch.frontierstories.config.SettingsLoader;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Options;
 import com.stonedch.frontierstories.config.graphics.GraphicsSettings.Resolution;
+import com.stonedch.frontierstories.features.time.config.GameClockSettings;
 import com.stonedch.frontierstories.data.background.BackdropData;
 import com.stonedch.frontierstories.gameplay.NewGameSetup;
 import com.stonedch.frontierstories.localization.Localization;
@@ -24,6 +25,7 @@ import java.nio.file.Path;
 
 public final class FrontierStories extends Game {
     private final SettingsLoader settings;
+    private final GameClockSettings clockSettings = new GameClockSettings();
     private UiStyle ui;
     private Localization translations;
     private SceneLoader scenes;
@@ -85,7 +87,7 @@ public final class FrontierStories extends Game {
     private void startGame(NewGameSetup setup) {
         scenes.changeScene(BackdropData::queueAssets,
             (assets, data) -> {
-                var session = setup.createSession(settings.gameClock, settings.unitStats);
+                var session = setup.createSession(clockSettings, settings.unitStats);
                 try {
                     var screen = new GameScreen(assets, data, session, music, this::showMainMenu, settings, ui,
                         translations);

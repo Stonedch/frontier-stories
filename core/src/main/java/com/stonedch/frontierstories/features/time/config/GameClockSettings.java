@@ -1,4 +1,4 @@
-package com.stonedch.frontierstories.config.time;
+package com.stonedch.frontierstories.features.time.config;
 
 import com.stonedch.frontierstories.config.SettingsProperties;
 import com.stonedch.frontierstories.config.SettingsSection;
@@ -17,7 +17,7 @@ public final class GameClockSettings implements SettingsSection {
     public final float defaultSpeed;
 
     public GameClockSettings() {
-        var clock = SettingsProperties.load("/config/gameclock.properties");
+        var clock = SettingsProperties.load("/features/time/gameclock.properties");
         startYear = clock.positiveInt("startYear");
         hoursPerDay = clock.positiveInt("hoursPerDay");
         daysPerSeason = clock.positiveInt("daysPerSeason");
@@ -28,7 +28,7 @@ public final class GameClockSettings implements SettingsSection {
         if (!speeds.contains(0f) || !speeds.contains(defaultSpeed) || new HashSet<>(speeds).size() != speeds.size()
             || speeds.stream().anyMatch(speed -> !Float.isFinite(speed) || Float.compare(speed, 0f) < 0)) {
             throw new IllegalArgumentException(
-                "speeds in /config/gameclock.properties must be distinct, finite, nonnegative and include 0 and defaultSpeed");
+                "speeds in /features/time/gameclock.properties must be distinct, finite, nonnegative and include 0 and defaultSpeed");
         }
     }
 
@@ -36,7 +36,7 @@ public final class GameClockSettings implements SettingsSection {
         var value = clock.text(key);
         var entries = Arrays.stream((value == null ? "" : value).split(",", -1)).map(String::strip).toList();
         if (entries.stream().anyMatch(String::isEmpty)) {
-            throw new IllegalArgumentException(key + " in /config/gameclock.properties must contain nonempty entries");
+            throw new IllegalArgumentException(key + " in /features/time/gameclock.properties must contain nonempty entries");
         }
         return entries;
     }

@@ -1,12 +1,12 @@
 package com.stonedch.frontierstories.gameplay;
 
 import com.stonedch.frontierstories.config.skills.UnitStatsSettings;
-import com.stonedch.frontierstories.config.time.GameClockSettings;
 import com.stonedch.frontierstories.ecs.World;
 import com.stonedch.frontierstories.features.movement.record.Position;
 import com.stonedch.frontierstories.features.movement.system.MovementSystem;
 import com.stonedch.frontierstories.features.squad.Squad;
 import com.stonedch.frontierstories.features.time.GameClock;
+import com.stonedch.frontierstories.features.time.config.GameClockSettings;
 import com.stonedch.frontierstories.features.unit.Appearance;
 import com.stonedch.frontierstories.features.unit.PersonalData;
 import com.stonedch.frontierstories.features.unit.Species;
