@@ -1,12 +1,12 @@
 package frontierstories.client;
 
 import com.badlogic.gdx.Game;
-import frontierstories.client.screen.GameScreen;
+import frontierstories.client.screen.SingleplayerScreen;
 
 public class FrontierStories extends Game {
     @Override
     public void create() {
-        setScreen(new GameScreen());
+        setScreen(new SingleplayerScreen());
     }
 
     @Override
