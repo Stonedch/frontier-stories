@@ -10,7 +10,6 @@ public class DesktopLauncher {
         configuration.setTitle("Frontier Stories");
         configuration.setWindowedMode(1280, 720);
         configuration.useVsync(true);
-        configuration.disableAudio(true);
 
         new Lwjgl3Application(new FrontierStories(), configuration);
     }

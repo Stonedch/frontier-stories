@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Constellations",
+    "path": "assets/audio/music/constellations.ogg"
+  },
+  {
+    "title": "Drifting",
+    "path": "assets/audio/music/drifting.ogg"
+  },
+  {
+    "title": "Starlight",
+    "path": "assets/audio/music/starlight.ogg"
+  },
+  {
+    "title": "Sector 11",
+    "path": "assets/audio/music/sector_11.ogg"
+  },
+  {
+    "title": "Tintin on the Moon",
+    "path": "assets/audio/music/tintin_on_the_moon.ogg"
+  },
+  {
+    "title": "Singuloose",
+    "path": "assets/audio/music/singuloose.ogg"
+  },
+  {
+    "title": "Phoron Will Make Us Rich",
+    "path": "assets/audio/music/phoron_will_make_us_rich.ogg"
+  },
+  {
+    "title": "No Decision",
+    "path": "assets/audio/music/no_decision.ogg"
+  }
+]
