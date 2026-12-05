@@ -1,5 +1,6 @@
 package frontierstories.client.screen;
 
+import com.badlogic.gdx.utils.ScreenUtils;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.common.ecs.EntityRegistry;
 
@@ -27,14 +28,23 @@ public abstract class GameScreen extends Screen {
     @Override
     public void render(float delta) {
         super.render(delta);
+        ScreenUtils.clear(0f, 0f, 0f, 1f);
         presentation.update(delta);
     }
 
     @Override
     public void dispose() {
-        super.dispose();
-        entityRegistry.clear();
-        entityRegistry = null;
-        presentation = null;
+        try {
+            if (presentation != null) {
+                presentation.dispose();
+            }
+        } finally {
+            presentation = null;
+            if (entityRegistry != null) {
+                entityRegistry.clear();
+                entityRegistry = null;
+            }
+            super.dispose();
+        }
     }
 }

@@ -1,7 +1,8 @@
 package frontierstories.client.screen;
 
-import com.badlogic.gdx.utils.ScreenUtils;
+import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
+import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.common.simulation.SimulationPipeline;
 
 public class SingleplayerScreen extends GameScreen {
@@ -12,6 +13,8 @@ public class SingleplayerScreen extends GameScreen {
 
     @Override
     protected void registerPresentationSystems(PresentationPipeline presentation) {
+        var context = new PresentationContext(viewport());
+        presentation.addSystem(new SpaceBackdropSystem(context));
     }
 
     @Override
@@ -27,13 +30,18 @@ public class SingleplayerScreen extends GameScreen {
     @Override
     public void render(float delta) {
         simulation.update(delta);
-        ScreenUtils.clear(0f, 0f, 0f, 1f);
         super.render(delta);
     }
 
     @Override
     public void dispose() {
-        simulation = null;
-        super.dispose();
+        try {
+            if (simulation != null) {
+                simulation.dispose();
+            }
+        } finally {
+            simulation = null;
+            super.dispose();
+        }
     }
 }
