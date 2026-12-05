@@ -1,34 +1,54 @@
 package frontierstories.client.screen;
 
-import com.badlogic.gdx.utils.ScreenUtils;
+import frontierstories.client.audio.AudioService;
+import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.common.ecs.EntityRegistry;
+import frontierstories.common.event.EventBus;
 
 public abstract class GameScreen extends Screen {
-    private EntityRegistry entityRegistry;
+    private final EventBus events = new EventBus();
+    private final EntityRegistry entityRegistry = new EntityRegistry();
+    private final PresentationContext presentationContext;
     private PresentationPipeline presentation;
+
+    protected GameScreen(AudioService audioService) {
+        presentationContext = new PresentationContext(entityRegistry, events, viewport(), audioService);
+    }
 
     protected EntityRegistry entityRegistry() {
         return entityRegistry;
     }
 
-    protected abstract void registerPresentationSystems(PresentationPipeline presentation);
+    protected EventBus events() {
+        return events;
+    }
+
+    protected abstract void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context);
 
     @Override
     public void show() {
-        if (entityRegistry == null) {
-            var entityRegistry = new EntityRegistry();
-            var presentation = new PresentationPipeline(entityRegistry, events());
-            registerPresentationSystems(presentation);
-            this.entityRegistry = entityRegistry;
-            this.presentation = presentation;
+        if (presentation == null) {
+            presentation = new PresentationPipeline(presentationContext);
+            try {
+                registerPresentationSystems(presentation, presentationContext);
+            } catch (RuntimeException exception) {
+                try {
+                    dispose();
+                } catch (RuntimeException cleanupFailure) {
+                    if (cleanupFailure != exception) {
+                        exception.addSuppressed(cleanupFailure);
+                    }
+                }
+                throw exception;
+            }
         }
     }
 
     @Override
     public void render(float delta) {
+        events.dispatch();
         super.render(delta);
-        ScreenUtils.clear(0f, 0f, 0f, 1f);
         presentation.update(delta);
     }
 
@@ -40,10 +60,8 @@ public abstract class GameScreen extends Screen {
             }
         } finally {
             presentation = null;
-            if (entityRegistry != null) {
-                entityRegistry.clear();
-                entityRegistry = null;
-            }
+            entityRegistry.clear();
+            events.clear();
             super.dispose();
         }
     }

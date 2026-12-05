@@ -6,16 +6,7 @@ import frontierstories.client.audio.background.MusicPlaylist;
 import frontierstories.client.config.AudioSettings;
 
 public class AudioService implements Disposable {
-    private static final AudioService INSTANCE = new AudioService();
-
     private BackgroundMusic music;
-
-    private AudioService() {
-    }
-
-    public static AudioService getInstance() {
-        return INSTANCE;
-    }
 
     public void start() {
         if (music != null) {

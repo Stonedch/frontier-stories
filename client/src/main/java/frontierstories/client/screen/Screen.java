@@ -2,14 +2,13 @@ package frontierstories.client.screen;
 
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import frontierstories.client.config.DisplaySettings;
-import frontierstories.common.event.EventBus;
 
 public abstract class Screen extends ScreenAdapter {
     private final ExtendViewport viewport;
-    private EventBus events = new EventBus();
 
     protected Screen() {
         var settings = new DisplaySettings();
@@ -22,10 +21,6 @@ public abstract class Screen extends ScreenAdapter {
         return viewport;
     }
 
-    protected EventBus events() {
-        return events;
-    }
-
     @Override
     public void resize(int width, int height) {
         if (width > 0 && height > 0) {
@@ -35,12 +30,7 @@ public abstract class Screen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        events.dispatch();
         viewport.apply();
-    }
-
-    @Override
-    public void dispose() {
-        events.clear();
+        ScreenUtils.clear(0f, 0f, 0f, 1f);
     }
 }

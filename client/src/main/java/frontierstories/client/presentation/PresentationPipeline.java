@@ -1,11 +1,16 @@
 package frontierstories.client.presentation;
 
-import frontierstories.common.ecs.EntityRegistry;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import frontierstories.client.audio.AudioService;
 import frontierstories.common.ecs.SystemPipeline;
-import frontierstories.common.event.EventBus;
 
 public class PresentationPipeline extends SystemPipeline<PresentationSystem> {
-    public PresentationPipeline(EntityRegistry entityRegistry, EventBus events) {
-        super(entityRegistry, events);
+    private final AudioService audioService;
+    private final Viewport viewport;
+
+    public PresentationPipeline(PresentationContext context) {
+        super(context.entityRegistry(), context.events());
+        audioService = context.audioService();
+        viewport = context.viewport();
     }
 }

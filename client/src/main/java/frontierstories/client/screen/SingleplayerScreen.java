@@ -1,19 +1,26 @@
 package frontierstories.client.screen;
 
+import frontierstories.client.audio.AudioService;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
+import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
 
 public class SingleplayerScreen extends GameScreen {
+    private final SimulationContext simulationContext;
     private SimulationPipeline simulation;
 
-    protected void registerSimulationSystems(SimulationPipeline simulation) {
+    public SingleplayerScreen(AudioService audioService) {
+        super(audioService);
+        simulationContext = new SimulationContext(entityRegistry(), events());
+    }
+
+    protected void registerSimulationSystems(SimulationPipeline simulation, SimulationContext context) {
     }
 
     @Override
-    protected void registerPresentationSystems(PresentationPipeline presentation) {
-        var context = new PresentationContext(viewport());
+    protected void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new SpaceBackdropSystem(context));
     }
 
@@ -21,9 +28,19 @@ public class SingleplayerScreen extends GameScreen {
     public void show() {
         super.show();
         if (simulation == null) {
-            var simulation = new SimulationPipeline(entityRegistry(), events());
-            registerSimulationSystems(simulation);
-            this.simulation = simulation;
+            simulation = new SimulationPipeline(simulationContext);
+            try {
+                registerSimulationSystems(simulation, simulationContext);
+            } catch (RuntimeException exception) {
+                try {
+                    dispose();
+                } catch (RuntimeException cleanupFailure) {
+                    if (cleanupFailure != exception) {
+                        exception.addSuppressed(cleanupFailure);
+                    }
+                }
+                throw exception;
+            }
         }
     }
 
