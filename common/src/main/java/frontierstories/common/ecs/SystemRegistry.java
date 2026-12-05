@@ -16,4 +16,8 @@ public class SystemRegistry<S extends System> {
     public List<S> systems() {
         return view;
     }
+
+    public void clear() {
+        systems.clear();
+    }
 }
