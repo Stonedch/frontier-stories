@@ -5,9 +5,13 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
+import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.Identifier;
+import frontierstories.common.components.GridPlacementComponent;
+import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry.TilePrototype;
 import frontierstories.common.simulation.TileMap;
@@ -27,6 +31,10 @@ public final class DeveloperInput extends InputAdapter {
 
     private Identifier prototype;
 
+    private Entity ghost;
+
+    private final BodySpriteSystem bodies;
+
     private final TileMap tiles;
 
     private Identifier tile;
@@ -41,8 +49,10 @@ public final class DeveloperInput extends InputAdapter {
 
     private Consumer<Entity> editor;
 
-    public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites, TileMap tiles) {
+    public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites,
+                          TileMap tiles, BodySpriteSystem bodies) {
         this.context = context;
+        this.bodies = bodies;
         this.tiles = tiles;
         this.prototypes = prototypes;
         this.sprites = sprites;
@@ -91,7 +101,11 @@ public final class DeveloperInput extends InputAdapter {
     public void toggleSpawn(Identifier id) {
         boolean active = id.equals(prototype);
         cancel();
-        if (!active) prototype = id;
+        if (active) return;
+        prototype = id;
+        var preview = new EntityRegistry();
+        ghost = prototypes.spawn(id, preview, 0, 0);
+        bodies.update(preview.entities(), 0);
     }
 
     public void toggleDelete() {
@@ -108,6 +122,7 @@ public final class DeveloperInput extends InputAdapter {
         last = null;
         editor = null;
         prototype = null;
+        ghost = null;
         deleting = false;
         return active;
     }
@@ -118,7 +133,7 @@ public final class DeveloperInput extends InputAdapter {
         if (button == Input.Buttons.RIGHT) return cancel();
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
-        if (tiling()) {
+        if (tiling() || placingOnGrid()) {
             painting = true;
             paint(x, y);
             return true;
@@ -128,10 +143,7 @@ public final class DeveloperInput extends InputAdapter {
         if (prototype != null) {
             prototypes.spawn(prototype, registry, point.x, point.y);
         } else {
-            Entity target = null;
-            for (var entity : registry.entities()) {
-                if (sprites.intersects(entity, point.x, point.y, point.x, point.y)) target = entity;
-            }
+            var target = targetAt(point.x, point.y);
             if (target != null && editing()) {
                 var openEditor = editor;
                 cancel();
@@ -141,6 +153,42 @@ public final class DeveloperInput extends InputAdapter {
             }
         }
         return true;
+    }
+
+    public boolean placingOnGrid() {
+        return ghost != null && ghost.get(GridPlacementComponent.class) != null;
+    }
+
+    private boolean occupied(Cell cell) {
+        for (var entity : context.entityRegistry().entities()) {
+            if (entity.get(GridPlacementComponent.class) == null) continue;
+            var position = entity.get(TransformComponent.class);
+            if (position != null && cell.equals(Cell.at(position.x(), position.y()))) return true;
+        }
+        return false;
+    }
+
+    private Entity targetAt(float x, float y) {
+        Entity target = null;
+        for (var entity : context.entityRegistry().entities()) {
+            if (entity.get(GridPlacementComponent.class) != null) {
+                var position = entity.get(TransformComponent.class);
+                if (position != null && Cell.at(x, y).equals(Cell.at(position.x(), position.y()))) target = entity;
+            } else if (sprites.intersects(entity, x, y, x, y)) {
+                target = entity;
+            }
+        }
+        return target;
+    }
+
+    public Entity hoveredEntity(int x, int y) {
+        if ((ghost == null && !deleting) || overUi(x, y)) return null;
+        context.viewport().unproject(point.set(x, y));
+        if (deleting) return targetAt(point.x, point.y);
+        var position = ghost.get(TransformComponent.class);
+        if (position == null || (placingOnGrid() && occupied(Cell.at(point.x, point.y)))) return null;
+        ghost.add(GridPlacementComponent.place(ghost, new TransformComponent(point.x, point.y, position.direction())));
+        return ghost;
     }
 
     private boolean overUi(int x, int y) {
@@ -177,13 +225,16 @@ public final class DeveloperInput extends InputAdapter {
 
     private void paint(int x, int y) {
         var cell = cellAt(x, y);
+        if (cell.equals(last)) return;
         if (last == null) last = cell;
         int dx = cell.x() - last.x();
         int dy = cell.y() - last.y();
         int steps = Math.max(1, Math.max(Math.abs(dx), Math.abs(dy)));
         for (int i = 1; i <= steps; i++) {
             var next = last.offset(Math.round((float) dx * i / steps), Math.round((float) dy * i / steps));
-            if (erasing) tiles.remove(next);
+            if (placingOnGrid()) {
+                if (!occupied(next)) prototypes.spawn(prototype, context.entityRegistry(), next.centerX(), next.centerY());
+            } else if (erasing) tiles.remove(next);
             else tiles.put(next, tile);
         }
         last = cell;

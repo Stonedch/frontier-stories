@@ -21,6 +21,8 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
     public static final List<ComponentType<?>> TYPES = List.of(
         new ComponentType<>(NameComponent.class, NameComponent::define),
         new ComponentType<>(TransformComponent.class, TransformComponent::define),
+        new ComponentType<>(GridPlacementComponent.class, GridPlacementComponent::define),
+        new ComponentType<>(CollisionComponent.class, CollisionComponent::define),
         new ComponentType<>(AppearanceComponent.class, AppearanceComponent::define),
         new ComponentType<>(MarkingsComponent.class, MarkingsComponent::define),
         new ComponentType<>(BodyComponent.class, BodyComponent::define),

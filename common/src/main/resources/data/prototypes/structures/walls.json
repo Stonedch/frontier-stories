@@ -1,0 +1,29 @@
+[
+  {
+    "id": "frontierstories:wall/stone",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "sprite": {"layers": ["frontierstories:sprites/walls/stone"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/stone-chromite",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "sprite": {"layers": ["frontierstories:sprites/walls/stone-chromite"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/stone-sand",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "sprite": {"layers": ["frontierstories:sprites/walls/stone-sand"]}
+    }
+  }
+]

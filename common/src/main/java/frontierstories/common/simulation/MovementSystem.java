@@ -21,6 +21,8 @@ public final class MovementSystem implements SimulationSystem {
 
     private final TileMap tiles;
 
+    private final MovementCollision collision = new MovementCollision();
+
     public MovementSystem(SimulationContext context) {
         tiles = context.tiles();
         orders = context.events().subscribe(Order.class, order -> {
@@ -39,6 +41,7 @@ public final class MovementSystem implements SimulationSystem {
     public void update(Iterable<Entity> entities, float delta) {
         if (!(delta > 0) || !Float.isFinite(delta)) return;
         int steps = (int) Math.ceil(delta * 60);
+        collision.refresh(entities);
         for (var entity : entities) {
             var motion = entity.get(MovementComponent.class);
             if (motion == null || (motion.route().isEmpty() && motion.velocityX() == 0 && motion.velocityY() == 0)) continue;
@@ -64,7 +67,11 @@ public final class MovementSystem implements SimulationSystem {
             float groundSpeed = stats.groundSpeed(motion);
             float spaceSpeed = stats.spaceSpeed(motion);
             boolean grounded = tiles.get(TileMap.Cell.at(x, y)) != null;
-            if (next == route.size()) {
+            var target = next == route.size() ? null : route.get(next);
+            float dx = target == null ? 0 : target.x() - x;
+            float dy = target == null ? 0 : target.y() - y;
+            float distance = (float) Math.hypot(dx, dy);
+            if (target == null) {
                 if (grounded) {
                     vx = vy = 0;
                     break;
@@ -77,14 +84,7 @@ public final class MovementSystem implements SimulationSystem {
                 y += vy * (1 + remaining) * 0.5f * time;
                 vx *= remaining;
                 vy *= remaining;
-                stats = travel(stats, startX, startY, x, y);
-                continue;
-            }
-            var target = route.get(next);
-            float dx = target.x() - x;
-            float dy = target.y() - y;
-            float distance = (float) Math.hypot(dx, dy);
-            if (grounded) {
+            } else if (grounded) {
                 float scale = distance == 0 ? 0 : groundSpeed / distance;
                 vx = dx * scale;
                 vy = dy * scale;
@@ -114,6 +114,15 @@ public final class MovementSystem implements SimulationSystem {
                 y += stepY;
                 vx = nextX;
                 vy = nextY;
+            }
+            float fraction = collision.allowedFraction(entity, startX, startY, x, y);
+            if (fraction < 1) {
+                x = startX + (x - startX) * fraction;
+                y = startY + (y - startY) * fraction;
+                stats = travel(stats, startX, startY, x, y);
+                next = route.size();
+                vx = vy = 0;
+                break;
             }
             stats = travel(stats, startX, startY, x, y);
             if (Math.abs(vx) > Math.abs(vy)) direction = vx > 0 ? Direction.EAST : Direction.WEST;

@@ -3,6 +3,7 @@ package frontierstories.client.presentation.systems.sprites;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.JsonReader;
 import frontierstories.common.Identifier;
@@ -10,6 +11,7 @@ import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.components.TransformComponent.Direction;
 import frontierstories.common.prototypes.PrototypeRegistry;
+import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,6 +23,10 @@ public final class SpriteRegistry {
 
     private final Map<Identifier, TileSprites> tiles = new HashMap<>();
 
+    private final Map<Identifier, WallSprites> walls = new HashMap<>();
+
+    private final Map<Cell, WallSprites> neighbors = new HashMap<>();
+
     public TileSprites tile(Identifier id) { return tiles.get(id); }
 
     private SpriteRegistry() { }
@@ -30,19 +36,27 @@ public final class SpriteRegistry {
         tiles.forEach(tile -> TileSprites.queue(assets, tile));
         var config = new JsonReader().parse(Gdx.files.classpath("data/sprites/sprites.json"));
         var sheets = new HashMap<String, Rsi>();
+        var walls = new HashMap<Identifier, Supplier<WallSprites>>();
         var sources = new HashMap<Identifier, Supplier<TextureRegion[]>>();
         for (var entry : config) {
             var id = Identifier.parse(entry.name);
-            var path = "assets/sprites/" + entry.getString("rsi") + "/";
+            var rsi = entry.getString("rsi");
+            var path = (rsi.startsWith("assets/") ? rsi : "assets/sprites/" + rsi) + "/";
             var sheet = sheets.computeIfAbsent(path, Rsi::new);
             var state = entry.getString("state");
             if (sources.putIfAbsent(id, () -> sheet.frames(assets, state)) != null) {
                 throw new IllegalArgumentException("Duplicate sprite: " + id);
             }
             sheet.queue(assets, state);
+            if (entry.has("corners")) {
+                var prefix = entry.getString("corners");
+                for (int mask = 0; mask < 8; mask++) sheet.queue(assets, prefix + mask);
+                walls.put(id, () -> new WallSprites(mask -> sheet.frames(assets, prefix + mask)));
+            }
         }
         return () -> {
             var registry = new SpriteRegistry();
+            walls.forEach((id, source) -> registry.walls.put(id, source.get()));
             tiles.forEach(tile -> registry.tiles.put(tile.id(), new TileSprites(assets, tile)));
             sources.forEach((id, source) -> registry.sprites.put(id, source.get()));
             return registry;
@@ -51,6 +65,29 @@ public final class SpriteRegistry {
 
     public java.util.List<Identifier> ids() {
         return sprites.keySet().stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
+    }
+
+    void indexWalls(Iterable<Entity> entities) {
+        neighbors.clear();
+        for (var entity : entities) {
+            var position = entity.get(TransformComponent.class);
+            var sprite = BodySpriteSystem.renderedSprite(entity);
+            if (position == null || sprite == null) continue;
+            for (var layer : sprite.layers()) {
+                var wall = walls.get(layer.sprite());
+                if (wall != null) neighbors.put(Cell.at(position.x(), position.y()), wall);
+            }
+        }
+    }
+
+    public void draw(Batch batch, Identifier id, TransformComponent position, TextureRegion region,
+                     float x, float y, float width, float height) {
+        var wall = walls.get(id);
+        if (wall == null) {
+            batch.draw(region, x, y, width, height);
+        } else {
+            wall.draw(batch, neighbors, Cell.at(position.x(), position.y()), x, y, width, height);
+        }
     }
 
     public boolean intersects(Entity entity, float left, float top, float right, float bottom) {

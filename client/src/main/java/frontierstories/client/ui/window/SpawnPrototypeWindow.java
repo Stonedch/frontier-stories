@@ -80,7 +80,8 @@ public final class SpawnPrototypeWindow extends ModalWindow {
     @Override
     public void act(float delta) {
         buttons.forEach((id, button) -> button.setChecked(id.equals(tools.prototype())));
-        hint.setText(text(tools.prototype() == null ? "developer.choosePrototype" : "developer.placing"));
+        hint.setText(text(tools.prototype() == null ? "developer.choosePrototype"
+            : tools.placingOnGrid() ? "developer.painting" : "developer.placing"));
         super.act(delta);
     }
 

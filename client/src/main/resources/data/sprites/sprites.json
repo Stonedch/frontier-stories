@@ -1,4 +1,7 @@
 {
+  "frontierstories:sprites/walls/stone": {"rsi": "assets/structures/walls/stone.rsi", "state": "full", "corners": "stone"},
+  "frontierstories:sprites/walls/stone-chromite": {"rsi": "assets/structures/walls/stone-chromite.rsi", "state": "full", "corners": "stone"},
+  "frontierstories:sprites/walls/stone-sand": {"rsi": "assets/structures/walls/stone-sand.rsi", "state": "full", "corners": "stone"},
   "frontierstories:sprites/items/pickaxe": {"rsi": "items/pickaxe.rsi", "state": "pickaxe"},
   "frontierstories:markings/nose/button": {"rsi": "mobs/customization/human_noses.rsi", "state": "nubby"},
   "frontierstories:markings/nose/wide": {"rsi": "mobs/customization/human_noses.rsi", "state": "blob"},

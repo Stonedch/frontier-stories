@@ -1,6 +1,8 @@
 package frontierstories.common.prototypes;
 
 import frontierstories.common.Identifier;
+import frontierstories.common.components.GridPlacementComponent;
+import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
@@ -22,6 +24,8 @@ record EntityPrototype(Identifier id, List<ComponentFactory> components) {
         for (var component : components) {
             entity.add(component.create(x, y));
         }
+        var position = entity.get(TransformComponent.class);
+        if (position != null) entity.add(GridPlacementComponent.place(entity, position));
         return entity;
     }
 }

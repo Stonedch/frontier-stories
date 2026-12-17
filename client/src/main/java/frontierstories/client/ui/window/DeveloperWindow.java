@@ -78,7 +78,7 @@ public final class DeveloperWindow extends ModalWindow {
         paint.setChecked(tools.tiling());
         delete.setChecked(tools.deleting());
         edit.setChecked(tools.editing());
-        hint.setText(text(tools.tiling() ? "developer.painting"
+        hint.setText(text(tools.tiling() || tools.placingOnGrid() ? "developer.painting"
             : tools.deleting() ? "developer.deleting"
             : tools.editing() ? "developer.editing"
             : tools.prototype() != null ? "developer.placing" : "developer.idle"));

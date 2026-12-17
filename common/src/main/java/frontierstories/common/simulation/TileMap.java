@@ -19,6 +19,10 @@ public final class TileMap {
         public Cell offset(int dx, int dy) {
             return new Cell(x + dx, y + dy);
         }
+
+        public float centerX() { return (x + 0.5f) * SIZE; }
+
+        public float centerY() { return (y + 0.5f) * SIZE; }
     }
 
     public record Tile(Cell cell, Identifier id) {

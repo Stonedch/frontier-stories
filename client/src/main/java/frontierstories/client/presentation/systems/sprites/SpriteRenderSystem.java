@@ -18,6 +18,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
+        sprites.indexWalls(entities);
         batch.setProjectionMatrix(context().viewport().getCamera().combined);
         batch.begin();
         for (var entity : entities) {
@@ -28,8 +29,10 @@ public final class SpriteRenderSystem extends PresentationSystem {
                 var region = sprites.frame(layer.sprite(), transform.direction());
                 int rgb = layer.rgb();
                 batch.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, 1);
-                batch.draw(region, transform.x() - region.getRegionWidth() / 2f,
-                    transform.y() - region.getRegionHeight() / 2f);
+                float width = region.getRegionWidth();
+                float height = region.getRegionHeight();
+                sprites.draw(batch, layer.sprite(), transform, region, transform.x() - width / 2,
+                    transform.y() - height / 2, width, height);
             }
         }
         batch.end();

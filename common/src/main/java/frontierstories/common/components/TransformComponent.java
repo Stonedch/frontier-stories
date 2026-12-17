@@ -20,8 +20,9 @@ public record TransformComponent(float x, float y, Direction direction) implemen
         var direction = form.select("direction", start.direction(), List.of(Direction.values()), Direction::name);
         return entity -> {
             var current = initial == null ? start : entity.get(TransformComponent.class);
-            entity.add(new TransformComponent(x.orCurrent(current.x()), y.orCurrent(current.y()),
-                direction.orCurrent(current.direction())));
+            var position = new TransformComponent(x.orCurrent(current.x()), y.orCurrent(current.y()),
+                direction.orCurrent(current.direction()));
+            entity.add(GridPlacementComponent.place(entity, position));
         };
     }
 
