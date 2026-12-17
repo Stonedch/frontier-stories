@@ -1,4 +1,4 @@
-package frontierstories.client;
+package frontierstories.common;
 
 import java.util.ResourceBundle;
 

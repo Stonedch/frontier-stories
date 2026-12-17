@@ -2,6 +2,7 @@ package frontierstories.common.simulation;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import frontierstories.common.BuildInfo;
 import frontierstories.common.components.ComponentType;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.ecs.Component;
@@ -48,7 +49,7 @@ public final class GameState {
         initialView = view;
     }
 
-    public void save(Path file, View view, String buildNumber) throws IOException {
+    public void save(Path file, View view) throws IOException {
         var rows = new ArrayList<JsonObject>();
         for (var entity : entities.entities()) {
             var row = new JsonObject();
@@ -58,7 +59,7 @@ public final class GameState {
             }
             rows.add(row);
         }
-        var snapshot = new Snapshot(buildNumber, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
+        var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
             clock.resumeSpeed(), view, roster.squads(), rows);
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(directory, "save-", ".tmp");

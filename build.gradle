@@ -50,6 +50,10 @@ project(':common') {
     }
 
     tasks.named('processResources') {
+        inputs.property('buildNumber', project.version)
+        filesMatching('build-info.properties') {
+            expand(buildNumber: project.version)
+        }
         from(generateIndex) {
             into 'data/prototypes'
         }
@@ -63,13 +67,6 @@ project(':client') {
         api project(':common')
         api "com.badlogicgames.gdx:gdx:${gdxVersion}"
         implementation "com.badlogicgames.gdx:gdx-freetype:${gdxVersion}"
-    }
-
-    tasks.named('processResources') {
-        inputs.property('buildNumber', project.version)
-        filesMatching('build-info.properties') {
-            expand(buildNumber: project.version)
-        }
     }
 }
 
