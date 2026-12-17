@@ -174,11 +174,7 @@ public final class PrototypeRegistry {
                 yield (x, y) -> item;
             }
             case "movement" -> {
-                var value = data.get("speed");
-                if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
-                    throw new IllegalArgumentException("Expected a numeric movement.speed");
-                }
-                var movement = new MovementComponent(value.getAsFloat());
+                var movement = new MovementComponent(movementSpeed(data, "groundSpeed"), movementSpeed(data, "spaceSpeed"));
                 yield (x, y) -> movement;
             }
             case "transform" -> {
@@ -242,6 +238,14 @@ public final class PrototypeRegistry {
             }
             default -> throw new IllegalArgumentException("Unknown component: " + type);
         };
+    }
+
+    private static float movementSpeed(JsonObject data, String key) {
+        var value = data.get(key);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Expected a numeric movement." + key);
+        }
+        return value.getAsFloat();
     }
 
     private static String requiredString(JsonObject data, String field) {

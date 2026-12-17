@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import frontierstories.common.BuildInfo;
 import frontierstories.common.components.ComponentType;
+import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.EntityRegistry;
@@ -86,6 +87,12 @@ public final class GameState {
         var state = new GameState(snapshot.player, snapshot.view);
         state.clock.restore(snapshot.elapsed, snapshot.speed, snapshot.resumeSpeed);
         for (var row : snapshot.entities) {
+            var movement = row.getAsJsonObject(MovementComponent.class.getSimpleName());
+            if (movement != null && movement.has("speed")) {
+                var speed = movement.remove("speed");
+                movement.add("groundSpeed", speed);
+                movement.add("spaceSpeed", speed);
+            }
             var entity = state.entities.createEntity();
             for (var type : TYPES) {
                 var value = row.get(type.getSimpleName());

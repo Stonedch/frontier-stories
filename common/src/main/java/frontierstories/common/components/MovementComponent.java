@@ -9,10 +9,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.function.Consumer;
 
-public record MovementComponent(float speed, float velocityX, float velocityY, List<Target> route) implements Component {
+public record MovementComponent(float groundSpeed, float spaceSpeed, float velocityX, float velocityY,
+                                List<Target> route) implements Component {
     static Consumer<Entity> define(ComponentForm form, MovementComponent initial) {
-        var start = initial == null ? new MovementComponent(64) : initial;
-        var speed = form.number("speed", start.speed());
+        var start = initial == null ? new MovementComponent(64, 48) : initial;
+        var ground = form.number("groundSpeed", start.groundSpeed());
+        var space = form.number("spaceSpeed", start.spaceSpeed());
         var vx = form.number("velocityX", start.velocityX());
         var vy = form.number("velocityY", start.velocityY());
         var points = start.route().stream().map(p -> p.x() + "," + p.y()).collect(Collectors.joining("; "));
@@ -22,11 +24,8 @@ public record MovementComponent(float speed, float velocityX, float velocityY, L
             var path = points.equals(route.value()) ? current.route() : parseRoute(route.value());
             float x = vx.orCurrent(current.velocityX());
             float y = vy.orCurrent(current.velocityY());
-            if (path.isEmpty() && (x != current.velocityX() || y != current.velocityY()) && (x != 0 || y != 0)) {
-                throw new IllegalArgumentException("editor.velocityRoute");
-            }
-            entity.add(new MovementComponent(speed.orCurrent(current.speed()), path.isEmpty() ? 0 : x,
-                path.isEmpty() ? 0 : y, path));
+            entity.add(new MovementComponent(ground.orCurrent(current.groundSpeed()), space.orCurrent(current.spaceSpeed()),
+                x, y, path));
         };
     }
 
@@ -42,24 +41,26 @@ public record MovementComponent(float speed, float velocityX, float velocityY, L
     }
 
     public MovementComponent {
-        if (!(speed >= 1 && speed <= 512)) throw new IllegalArgumentException("editor.invalidSpeed");
+        if (!(groundSpeed >= 1 && groundSpeed <= 512 && spaceSpeed >= 1 && spaceSpeed <= 512)) {
+            throw new IllegalArgumentException("editor.invalidSpeed");
+        }
         if (!Float.isFinite(velocityX) || !Float.isFinite(velocityY)) {
             throw new IllegalArgumentException("editor.invalidNumber");
         }
         route = List.copyOf(route);
     }
 
-    public MovementComponent(float speed) {
-        this(speed, 0, 0, List.of());
+    public MovementComponent(float groundSpeed, float spaceSpeed) {
+        this(groundSpeed, spaceSpeed, 0, 0, List.of());
     }
 
     public MovementComponent withDestination(Target target, boolean append) {
         if (!append || route.isEmpty()) {
-            return new MovementComponent(speed, velocityX, velocityY, List.of(target));
+            return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, List.of(target));
         }
         var points = new ArrayList<>(route);
         points.add(target);
-        return new MovementComponent(speed, velocityX, velocityY, points);
+        return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, points);
     }
 
     public record Target(float x, float y) {

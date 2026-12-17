@@ -162,7 +162,7 @@ public final class SquadRoster {
         unit.remove(RosterPosition.class);
         unit.remove(OwnerComponent.class);
         var motion = unit.get(MovementComponent.class);
-        if (motion != null) unit.add(new MovementComponent(motion.speed()));
+        if (motion != null) unit.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed()));
         revision++;
     }
 }

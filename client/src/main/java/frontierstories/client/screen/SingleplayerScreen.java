@@ -28,7 +28,7 @@ public class SingleplayerScreen extends GameScreen {
                               SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes,
                               GameState state, Consumer<GameState> loadGame) {
         super(session, audioService, state, returnToMenu, backdrop, sprites, loadGame, prototypes);
-        simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes);
+        simulationContext = new SimulationContext(entityRegistry(), events(), clock(), prototypes, state.tiles);
         speedActions.forEach(this::registerOptionalAction);
     }
 
