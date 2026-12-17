@@ -5,7 +5,12 @@ import com.badlogic.gdx.Input;
 public final class InputBindingParser {
     public static InputBinding parse(String property, String token) {
         String name = token.trim();
-        if (name.startsWith("Scroll:")) {
+        if (name.startsWith("Key:")) {
+            int code = Integer.parseInt(name.substring(4));
+            if (code > 0 && code <= Input.Keys.MAX_KEYCODE && Input.Keys.toString(code) != null) {
+                return new InputBinding(InputBinding.Type.KEY, code);
+            }
+        } else if (name.startsWith("Scroll:")) {
             if (name.equals("Scroll:Up")) return InputBinding.SCROLL_UP;
             if (name.equals("Scroll:Down")) return InputBinding.SCROLL_DOWN;
         } else if (name.startsWith("Mouse:")) {
@@ -15,9 +20,9 @@ public final class InputBindingParser {
                 case "Middle" -> Input.Buttons.MIDDLE;
                 case "Back" -> Input.Buttons.BACK;
                 case "Forward" -> Input.Buttons.FORWARD;
-                default -> -1;
+                default -> Integer.parseInt(name.substring("Mouse:".length())) - 1;
             };
-            if (button >= 0) {
+            if (button >= 0 && button < 20) {
                 return new InputBinding(InputBinding.Type.BUTTON, button);
             }
         } else {

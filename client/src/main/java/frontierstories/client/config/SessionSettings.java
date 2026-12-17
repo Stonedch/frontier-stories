@@ -18,41 +18,31 @@ public final class SessionSettings {
 
     private final AudioService audioService;
 
-    private ControlSettings controls = new ControlSettings();
+    private UserSettings settings;
 
-    private InterfaceSettings ui = new InterfaceSettings();
-
-    private GeneralSettings general = new GeneralSettings();
-
-    private AudioSettings audio = new AudioSettings();
-
-    private GraphicsSettings graphics = new GraphicsSettings();
-
-    public SessionSettings(Display display, AudioService audioService) {
+    public SessionSettings(Display display, AudioService audioService, UserSettings settings) {
+        this.settings = settings;
         this.display = display;
         this.audioService = audioService;
     }
 
-    public ControlSettings controls() { return controls; }
+    public ControlSettings controls() { return settings.controls(); }
 
-    public InterfaceSettings ui() { return ui; }
+    public InterfaceSettings ui() { return settings.ui(); }
 
-    public GeneralSettings general() { return general; }
+    public GeneralSettings general() { return settings.general(); }
 
-    public AudioSettings audio() { return audio; }
+    public AudioSettings audio() { return settings.audio(); }
 
-    public GraphicsSettings graphics() { return graphics; }
+    public GraphicsSettings graphics() { return settings.graphics(); }
 
     public int maxSamples() { return display.maxSamples(); }
 
-    public void apply(GeneralSettings general, InterfaceSettings ui, GraphicsSettings graphics, AudioSettings audio,
-                      ControlSettings controls) {
-        if (!this.graphics.sameValues(graphics)) display.apply(graphics);
-        if (!this.audio.sameValues(audio)) audioService.apply(audio);
-        if (!this.ui.sameValues(ui)) this.ui = ui;
-        this.controls = new ControlSettings(controls);
-        this.general = general;
-        this.graphics = graphics;
-        this.audio = audio;
+    public UserSettings apply(GeneralSettings general, InterfaceSettings ui, GraphicsSettings graphics, AudioSettings audio,
+                              ControlSettings controls) {
+        if (!graphics().sameValues(graphics)) display.apply(graphics);
+        if (!audio().sameValues(audio)) audioService.apply(audio);
+        settings = new UserSettings(general, ui().sameValues(ui) ? ui() : ui, graphics, audio, new ControlSettings(controls));
+        return settings;
     }
 }

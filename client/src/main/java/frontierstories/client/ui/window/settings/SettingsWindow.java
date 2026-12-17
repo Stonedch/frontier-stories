@@ -26,6 +26,7 @@ import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.config.GameClockSettings;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -162,12 +163,16 @@ public final class SettingsWindow extends ModalWindow {
         var session = stage.session();
         var previousUi = session.ui();
         int index = tabs.selectedIndex();
+        String message = text("settings.applied");
         try {
             var nextGeneral = new GeneralSettings(general.values());
             var nextUi = new InterfaceSettings(ui.values());
             var nextGraphics = new GraphicsSettings(graphics.values());
             var nextAudio = new AudioSettings(audio.values());
-            session.apply(nextGeneral, nextUi, nextGraphics, nextAudio, keys);
+            session.apply(nextGeneral, nextUi, nextGraphics, nextAudio, keys).save();
+        } catch (IOException error) {
+            Gdx.app.error("SettingsWindow", "Cannot save settings", error);
+            message = text("settings.saveFailed");
         } catch (IllegalArgumentException ex) {
             status.setText("settings.displayError".equals(ex.getMessage()) ? text("settings.displayError") : ex.getMessage());
             return;
@@ -176,11 +181,11 @@ public final class SettingsWindow extends ModalWindow {
             stage.rebuild();
             if (stage.getKeyboardFocus() instanceof SettingsWindow window) {
                 window.tabs.select(index);
-                window.status.setText(text("settings.applied"));
+                window.status.setText(message);
             }
         } else {
             stage.refreshSettings();
-            status.setText(text("settings.applied"));
+            status.setText(message);
         }
     }
 

@@ -2,6 +2,7 @@ package frontierstories.common.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
@@ -31,6 +32,16 @@ public abstract class Settings {
         return getClass() == other.getClass() && properties.equals(other.properties);
     }
 
+    public final Map<String, String> values() {
+        var result = new HashMap<String, String>();
+        properties.stringPropertyNames().forEach(key -> result.put(key, properties.getProperty(key)));
+        return result;
+    }
+
+    protected final void setProperty(String key, String value) {
+        properties.setProperty(key, value);
+    }
+
     protected final boolean hasProperty(String key) {
         return properties.containsKey(key);
     }
@@ -56,7 +67,10 @@ public abstract class Settings {
     }
 
     protected final boolean readBoolean(String key) {
-        return Boolean.parseBoolean(properties.getProperty(key));
+        String value = readString(key);
+        if ("true".equalsIgnoreCase(value)) return true;
+        if ("false".equalsIgnoreCase(value)) return false;
+        throw new IllegalArgumentException("Invalid boolean for " + key + " in " + path);
     }
 
     protected final float readFloat(String key, float minimum, float maximum) {

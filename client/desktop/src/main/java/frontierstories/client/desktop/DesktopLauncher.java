@@ -3,14 +3,15 @@ package frontierstories.client.desktop;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import frontierstories.client.FrontierStories;
-import frontierstories.client.config.GraphicsSettings;
+import frontierstories.client.config.UserSettings;
 
 import java.util.Arrays;
 import java.util.Comparator;
 
 public class DesktopLauncher {
     public static void main(String[] args) {
-        var settings = new GraphicsSettings();
+        var userSettings = UserSettings.initialize();
+        var settings = userSettings.graphics();
         var configuration = new Lwjgl3ApplicationConfiguration();
         configuration.setTitle("Frontier Stories");
         switch (settings.displayMode) {
@@ -35,6 +36,6 @@ public class DesktopLauncher {
         configuration.setForegroundFPS(settings.fpsLimit);
         var display = new DesktopDisplay(settings);
         configuration.setWindowListener(display);
-        new Lwjgl3Application(new FrontierStories(display), configuration);
+        new Lwjgl3Application(new FrontierStories(display, userSettings), configuration);
     }
 }

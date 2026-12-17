@@ -9,6 +9,12 @@ public record InputBinding(Type type, int code) {
 
     public static final InputBinding SCROLL_DOWN = new InputBinding(Type.SCROLL, 1);
 
+    public String token() {
+        String name = label();
+        if (type == Type.KEY && (name.contains(",") || Input.Keys.valueOf(name) != code)) return "Key:" + code;
+        return name;
+    }
+
     public String label() {
         return switch (type) {
             case KEY -> code == Input.Keys.GRAVE ? "~" : Input.Keys.toString(code);

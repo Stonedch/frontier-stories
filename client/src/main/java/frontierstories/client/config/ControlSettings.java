@@ -9,30 +9,37 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public final class ControlSettings extends Settings {
     public ControlSettings() {
-        super("/config/controls.properties");
+        this(Map.of());
     }
 
-    private final Map<InputAction, List<InputBinding>> bindings = new HashMap<>();
+    private final Map<String, List<InputBinding>> bindings = new HashMap<>();
+
+    public ControlSettings(Map<String, String> overrides) {
+        super("/config/controls.properties", overrides);
+        values().forEach((property, value) -> {
+            if (!value.isBlank()) {
+                bindings.put(property, Arrays.stream(value.split(",", -1))
+                    .map(token -> InputBindingParser.parse(property, token)).distinct().toList());
+            }
+        });
+    }
 
     public ControlSettings(ControlSettings source) {
-        this();
+        super("/config/controls.properties", source.values());
         bindings.putAll(source.bindings);
     }
 
     public List<InputBinding> bindings(InputAction action) {
-        return bindings.computeIfAbsent(action, key -> {
-            String property = key.id().path();
-            String value = readOptionalString(property);
-            if (value.isEmpty()) return List.of();
-            return Arrays.stream(value.split(",", -1))
-                .map(token -> InputBindingParser.parse(property, token)).distinct().toList();
-        });
+        return bindings.getOrDefault(action.id().path(), List.of());
     }
 
     public void setBindings(InputAction action, List<InputBinding> values) {
-        bindings.put(action, List.copyOf(values));
+        String property = action.id().path();
+        bindings.put(property, List.copyOf(values));
+        setProperty(property, values.stream().map(InputBinding::token).collect(Collectors.joining(", ")));
     }
 }

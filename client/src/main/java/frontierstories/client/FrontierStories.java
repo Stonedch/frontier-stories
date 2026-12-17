@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.SessionSettings;
+import frontierstories.client.config.UserSettings;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.screen.LoadingScreen;
@@ -39,9 +40,9 @@ public class FrontierStories extends com.badlogic.gdx.Game {
 
     private final SessionSettings session;
 
-    public FrontierStories(SessionSettings.Display display) {
+    public FrontierStories(SessionSettings.Display display, UserSettings settings) {
         this.display = display;
-        session = new SessionSettings(display, audioService);
+        session = new SessionSettings(display, audioService, settings);
     }
 
     @Override
