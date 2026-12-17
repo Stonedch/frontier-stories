@@ -34,16 +34,29 @@ public final class FragmentWindow extends ModalWindow {
 
     private final Consumer<FragmentFile> edit;
 
+    private final Consumer<TileFragment> spawn;
+
     public FragmentWindow(UiStage stage, Consumer<FragmentFile> edit) {
-        super(stage, 480, text("menu.fragmentEditor"));
+        this(stage, edit, null);
+    }
+
+    public static FragmentWindow picker(UiStage stage, Consumer<TileFragment> spawn) {
+        return new FragmentWindow(stage, null, spawn);
+    }
+
+    private FragmentWindow(UiStage stage, Consumer<FragmentFile> edit, Consumer<TileFragment> spawn) {
+        super(stage, 480, text(spawn == null ? "menu.fragmentEditor" : "developer.spawnFragment"));
         this.edit = edit;
+        this.spawn = spawn;
         refresh();
     }
 
     private void refresh() {
         content.clearChildren();
         content.top().defaults().growX().space(6);
-        content.add(new UiButton(text("editor.new"), stage.theme().primary, () -> edit.accept(null))).height(38).row();
+        if (edit != null) {
+            content.add(new UiButton(text("editor.new"), stage.theme().primary, () -> edit.accept(null))).height(38).row();
+        }
         content.add(new UiLabel(text("editor.library"), stage.theme().title, Align.left)).padTop(10).row();
         listFragments();
     }
@@ -85,10 +98,17 @@ public final class FragmentWindow extends ModalWindow {
             label.setEllipsis(true);
             var row = new Table();
             row.add(label).minWidth(0).growX().padRight(8);
-            row.add(new UiButton(text("editor.edit"), theme.primary, () -> edit.accept(selected))).size(94, 34);
-            row.add(new UiButton(text("fragment.delete"), theme.danger, () ->
-                new ConfirmationWindow(stage, text("fragment.confirmDelete") + " #" + id.substring(0, Math.min(6, id.length())),
-                    text("fragment.delete"), () -> delete(selected)).open())).size(94, 34).padLeft(6);
+            if (spawn != null) {
+                row.add(new UiButton(text("fragment.spawn"), theme.primary, () -> {
+                    spawn.accept(fragment);
+                    requestClose();
+                })).size(94, 34);
+            } else {
+                row.add(new UiButton(text("editor.edit"), theme.primary, () -> edit.accept(selected))).size(94, 34);
+                row.add(new UiButton(text("fragment.delete"), theme.danger, () ->
+                    new ConfirmationWindow(stage, text("fragment.confirmDelete") + " #" + id.substring(0, Math.min(6, id.length())),
+                        text("fragment.delete"), () -> delete(selected)).open())).size(94, 34).padLeft(6);
+            }
             content.add(row).row();
         }
     }

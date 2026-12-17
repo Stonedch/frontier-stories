@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import frontierstories.common.Identifier;
 import frontierstories.common.ecs.EntityRegistry;
+import frontierstories.common.components.TransformComponent;
 import frontierstories.common.simulation.TileMap.Cell;
 
 import java.io.IOException;
@@ -46,8 +47,20 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
     }
 
     public void restore(GameState state) {
-        place(state.tiles, new Cell(0, 0));
-        GameState.restoreEntities(state.entities, entities);
+        spawn(state.tiles, state.entities, new Cell(0, 0));
+    }
+
+    public void spawn(TileMap map, EntityRegistry registry, Cell origin) {
+        var copies = new EntityRegistry();
+        GameState.restoreEntities(copies, entities);
+        for (var entity : copies.entities()) {
+            var position = entity.get(TransformComponent.class);
+            if (position == null) continue;
+            entity.add(new TransformComponent(position.x() + origin.x() * (float) TileMap.SIZE,
+                position.y() + origin.y() * (float) TileMap.SIZE, position.direction()));
+        }
+        place(map, origin);
+        copies.entities().forEach(registry::restoreEntity);
     }
 
     public void place(TileMap map, Cell origin) {

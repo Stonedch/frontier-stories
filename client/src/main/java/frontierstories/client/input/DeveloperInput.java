@@ -15,6 +15,8 @@ import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry.TilePrototype;
 import frontierstories.common.simulation.TileMap;
+import frontierstories.common.simulation.TileFragment;
+import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.List;
@@ -32,6 +34,10 @@ public final class DeveloperInput extends InputAdapter {
     private Identifier prototype;
 
     private Entity ghost;
+
+    private TileFragment selected;
+
+    private GameState fragment;
 
     private final BodySpriteSystem bodies;
 
@@ -108,6 +114,17 @@ public final class DeveloperInput extends InputAdapter {
         bodies.update(preview.entities(), 0);
     }
 
+    public GameState fragment() { return fragment; }
+
+    public void selectFragment(TileFragment source) {
+        cancel();
+        var preview = new GameState();
+        source.restore(preview);
+        bodies.update(preview.entities.entities(), 0);
+        selected = source;
+        fragment = preview;
+    }
+
     public void toggleDelete() {
         boolean active = deleting;
         cancel();
@@ -115,7 +132,7 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public boolean cancel() {
-        boolean active = prototype != null || deleting || editing() || tiling();
+        boolean active = fragment != null || prototype != null || deleting || editing() || tiling();
         tile = null;
         erasing = false;
         painting = false;
@@ -123,16 +140,22 @@ public final class DeveloperInput extends InputAdapter {
         editor = null;
         prototype = null;
         ghost = null;
+        selected = null;
+        fragment = null;
         deleting = false;
         return active;
     }
 
     @Override
     public boolean touchDown(int x, int y, int pointer, int button) {
-        if (pointer != 0 || (prototype == null && !deleting && !editing() && !tiling())) return false;
+        if (pointer != 0 || (fragment == null && prototype == null && !deleting && !editing() && !tiling())) return false;
         if (button == Input.Buttons.RIGHT) return cancel();
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
+        if (selected != null) {
+            selected.spawn(tiles, context.entityRegistry(), cellAt(x, y));
+            return true;
+        }
         if (tiling() || placingOnGrid()) {
             painting = true;
             paint(x, y);
@@ -215,7 +238,7 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public Cell hoveredCell(int x, int y) {
-        return tiling() && !overUi(x, y) ? cellAt(x, y) : null;
+        return (fragment != null || tiling()) && !overUi(x, y) ? cellAt(x, y) : null;
     }
 
     private Cell cellAt(int x, int y) {

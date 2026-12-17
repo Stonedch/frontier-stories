@@ -47,12 +47,25 @@ public final class DeveloperOverlay extends Actor {
     @Override
     public void draw(Batch batch, float parentAlpha) {
         var tools = developer.get();
-        if (tools == null || (!tools.tiling() && tools.prototype() == null && !tools.deleting())) return;
+        if (tools == null || (tools.fragment() == null && !tools.tiling() && tools.prototype() == null && !tools.deleting())) return;
         int mx = Gdx.input.getX();
         int my = Gdx.input.getY();
         if (mx < 0 || my < 0 || mx >= Gdx.graphics.getWidth() || my >= Gdx.graphics.getHeight()) return;
         float color = batch.getPackedColor();
-        if (tools.tiling()) {
+        if (tools.fragment() != null) {
+            var anchor = tools.hoveredCell(mx, my);
+            if (anchor == null) return;
+            var preview = tools.fragment();
+            batch.setColor(1, 1, 1, parentAlpha * 0.7f);
+            for (var tile : preview.tiles.tiles()) {
+                var cell = anchor.offset(tile.cell().x(), tile.cell().y());
+                bounds(cell.centerX(), cell.centerY(), SIZE, SIZE);
+                batch.draw(tools.preview(tile.id(), cell), origin.x, origin.y, end.x - origin.x, end.y - origin.y);
+            }
+            for (var entity : preview.entities.entities()) {
+                drawEntity(batch, entity, false, parentAlpha, anchor.x() * SIZE, anchor.y() * SIZE);
+            }
+        } else if (tools.tiling()) {
             var cell = tools.hoveredCell(mx, my);
             if (cell == null) return;
             bounds(cell.centerX(), cell.centerY(), SIZE, SIZE);
@@ -65,7 +78,7 @@ public final class DeveloperOverlay extends Actor {
         } else {
             var entity = tools.hoveredEntity(mx, my);
             if (entity == null) return;
-            drawEntity(batch, entity, tools.deleting(), parentAlpha);
+            drawEntity(batch, entity, tools.deleting(), parentAlpha, 0, 0);
         }
         batch.setPackedColor(color);
     }
@@ -75,7 +88,7 @@ public final class DeveloperOverlay extends Actor {
         project(end, x + width / 2, y - height / 2);
     }
 
-    private void drawEntity(Batch batch, Entity entity, boolean deleting, float alpha) {
+    private void drawEntity(Batch batch, Entity entity, boolean deleting, float alpha, float dx, float dy) {
         var transform = entity.get(TransformComponent.class);
         var sprite = BodySpriteSystem.renderedSprite(entity);
         if (transform == null || sprite == null) return;
@@ -88,7 +101,7 @@ public final class DeveloperOverlay extends Actor {
                 height = Math.max(height, region.getRegionHeight());
                 continue;
             }
-            bounds(transform.x(), transform.y(), region.getRegionWidth(), region.getRegionHeight());
+            bounds(transform.x() + dx, transform.y() + dy, region.getRegionWidth(), region.getRegionHeight());
             int rgb = layer.rgb();
             batch.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha * 0.7f);
             // World sprite regions are flipped for the downward-facing game camera.

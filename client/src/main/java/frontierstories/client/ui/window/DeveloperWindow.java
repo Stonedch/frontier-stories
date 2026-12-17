@@ -18,6 +18,8 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final UiButton spawn;
 
+    private final UiButton fragment;
+
     private final SpawnPrototypeWindow prototypes;
 
     private final TileWindow tiles;
@@ -42,6 +44,9 @@ public final class DeveloperWindow extends ModalWindow {
         spawn = new UiButton(text("developer.spawn"), theme.accent, prototypes::open);
         spawn.setProgrammaticChangeEvents(false);
         content.add(spawn).height(34).row();
+        fragment = new UiButton(text("developer.spawnFragment"), theme.accent, this::openFragments);
+        fragment.setProgrammaticChangeEvents(false);
+        content.add(fragment).height(34).row();
         edit = new UiButton(text("developer.edit"), theme.accent, () -> tools.toggleEdit(openEditor));
         edit.setProgrammaticChangeEvents(false);
         content.add(edit).height(34).row();
@@ -55,12 +60,17 @@ public final class DeveloperWindow extends ModalWindow {
         content.add(paint).height(34);
     }
 
+    private void openFragments() {
+        tools.cancel();
+        FragmentWindow.picker(stage, tools::selectFragment).open();
+    }
+
     public static void closeAll(UiStage stage) {
         var actors = stage.getActors();
         for (int i = actors.size - 1; i >= 0; i--) {
             var actor = actors.get(i);
             if (actor instanceof DeveloperWindow || actor instanceof SpawnPrototypeWindow || actor instanceof TileWindow
-                    || actor instanceof EntityEditorWindow || actor instanceof ComponentWindow) {
+                    || actor instanceof FragmentWindow || actor instanceof EntityEditorWindow || actor instanceof ComponentWindow) {
                 ((ModalWindow) actor).requestClose();
             }
         }
@@ -69,25 +79,27 @@ public final class DeveloperWindow extends ModalWindow {
     public void restoreWindows() {
         if (stage.wasOpen(DeveloperWindow.class)) open();
         if (stage.wasOpen(SpawnPrototypeWindow.class)) prototypes.open();
+        if (stage.wasOpen(FragmentWindow.class)) openFragments();
         if (stage.wasOpen(TileWindow.class)) tiles.open();
     }
 
     @Override
     public void act(float delta) {
         spawn.setChecked(tools.prototype() != null);
+        fragment.setChecked(tools.fragment() != null);
         paint.setChecked(tools.tiling());
         delete.setChecked(tools.deleting());
         edit.setChecked(tools.editing());
         hint.setText(text(tools.tiling() || tools.placingOnGrid() ? "developer.painting"
             : tools.deleting() ? "developer.deleting"
             : tools.editing() ? "developer.editing"
-            : tools.prototype() != null ? "developer.placing" : "developer.idle"));
+            : tools.prototype() != null || tools.fragment() != null ? "developer.placing" : "developer.idle"));
         super.act(delta);
     }
 
     @Override
     public void requestClose() {
-        if (tools.deleting() || tools.editing()) tools.cancel();
+        if (tools.deleting() || tools.editing() || tools.fragment() != null) tools.cancel();
         super.requestClose();
     }
 }
