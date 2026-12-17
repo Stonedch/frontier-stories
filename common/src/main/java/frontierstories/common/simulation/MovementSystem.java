@@ -95,6 +95,7 @@ public final class MovementSystem implements SimulationSystem {
                 vx *= remaining;
                 vy *= remaining;
             } else if (grounded) {
+                brakingSecondsLeft = 0;
                 float scale = distance == 0 ? 0 : groundSpeed / distance;
                 vx = dx * scale;
                 vy = dy * scale;
@@ -109,17 +110,26 @@ public final class MovementSystem implements SimulationSystem {
             } else if (distance == 0) {
                 next++;
             } else {
-                // Limit thrust, including when a new order reverses the current course.
                 // Brake before turns to avoid drifting past the obstacle's edge.
                 boolean turning = next + 1 < route.size();
                 if (turning) spaceSpeed = Math.min(spaceSpeed, (float) Math.sqrt(acceleration * distance));
+                float currentX = vx;
+                float currentY = vy;
+                if (brakingSecondsLeft > 0) {
+                    // Retain forward momentum and shed sideways or reverse motion on a fixed timer.
+                    float forward = Math.max(0, Math.min(spaceSpeed, (vx * dx + vy * dy) / distance));
+                    float fraction = (float) Math.min(1, dt / brakingSecondsLeft);
+                    brakingSecondsLeft = Math.max(0, brakingSecondsLeft - dt);
+                    currentX += (dx / distance * forward - vx) * fraction;
+                    currentY += (dy / distance * forward - vy) * fraction;
+                }
                 float scale = spaceSpeed / distance;
-                float changeX = dx * scale - vx;
-                float changeY = dy * scale - vy;
+                float changeX = dx * scale - currentX;
+                float changeY = dy * scale - currentY;
                 float change = (float) Math.hypot(changeX, changeY);
                 float factor = change > acceleration * dt ? acceleration * dt / change : 1f;
-                float nextX = vx + changeX * factor;
-                float nextY = vy + changeY * factor;
+                float nextX = currentX + changeX * factor;
+                float nextY = currentY + changeY * factor;
                 float stepX = (vx + nextX) * 0.5f * dt;
                 float stepY = (vy + nextY) * 0.5f * dt;
                 if (turning && distance <= acceleration * dt * dt && Math.hypot(vx, vy) <= 2 * acceleration * dt) {
@@ -135,6 +145,7 @@ public final class MovementSystem implements SimulationSystem {
                     vy = nextY;
                 }
             }
+            if (target != null && next == route.size()) brakingSecondsLeft = 0;
             float fraction = collision.allowedFraction(entity, startX, startY, x, y);
             if (fraction < 1) {
                 x = startX + (x - startX) * fraction;

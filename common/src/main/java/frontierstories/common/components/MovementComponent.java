@@ -50,7 +50,7 @@ public record MovementComponent(float groundSpeed, float spaceSpeed, float veloc
             throw new IllegalArgumentException("editor.invalidNumber");
         }
         route = List.copyOf(route);
-        if (!route.isEmpty() || (velocityX == 0 && velocityY == 0)) brakingSecondsLeft = 0;
+        if (velocityX == 0 && velocityY == 0) brakingSecondsLeft = 0;
         if (brakingSecondsLeft < 0 || !Double.isFinite(brakingSecondsLeft)) {
             throw new IllegalArgumentException("Invalid braking duration");
         }
@@ -70,11 +70,12 @@ public record MovementComponent(float groundSpeed, float spaceSpeed, float veloc
 
     public MovementComponent withPath(List<Target> path, boolean append) {
         if (!append || route.isEmpty()) {
-            return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, path);
+            return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, path,
+                MovementSettings.SPACE_BRAKING_SECONDS);
         }
         var points = new ArrayList<>(route);
         points.addAll(path);
-        return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, points);
+        return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, points, brakingSecondsLeft);
     }
 
     public record Target(float x, float y) {
