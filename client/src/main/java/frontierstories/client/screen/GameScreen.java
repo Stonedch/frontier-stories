@@ -287,6 +287,7 @@ public abstract class GameScreen extends Screen {
             updateGame(input, delta);
             events.dispatch();
             if (input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
+            else if (input.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
             super.render(delta);
             presentation.update(delta);
             drawStage(stage, delta);

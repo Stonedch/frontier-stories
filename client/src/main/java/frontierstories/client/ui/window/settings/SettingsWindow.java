@@ -381,6 +381,7 @@ public final class SettingsWindow extends ModalWindow {
         }
         group(page, "settings.group.game");
         binding(page, text("menu.quickSave"), InputActions.QUICK_SAVE);
+        binding(page, text("menu.quickLoad"), InputActions.QUICK_LOAD);
         group(page, "settings.group.interface");
         binding(page, text("controls.menu"), InputActions.MENU);
         return page;

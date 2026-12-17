@@ -8,6 +8,7 @@ import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.simulation.GameState;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -39,6 +40,19 @@ public final class SaveWindow extends ModalWindow {
         public void openSave() { new SaveWindow(this, true).open(); }
 
         public void quickSave() { save(file(0)); }
+
+        public void quickLoad() {
+            Path path = file(0);
+            if (Files.notExists(path)) {
+                message("save.noQuickSave");
+                return;
+            }
+            confirmLoad(path);
+        }
+
+        private void confirmLoad(Path path) {
+            new ConfirmationWindow(stage, text("save.replace"), text("menu.loadGame"), () -> load(path)).open();
+        }
 
         public Runnable continueAction() {
             Path latest = null;
@@ -103,8 +117,7 @@ public final class SaveWindow extends ModalWindow {
                     text("save.overwrite"), text("menu.saveGame"), write).open();
             } else if (modified != 0) {
                 click = actions.writer() == null ? () -> actions.load(path)
-                    : () -> new ConfirmationWindow(stage, text("save.replace"),
-                        text("menu.loadGame"), () -> actions.load(path)).open();
+                    : () -> actions.confirmLoad(path);
             }
             content.add(new UiButton(name + "   " + date, stage.theme().primary, click)).row();
         }
