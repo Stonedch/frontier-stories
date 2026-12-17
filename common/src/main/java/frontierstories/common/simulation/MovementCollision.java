@@ -1,20 +1,25 @@
 package frontierstories.common.simulation;
 
 import frontierstories.common.components.CollisionComponent;
+import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.PriorityQueue;
 
-final class MovementCollision {
+public final class MovementCollision {
     private static final float UNIT_HALF_SIZE = TileMap.SIZE / 4f;
 
     private record Obstacle(Entity entity, float left, float top, float right, float bottom) { }
 
     private final List<Obstacle> obstacles = new ArrayList<>();
 
-    void refresh(Iterable<Entity> entities) {
+    public void refresh(Iterable<Entity> entities) {
         obstacles.clear();
         for (var entity : entities) {
             var collision = entity.get(CollisionComponent.class);
@@ -25,6 +30,65 @@ final class MovementCollision {
             float h = collision.height() / 2 + UNIT_HALF_SIZE;
             obstacles.add(new Obstacle(entity, position.x() - w, position.y() - h, position.x() + w, position.y() + h));
         }
+    }
+
+    private record Step(Target point, Step previous, double cost, double estimate) { }
+
+    // A shortest detour around rectangular obstacles turns only at exposed corners.
+    public List<Target> path(Entity unit, Target start, Target goal) {
+        if (inside(unit, goal)) return List.of();
+        if (visible(unit, start, goal)) return List.of(goal);
+        var corners = new LinkedHashSet<Target>();
+        for (var box : obstacles) {
+            if (box.entity == unit) continue;
+            corners.add(new Target(box.left, box.top));
+            corners.add(new Target(box.right, box.top));
+            corners.add(new Target(box.left, box.bottom));
+            corners.add(new Target(box.right, box.bottom));
+        }
+        corners.removeIf(point -> inside(unit, point));
+        var open = new PriorityQueue<>(Comparator.comparingDouble(Step::estimate));
+        var best = new HashMap<Target, Step>();
+        var first = new Step(start, null, 0, distance(start, goal));
+        open.add(first);
+        best.put(start, first);
+        while (!open.isEmpty()) {
+            var current = open.remove();
+            if (best.get(current.point) != current) continue;
+            corners.remove(current.point);
+            if (visible(unit, current.point, goal)) {
+                var result = new ArrayList<Target>();
+                result.add(goal);
+                for (var step = current; step.previous != null; step = step.previous) result.add(step.point);
+                return result.reversed();
+            }
+            for (var point : corners) {
+                double cost = current.cost + distance(current.point, point);
+                var known = best.get(point);
+                if (known != null && known.cost <= cost) continue;
+                if (!visible(unit, current.point, point)) continue;
+                var step = new Step(point, current, cost, cost + distance(point, goal));
+                best.put(point, step);
+                open.add(step);
+            }
+        }
+        return List.of();
+    }
+
+    private boolean inside(Entity unit, Target point) {
+        for (var box : obstacles) {
+            if (box.entity != unit && point.x() > box.left && point.x() < box.right
+                    && point.y() > box.top && point.y() < box.bottom) return true;
+        }
+        return false;
+    }
+
+    private boolean visible(Entity unit, Target from, Target to) {
+        return allowedFraction(unit, from.x(), from.y(), to.x(), to.y()) == 1;
+    }
+
+    private static double distance(Target from, Target to) {
+        return Math.hypot(to.x() - from.x(), to.y() - from.y());
     }
 
     // Sweep the unit center against boxes expanded by its footprint. Parallel movement along a face is allowed.

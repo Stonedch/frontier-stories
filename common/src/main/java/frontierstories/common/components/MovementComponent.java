@@ -57,11 +57,15 @@ public record MovementComponent(float groundSpeed, float spaceSpeed, float veloc
     }
 
     public MovementComponent withDestination(Target target, boolean append) {
+        return withPath(List.of(target), append);
+    }
+
+    public MovementComponent withPath(List<Target> path, boolean append) {
         if (!append || route.isEmpty()) {
-            return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, List.of(target));
+            return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, path);
         }
         var points = new ArrayList<>(route);
-        points.add(target);
+        points.addAll(path);
         return new MovementComponent(groundSpeed, spaceSpeed, velocityX, velocityY, points);
     }
 

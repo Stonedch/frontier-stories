@@ -33,7 +33,12 @@ public final class MovementSystem implements SimulationSystem {
             var motion = member.get(MovementComponent.class);
             if (squad == null || !squad.playerId().equals(order.playerId()) || motion == null
                     || !context.entityRegistry().contains(member) || member.get(TransformComponent.class) == null) return;
-            member.add(motion.withDestination(order.target(), order.append()));
+            var position = member.get(TransformComponent.class);
+            var start = order.append() && !motion.route().isEmpty()
+                ? motion.route().getLast() : new Target(position.x(), position.y());
+            collision.refresh(context.entityRegistry().entities());
+            var path = collision.path(member, start, order.target());
+            if (!path.isEmpty()) member.add(motion.withPath(path, order.append()));
         });
     }
 
@@ -100,6 +105,9 @@ public final class MovementSystem implements SimulationSystem {
                 next++;
             } else {
                 // Limit thrust, including when a new order reverses the current course.
+                // Brake before turns to avoid drifting past the obstacle's edge.
+                boolean turning = next + 1 < route.size();
+                if (turning) spaceSpeed = Math.min(spaceSpeed, (float) Math.sqrt(acceleration * distance));
                 float scale = spaceSpeed / distance;
                 float changeX = dx * scale - vx;
                 float changeY = dy * scale - vy;
@@ -109,11 +117,18 @@ public final class MovementSystem implements SimulationSystem {
                 float nextY = vy + changeY * factor;
                 float stepX = (vx + nextX) * 0.5f * dt;
                 float stepY = (vy + nextY) * 0.5f * dt;
-                if (passesTarget(dx, dy, stepX, stepY)) next++;
-                x += stepX;
-                y += stepY;
-                vx = nextX;
-                vy = nextY;
+                if (turning && distance <= acceleration * dt * dt && Math.hypot(vx, vy) <= 2 * acceleration * dt) {
+                    x = target.x();
+                    y = target.y();
+                    vx = vy = 0;
+                    next++;
+                } else {
+                    if (!turning && passesTarget(dx, dy, stepX, stepY)) next++;
+                    x += stepX;
+                    y += stepY;
+                    vx = nextX;
+                    vy = nextY;
+                }
             }
             float fraction = collision.allowedFraction(entity, startX, startY, x, y);
             if (fraction < 1) {

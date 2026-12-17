@@ -11,6 +11,7 @@ import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.MovementCollision;
 
 import java.util.Set;
 
@@ -20,6 +21,8 @@ public final class RouteRenderSystem extends PresentationSystem {
     private final Set<Entity> selected;
 
     private final SquadInput orders;
+
+    private final MovementCollision collision = new MovementCollision();
 
     private UiTheme theme;
 
@@ -39,6 +42,7 @@ public final class RouteRenderSystem extends PresentationSystem {
         if (viewport.getScreenWidth() <= 0) return;
         var preview = orders.preview();
         if (selected.isEmpty() && preview.isEmpty()) return;
+        if (!preview.isEmpty()) collision.refresh(entities);
         var camera = (OrthographicCamera) viewport.getCamera();
         float pixel = viewport.getWorldWidth() * camera.zoom / viewport.getScreenWidth();
         lines.setProjectionMatrix(camera.combined);
@@ -59,7 +63,11 @@ public final class RouteRenderSystem extends PresentationSystem {
                 }
             }
             if (destination != null && (x != destination.x() || y != destination.y())) {
-                lines.rectLine(x, y, destination.x(), destination.y(), pixel);
+                for (var point : collision.path(member, new Target(x, y), destination)) {
+                    lines.rectLine(x, y, point.x(), point.y(), pixel);
+                    x = point.x();
+                    y = point.y();
+                }
             }
         }
         Target previous = null;
