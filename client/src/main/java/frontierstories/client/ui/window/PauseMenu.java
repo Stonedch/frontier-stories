@@ -21,8 +21,8 @@ public final class PauseMenu extends ModalWindow {
         content.add(new UiButton(text("menu.continue"), theme.primary, this::requestClose)).row();
         content.add(new UiButton(text("menu.quickSave"), theme.primary, saves::quickSave)).row();
         content.add(new UiButton(text("menu.saveGame"), theme.primary, saves::openSave)).row();
-        divider();
         content.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
+        divider();
         content.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
         disabled(text("menu.guide"));
         disabled(text("menu.credits"));
