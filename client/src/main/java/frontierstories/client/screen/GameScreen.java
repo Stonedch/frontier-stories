@@ -6,6 +6,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import frontierstories.client.BuildInfo;
 import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.DeveloperInput;
@@ -120,7 +121,7 @@ public abstract class GameScreen extends Screen {
     private PauseMenu createPauseMenu() {
         saves = new SaveWindow.Actions(stage, loadGame, file -> {
             var camera = (OrthographicCamera) viewport().getCamera();
-            state.save(file, new GameState.View(camera.position.x, camera.position.y, camera.zoom));
+            state.save(file, new GameState.View(camera.position.x, camera.position.y, camera.zoom), BuildInfo.BUILD_NUMBER);
         });
         return new PauseMenu(stage, returnToMenu, saves);
     }

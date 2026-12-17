@@ -28,7 +28,7 @@ public final class GameState {
 
     public record View(float x, float y, float zoom) { }
 
-    private record Snapshot(int version, UUID player, double elapsed, float speed, float resumeSpeed,
+    private record Snapshot(String buildNumber, UUID player, double elapsed, float speed, float resumeSpeed,
                             View view, List<SquadComponent> squads, List<JsonObject> entities) { }
 
     public final EntityRegistry entities = new EntityRegistry();
@@ -48,7 +48,7 @@ public final class GameState {
         initialView = view;
     }
 
-    public void save(Path file, View view) throws IOException {
+    public void save(Path file, View view, String buildNumber) throws IOException {
         var rows = new ArrayList<JsonObject>();
         for (var entity : entities.entities()) {
             var row = new JsonObject();
@@ -58,7 +58,7 @@ public final class GameState {
             }
             rows.add(row);
         }
-        var snapshot = new Snapshot(1, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
+        var snapshot = new Snapshot(buildNumber, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
             clock.resumeSpeed(), view, roster.squads(), rows);
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(directory, "save-", ".tmp");
@@ -76,7 +76,7 @@ public final class GameState {
 
     public static GameState load(Path file) throws IOException {
         var snapshot = JSON.fromJson(Files.readString(file), Snapshot.class);
-        if (snapshot.version != 1 || snapshot.player == null || snapshot.squads.isEmpty()
+        if (snapshot.player == null || snapshot.squads.isEmpty()
                 || snapshot.view.zoom <= 0 || snapshot.resumeSpeed <= 0) {
             throw new IOException("Invalid or unsupported save");
         }
