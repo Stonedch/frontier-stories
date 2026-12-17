@@ -4,12 +4,15 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.components.AppearanceComponent;
+import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SquadComponent;
+import frontierstories.common.components.StatsComponent;
 
 import static frontierstories.client.localization.Localization.text;
 
@@ -24,6 +27,14 @@ public final class UnitInfoWindow extends ModalWindow {
 
     private final UiLabel squad;
 
+    private final UiLabel groundSpeed;
+
+    private final UiLabel spaceSpeed;
+
+    private float lastGroundSpeed;
+
+    private float lastSpaceSpeed;
+
     private final Image swatch = new Image();
 
     private AppearanceComponent appearance;
@@ -36,6 +47,8 @@ public final class UnitInfoWindow extends ModalWindow {
         skin = row("unit.skinColor", swatch);
         sex = row("unit.sex", null);
         squad = row("unit.squad", null);
+        groundSpeed = row("unit.groundSpeed", null);
+        spaceSpeed = row("unit.spaceSpeed", null);
     }
 
     private UiLabel row(String key, Image icon) {
@@ -57,7 +70,8 @@ public final class UnitInfoWindow extends ModalWindow {
     public boolean available() {
         var unit = selection.primary();
         return unit != null && (unit.get(NameComponent.class) != null
-            || unit.get(AppearanceComponent.class) != null || unit.get(SquadComponent.class) != null);
+            || unit.get(AppearanceComponent.class) != null || unit.get(SquadComponent.class) != null
+            || unit.get(MovementComponent.class) != null);
     }
 
     @Override
@@ -83,6 +97,16 @@ public final class UnitInfoWindow extends ModalWindow {
         var group = unit.get(SquadComponent.class);
         name.setText(identity == null ? "-" : identity.nickname());
         squad.setText(group == null ? "-" : group.name());
+        var movement = unit.get(MovementComponent.class);
+        var stats = StatsComponent.of(unit);
+        float ground = movement == null ? 0 : stats.groundSpeed(movement);
+        float space = movement == null ? 0 : stats.spaceSpeed(movement);
+        if (ground != lastGroundSpeed || space != lastSpaceSpeed) {
+            groundSpeed.setText(movement == null ? "-" : Localization.format("unit.speed", ground));
+            spaceSpeed.setText(movement == null ? "-" : Localization.format("unit.speed", space));
+            lastGroundSpeed = ground;
+            lastSpaceSpeed = space;
+        }
         var current = unit.get(AppearanceComponent.class);
         swatch.setVisible(current != null);
         if (current == appearance) return;

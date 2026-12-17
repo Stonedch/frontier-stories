@@ -1,5 +1,6 @@
 package frontierstories.common.components;
 
+import frontierstories.common.config.MovementSettings;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 
@@ -12,7 +13,8 @@ import java.util.function.Consumer;
 public record MovementComponent(float groundSpeed, float spaceSpeed, float velocityX, float velocityY,
                                 List<Target> route) implements Component {
     static Consumer<Entity> define(ComponentForm form, MovementComponent initial) {
-        var start = initial == null ? new MovementComponent(64, 48) : initial;
+        var start = initial == null
+            ? new MovementComponent(MovementSettings.GROUND.baseSpeed(), MovementSettings.SPACE.baseSpeed()) : initial;
         var ground = form.number("groundSpeed", start.groundSpeed());
         var space = form.number("spaceSpeed", start.spaceSpeed());
         var vx = form.number("velocityX", start.velocityX());

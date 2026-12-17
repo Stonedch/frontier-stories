@@ -1,0 +1,11 @@
+{
+  "ground": {
+    "baseSpeed": 64,
+    "speedBonusPerLevel": 0.05
+  },
+  "space": {
+    "baseSpeed": 48,
+    "speedBonusPerLevel": 0.05
+  },
+  "spaceAcceleration": 4
+}

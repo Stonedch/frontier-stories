@@ -5,10 +5,8 @@
       "direction": "south"
     },
     "inventory": {"capacityGrams": 8000},
-    "movement": {
-      "groundSpeed": 64,
-      "spaceSpeed": 48
-    },
+    "stats": {},
+    "movement": {},
     "body": {
       "parts": {
         "head": "frontierstories:moth/head",

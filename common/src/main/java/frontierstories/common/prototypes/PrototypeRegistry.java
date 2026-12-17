@@ -15,7 +15,10 @@ import frontierstories.common.components.ItemComponent;
 import frontierstories.common.components.MarkingsComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
+import frontierstories.common.components.StatsComponent;
 import frontierstories.common.components.TransformComponent;
+import frontierstories.common.config.MovementSettings;
+import frontierstories.common.config.StatDefinition;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.prototypes.EntityPrototype.ComponentFactory;
@@ -173,8 +176,15 @@ public final class PrototypeRegistry {
                 var item = new ItemComponent(requiredString(data, "name"), grams(data, "weightGrams"));
                 yield (x, y) -> item;
             }
+            case "stats" -> {
+                if (!data.has("groundSpeedLevel")) data.addProperty("groundSpeedLevel", StatDefinition.GROUND.initialLevel());
+                if (!data.has("spaceSpeedLevel")) data.addProperty("spaceSpeedLevel", StatDefinition.SPACE.initialLevel());
+                var stats = JSON.fromJson(data, StatsComponent.class);
+                yield (x, y) -> stats;
+            }
             case "movement" -> {
-                var movement = new MovementComponent(movementSpeed(data, "groundSpeed"), movementSpeed(data, "spaceSpeed"));
+                var movement = new MovementComponent(movementSpeed(data, "groundSpeed", MovementSettings.GROUND),
+                    movementSpeed(data, "spaceSpeed", MovementSettings.SPACE));
                 yield (x, y) -> movement;
             }
             case "transform" -> {
@@ -240,7 +250,8 @@ public final class PrototypeRegistry {
         };
     }
 
-    private static float movementSpeed(JsonObject data, String key) {
+    private static float movementSpeed(JsonObject data, String key, MovementSettings settings) {
+        if (!data.has(key)) return settings.baseSpeed();
         var value = data.get(key);
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
             throw new IllegalArgumentException("Expected a numeric movement." + key);

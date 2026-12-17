@@ -1,0 +1,20 @@
+{
+  "groundMovement": {
+    "affects": ["stats.ground.effect"],
+    "training": ["stats.ground.training"],
+    "initialLevel": 0,
+    "maxLevel": 128,
+    "initialRequiredXp": 100,
+    "xpPerUnit": 1,
+    "xpMultiplier": 1.2
+  },
+  "spaceMovement": {
+    "affects": ["stats.space.effect"],
+    "training": ["stats.space.training"],
+    "initialLevel": 0,
+    "maxLevel": 128,
+    "initialRequiredXp": 100,
+    "xpPerUnit": 1,
+    "xpMultiplier": 1.2
+  }
+}

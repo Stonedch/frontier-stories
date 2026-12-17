@@ -4,16 +4,17 @@ import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.OwnerComponent;
 import frontierstories.common.components.SquadComponent;
+import frontierstories.common.components.StatsComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.components.TransformComponent.Direction;
+import frontierstories.common.config.MovementSettings;
+import frontierstories.common.config.StatDefinition;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.event.EventRegistry.Subscription;
 
 import java.util.UUID;
 
 public final class MovementSystem implements SimulationSystem {
-    private static final float SPACE_ACCELERATION_SECONDS = 6f;
-
     public record Order(UUID playerId, Entity member, Target target, boolean append) { }
 
     private final Subscription orders;
@@ -51,11 +52,17 @@ public final class MovementSystem implements SimulationSystem {
         float y = transform.y();
         float vx = motion.velocityX();
         float vy = motion.velocityY();
-        float acceleration = motion.spaceSpeed() / SPACE_ACCELERATION_SECONDS;
+        var initialStats = StatsComponent.of(entity);
+        var stats = initialStats;
+        float acceleration = MovementSettings.SPACE_ACCELERATION;
         var route = motion.route();
         int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
+            float startX = x;
+            float startY = y;
+            float groundSpeed = stats.groundSpeed(motion);
+            float spaceSpeed = stats.spaceSpeed(motion);
             boolean grounded = tiles.get(TileMap.Cell.at(x, y)) != null;
             if (next == route.size()) {
                 if (grounded) {
@@ -70,6 +77,7 @@ public final class MovementSystem implements SimulationSystem {
                 y += vy * (1 + remaining) * 0.5f * time;
                 vx *= remaining;
                 vy *= remaining;
+                stats = travel(stats, startX, startY, x, y);
                 continue;
             }
             var target = route.get(next);
@@ -77,10 +85,10 @@ public final class MovementSystem implements SimulationSystem {
             float dy = target.y() - y;
             float distance = (float) Math.hypot(dx, dy);
             if (grounded) {
-                float scale = distance == 0 ? 0 : motion.groundSpeed() / distance;
+                float scale = distance == 0 ? 0 : groundSpeed / distance;
                 vx = dx * scale;
                 vy = dy * scale;
-                if (distance <= motion.groundSpeed() * dt) {
+                if (distance <= groundSpeed * dt) {
                     x = target.x();
                     y = target.y();
                     next++;
@@ -92,7 +100,7 @@ public final class MovementSystem implements SimulationSystem {
                 next++;
             } else {
                 // Limit thrust, including when a new order reverses the current course.
-                float scale = motion.spaceSpeed() / distance;
+                float scale = spaceSpeed / distance;
                 float changeX = dx * scale - vx;
                 float changeY = dy * scale - vy;
                 float change = (float) Math.hypot(changeX, changeY);
@@ -107,21 +115,30 @@ public final class MovementSystem implements SimulationSystem {
                 vx = nextX;
                 vy = nextY;
             }
+            stats = travel(stats, startX, startY, x, y);
             if (Math.abs(vx) > Math.abs(vy)) direction = vx > 0 ? Direction.EAST : Direction.WEST;
             else if (vy != 0) direction = vy > 0 ? Direction.SOUTH : Direction.NORTH;
         }
         if (next == route.size() && tiles.get(TileMap.Cell.at(x, y)) != null) vx = vy = 0;
+        if (stats != initialStats) entity.add(stats);
         entity.add(new TransformComponent(x, y, direction));
         entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed(), vx, vy,
             next == 0 ? route : route.subList(next, route.size())));
     }
 
+    private StatsComponent travel(StatsComponent stats, float x, float y, float endX, float endY) {
+        if (x == endX && y == endY) return stats;
+        double distance = Math.hypot((double) endX - x, (double) endY - y) / TileMap.SIZE;
+        double ground = distance * tiles.groundFraction(x, y, endX, endY);
+        return stats.earn(ground * StatDefinition.GROUND.xpPerUnit(), (distance - ground) * StatDefinition.SPACE.xpPerUnit());
+    }
+
     private static boolean passesTarget(float dx, float dy, float stepX, float stepY) {
         // Check the whole step so a fast unit cannot skip the two-unit waypoint radius.
-        float lengthSquared = stepX * stepX + stepY * stepY;
-        float projection = dx * stepX + dy * stepY;
+        double lengthSquared = (double) stepX * stepX + (double) stepY * stepY;
+        double projection = (double) dx * stepX + (double) dy * stepY;
         if (projection < 0 || projection > lengthSquared || lengthSquared == 0) return false;
-        float cross = dx * stepY - dy * stepX;
+        double cross = (double) dx * stepY - (double) dy * stepX;
         return cross * cross <= 4 * lengthSquared;
     }
 
