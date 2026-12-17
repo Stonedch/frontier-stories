@@ -83,7 +83,6 @@ public final class MainMenuScreen extends Screen {
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
         buttons.add(new UiButton(text("menu.guide"), theme.primary, null)).row();
-        buttons.add(new UiButton(text("menu.credits"), theme.primary, null)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.quit"), theme.danger, quit::open));
 
