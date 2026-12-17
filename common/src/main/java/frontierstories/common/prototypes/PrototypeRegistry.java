@@ -11,6 +11,7 @@ import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.BodyPartComponent;
 import frontierstories.common.components.CollisionComponent;
 import frontierstories.common.components.LightComponent;
+import frontierstories.common.components.ShadowComponent;
 import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.InventoryComponent;
@@ -168,6 +169,10 @@ public final class PrototypeRegistry {
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "gridPlacement" -> (x, y) -> new GridPlacementComponent();
+            case "shadow" -> {
+                var shadow = JSON.fromJson(data, ShadowComponent.class);
+                yield (x, y) -> shadow;
+            }
             case "light" -> {
                 var light = JSON.fromJson(data, LightComponent.class);
                 yield (x, y) -> light;

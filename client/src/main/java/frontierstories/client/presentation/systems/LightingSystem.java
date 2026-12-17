@@ -1,6 +1,7 @@
 package frontierstories.client.presentation.systems;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -191,6 +192,30 @@ public final class LightingSystem extends PresentationSystem {
         float top = samples[offset] * (1 - u) + samples[offset + 1] * u;
         float bottom = samples[offset + 3] * (1 - u) + samples[offset + 4] * u;
         return Math.round((top * (1 - v) + bottom * v) * STEPS);
+    }
+
+    boolean receivesShadow(Cell cell) {
+        return map.get(cell) != null && !walls.contains(cell);
+    }
+
+    float shadowDirection(float x, float y, Vector2 direction) {
+        var cell = Cell.at(x, y);
+        if (!receivesShadow(cell)) return 0;
+        float localStrength = local.shadowDirection(x, y, direction);
+        float sky = exposure(cell);
+        if (localStrength >= sky) return localStrength;
+        direction.set(exposure(cell.offset(-1, 0)) - exposure(cell.offset(1, 0)),
+            exposure(cell.offset(0, -1)) - exposure(cell.offset(0, 1)));
+        if (direction.isZero()) direction.set(0.6f, 0.8f);
+        return sky;
+    }
+
+    private float exposure(Cell cell) {
+        if (walls.contains(cell)) return 0;
+        var colors = blocks.get(cell);
+        if (colors == null) return palette[STEPS].b - palette[0].b;
+        var center = colors.length == 1 ? colors[0] : colors[BLOCKS / 2 * BLOCKS + BLOCKS / 2];
+        return center.b - palette[0].b;
     }
 
     public Color[] blocks(Cell cell) { return local.colors.getOrDefault(cell, blocks.get(cell)); }

@@ -1,6 +1,7 @@
 package frontierstories.client.presentation.systems;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Vector2;
 import frontierstories.common.components.LightComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
@@ -88,6 +89,20 @@ final class LocalLighting {
         float dx = Math.max(0, Math.abs(cell.centerX() - source.x) - SIZE / 2f);
         float dy = Math.max(0, Math.abs(cell.centerY() - source.y) - SIZE / 2f);
         return Math.hypot(dx, dy) < source.light.radius();
+    }
+
+    float shadowDirection(float x, float y, Vector2 direction) {
+        var cell = Cell.at(x, y);
+        float strongest = 0;
+        for (var source : sources) {
+            if (source.x == x && source.y == y) continue;
+            var light = illuminate(source, x, y, cell, Color.BLACK);
+            float brightness = Math.max(light.r, Math.max(light.g, light.b));
+            if (brightness <= strongest) continue;
+            strongest = brightness;
+            direction.set(x - source.x, y - source.y).nor();
+        }
+        return strongest;
     }
 
     Color sample(float x, float y, Cell cell, Color base) {

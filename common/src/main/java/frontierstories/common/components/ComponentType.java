@@ -24,6 +24,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(GridPlacementComponent.class, GridPlacementComponent::define),
         new ComponentType<>(CollisionComponent.class, CollisionComponent::define),
         new ComponentType<>(LightComponent.class, LightComponent::define),
+        new ComponentType<>(ShadowComponent.class, ShadowComponent::define),
         new ComponentType<>(AppearanceComponent.class, AppearanceComponent::define),
         new ComponentType<>(MarkingsComponent.class, MarkingsComponent::define),
         new ComponentType<>(BodyComponent.class, BodyComponent::define),
