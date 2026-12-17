@@ -57,21 +57,24 @@ public final class TileRenderSystem extends PresentationSystem {
 
     private void draw(TextureRegion frame, Cell cell, int turn) {
         var colors = lighting.blocks(cell);
+        var occlusion = lighting.occlusion(cell);
         float left = cell.x() * (float) SIZE;
         float top = cell.y() * (float) SIZE;
-        if (colors.length == 1) {
+        if (colors.length == 1 && occlusion == null) {
             batch.setColor(colors[0]);
             if (turn == 0) batch.draw(frame, left, top);
             else batch.draw(frame, left, top, SIZE / 2f, SIZE / 2f, SIZE, SIZE, 1, 1, turn * 90f);
             return;
         }
-        for (int i = 0; i < colors.length; i++) {
+        for (int i = 0; i < BLOCKS * BLOCKS; i++) {
             int index = worldBlock(i, turn);
             float x = left + (index % BLOCKS) * BLOCK;
             float y = top + (index / BLOCKS) * BLOCK;
             int srcX = frame.getRegionX() + (i % BLOCKS) * BLOCK;
             int srcY = frame.getRegionY() - SIZE + (i / BLOCKS) * BLOCK;
-            batch.setColor(colors[index]);
+            var color = colors.length == 1 ? colors[0] : colors[index];
+            float factor = occlusion == null ? 1 : occlusion[index];
+            batch.setColor(color.r * factor, color.g * factor, color.b * factor, color.a);
             batch.draw(frame.getTexture(), x, y, BLOCK / 2f, BLOCK / 2f, BLOCK, BLOCK, 1, 1, turn * 90f,
                 srcX, srcY, BLOCK, BLOCK, false, true);
         }

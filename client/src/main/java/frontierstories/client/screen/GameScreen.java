@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.config.PostProcessingSettings;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.DeveloperInput;
 import frontierstories.client.input.InputAction;
@@ -14,6 +15,7 @@ import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
 import frontierstories.client.input.SquadInput;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.presentation.PostProcessor;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.LightingSystem;
@@ -52,6 +54,10 @@ import java.util.UUID;
 
 public abstract class GameScreen extends Screen {
     private final EventBus events = new EventBus();
+
+    private final PostProcessingSettings effects = new PostProcessingSettings();
+
+    private final PostProcessor postProcessor = new PostProcessor(effects);
 
     private final GameClock clock;
 
@@ -157,12 +163,12 @@ public abstract class GameScreen extends Screen {
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context, state.initialView != null));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
-        var lighting = new LightingSystem(context, state.tiles, sprites);
+        var lighting = new LightingSystem(context, state.tiles, sprites, effects);
         presentation.addSystem(lighting);
         presentation.addSystem(new TileRenderSystem(context, state.tiles, sprites, lighting));
         bodies = new BodySpriteSystem(context);
         presentation.addSystem(bodies);
-        presentation.addSystem(new ShadowRenderSystem(context, lighting));
+        presentation.addSystem(new ShadowRenderSystem(context, lighting, effects.contactIntensity));
         var selection = new SquadSelection(roster, sprites);
         squadInput = new SquadInput(context, localPlayerId, selection);
         presentation.addSystem(new RouteRenderSystem(context, selection.members(), squadInput, state.tiles));
@@ -301,7 +307,7 @@ public abstract class GameScreen extends Screen {
             if (input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
             else if (input.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
             super.render(delta);
-            presentation.update(delta);
+            postProcessor.render(presentation, delta, clock.elapsedSeconds());
             drawStage(stage, delta);
         } finally {
             input.endFrame();
@@ -340,6 +346,7 @@ public abstract class GameScreen extends Screen {
             }
         } finally {
             presentation = null;
+            postProcessor.dispose();
             squadInput = null;
             developer = null;
             if (stage != null) {

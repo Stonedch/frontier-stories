@@ -2,6 +2,7 @@ package frontierstories.client.presentation.systems;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector2;
+import frontierstories.client.config.PostProcessingSettings;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -30,6 +31,10 @@ public final class LightingSystem extends PresentationSystem {
 
     private final SpriteRegistry sprites;
 
+    private final PostProcessingSettings effects;
+
+    private final Map<Cell, float[]> occlusion = new HashMap<>();
+
     private final Color[] palette = new Color[STEPS + 1];
 
     private final Map<Cell, Color[]> blocks = new HashMap<>();
@@ -40,8 +45,9 @@ public final class LightingSystem extends PresentationSystem {
 
     private long revision = -1;
 
-    public LightingSystem(PresentationContext context, TileMap map, SpriteRegistry sprites) {
+    public LightingSystem(PresentationContext context, TileMap map, SpriteRegistry sprites, PostProcessingSettings effects) {
         super(context);
+        this.effects = effects;
         this.map = map;
         this.sprites = sprites;
         var ambient = new Color(0.08f, 0.09f, 0.12f, 1);
@@ -64,6 +70,7 @@ public final class LightingSystem extends PresentationSystem {
         walls = Set.copyOf(current);
         var levels = calculate(map, walls);
         blocks.clear();
+        occlusion.clear();
         for (var tile : map.tiles()) {
             if (!walls.contains(tile.cell())) cache(tile.cell(), levels);
         }
@@ -157,6 +164,7 @@ public final class LightingSystem extends PresentationSystem {
     }
 
     private void cache(Cell cell, Map<Cell, Float> levels) {
+        if (effects.aoIntensity > 0) cacheOcclusion(cell);
         float[] samples = new float[9];
         float center = levels.getOrDefault(cell, 0f);
         for (int i = 0; i < samples.length; i++) {
@@ -172,6 +180,35 @@ public final class LightingSystem extends PresentationSystem {
         }
         store(cell, colors);
     }
+
+    // Keep floor shading separate from light samples used by sprites and directional shadows.
+    private void cacheOcclusion(Cell cell) {
+        float[] factors = null;
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if (!walls.contains(cell.offset(dx, dy))) continue;
+                if (dx != 0 && dy != 0 && (walls.contains(cell.offset(dx, 0)) || walls.contains(cell.offset(0, dy)))) continue;
+                if (factors == null) {
+                    factors = new float[BLOCKS * BLOCKS];
+                    java.util.Arrays.fill(factors, 1);
+                }
+                for (int i = 0; i < factors.length; i++) {
+                    float x = edgeDistance(i % BLOCKS, dx);
+                    float y = edgeDistance(i / BLOCKS, dy);
+                    float weight = Math.max(0, 1 - (float) Math.hypot(x, y) / effects.aoRadius);
+                    factors[i] *= 1 - effects.aoIntensity * weight * weight;
+                }
+            }
+        }
+        if (factors != null) occlusion.put(cell, factors);
+    }
+
+    private static float edgeDistance(int block, int side) {
+        if (side == 0) return 0;
+        return (side < 0 ? block : BLOCKS - 1 - block) * BLOCK + BLOCK / 2f;
+    }
+
+    float[] occlusion(Cell cell) { return occlusion.get(cell); }
 
     private void store(Cell cell, Color[] colors) {
         for (var color : colors) {

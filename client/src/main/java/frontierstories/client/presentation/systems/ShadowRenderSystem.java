@@ -19,14 +19,17 @@ public final class ShadowRenderSystem extends PresentationSystem {
 
     private final LightingSystem lighting;
 
+    private final float contactIntensity;
+
     private final Vector2 direction = new Vector2();
 
     private final SpriteBatch batch = new SpriteBatch();
 
     private final Texture pixel;
 
-    public ShadowRenderSystem(PresentationContext context, LightingSystem lighting) {
+    public ShadowRenderSystem(PresentationContext context, LightingSystem lighting, float contactIntensity) {
         super(context);
+        this.contactIntensity = contactIntensity;
         this.lighting = lighting;
         var image = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         image.setColor(Color.WHITE);
@@ -50,10 +53,26 @@ public final class ShadowRenderSystem extends PresentationSystem {
             float extent = shadow.length() + shadow.width();
             if (!camera.frustum.sphereInFrustum(x, y, 0, extent)) continue;
             float strength = lighting.shadowDirection(x, position.y(), direction);
-            if (strength == 0 || !lighting.receivesShadow(Cell.at(x, y))) continue;
-            draw(x, y, shadow, strength);
+            if (!lighting.receivesShadow(Cell.at(x, y))) continue;
+            if (contactIntensity > 0) drawContact(x, y, shadow);
+            if (strength > 0) draw(x, y, shadow, strength);
         }
         batch.end();
+    }
+
+    private void drawContact(float x, float y, ShadowComponent shadow) {
+        float radius = shadow.width() * 0.65f;
+        int half = (int) Math.ceil(radius / PIXEL);
+        for (int row = -half; row < half; row++) {
+            for (int col = -half; col < half; col++) {
+                float dx = (col + 0.5f) * PIXEL;
+                float dy = (row + 0.5f) * PIXEL;
+                float weight = 1 - (dx * dx + 4 * dy * dy) / (radius * radius);
+                if (weight <= 0 || !onFloor(x, y, dx, dy)) continue;
+                batch.setColor(0, 0, 0, contactIntensity * weight);
+                batch.draw(pixel, x + col * PIXEL, y + row * PIXEL, PIXEL, PIXEL);
+            }
+        }
     }
 
     private void draw(float x, float y, ShadowComponent shadow, float strength) {
