@@ -87,7 +87,7 @@ public abstract class GameScreen extends Screen {
 
     private final PrototypeRegistry prototypes;
 
-    private DeveloperInput developer;
+    protected DeveloperInput developer;
 
     private BodySpriteSystem bodies;
 
@@ -129,6 +129,14 @@ public abstract class GameScreen extends Screen {
         this.audioService = audioService;
     }
 
+    private void handleMenuKey() {
+        if (stage.closeTopModal()) return;
+        if (developer != null && developer.cancel()) return;
+        if (squadInput == null || !squadInput.cancel()) openMenu();
+    }
+
+    protected void openMenu() { pauseMenu.open(); }
+
     private PauseMenu createPauseMenu() {
         saves = new SaveWindow.Actions(stage, loadGame, file -> {
             var camera = (OrthographicCamera) viewport().getCamera();
@@ -169,6 +177,15 @@ public abstract class GameScreen extends Screen {
         bodies = new BodySpriteSystem(context);
         presentation.addSystem(bodies);
         presentation.addSystem(new ShadowRenderSystem(context, lighting, effects.contactIntensity));
+        setupWorld(context, presentation, lighting);
+    }
+
+    protected DeveloperInput createTools(PresentationContext context) {
+        return new DeveloperInput(context, prototypes, sprites, state.tiles, bodies);
+    }
+
+    protected void setupWorld(PresentationContext context, PresentationPipeline presentation, LightingSystem lighting) {
+        pauseMenu = createPauseMenu();
         var selection = new SquadSelection(roster, sprites);
         squadInput = new SquadInput(context, localPlayerId, selection);
         presentation.addSystem(new RouteRenderSystem(context, selection.members(), squadInput, state.tiles));
@@ -239,7 +256,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private DeveloperWindow createDeveloper(PresentationContext context) {
-        developer = new DeveloperInput(context, prototypes, sprites, state.tiles, bodies);
+        developer = createTools(context);
         var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
         return new DeveloperWindow(stage, developer, editor::edit);
     }
@@ -248,7 +265,6 @@ public abstract class GameScreen extends Screen {
     public void show() {
         if (stage == null) {
             stage = new UiStage(session);
-            pauseMenu = createPauseMenu();
         }
         if (presentation == null) {
             try {
@@ -274,8 +290,7 @@ public abstract class GameScreen extends Screen {
                 @Override
                 public boolean keyDown(int keycode) {
                     if (!stage.isMenuKey(keycode)) return false;
-                    if (developer != null && developer.cancel()) return true;
-                    if (!squadInput.cancel() && !stage.closeTopModal()) pauseMenu.open();
+                    handleMenuKey();
                     return true;
                 }
             });
@@ -284,7 +299,7 @@ public abstract class GameScreen extends Screen {
             }
             processors.addProcessor(stage);
             if (developer != null) processors.addProcessor(developer);
-            processors.addProcessor(squadInput);
+            if (squadInput != null) processors.addProcessor(squadInput);
             processors.addProcessor(input);
             Gdx.input.setInputProcessor(processors);
         }
@@ -304,8 +319,8 @@ public abstract class GameScreen extends Screen {
         try {
             updateGame(input, delta);
             events.dispatch();
-            if (input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
-            else if (input.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
+            if (saves != null && input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
+            else if (saves != null && input.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
             super.render(delta);
             postProcessor.render(presentation, delta, clock.elapsedSeconds());
             drawStage(stage, delta);

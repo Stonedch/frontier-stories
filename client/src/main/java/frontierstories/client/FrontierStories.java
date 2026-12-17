@@ -12,6 +12,8 @@ import frontierstories.client.screen.LoadingScreen;
 import frontierstories.client.screen.MainMenuScreen;
 import frontierstories.client.screen.Screen;
 import frontierstories.client.screen.SingleplayerScreen;
+import frontierstories.client.screen.FragmentEditorScreen;
+import frontierstories.client.ui.window.FragmentWindow;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.Scenario;
 
@@ -56,7 +58,13 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     public void showMainMenu() {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.MENU, manager ->
-            () -> new MainMenuScreen(session, this::showSingleplayer, this::showSingleplayer, manager.get(background, Texture.class)));
+            () -> new MainMenuScreen(session, this::showSingleplayer, this::showSingleplayer,
+                this::showFragmentEditor, manager.get(background, Texture.class)));
+    }
+
+    private void showFragmentEditor(FragmentWindow.FragmentFile selected) {
+        openWorld((backdrop, sprites, prototypes) -> new FragmentEditorScreen(session, audioService,
+            this::showMainMenu, backdrop, sprites, prototypes, new GameState(), selected));
     }
 
     public void showSingleplayer(Scenario scenario) {
@@ -72,6 +80,15 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     }
 
     private void openSingleplayer(Function<PrototypeRegistry, GameState> createState) {
+        openWorld((backdrop, sprites, prototypes) -> new SingleplayerScreen(session, audioService, this::showMainMenu,
+            backdrop, sprites, prototypes, createState.apply(prototypes), this::showSingleplayer));
+    }
+
+    private interface WorldFactory {
+        Screen create(SpaceBackdrop backdrop, SpriteRegistry sprites, PrototypeRegistry prototypes);
+    }
+
+    private void openWorld(WorldFactory factory) {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.GAME, manager -> {
             var prototypes = PrototypeRegistry.load();
@@ -79,8 +96,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
             var sprites = SpriteRegistry.queue(manager, prototypes);
             return () -> {
                 manager.unload(background);
-                return new SingleplayerScreen(session, audioService, this::showMainMenu, backdrop.get(),
-                    sprites.get(), prototypes, createState.apply(prototypes), this::showSingleplayer);
+                return factory.create(backdrop.get(), sprites.get(), prototypes);
             };
         });
     }

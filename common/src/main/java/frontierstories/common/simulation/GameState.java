@@ -52,7 +52,7 @@ public final class GameState {
         initialView = view;
     }
 
-    public void save(Path file, View view) throws IOException {
+    static List<JsonObject> captureEntities(EntityRegistry entities) {
         var rows = new ArrayList<JsonObject>();
         for (var entity : entities.entities()) {
             var row = new JsonObject();
@@ -62,6 +62,11 @@ public final class GameState {
             }
             rows.add(row);
         }
+        return List.copyOf(rows);
+    }
+
+    public void save(Path file, View view) throws IOException {
+        var rows = captureEntities(entities);
         var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
             clock.resumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()));
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
@@ -86,23 +91,27 @@ public final class GameState {
         }
         var state = new GameState(snapshot.player, snapshot.view);
         state.clock.restore(snapshot.elapsed, snapshot.speed, snapshot.resumeSpeed);
-        for (var row : snapshot.entities) {
+        restoreEntities(state.entities, snapshot.entities);
+        state.roster.restore(snapshot.squads);
+        if (snapshot.tiles != null) {
+            for (var tile : snapshot.tiles) state.tiles.put(tile.cell(), tile.id());
+        }
+        return state;
+    }
+
+    static void restoreEntities(EntityRegistry entities, List<JsonObject> rows) {
+        for (var row : rows) {
             var movement = row.getAsJsonObject(MovementComponent.class.getSimpleName());
             if (movement != null && movement.has("speed")) {
                 var speed = movement.remove("speed");
                 movement.add("groundSpeed", speed);
                 movement.add("spaceSpeed", speed);
             }
-            var entity = state.entities.createEntity();
+            var entity = entities.createEntity();
             for (var type : TYPES) {
                 var value = row.get(type.getSimpleName());
                 if (value != null) entity.add(JSON.fromJson(value, type));
             }
         }
-        state.roster.restore(snapshot.squads);
-        if (snapshot.tiles != null) {
-            for (var tile : snapshot.tiles) state.tiles.put(tile.cell(), tile.id());
-        }
-        return state;
     }
 }
