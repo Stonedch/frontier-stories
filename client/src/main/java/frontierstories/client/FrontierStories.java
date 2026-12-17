@@ -14,6 +14,7 @@ import frontierstories.client.screen.SingleplayerScreen;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.Scenario;
 
+import frontierstories.common.simulation.GameState;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -54,10 +55,22 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     public void showMainMenu() {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.MENU, manager ->
-            () -> new MainMenuScreen(session, this::showSingleplayer, manager.get(background, Texture.class)));
+            () -> new MainMenuScreen(session, this::showSingleplayer, this::showSingleplayer, manager.get(background, Texture.class)));
     }
 
     public void showSingleplayer(Scenario scenario) {
+        openSingleplayer(prototypes -> {
+            var state = new GameState();
+            scenario.start(prototypes, state.entities, state.roster);
+            return state;
+        });
+    }
+
+    private void showSingleplayer(GameState state) {
+        openSingleplayer(prototypes -> state);
+    }
+
+    private void openSingleplayer(Function<PrototypeRegistry, GameState> createState) {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.GAME, manager -> {
             var prototypes = PrototypeRegistry.load();
@@ -66,7 +79,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
             return () -> {
                 manager.unload(background);
                 return new SingleplayerScreen(session, audioService, this::showMainMenu, backdrop.get(),
-                    sprites.get(), prototypes, scenario);
+                    sprites.get(), prototypes, createState.apply(prototypes), this::showSingleplayer);
             };
         });
     }

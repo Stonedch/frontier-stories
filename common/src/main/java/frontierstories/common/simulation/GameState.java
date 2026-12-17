@@ -1,0 +1,95 @@
+package frontierstories.common.simulation;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import frontierstories.common.components.ComponentType;
+import frontierstories.common.components.SquadComponent;
+import frontierstories.common.ecs.Component;
+import frontierstories.common.ecs.EntityRegistry;
+
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public final class GameState {
+    private static final Gson JSON = new Gson();
+
+    private static final List<Class<? extends Component>> TYPES = new ArrayList<>();
+
+    static {
+        for (var type : ComponentType.TYPES) TYPES.add(type.type());
+        TYPES.add(SquadRoster.RosterPosition.class);
+    }
+
+    public record View(float x, float y, float zoom) { }
+
+    private record Snapshot(int version, UUID player, double elapsed, float speed, float resumeSpeed,
+                            View view, List<SquadComponent> squads, List<JsonObject> entities) { }
+
+    public final EntityRegistry entities = new EntityRegistry();
+
+    public final GameClock clock = new GameClock();
+
+    public final SquadRoster roster;
+
+    public final View initialView;
+
+    public GameState() {
+        this(UUID.randomUUID(), null);
+    }
+
+    private GameState(UUID player, View view) {
+        roster = new SquadRoster(entities, player);
+        initialView = view;
+    }
+
+    public void save(Path file, View view) throws IOException {
+        var rows = new ArrayList<JsonObject>();
+        for (var entity : entities.entities()) {
+            var row = new JsonObject();
+            for (var type : TYPES) {
+                var component = entity.get(type);
+                if (component != null) row.add(type.getSimpleName(), JSON.toJsonTree(component));
+            }
+            rows.add(row);
+        }
+        var snapshot = new Snapshot(1, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
+            clock.resumeSpeed(), view, roster.squads(), rows);
+        Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
+        Path temp = Files.createTempFile(directory, "save-", ".tmp");
+        try {
+            Files.writeString(temp, JSON.toJson(snapshot));
+            try {
+                Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
+    public static GameState load(Path file) throws IOException {
+        var snapshot = JSON.fromJson(Files.readString(file), Snapshot.class);
+        if (snapshot.version != 1 || snapshot.player == null || snapshot.squads.isEmpty()
+                || snapshot.view.zoom <= 0 || snapshot.resumeSpeed <= 0) {
+            throw new IOException("Invalid or unsupported save");
+        }
+        var state = new GameState(snapshot.player, snapshot.view);
+        state.clock.restore(snapshot.elapsed, snapshot.speed, snapshot.resumeSpeed);
+        for (var row : snapshot.entities) {
+            var entity = state.entities.createEntity();
+            for (var type : TYPES) {
+                var value = row.get(type.getSimpleName());
+                if (value != null) entity.add(JSON.fromJson(value, type));
+            }
+        }
+        state.roster.restore(snapshot.squads);
+        return state;
+    }
+}

@@ -25,9 +25,10 @@ public final class CameraControlSystem extends PresentationSystem {
 
     private float zoom = settings.initialZoom();
 
-    public CameraControlSystem(PresentationContext context) {
+    public CameraControlSystem(PresentationContext context, boolean restored) {
         super(context);
         camera = (OrthographicCamera) context.viewport().getCamera();
+        if (restored) zoom = 1f / camera.zoom;
     }
 
     @Override

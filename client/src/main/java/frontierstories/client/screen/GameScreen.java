@@ -36,6 +36,10 @@ import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.event.EventBus;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameClock;
+import frontierstories.common.simulation.GameState;
+import frontierstories.client.ui.window.SaveWindow;
+import java.util.function.Consumer;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import frontierstories.common.simulation.InventorySystem;
 import frontierstories.common.simulation.SquadRoster;
 
@@ -46,9 +50,13 @@ public abstract class GameScreen extends Screen {
 
     private final GameClock clock;
 
-    private final EntityRegistry entityRegistry = new EntityRegistry();
+    private final EntityRegistry entityRegistry;
 
-    private final InventorySystem inventory = new InventorySystem(entityRegistry);
+    private final GameState state;
+
+    private final Consumer<GameState> loadGame;
+
+    private final InventorySystem inventory;
 
     private final InputService input;
 
@@ -82,18 +90,36 @@ public abstract class GameScreen extends Screen {
 
     private PresentationPipeline presentation;
 
-    protected GameScreen(SessionSettings session, AudioService audioService, GameClock clock, Runnable returnToMenu,
-                         SpaceBackdrop backdrop, SpriteRegistry sprites, UUID localPlayerId, PrototypeRegistry prototypes) {
+    protected GameScreen(SessionSettings session, AudioService audioService, GameState state, Runnable returnToMenu,
+                         SpaceBackdrop backdrop, SpriteRegistry sprites, Consumer<GameState> loadGame, PrototypeRegistry prototypes) {
         this.prototypes = prototypes;
         this.session = session;
         input = new InputService(session.controls());
-        this.localPlayerId = localPlayerId;
-        roster = new SquadRoster(entityRegistry, localPlayerId);
+        this.state = state;
+        this.loadGame = loadGame;
+        entityRegistry = state.entities;
+        inventory = new InventorySystem(entityRegistry);
+        roster = state.roster;
+        localPlayerId = roster.playerId();
+        if (state.initialView != null) {
+            var camera = (OrthographicCamera) viewport().getCamera();
+            camera.position.set(state.initialView.x(), state.initialView.y(), 0);
+            camera.zoom = state.initialView.zoom();
+            camera.update();
+        }
         this.returnToMenu = returnToMenu;
         this.backdrop = backdrop;
         this.sprites = sprites;
-        this.clock = clock;
+        this.clock = state.clock;
         this.audioService = audioService;
+    }
+
+    private PauseMenu createPauseMenu() {
+        var saves = new SaveWindow.Actions(stage, loadGame, file -> {
+            var camera = (OrthographicCamera) viewport().getCamera();
+            state.save(file, new GameState.View(camera.position.x, camera.position.y, camera.zoom));
+        });
+        return new PauseMenu(stage, returnToMenu, saves);
     }
 
     protected void registerOptionalAction(InputAction action) {
@@ -120,7 +146,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
-        presentation.addSystem(new CameraControlSystem(context));
+        presentation.addSystem(new CameraControlSystem(context, state.initialView != null));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
         presentation.addSystem(new BodySpriteSystem(context));
         var selection = new SquadSelection(roster, sprites);
@@ -138,7 +164,7 @@ public abstract class GameScreen extends Screen {
                 developer = null;
             }
             squadInput.cancel();
-            pauseMenu = new PauseMenu(stage, returnToMenu);
+            pauseMenu = createPauseMenu();
             time.rebuild();
             buildHud(context, selection, time);
             if (developer != null) processors.addProcessor(processors.getProcessors().indexOf(squadInput, true), developer);
@@ -201,7 +227,7 @@ public abstract class GameScreen extends Screen {
     public void show() {
         if (stage == null) {
             stage = new UiStage(session);
-            pauseMenu = new PauseMenu(stage, returnToMenu);
+            pauseMenu = createPauseMenu();
         }
         if (presentation == null) {
             try {

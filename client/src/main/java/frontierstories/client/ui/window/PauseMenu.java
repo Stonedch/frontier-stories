@@ -13,16 +13,16 @@ import static frontierstories.client.localization.Localization.text;
 public final class PauseMenu extends ModalWindow {
     private SettingsWindow settings;
 
-    public PauseMenu(UiStage stage, Runnable returnToMenu) {
+    public PauseMenu(UiStage stage, Runnable returnToMenu, SaveWindow.Actions saves) {
         super(stage, 270, text("menu.title"));
         var theme = stage.theme();
         var quit = new ConfirmationWindow(stage, text("menu.confirmQuit"), text("menu.quit"), () -> Gdx.app.exit());
         content.defaults().growX().height(38).spaceBottom(5);
         content.add(new UiButton(text("menu.continue"), theme.primary, this::requestClose)).row();
-        disabled(text("menu.quickSave"));
-        disabled(text("menu.saveGame"));
+        content.add(new UiButton(text("menu.quickSave"), theme.primary, saves::quickSave)).row();
+        content.add(new UiButton(text("menu.saveGame"), theme.primary, saves::openSave)).row();
         divider();
-        disabled(text("menu.loadGame"));
+        content.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
         content.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
         disabled(text("menu.guide"));
         disabled(text("menu.credits"));
