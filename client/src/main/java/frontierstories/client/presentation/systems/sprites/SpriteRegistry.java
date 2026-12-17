@@ -67,7 +67,7 @@ public final class SpriteRegistry {
         return sprites.keySet().stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
     }
 
-    void indexWalls(Iterable<Entity> entities) {
+    public java.util.Set<Cell> indexWalls(Iterable<Entity> entities) {
         neighbors.clear();
         for (var entity : entities) {
             var position = entity.get(TransformComponent.class);
@@ -78,7 +78,12 @@ public final class SpriteRegistry {
                 if (wall != null) neighbors.put(Cell.at(position.x(), position.y()), wall);
             }
         }
+        return neighbors.keySet();
     }
+
+    WallSprites wall(Identifier id) { return walls.get(id); }
+
+    Map<Cell, WallSprites> neighbors() { return neighbors; }
 
     public void draw(Batch batch, Identifier id, TransformComponent position, TextureRegion region,
                      float x, float y, float width, float height) {

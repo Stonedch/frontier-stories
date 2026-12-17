@@ -16,6 +16,7 @@ import frontierstories.client.input.SquadInput;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
+import frontierstories.client.presentation.systems.LightingSystem;
 import frontierstories.client.presentation.systems.TileRenderSystem;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
@@ -155,13 +156,15 @@ public abstract class GameScreen extends Screen {
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context, state.initialView != null));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
-        presentation.addSystem(new TileRenderSystem(context, state.tiles, sprites));
+        var lighting = new LightingSystem(context, state.tiles, sprites);
+        presentation.addSystem(lighting);
+        presentation.addSystem(new TileRenderSystem(context, state.tiles, sprites, lighting));
         bodies = new BodySpriteSystem(context);
         presentation.addSystem(bodies);
         var selection = new SquadSelection(roster, sprites);
         squadInput = new SquadInput(context, localPlayerId, selection);
         presentation.addSystem(new RouteRenderSystem(context, selection.members(), squadInput));
-        presentation.addSystem(new SpriteRenderSystem(context, sprites));
+        presentation.addSystem(new SpriteRenderSystem(context, sprites, lighting));
         var time = new GameTimeSystem(context, clock);
         presentation.addSystem(time);
         buildHud(context, selection, time);

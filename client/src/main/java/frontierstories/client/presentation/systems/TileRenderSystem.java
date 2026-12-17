@@ -2,6 +2,7 @@ package frontierstories.client.presentation.systems;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -10,6 +11,8 @@ import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileMap.Cell;
 
+import static frontierstories.client.presentation.systems.LightingSystem.BLOCK;
+import static frontierstories.client.presentation.systems.LightingSystem.BLOCKS;
 import static frontierstories.common.simulation.TileMap.SIZE;
 
 public final class TileRenderSystem extends PresentationSystem {
@@ -19,8 +22,11 @@ public final class TileRenderSystem extends PresentationSystem {
 
     private final SpriteRegistry sprites;
 
-    public TileRenderSystem(PresentationContext context, TileMap map, SpriteRegistry sprites) {
+    private final LightingSystem lighting;
+
+    public TileRenderSystem(PresentationContext context, TileMap map, SpriteRegistry sprites, LightingSystem lighting) {
         super(context);
+        this.lighting = lighting;
         this.map = map;
         this.sprites = sprites;
     }
@@ -39,7 +45,7 @@ public final class TileRenderSystem extends PresentationSystem {
             if (cell.x() < min.x() - 1 || cell.x() > max.x() + 1 || cell.y() < min.y() - 1 || cell.y() > max.y() + 1) continue;
             var art = sprites.tile(tile.id());
             if (art == null) continue;
-            batch.draw(art.frame(cell), cell.x() * SIZE, cell.y() * SIZE);
+            draw(art.frame(cell), cell, 0);
             if (art.edge(0) == null) continue;
             drawEdge(art, cell, 0, 1, 0);
             drawEdge(art, cell, -1, 0, 1);
@@ -49,19 +55,49 @@ public final class TileRenderSystem extends PresentationSystem {
         batch.end();
     }
 
+    private void draw(TextureRegion frame, Cell cell, int turn) {
+        var colors = lighting.blocks(cell);
+        float left = cell.x() * (float) SIZE;
+        float top = cell.y() * (float) SIZE;
+        if (colors.length == 1) {
+            batch.setColor(colors[0]);
+            if (turn == 0) batch.draw(frame, left, top);
+            else batch.draw(frame, left, top, SIZE / 2f, SIZE / 2f, SIZE, SIZE, 1, 1, turn * 90f);
+            return;
+        }
+        for (int i = 0; i < colors.length; i++) {
+            int index = worldBlock(i, turn);
+            float x = left + (index % BLOCKS) * BLOCK;
+            float y = top + (index / BLOCKS) * BLOCK;
+            int srcX = frame.getRegionX() + (i % BLOCKS) * BLOCK;
+            int srcY = frame.getRegionY() - SIZE + (i / BLOCKS) * BLOCK;
+            batch.setColor(colors[index]);
+            batch.draw(frame.getTexture(), x, y, BLOCK / 2f, BLOCK / 2f, BLOCK, BLOCK, 1, 1, turn * 90f,
+                srcX, srcY, BLOCK, BLOCK, false, true);
+        }
+    }
+
+    // Rotate the artwork while keeping the light samples aligned with the world.
+    static int worldBlock(int index, int turn) {
+        int x = index % BLOCKS;
+        int y = index / BLOCKS;
+        return switch (turn) {
+            case 1 -> x * BLOCKS + BLOCKS - 1 - y;
+            case 2 -> BLOCKS * BLOCKS - 1 - index;
+            case 3 -> (BLOCKS - 1 - x) * BLOCKS + y;
+            default -> index;
+        };
+    }
+
     // The source strips face up and the corner sprites occupy the upper left.
     private void drawEdge(TileSprites art, Cell cell, int dx, int dy, int turn) {
         var side = cell.offset(dx, dy);
         if (map.get(side) != null) return;
-        draw(art, side, turn, turn);
+        draw(art.edge(turn), side, turn);
         var corner = side.offset(dy, -dx);
         if (map.get(corner) == null && map.get(cell.offset(dy, -dx)) == null) {
-            draw(art, corner, turn + 4, turn);
+            draw(art.edge(turn + 4), corner, turn);
         }
-    }
-
-    private void draw(TileSprites art, Cell cell, int index, int turn) {
-        batch.draw(art.edge(index), cell.x() * SIZE, cell.y() * SIZE, SIZE / 2f, SIZE / 2f, SIZE, SIZE, 1, 1, turn * 90f);
     }
 
     @Override

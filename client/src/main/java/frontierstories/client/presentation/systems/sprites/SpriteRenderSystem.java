@@ -3,36 +3,49 @@ package frontierstories.client.presentation.systems.sprites;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
+import frontierstories.client.presentation.systems.LightingSystem;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.TileMap.Cell;
 
 public final class SpriteRenderSystem extends PresentationSystem {
     private final SpriteBatch batch = new SpriteBatch();
 
     private final SpriteRegistry sprites;
 
-    public SpriteRenderSystem(PresentationContext context, SpriteRegistry sprites) {
+    private final LightingSystem lighting;
+
+    public SpriteRenderSystem(PresentationContext context, SpriteRegistry sprites, LightingSystem lighting) {
         super(context);
+        this.lighting = lighting;
         this.sprites = sprites;
     }
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
-        sprites.indexWalls(entities);
         batch.setProjectionMatrix(context().viewport().getCamera().combined);
         batch.begin();
         for (var entity : entities) {
             var sprite = BodySpriteSystem.renderedSprite(entity);
             var transform = entity.get(TransformComponent.class);
             if (sprite == null || transform == null) continue;
+            var tint = lighting.tint(transform.x(), transform.y());
             for (var layer : sprite.layers()) {
                 var region = sprites.frame(layer.sprite(), transform.direction());
                 int rgb = layer.rgb();
-                batch.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, 1);
+                batch.setColor(tint.r * (rgb >> 16 & 255) / 255f, tint.g * (rgb >> 8 & 255) / 255f,
+                    tint.b * (rgb & 255) / 255f, 1);
                 float width = region.getRegionWidth();
                 float height = region.getRegionHeight();
-                sprites.draw(batch, layer.sprite(), transform, region, transform.x() - width / 2,
-                    transform.y() - height / 2, width, height);
+                var wall = sprites.wall(layer.sprite());
+                float x = transform.x() - width / 2;
+                float y = transform.y() - height / 2;
+                if (wall == null) {
+                    batch.draw(region, x, y, width, height);
+                } else {
+                    var cell = Cell.at(transform.x(), transform.y());
+                    wall.drawLit(batch, sprites.neighbors(), cell, x, y, width, height, lighting.blocks(cell), rgb);
+                }
             }
         }
         batch.end();

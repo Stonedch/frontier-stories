@@ -34,6 +34,10 @@ public final class TileMap {
 
     private final Map<Cell, Tile> tiles = new HashMap<>();
 
+    private long revision;
+
+    public long revision() { return revision; }
+
     public Collection<Tile> tiles() { return Collections.unmodifiableCollection(tiles.values()); }
 
     public Tile get(Cell cell) { return tiles.get(cell); }
@@ -84,7 +88,11 @@ public final class TileMap {
         return Math.max(0, exit - enter);
     }
 
-    public void put(Cell cell, Identifier id) { tiles.put(cell, new Tile(cell, id)); }
+    public void put(Cell cell, Identifier id) {
+        if (tiles.put(cell, new Tile(cell, id)) == null) revision++;
+    }
 
-    public void remove(Cell cell) { tiles.remove(cell); }
+    public void remove(Cell cell) {
+        if (tiles.remove(cell) != null) revision++;
+    }
 }
