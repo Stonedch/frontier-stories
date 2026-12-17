@@ -16,7 +16,7 @@ import java.util.function.Function;
 
 public record UserSettings(GeneralSettings general, InterfaceSettings ui, GraphicsSettings graphics,
                            AudioSettings audio, ControlSettings controls) {
-    private static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontierstories", "settings");
+    private static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories", "settings");
 
     public static UserSettings initialize() {
         return new UserSettings(initialize("general", GeneralSettings::new), initialize("interface", InterfaceSettings::new),

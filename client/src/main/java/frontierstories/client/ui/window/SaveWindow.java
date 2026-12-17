@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 import static frontierstories.client.localization.Localization.text;
 
 public final class SaveWindow extends ModalWindow {
-    private static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontierstories", "saves");
+    private static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories", "saves");
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         .withZone(ZoneId.systemDefault());
