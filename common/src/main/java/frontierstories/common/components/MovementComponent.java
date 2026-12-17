@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import java.util.function.Consumer;
 
 public record MovementComponent(float groundSpeed, float spaceSpeed, float velocityX, float velocityY,
-                                List<Target> route) implements Component {
+                                List<Target> route, double brakingSecondsLeft) implements Component {
     static Consumer<Entity> define(ComponentForm form, MovementComponent initial) {
         var start = initial == null
             ? new MovementComponent(MovementSettings.GROUND.baseSpeed(), MovementSettings.SPACE.baseSpeed()) : initial;
@@ -27,7 +27,7 @@ public record MovementComponent(float groundSpeed, float spaceSpeed, float veloc
             float x = vx.orCurrent(current.velocityX());
             float y = vy.orCurrent(current.velocityY());
             entity.add(new MovementComponent(ground.orCurrent(current.groundSpeed()), space.orCurrent(current.spaceSpeed()),
-                x, y, path));
+                x, y, path, current.brakingSecondsLeft()));
         };
     }
 
@@ -50,6 +50,14 @@ public record MovementComponent(float groundSpeed, float spaceSpeed, float veloc
             throw new IllegalArgumentException("editor.invalidNumber");
         }
         route = List.copyOf(route);
+        if (!route.isEmpty() || (velocityX == 0 && velocityY == 0)) brakingSecondsLeft = 0;
+        if (brakingSecondsLeft < 0 || !Double.isFinite(brakingSecondsLeft)) {
+            throw new IllegalArgumentException("Invalid braking duration");
+        }
+    }
+
+    public MovementComponent(float groundSpeed, float spaceSpeed, float velocityX, float velocityY, List<Target> route) {
+        this(groundSpeed, spaceSpeed, velocityX, velocityY, route, 0);
     }
 
     public MovementComponent(float groundSpeed, float spaceSpeed) {

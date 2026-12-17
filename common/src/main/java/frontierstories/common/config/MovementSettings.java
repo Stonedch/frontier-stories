@@ -3,7 +3,7 @@ package frontierstories.common.config;
 public final class MovementSettings {
     private record Speed(float baseSpeed, double speedBonusPerLevel) { }
 
-    private record Settings(Speed ground, Speed space, float spaceAcceleration) { }
+    private record Settings(Speed ground, Speed space, float spaceAcceleration, float spaceBrakingSeconds) { }
 
     public static final MovementSettings GROUND;
 
@@ -11,11 +11,17 @@ public final class MovementSettings {
 
     public static final float SPACE_ACCELERATION;
 
+    public static final float SPACE_BRAKING_SECONDS;
+
     static {
         var settings = JsonSettings.load("/data/movement.json", Settings.class);
         GROUND = new MovementSettings("ground", settings.ground(), StatDefinition.GROUND.maxLevel());
         SPACE = new MovementSettings("space", settings.space(), StatDefinition.SPACE.maxLevel());
         SPACE_ACCELERATION = settings.spaceAcceleration();
+        SPACE_BRAKING_SECONDS = settings.spaceBrakingSeconds();
+        if (!(SPACE_BRAKING_SECONDS > 0) || !Float.isFinite(SPACE_BRAKING_SECONDS)) {
+            throw new IllegalArgumentException("Invalid spaceBrakingSeconds in data/movement.json");
+        }
         if (!(SPACE_ACCELERATION > 0) || !Float.isFinite(SPACE_ACCELERATION)) {
             throw new IllegalArgumentException("Invalid spaceAcceleration in data/movement.json");
         }

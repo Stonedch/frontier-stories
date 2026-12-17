@@ -60,9 +60,9 @@ public final class MovementSystem implements SimulationSystem {
         float y = transform.y();
         float vx = motion.velocityX();
         float vy = motion.velocityY();
+        double brakingSecondsLeft = motion.brakingSecondsLeft();
         var initialStats = StatsComponent.of(entity);
         var stats = initialStats;
-        float acceleration = MovementSettings.SPACE_ACCELERATION;
         var route = motion.route();
         int next = 0;
         var direction = transform.direction();
@@ -71,6 +71,8 @@ public final class MovementSystem implements SimulationSystem {
             float startY = y;
             float groundSpeed = stats.groundSpeed(motion);
             float spaceSpeed = stats.spaceSpeed(motion);
+            // Keep the time to reach full speed independent of speed bonuses.
+            float acceleration = MovementSettings.SPACE_ACCELERATION * (spaceSpeed / MovementSettings.SPACE.baseSpeed());
             boolean grounded = tiles.get(TileMap.Cell.at(x, y)) != null;
             var target = next == route.size() ? null : route.get(next);
             float dx = target == null ? 0 : target.x() - x;
@@ -81,10 +83,13 @@ public final class MovementSystem implements SimulationSystem {
                     vx = vy = 0;
                     break;
                 }
-                float speed = (float) Math.hypot(vx, vy);
-                if (speed == 0) break;
-                float time = Math.min(dt, speed / acceleration);
-                float remaining = Math.max(0, speed - acceleration * dt) / speed;
+                if (vx == 0 && vy == 0) break;
+                // Reduce the actual arrival velocity linearly over a fixed duration.
+                if (brakingSecondsLeft == 0) brakingSecondsLeft = MovementSettings.SPACE_BRAKING_SECONDS;
+                float time = (float) Math.min(dt, brakingSecondsLeft);
+                double before = brakingSecondsLeft;
+                brakingSecondsLeft = Math.max(0, before - dt);
+                float remaining = (float) (brakingSecondsLeft / before);
                 x += vx * (1 + remaining) * 0.5f * time;
                 y += vy * (1 + remaining) * 0.5f * time;
                 vx *= remaining;
@@ -147,7 +152,7 @@ public final class MovementSystem implements SimulationSystem {
         if (stats != initialStats) entity.add(stats);
         entity.add(new TransformComponent(x, y, direction));
         entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed(), vx, vy,
-            next == 0 ? route : route.subList(next, route.size())));
+            next == 0 ? route : route.subList(next, route.size()), brakingSecondsLeft));
     }
 
     private StatsComponent travel(StatsComponent stats, float x, float y, float endX, float endY) {

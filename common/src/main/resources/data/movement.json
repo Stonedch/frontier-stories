@@ -7,5 +7,6 @@
     "baseSpeed": 48,
     "speedBonusPerLevel": 0.05
   },
-  "spaceAcceleration": 4
+  "spaceAcceleration": 2,
+  "spaceBrakingSeconds": 3
 }
