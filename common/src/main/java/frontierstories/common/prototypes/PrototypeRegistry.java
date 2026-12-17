@@ -39,6 +39,14 @@ public final class PrototypeRegistry {
 
     private final Map<Identifier, EntityPrototype> prototypes = new HashMap<>();
 
+    public record TilePrototype(Identifier id, String sprite, String edges) { }
+
+    private final Map<Identifier, TilePrototype> tiles = new HashMap<>();
+
+    public List<TilePrototype> tiles() {
+        return tiles.values().stream().sorted(java.util.Comparator.comparing(tile -> tile.id().toString())).toList();
+    }
+
     private final Map<Identifier, BodyPartComponent> bodyParts = new HashMap<>();
 
     private PrototypeRegistry() { }
@@ -91,7 +99,15 @@ public final class PrototypeRegistry {
         try (var reader = reader(file)) {
             var data = JSON.fromJson(reader, JsonElement.class);
             if (data == null) throw new IllegalArgumentException("Empty prototype file");
-            if (data.isJsonArray()) {
+            if (file.startsWith("tiles/")) {
+                for (var item : data.getAsJsonArray()) {
+                    var tile = item.getAsJsonObject();
+                    var id = Identifier.parse(requiredString(tile, "id"));
+                    var definition = new TilePrototype(id, requiredString(tile, "sprite"),
+                        tile.has("edges") ? requiredString(tile, "edges") : null);
+                    if (tiles.putIfAbsent(id, definition) != null) throw new IllegalArgumentException("Duplicate tile: " + id);
+                }
+            } else if (data.isJsonArray()) {
                 for (var item : data.getAsJsonArray()) definitions.add(readDefinition(file, item.getAsJsonObject()));
             } else {
                 definitions.add(readDefinition(file, data.getAsJsonObject()));

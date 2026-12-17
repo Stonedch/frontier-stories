@@ -20,6 +20,10 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final SpawnPrototypeWindow prototypes;
 
+    private final TileWindow tiles;
+
+    private final UiButton paint;
+
     private final UiButton delete;
 
     private final UiButton edit;
@@ -43,14 +47,19 @@ public final class DeveloperWindow extends ModalWindow {
         content.add(edit).height(34).row();
         delete = new UiButton(text("developer.delete"), theme.warning, tools::toggleDelete);
         delete.setProgrammaticChangeEvents(false);
-        content.add(delete).height(34);
+        content.add(delete).height(34).row();
+        content.add(new Divider(theme)).height(1).row();
+        tiles = new TileWindow(stage, tools);
+        paint = new UiButton(text("developer.tiles"), theme.accent, tiles::open);
+        paint.setProgrammaticChangeEvents(false);
+        content.add(paint).height(34);
     }
 
     public static void closeAll(UiStage stage) {
         var actors = stage.getActors();
         for (int i = actors.size - 1; i >= 0; i--) {
             var actor = actors.get(i);
-            if (actor instanceof DeveloperWindow || actor instanceof SpawnPrototypeWindow
+            if (actor instanceof DeveloperWindow || actor instanceof SpawnPrototypeWindow || actor instanceof TileWindow
                     || actor instanceof EntityEditorWindow || actor instanceof ComponentWindow) {
                 ((ModalWindow) actor).requestClose();
             }
@@ -60,14 +69,17 @@ public final class DeveloperWindow extends ModalWindow {
     public void restoreWindows() {
         if (stage.wasOpen(DeveloperWindow.class)) open();
         if (stage.wasOpen(SpawnPrototypeWindow.class)) prototypes.open();
+        if (stage.wasOpen(TileWindow.class)) tiles.open();
     }
 
     @Override
     public void act(float delta) {
         spawn.setChecked(tools.prototype() != null);
+        paint.setChecked(tools.tiling());
         delete.setChecked(tools.deleting());
         edit.setChecked(tools.editing());
-        hint.setText(text(tools.deleting() ? "developer.deleting"
+        hint.setText(text(tools.tiling() ? "developer.painting"
+            : tools.deleting() ? "developer.deleting"
             : tools.editing() ? "developer.editing"
             : tools.prototype() != null ? "developer.placing" : "developer.idle"));
         super.act(delta);

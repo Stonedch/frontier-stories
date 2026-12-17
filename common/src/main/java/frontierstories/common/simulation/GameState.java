@@ -30,9 +30,11 @@ public final class GameState {
     public record View(float x, float y, float zoom) { }
 
     private record Snapshot(String buildNumber, UUID player, double elapsed, float speed, float resumeSpeed,
-                            View view, List<SquadComponent> squads, List<JsonObject> entities) { }
+                            View view, List<SquadComponent> squads, List<JsonObject> entities, List<TileMap.Tile> tiles) { }
 
     public final EntityRegistry entities = new EntityRegistry();
+
+    public final TileMap tiles = new TileMap();
 
     public final GameClock clock = new GameClock();
 
@@ -60,7 +62,7 @@ public final class GameState {
             rows.add(row);
         }
         var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
-            clock.resumeSpeed(), view, roster.squads(), rows);
+            clock.resumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()));
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(directory, "save-", ".tmp");
         try {
@@ -91,6 +93,9 @@ public final class GameState {
             }
         }
         state.roster.restore(snapshot.squads);
+        if (snapshot.tiles != null) {
+            for (var tile : snapshot.tiles) state.tiles.put(tile.cell(), tile.id());
+        }
         return state;
     }
 }

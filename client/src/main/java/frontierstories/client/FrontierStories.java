@@ -76,7 +76,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
         load(background, LoadingScreen.Target.GAME, manager -> {
             var prototypes = PrototypeRegistry.load();
             var backdrop = SpaceBackdrop.queue(manager);
-            var sprites = SpriteRegistry.queue(manager);
+            var sprites = SpriteRegistry.queue(manager, prototypes);
             return () -> {
                 manager.unload(background);
                 return new SingleplayerScreen(session, audioService, this::showMainMenu, backdrop.get(),

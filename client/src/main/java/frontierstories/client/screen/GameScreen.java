@@ -16,6 +16,7 @@ import frontierstories.client.input.SquadInput;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationPipeline;
+import frontierstories.client.presentation.systems.TileRenderSystem;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
@@ -27,6 +28,7 @@ import frontierstories.client.presentation.systems.time.GameTimeSystem;
 import frontierstories.client.ui.components.FpsDisplay;
 import frontierstories.client.ui.components.GameBar;
 import frontierstories.client.ui.components.SelectionOverlay;
+import frontierstories.client.ui.components.TileOverlay;
 import frontierstories.client.ui.components.SquadBar;
 import frontierstories.client.ui.components.SquadTabs;
 import frontierstories.client.ui.kit.UiStage;
@@ -151,6 +153,7 @@ public abstract class GameScreen extends Screen {
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         presentation.addSystem(new CameraControlSystem(context, state.initialView != null));
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
+        presentation.addSystem(new TileRenderSystem(context, state.tiles, sprites));
         presentation.addSystem(new BodySpriteSystem(context));
         var selection = new SquadSelection(roster, sprites);
         squadInput = new SquadInput(context, localPlayerId, selection);
@@ -199,6 +202,7 @@ public abstract class GameScreen extends Screen {
             developerWindow == null ? null : developerWindow::open, pauseMenu::open);
         hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
+        stage.addActor(new TileOverlay(context, () -> developer));
         stage.addActor(hud);
         bar.restoreWindows(stage);
         if (developerWindow != null) developerWindow.restoreWindows();
@@ -221,7 +225,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private DeveloperWindow createDeveloper(PresentationContext context) {
-        developer = new DeveloperInput(context, prototypes, sprites);
+        developer = new DeveloperInput(context, prototypes, sprites, state.tiles);
         var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
         return new DeveloperWindow(stage, developer, editor::edit);
     }

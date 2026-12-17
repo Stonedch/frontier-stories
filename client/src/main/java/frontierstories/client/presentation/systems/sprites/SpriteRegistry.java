@@ -9,6 +9,7 @@ import frontierstories.common.Identifier;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.components.TransformComponent.Direction;
+import frontierstories.common.prototypes.PrototypeRegistry;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,9 +19,15 @@ import java.util.function.Supplier;
 public final class SpriteRegistry {
     private final Map<Identifier, TextureRegion[]> sprites = new HashMap<>();
 
+    private final Map<Identifier, TileSprites> tiles = new HashMap<>();
+
+    public TileSprites tile(Identifier id) { return tiles.get(id); }
+
     private SpriteRegistry() { }
 
-    public static Supplier<SpriteRegistry> queue(AssetManager assets) {
+    public static Supplier<SpriteRegistry> queue(AssetManager assets, PrototypeRegistry prototypes) {
+        var tiles = prototypes.tiles();
+        tiles.forEach(tile -> TileSprites.queue(assets, tile));
         var config = new JsonReader().parse(Gdx.files.classpath("data/sprites/sprites.json"));
         var sheets = new HashMap<String, Rsi>();
         var sources = new HashMap<Identifier, Supplier<TextureRegion[]>>();
@@ -36,6 +43,7 @@ public final class SpriteRegistry {
         }
         return () -> {
             var registry = new SpriteRegistry();
+            tiles.forEach(tile -> registry.tiles.put(tile.id(), new TileSprites(assets, tile)));
             sources.forEach((id, source) -> registry.sprites.put(id, source.get()));
             return registry;
         };

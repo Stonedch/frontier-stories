@@ -1,0 +1,8 @@
+[
+  {"id": "frontierstories:asteroid", "sprite": "asteroid/asteroid", "edges": "asteroid"},
+  {"id": "frontierstories:asteroid-plating", "sprite": "asteroid/asteroid-plating"},
+  {"id": "frontierstories:asteroid-tile", "sprite": "asteroid/asteroid-tile"},
+  {"id": "frontierstories:cave", "sprite": "cave/cave", "edges": "cave"},
+  {"id": "frontierstories:chromite", "sprite": "chromite/chromite", "edges": "chromite"},
+  {"id": "frontierstories:desert", "sprite": "desert/desert", "edges": "desert"}
+]
