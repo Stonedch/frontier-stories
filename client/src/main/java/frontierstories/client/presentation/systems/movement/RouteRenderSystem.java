@@ -12,6 +12,7 @@ import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MovementCollision;
+import frontierstories.common.simulation.TileMap;
 
 import java.util.Set;
 
@@ -22,12 +23,15 @@ public final class RouteRenderSystem extends PresentationSystem {
 
     private final SquadInput orders;
 
+    private final TileMap tiles;
+
     private final MovementCollision collision = new MovementCollision();
 
     private UiTheme theme;
 
-    public RouteRenderSystem(PresentationContext context, Set<Entity> selected, SquadInput orders) {
+    public RouteRenderSystem(PresentationContext context, Set<Entity> selected, SquadInput orders, TileMap tiles) {
         super(context);
+        this.tiles = tiles;
         this.selected = selected;
         this.orders = orders;
     }
@@ -63,7 +67,7 @@ public final class RouteRenderSystem extends PresentationSystem {
                 }
             }
             if (destination != null && (x != destination.x() || y != destination.y())) {
-                for (var point : collision.path(member, new Target(x, y), destination)) {
+                for (var point : collision.path(tiles, member, new Target(x, y), destination)) {
                     lines.rectLine(x, y, point.x(), point.y(), pixel);
                     x = point.x();
                     y = point.y();

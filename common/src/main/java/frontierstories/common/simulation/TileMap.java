@@ -42,6 +42,27 @@ public final class TileMap {
 
     public Tile get(Cell cell) { return tiles.get(cell); }
 
+    // Visit grid crossings in order. A diagonal shortcut must not cut across an empty corner.
+    boolean covers(float x, float y, float endX, float endY) {
+        var cell = Cell.at(x, y);
+        var end = Cell.at(endX, endY);
+        if (get(cell) == null || get(end) == null) return false;
+        int sx = Integer.compare(end.x(), cell.x());
+        int sy = Integer.compare(end.y(), cell.y());
+        double dx = Math.abs((double) endX - x);
+        double dy = Math.abs((double) endY - y);
+        while (!cell.equals(end)) {
+            double edgeX = ((double) cell.x() + (sx > 0 ? 1 : 0)) * SIZE;
+            double edgeY = ((double) cell.y() + (sy > 0 ? 1 : 0)) * SIZE;
+            double tx = cell.x() == end.x() ? Double.POSITIVE_INFINITY : Math.abs(edgeX - x) * dy;
+            double ty = cell.y() == end.y() ? Double.POSITIVE_INFINITY : Math.abs(edgeY - y) * dx;
+            if (tx == ty && (get(cell.offset(sx, 0)) == null || get(cell.offset(0, sy)) == null)) return false;
+            cell = cell.offset(tx <= ty ? sx : 0, ty <= tx ? sy : 0);
+            if (get(cell) == null) return false;
+        }
+        return true;
+    }
+
     public double groundFraction(float x, float y, float endX, float endY) {
         if (tiles.isEmpty()) return 0;
         var start = Cell.at(x, y);

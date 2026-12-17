@@ -163,7 +163,7 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(bodies);
         var selection = new SquadSelection(roster, sprites);
         squadInput = new SquadInput(context, localPlayerId, selection);
-        presentation.addSystem(new RouteRenderSystem(context, selection.members(), squadInput));
+        presentation.addSystem(new RouteRenderSystem(context, selection.members(), squadInput, state.tiles));
         presentation.addSystem(new SpriteRenderSystem(context, sprites, lighting));
         var time = new GameTimeSystem(context, clock);
         presentation.addSystem(time);

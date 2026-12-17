@@ -37,7 +37,7 @@ public final class MovementSystem implements SimulationSystem {
             var start = order.append() && !motion.route().isEmpty()
                 ? motion.route().getLast() : new Target(position.x(), position.y());
             collision.refresh(context.entityRegistry().entities());
-            var path = collision.path(member, start, order.target());
+            var path = collision.path(tiles, member, start, order.target());
             if (!path.isEmpty()) member.add(motion.withPath(path, order.append()));
         });
     }

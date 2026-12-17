@@ -4,6 +4,7 @@ import frontierstories.common.components.CollisionComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,9 +35,64 @@ public final class MovementCollision {
 
     private record Step(Target point, Step previous, double cost, double estimate) { }
 
-    // A shortest detour around rectangular obstacles turns only at exposed corners.
-    public List<Target> path(Entity unit, Target start, Target goal) {
+    private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    public List<Target> path(TileMap tiles, Entity unit, Target start, Target goal) {
         if (inside(unit, goal)) return List.of();
+        if (tiles.get(Cell.at(start.x(), start.y())) != null && tiles.get(Cell.at(goal.x(), goal.y())) != null) {
+            var grounded = groundPath(tiles, unit, start, goal);
+            if (!grounded.isEmpty()) return grounded;
+        }
+        return unrestrictedPath(unit, start, goal);
+    }
+
+    private List<Target> groundPath(TileMap tiles, Entity unit, Target start, Target goal) {
+        if (walkable(tiles, unit, start, goal)) return List.of(goal);
+        var origin = Cell.at(start.x(), start.y());
+        var center = new Target(origin.centerX(), origin.centerY());
+        if (!visible(unit, start, center)) return List.of();
+        var open = new PriorityQueue<>(Comparator.comparingDouble(Step::estimate));
+        var best = new HashMap<Cell, Step>();
+        var first = new Step(start, null, 0, distance(start, goal));
+        var initial = start.equals(center) ? first : new Step(center, first, distance(start, center),
+            distance(start, center) + distance(center, goal));
+        best.put(origin, initial);
+        open.add(initial);
+        while (!open.isEmpty()) {
+            var current = open.remove();
+            var cell = Cell.at(current.point.x(), current.point.y());
+            if (best.get(cell) != current) continue;
+            if (walkable(tiles, unit, current.point, goal)) {
+                while (current.previous != null && walkable(tiles, unit, current.previous.point, goal)) {
+                    current = current.previous;
+                }
+                return route(current, goal);
+            }
+            for (var side : SIDES) {
+                var neighbor = cell.offset(side[0], side[1]);
+                if (tiles.get(neighbor) == null) continue;
+                var point = new Target(neighbor.centerX(), neighbor.centerY());
+                if (!visible(unit, current.point, point)) continue;
+                // Skip unnecessary tile centers only if the entire shortcut stays on the floor.
+                var parent = current.previous != null && walkable(tiles, unit, current.previous.point, point)
+                    ? current.previous : current;
+                double cost = parent.cost + distance(parent.point, point);
+                var known = best.get(neighbor);
+                if (known != null && known.cost <= cost) continue;
+                var step = new Step(point, parent, cost, cost + distance(point, goal));
+                best.put(neighbor, step);
+                open.add(step);
+            }
+        }
+        return List.of();
+    }
+
+    private boolean walkable(TileMap tiles, Entity unit, Target from, Target to) {
+        return tiles.covers(from.x(), from.y(), to.x(), to.y()) && visible(unit, from, to);
+    }
+
+    // A shortest detour around rectangular obstacles turns only at exposed corners.
+    private List<Target> unrestrictedPath(Entity unit, Target start, Target goal) {
         if (visible(unit, start, goal)) return List.of(goal);
         var corners = new LinkedHashSet<Target>();
         for (var box : obstacles) {
@@ -56,12 +112,7 @@ public final class MovementCollision {
             var current = open.remove();
             if (best.get(current.point) != current) continue;
             corners.remove(current.point);
-            if (visible(unit, current.point, goal)) {
-                var result = new ArrayList<Target>();
-                result.add(goal);
-                for (var step = current; step.previous != null; step = step.previous) result.add(step.point);
-                return result.reversed();
-            }
+            if (visible(unit, current.point, goal)) return route(current, goal);
             for (var point : corners) {
                 double cost = current.cost + distance(current.point, point);
                 var known = best.get(point);
@@ -73,6 +124,13 @@ public final class MovementCollision {
             }
         }
         return List.of();
+    }
+
+    private static List<Target> route(Step current, Target goal) {
+        var result = new ArrayList<Target>();
+        result.add(goal);
+        for (var step = current; step.previous != null; step = step.previous) result.add(step.point);
+        return result.reversed();
     }
 
     private boolean inside(Entity unit, Target point) {
