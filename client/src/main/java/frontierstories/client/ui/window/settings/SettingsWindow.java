@@ -379,6 +379,8 @@ public final class SettingsWindow extends ModalWindow {
         for (float speed : clock.speeds) {
             binding(page, Localization.format("controls.speed", Localization.speedLabel(speed)), InputActions.timeSpeed(speed));
         }
+        group(page, "settings.group.game");
+        binding(page, text("menu.quickSave"), InputActions.QUICK_SAVE);
         group(page, "settings.group.interface");
         binding(page, text("controls.menu"), InputActions.MENU);
         return page;

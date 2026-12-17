@@ -26,6 +26,8 @@ public final class InputActions {
 
     public static final InputAction TIME_PAUSE = new InputAction("frontier:time.pause");
 
+    public static final InputAction QUICK_SAVE = new InputAction("frontier:game.quickSave");
+
     public static final InputAction SQUAD_SELECT = new InputAction("frontier:squad.select");
 
     public static final InputAction SQUAD_MOVE = new InputAction("frontier:squad.move");
@@ -47,7 +49,7 @@ public final class InputActions {
 
     static void registerDefaults(InputService input, ControlSettings settings) {
         for (var action : List.of(CAMERA_UP, CAMERA_DOWN, CAMERA_LEFT, CAMERA_RIGHT,
-                CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, TIME_PAUSE,
+                CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, TIME_PAUSE, QUICK_SAVE,
                 SQUAD_SELECT, SQUAD_MOVE, SQUAD_PREVIOUS, SQUAD_NEXT, SQUAD_SWITCH, SQUAD_ALL, SQUAD_MULTI)) {
             input.register(action, settings.bindings(action));
         }

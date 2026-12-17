@@ -10,6 +10,7 @@ import frontierstories.client.audio.AudioService;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.DeveloperInput;
 import frontierstories.client.input.InputAction;
+import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
 import frontierstories.client.input.SquadInput;
 import frontierstories.client.input.SquadSelection;
@@ -88,6 +89,8 @@ public abstract class GameScreen extends Screen {
 
     private PauseMenu pauseMenu;
 
+    private SaveWindow.Actions saves;
+
     private PresentationPipeline presentation;
 
     protected GameScreen(SessionSettings session, AudioService audioService, GameState state, Runnable returnToMenu,
@@ -115,7 +118,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private PauseMenu createPauseMenu() {
-        var saves = new SaveWindow.Actions(stage, loadGame, file -> {
+        saves = new SaveWindow.Actions(stage, loadGame, file -> {
             var camera = (OrthographicCamera) viewport().getCamera();
             state.save(file, new GameState.View(camera.position.x, camera.position.y, camera.zoom));
         });
@@ -283,6 +286,7 @@ public abstract class GameScreen extends Screen {
         try {
             updateGame(input, delta);
             events.dispatch();
+            if (input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
             super.render(delta);
             presentation.update(delta);
             drawStage(stage, delta);
@@ -327,6 +331,7 @@ public abstract class GameScreen extends Screen {
             developer = null;
             if (stage != null) {
                 pauseMenu = null;
+                saves = null;
                 stage.dispose();
                 stage = null;
             }
