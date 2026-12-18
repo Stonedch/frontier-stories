@@ -1,7 +1,10 @@
 package frontierstories.client.ui.window;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.localization.Localization;
@@ -13,13 +16,16 @@ import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.StatsComponent;
+import frontierstories.common.ecs.Entity;
 
 import static frontierstories.client.localization.Localization.text;
 
 public final class UnitInfoWindow extends ModalWindow {
     private final SquadSelection selection;
 
-    private final UiLabel name;
+    private final TextField name;
+
+    private Entity displayedUnit;
 
     private final UiLabel skin;
 
@@ -43,7 +49,22 @@ public final class UnitInfoWindow extends ModalWindow {
         super(stage, 300, text("unit.info"));
         this.selection = selection;
         content.top();
-        name = row("unit.name", null);
+        name = new TextField("", stage.theme().textField);
+        name.setMessageText("-");
+        name.setAlignment(Align.right);
+        name.setTextFieldListener((field, key) -> {
+            if (key == '\r' || key == '\n') stage.setKeyboardFocus(this);
+        });
+        name.addListener(new FocusListener() {
+            @Override
+            public void keyboardFocusChanged(FocusEvent event, Actor actor, boolean focused) {
+                if (!focused) commitName();
+            }
+        });
+        var nameRow = new Table();
+        nameRow.add(new UiLabel(text("unit.name"), stage.theme().title, Align.left)).padRight(12);
+        nameRow.add(name).minWidth(0).grow();
+        content.add(nameRow).growX().height(32).space(4).row();
         skin = row("unit.skinColor", swatch);
         sex = row("unit.sex", null);
         squad = row("unit.squad", null);
@@ -91,11 +112,28 @@ public final class UnitInfoWindow extends ModalWindow {
         super.act(delta);
     }
 
+    private void commitName() {
+        if (displayedUnit == null) return;
+        var value = name.getText().strip();
+        var current = displayedUnit.get(NameComponent.class);
+        if (!value.isEmpty() && (current == null || !value.equals(current.nickname()))) {
+            displayedUnit.add(new NameComponent(value));
+        }
+        var saved = displayedUnit.get(NameComponent.class);
+        name.setText(saved == null ? "" : saved.nickname());
+    }
+
     private void refresh() {
         var unit = selection.primary();
-        var identity = unit.get(NameComponent.class);
+        if (unit != displayedUnit) {
+            if (name.hasKeyboardFocus()) stage.setKeyboardFocus(this);
+            displayedUnit = unit;
+        }
+        if (!name.hasKeyboardFocus()) {
+            var identity = unit.get(NameComponent.class);
+            name.setText(identity == null ? "" : identity.nickname());
+        }
         var group = unit.get(SquadComponent.class);
-        name.setText(identity == null ? "-" : identity.nickname());
         squad.setText(group == null ? "-" : group.name());
         var movement = unit.get(MovementComponent.class);
         var stats = StatsComponent.of(unit);
