@@ -15,10 +15,15 @@ import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
 public final class SpriteRegistry {
+    private static final String RIGHT_HAND = "inhand-right";
+
+    private static final String LEFT_HAND = "inhand-left";
+
     private final Map<Identifier, TextureRegion[]> sprites = new HashMap<>();
 
     private final Map<Identifier, TileSprites> tiles = new HashMap<>();
@@ -48,6 +53,14 @@ public final class SpriteRegistry {
                 throw new IllegalArgumentException("Duplicate sprite: " + id);
             }
             sheet.queue(assets, state);
+            for (var hand : List.of(RIGHT_HAND, LEFT_HAND)) {
+                if (!sheet.directions.containsKey(hand)) continue;
+                var layer = handLayer(id, hand);
+                sheet.queue(assets, hand);
+                if (sources.putIfAbsent(layer, () -> sheet.frames(assets, hand)) != null) {
+                    throw new IllegalArgumentException("Duplicate sprite: " + layer);
+                }
+            }
             if (entry.has("corners")) {
                 var prefix = entry.getString("corners");
                 for (int mask = 0; mask < 8; mask++) sheet.queue(assets, prefix + mask);
@@ -61,6 +74,15 @@ public final class SpriteRegistry {
             sources.forEach((id, source) -> registry.sprites.put(id, source.get()));
             return registry;
         };
+    }
+
+    private static Identifier handLayer(Identifier sprite, String state) {
+        return new Identifier(sprite.namespace(), sprite.path() + "/" + state);
+    }
+
+    Identifier inHand(Identifier sprite, boolean right) {
+        var id = handLayer(sprite, right ? RIGHT_HAND : LEFT_HAND);
+        return sprites.containsKey(id) ? id : null;
     }
 
     public java.util.List<Identifier> ids() {

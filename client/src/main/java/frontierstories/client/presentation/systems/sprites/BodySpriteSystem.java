@@ -9,6 +9,7 @@ import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.AppearanceComponent.BodyType;
 import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.ComponentForm;
+import frontierstories.common.components.EquipmentComponent;
 import frontierstories.common.components.MarkingsComponent;
 import frontierstories.common.components.MarkingsComponent.Slot;
 import frontierstories.common.components.SpriteComponent;
@@ -34,12 +35,15 @@ public final class BodySpriteSystem extends PresentationSystem {
 
     private record Composition(BodyComponent body, AppearanceComponent appearance,
                                MarkingsComponent markings,
-                               SpriteComponent base, SpriteComponent result) implements Component { }
+                               SpriteComponent base, SpriteComponent held, SpriteComponent result) implements Component { }
+
+    private final SpriteRegistry sprites;
 
     private final EnumMap<BodyType, List<Rule>> rules = new EnumMap<>(BodyType.class);
 
-    public BodySpriteSystem(PresentationContext context) {
+    public BodySpriteSystem(PresentationContext context, SpriteRegistry sprites) {
         super(context);
+        this.sprites = sprites;
         var markings = new JsonReader().parse(Gdx.files.classpath("data/sprites/markings.json"));
         for (var entry : markings) {
             var layers = new ArrayList<Detail>();
@@ -81,9 +85,11 @@ public final class BodySpriteSystem extends PresentationSystem {
                 continue;
             }
             var base = entity.get(SpriteComponent.class);
+            var item = EquipmentComponent.inHands(entity);
+            var held = item == null ? null : item.get(SpriteComponent.class);
             var markings = entity.get(MarkingsComponent.class);
             if (previous != null && previous.base() == base && previous.body() == body
-                    && previous.markings() == markings
+                    && previous.markings() == markings && previous.held() == held
                     && previous.appearance() == appearance) continue;
 
             var layers = new ArrayList<SpriteComponent.Layer>();
@@ -122,9 +128,19 @@ public final class BodySpriteSystem extends PresentationSystem {
                 };
                 if (body.parts().containsKey(part)) addDetails(slot, part, markings, appearance, layers, portrait);
             }
+            if (held != null) addHeldItem(body, held, layers);
             var result = new SpriteComponent(layers);
             entity.add(new PortraitComponent(new SpriteComponent(portrait)));
-            entity.add(new Composition(body, appearance, markings, base, result));
+            entity.add(new Composition(body, appearance, markings, base, held, result));
+        }
+    }
+
+    private void addHeldItem(BodyComponent body, SpriteComponent held, List<SpriteComponent.Layer> layers) {
+        boolean right = body.parts().containsKey(BodyComponent.Slot.RIGHT_HAND);
+        if (!right && !body.parts().containsKey(BodyComponent.Slot.LEFT_HAND)) return;
+        for (var layer : held.layers()) {
+            var sprite = sprites.inHand(layer.sprite(), right);
+            if (sprite != null) layers.add(new SpriteComponent.Layer(sprite, layer.rgb()));
         }
     }
 

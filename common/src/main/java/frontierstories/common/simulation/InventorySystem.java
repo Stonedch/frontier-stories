@@ -1,5 +1,7 @@
 package frontierstories.common.simulation;
 
+import frontierstories.common.components.EquipmentComponent;
+import frontierstories.common.components.EquippableComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
 import frontierstories.common.components.TransformComponent;
@@ -37,13 +39,39 @@ public final class InventorySystem {
     public boolean take(Entity unit, Entity item) {
         var inventory = unit.get(InventoryComponent.class);
         if (inventory == null || !entities.contains(unit) || !entities.contains(item) || !reachable(unit, item)) return false;
-        if (InventoryComponent.weight(inventory.items()) + item.get(ItemComponent.class).weightGrams()
-                > inventory.capacityGrams()) return false;
+        if (InventoryComponent.weight(inventory.items()) + EquipmentComponent.weight(unit)
+                + item.get(ItemComponent.class).weightGrams() > inventory.capacityGrams()) return false;
         var items = new ArrayList<>(inventory.items());
         items.add(item);
         var next = new InventoryComponent(inventory.capacityGrams(), items);
         entities.removeEntity(item);
         unit.add(next);
+        return true;
+    }
+
+    public boolean equip(Entity unit, Entity item) {
+        var inventory = unit.get(InventoryComponent.class);
+        var equipment = unit.get(EquipmentComponent.class);
+        if (inventory == null || equipment == null || !entities.contains(unit)
+                || !inventory.items().contains(item) || !EquippableComponent.fits(item, EquipmentComponent.Slot.HANDS)) {
+            return false;
+        }
+        var items = new ArrayList<>(inventory.items());
+        items.remove(item);
+        if (equipment.hands() != null) items.add(equipment.hands());
+        unit.add(new InventoryComponent(inventory.capacityGrams(), items));
+        unit.add(new EquipmentComponent(item));
+        return true;
+    }
+
+    public boolean unequip(Entity unit) {
+        var inventory = unit.get(InventoryComponent.class);
+        var item = EquipmentComponent.inHands(unit);
+        if (inventory == null || item == null || !entities.contains(unit)) return false;
+        var items = new ArrayList<>(inventory.items());
+        items.add(item);
+        unit.add(new InventoryComponent(inventory.capacityGrams(), items));
+        unit.add(new EquipmentComponent(null));
         return true;
     }
 

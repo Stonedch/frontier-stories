@@ -23,13 +23,17 @@ public record InventoryComponent(int capacityGrams, List<Entity> items) implemen
         var capacity = form.number("capacityGrams", initial == null ? 8000 : initial.capacityGrams());
         return entity -> {
             var current = entity.get(InventoryComponent.class);
-            entity.add(new InventoryComponent(ItemComponent.grams(capacity.value()),
-                current == null ? List.of() : current.items()));
+            var next = new InventoryComponent(ItemComponent.grams(capacity.value()),
+                current == null ? List.of() : current.items());
+            if (weight(next.items()) + EquipmentComponent.weight(entity) > next.capacityGrams()) {
+                throw new IllegalArgumentException("editor.inventoryOverload");
+            }
+            entity.add(next);
         };
     }
 
     static void remove(Entity entity, ComponentForm.Context context) {
-        if (!entity.get(InventoryComponent.class).items().isEmpty()) {
+        if (EquipmentComponent.inHands(entity) != null || !entity.get(InventoryComponent.class).items().isEmpty()) {
             throw new IllegalArgumentException("editor.inventoryNotEmpty");
         }
         entity.remove(InventoryComponent.class);

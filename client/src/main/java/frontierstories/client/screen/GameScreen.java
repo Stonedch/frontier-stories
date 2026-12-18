@@ -175,7 +175,7 @@ public abstract class GameScreen extends Screen {
         var lighting = new LightingSystem(context, state.tiles, sprites, effects);
         presentation.addSystem(lighting);
         presentation.addSystem(new TileRenderSystem(context, state.tiles, sprites, lighting));
-        bodies = new BodySpriteSystem(context);
+        bodies = new BodySpriteSystem(context, sprites);
         presentation.addSystem(bodies);
         presentation.addSystem(new ShadowRenderSystem(context, lighting, effects.contactIntensity));
         setupWorld(context, presentation, lighting);

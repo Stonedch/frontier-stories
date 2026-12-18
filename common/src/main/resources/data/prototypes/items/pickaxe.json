@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "item": {"name": "Pickaxe", "weightGrams": 1000},
+      "equippable": {"slot": "hands"},
       "sprite": {"layers": ["frontierstories:sprites/items/pickaxe"]}
     }
   }

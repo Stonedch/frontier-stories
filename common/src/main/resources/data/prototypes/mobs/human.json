@@ -5,6 +5,7 @@
       "direction": "south"
     },
     "inventory": {"capacityGrams": 8000},
+    "equipment": {},
     "stats": {},
     "priorities": {"mineOre": "OFF"},
     "work": {"enabled": false},

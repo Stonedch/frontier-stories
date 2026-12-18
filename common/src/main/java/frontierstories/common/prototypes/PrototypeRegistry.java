@@ -14,6 +14,8 @@ import frontierstories.common.components.LightComponent;
 import frontierstories.common.components.ShadowComponent;
 import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.GridPlacementComponent;
+import frontierstories.common.components.EquipmentComponent;
+import frontierstories.common.components.EquippableComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
 import frontierstories.common.components.PrioritiesComponent;
@@ -237,6 +239,11 @@ public final class PrototypeRegistry {
             case "priorities" -> {
                 var priorities = JSON.fromJson(data, PrioritiesComponent.class);
                 yield (x, y) -> priorities;
+            }
+            case "equipment" -> (x, y) -> new EquipmentComponent(null);
+            case "equippable" -> {
+                var slot = EquipmentComponent.Slot.valueOf(requiredString(data, "slot").toUpperCase(Locale.ROOT));
+                yield (x, y) -> new EquippableComponent(slot);
             }
             case "inventory" -> {
                 var inventory = new InventoryComponent(grams(data, "capacityGrams"), List.of());

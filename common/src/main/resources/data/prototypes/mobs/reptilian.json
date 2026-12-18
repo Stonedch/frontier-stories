@@ -5,6 +5,7 @@
       "direction": "south"
     },
     "inventory": {"capacityGrams": 8000},
+    "equipment": {},
     "stats": {},
     "work": {"enabled": false},
     "wandering": {},
