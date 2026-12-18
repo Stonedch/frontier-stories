@@ -81,6 +81,7 @@ public final class FragmentEditorScreen extends GameScreen {
         tools.defaults().height(34).space(6).minWidth(0).growX().pad(0);
         tools.add(tool("developer.spawn", theme.accent, spawn::open, () -> developer.prototype() != null)).prefWidth(186);
         tools.add(tool("developer.edit", theme.accent, () -> developer.toggleEdit(editor::edit), developer::editing)).prefWidth(140);
+        tools.add(tool("developer.duplicate", theme.accent, developer::toggleDuplicate, developer::duplicating)).prefWidth(126);
         tools.add(tool("developer.delete", theme.warning, developer::toggleDelete, developer::deleting)).prefWidth(160);
         tools.add(tool("developer.tiles", theme.accent, tiles::open, developer::tiling)).prefWidth(100);
         bar.add(tools).minWidth(0).fillX();

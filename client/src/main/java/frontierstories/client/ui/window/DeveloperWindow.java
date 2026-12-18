@@ -30,6 +30,8 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final UiButton edit;
 
+    private final UiButton duplicate;
+
     private final UiLabel hint;
 
     public DeveloperWindow(UiStage stage, DeveloperInput tools, Consumer<Entity> openEditor) {
@@ -50,6 +52,9 @@ public final class DeveloperWindow extends ModalWindow {
         edit = new UiButton(text("developer.edit"), theme.accent, () -> tools.toggleEdit(openEditor));
         edit.setProgrammaticChangeEvents(false);
         content.add(edit).height(34).row();
+        duplicate = new UiButton(text("developer.duplicate"), theme.accent, tools::toggleDuplicate);
+        duplicate.setProgrammaticChangeEvents(false);
+        content.add(duplicate).height(34).row();
         delete = new UiButton(text("developer.delete"), theme.warning, tools::toggleDelete);
         delete.setProgrammaticChangeEvents(false);
         content.add(delete).height(34).row();
@@ -90,16 +95,19 @@ public final class DeveloperWindow extends ModalWindow {
         paint.setChecked(tools.tiling());
         delete.setChecked(tools.deleting());
         edit.setChecked(tools.editing());
+        duplicate.setChecked(tools.duplicating());
         hint.setText(text(tools.tiling() || tools.placingOnGrid() ? "developer.painting"
             : tools.deleting() ? "developer.deleting"
             : tools.editing() ? "developer.editing"
+            : tools.choosingSource() ? "developer.chooseSource"
+            : tools.duplicating() ? "developer.placing"
             : tools.prototype() != null || tools.fragment() != null ? "developer.placing" : "developer.idle"));
         super.act(delta);
     }
 
     @Override
     public void requestClose() {
-        if (tools.deleting() || tools.editing() || tools.fragment() != null) tools.cancel();
+        if (tools.deleting() || tools.editing() || tools.duplicating() || tools.fragment() != null) tools.cancel();
         super.requestClose();
     }
 }

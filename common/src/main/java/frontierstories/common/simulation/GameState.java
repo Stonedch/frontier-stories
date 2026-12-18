@@ -7,8 +7,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializer;
 import frontierstories.common.BuildInfo;
 import frontierstories.common.components.ComponentType;
+import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SquadComponent;
+import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
@@ -64,6 +66,17 @@ public final class GameState {
         var rows = new ArrayList<JsonObject>();
         for (var entity : entities.entities()) rows.add(captureEntity(entity));
         return List.copyOf(rows);
+    }
+
+    public static Entity duplicate(Entity source, EntityRegistry destination, float x, float y) {
+        var position = source.get(TransformComponent.class);
+        if (position == null) throw new IllegalArgumentException("Cannot place an entity without a transform");
+        var copy = restoreEntity(destination, captureEntity(source));
+        copy.add(GridPlacementComponent.place(copy, new TransformComponent(x, y, position.direction())));
+        var movement = copy.get(MovementComponent.class);
+        if (movement != null) copy.add(new MovementComponent(movement.groundSpeed(), movement.spaceSpeed()));
+        copy.remove(SquadRoster.RosterPosition.class);
+        return copy;
     }
 
     private static JsonObject captureEntity(Entity entity) {

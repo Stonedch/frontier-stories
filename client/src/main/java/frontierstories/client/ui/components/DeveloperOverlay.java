@@ -47,7 +47,7 @@ public final class DeveloperOverlay extends Actor {
     @Override
     public void draw(Batch batch, float parentAlpha) {
         var tools = developer.get();
-        if (tools == null || (tools.fragment() == null && !tools.tiling() && tools.prototype() == null && !tools.deleting())) return;
+        if (tools == null || !tools.active()) return;
         int mx = Gdx.input.getX();
         int my = Gdx.input.getY();
         if (mx < 0 || my < 0 || mx >= Gdx.graphics.getWidth() || my >= Gdx.graphics.getHeight()) return;

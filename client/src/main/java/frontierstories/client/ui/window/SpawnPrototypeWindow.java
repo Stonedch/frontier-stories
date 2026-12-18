@@ -73,7 +73,7 @@ public final class SpawnPrototypeWindow extends ModalWindow {
 
     @Override
     public void open() {
-        if (tools.deleting() || tools.editing() || tools.tiling()) tools.cancel();
+        if (tools.deleting() || tools.editing() || tools.duplicating() || tools.tiling()) tools.cancel();
         super.open();
     }
 

@@ -55,6 +55,8 @@ public final class DeveloperInput extends InputAdapter {
 
     private boolean deleting;
 
+    private boolean duplicating;
+
     private Consumer<Entity> editor;
 
     public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites,
@@ -99,6 +101,16 @@ public final class DeveloperInput extends InputAdapter {
 
     public boolean deleting() { return deleting; }
 
+    public boolean duplicating() { return duplicating; }
+
+    public boolean choosingSource() { return duplicating && ghost == null; }
+
+    public void toggleDuplicate() {
+        boolean active = duplicating;
+        cancel();
+        duplicating = !active;
+    }
+
     public boolean editing() { return editor != null; }
 
     public void toggleEdit(Consumer<Entity> openEditor) {
@@ -134,8 +146,13 @@ public final class DeveloperInput extends InputAdapter {
         deleting = !active;
     }
 
+    public boolean active() {
+        return fragment != null || prototype != null || duplicating || deleting || editing() || tiling();
+    }
+
     public boolean cancel() {
-        boolean active = fragment != null || prototype != null || deleting || editing() || tiling();
+        boolean active = active();
+        duplicating = false;
         tile = null;
         erasing = false;
         painting = false;
@@ -151,7 +168,7 @@ public final class DeveloperInput extends InputAdapter {
 
     @Override
     public boolean touchDown(int x, int y, int pointer, int button) {
-        if (pointer != 0 || (fragment == null && prototype == null && !deleting && !editing() && !tiling())) return false;
+        if (pointer != 0 || !active()) return false;
         if (button == Input.Buttons.RIGHT) return cancel();
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
@@ -166,11 +183,15 @@ public final class DeveloperInput extends InputAdapter {
         }
         context.viewport().unproject(point.set(x, y));
         var registry = context.entityRegistry();
-        if (prototype != null) {
+        if (ghost != null) {
             spawn(point.x, point.y);
         } else {
             var target = targetAt(point.x, point.y);
-            if (target != null && editing()) {
+            if (target != null && choosingSource() && target.get(TransformComponent.class) != null) {
+                var preview = new EntityRegistry();
+                ghost = GameState.duplicate(target, preview, 0, 0);
+                bodies.update(preview.entities(), 0);
+            } else if (target != null && editing()) {
                 var openEditor = editor;
                 cancel();
                 openEditor.accept(target);
@@ -182,7 +203,10 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     private void spawn(float x, float y) {
-        if (editingFragment) prototypes.instantiate(prototype, context.entityRegistry(), x, y);
+        if (duplicating) {
+            var copy = GameState.duplicate(ghost, context.entityRegistry(), x, y);
+            if (!editingFragment) prototypes.resolveItem(copy, context.entityRegistry());
+        } else if (editingFragment) prototypes.instantiate(prototype, context.entityRegistry(), x, y);
         else prototypes.spawn(prototype, context.entityRegistry(), x, y);
     }
 
