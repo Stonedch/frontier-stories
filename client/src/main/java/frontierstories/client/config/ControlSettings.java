@@ -19,13 +19,21 @@ public final class ControlSettings extends Settings {
     private final Map<String, List<InputBinding>> bindings = new HashMap<>();
 
     public ControlSettings(Map<String, String> overrides) {
-        super("/config/controls.properties", overrides);
+        super("/config/controls.properties", migrateSpeedBindings(overrides));
         values().forEach((property, value) -> {
             if (!value.isBlank()) {
                 bindings.put(property, Arrays.stream(value.split(",", -1))
                     .map(token -> InputBindingParser.parse(property, token)).distinct().toList());
             }
         });
+    }
+
+    private static Map<String, String> migrateSpeedBindings(Map<String, String> overrides) {
+        var values = new HashMap<>(overrides);
+        var previous = values.remove("time.speed3");
+        if (previous != null) values.putIfAbsent("time.speed4", previous);
+        values.remove("time.speed5");
+        return values;
     }
 
     public ControlSettings(ControlSettings source) {

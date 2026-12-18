@@ -23,9 +23,13 @@ public final class GameClock {
     float resumeSpeed() { return resumeSpeed; }
 
     void restore(double elapsed, float speed, float resumeSpeed) {
-        setSpeed(resumeSpeed);
-        setSpeed(speed);
+        setSpeed(savedSpeed(resumeSpeed));
+        setSpeed(savedSpeed(speed));
         elapsedSeconds = elapsed;
+    }
+
+    private float savedSpeed(float multiplier) {
+        return multiplier == 3 || multiplier == 5 ? 4 : multiplier;
     }
 
     public double elapsedSeconds() {
