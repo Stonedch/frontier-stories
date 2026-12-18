@@ -6,6 +6,7 @@ import frontierstories.client.input.SquadSelection;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.window.InventoryWindow;
+import frontierstories.client.ui.window.PrioritiesWindow;
 import frontierstories.client.ui.window.SquadsWindow;
 import frontierstories.client.ui.window.StatsWindow;
 import frontierstories.client.ui.window.UnitInfoWindow;
@@ -23,6 +24,10 @@ public final class GameBar extends Table {
     private final UiButton statsButton;
 
     private final SquadsWindow squads;
+
+    private final PrioritiesWindow priorities;
+
+    private final UiButton prioritiesButton;
 
     private final Cell<UiButton> developerCell;
 
@@ -49,6 +54,10 @@ public final class GameBar extends Table {
         add(inventoryButton).width(118);
         squads = new SquadsWindow(stage, selection);
         add(new UiButton(text("squads.title"), theme.primary, squads::open));
+        priorities = new PrioritiesWindow(stage, selection);
+        prioritiesButton = new UiButton(text("priorities.title"), theme.primary, priorities::open);
+        prioritiesButton.setDisabled(!priorities.available());
+        add(prioritiesButton).width(124);
         developerCell = add((UiButton) null);
         setDeveloper(stage, openDeveloper);
         add().expandX().width(0);
@@ -66,10 +75,12 @@ public final class GameBar extends Table {
         if (stage.wasOpen(StatsWindow.class)) stats.open();
         if (stage.wasOpen(InventoryWindow.class)) inventory.open();
         if (stage.wasOpen(SquadsWindow.class)) squads.open();
+        if (stage.wasOpen(PrioritiesWindow.class)) priorities.open();
     }
 
     @Override
     public void act(float delta) {
+        prioritiesButton.setDisabled(!priorities.available());
         infoButton.setDisabled(!info.available());
         statsButton.setDisabled(!stats.available());
         inventoryButton.setDisabled(!inventory.available());

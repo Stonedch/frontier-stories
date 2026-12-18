@@ -1,0 +1,77 @@
+package frontierstories.client.ui.window;
+
+import com.badlogic.gdx.utils.Align;
+import frontierstories.client.input.SquadSelection;
+import frontierstories.client.ui.kit.UiSelector;
+import frontierstories.client.ui.kit.UiStage;
+import frontierstories.client.ui.kit.text.UiLabel;
+import frontierstories.client.ui.kit.window.ModalWindow;
+import frontierstories.common.components.NameComponent;
+import frontierstories.common.components.PrioritiesComponent;
+import frontierstories.common.components.PrioritiesComponent.Priority;
+import frontierstories.common.ecs.Entity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static frontierstories.client.localization.Localization.text;
+
+public final class PrioritiesWindow extends ModalWindow {
+    private final SquadSelection selection;
+
+    private final List<Entity> units = new ArrayList<>();
+
+    private final List<Entity> displayed = new ArrayList<>();
+
+    public PrioritiesWindow(UiStage stage, SquadSelection selection) {
+        super(stage, 340, text("priorities.title"));
+        this.selection = selection;
+        content.top();
+        content.defaults().space(8);
+    }
+
+    public boolean available() {
+        return selection.roster().size(selection.active()) > 0;
+    }
+
+    @Override
+    public void open() {
+        displayed.clear();
+        if (refresh()) super.open();
+    }
+
+    @Override
+    public void act(float delta) {
+        if (!refresh()) {
+            requestClose();
+            return;
+        }
+        super.act(delta);
+    }
+
+    private boolean refresh() {
+        selection.roster().collectMembers(selection.active(), units);
+        if (units.isEmpty()) return false;
+        if (units.equals(displayed)) return true;
+        displayed.clear();
+        displayed.addAll(units);
+        var theme = stage.theme();
+        content.clearChildren();
+        content.add(new UiLabel(text("squads.unit"), theme.title, Align.left)).growX();
+        content.add(new UiLabel(text("priorities.mineOre"), theme.title, Align.left)).width(132).row();
+        for (var unit : units) addUnit(unit);
+        return true;
+    }
+
+    private void addUnit(Entity unit) {
+        var name = unit.get(NameComponent.class);
+        var label = new UiLabel(name == null ? "-" : name.nickname(), stage.theme().label, Align.left);
+        label.setEllipsis(true);
+        content.add(label).minWidth(0).prefWidth(0).growX();
+        var priorities = unit.get(PrioritiesComponent.class);
+        var mining = new UiSelector<>(stage.theme(), List.of(Priority.values()),
+            priorities == null ? Priority.OFF : priorities.mineOre(), level -> text("priorities." + level.name()));
+        mining.onChange(() -> unit.add(new PrioritiesComponent(mining.value())));
+        content.add(mining).width(132).height(34).row();
+    }
+}

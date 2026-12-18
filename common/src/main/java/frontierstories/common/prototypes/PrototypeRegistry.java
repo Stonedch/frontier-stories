@@ -16,6 +16,7 @@ import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
+import frontierstories.common.components.PrioritiesComponent;
 import frontierstories.common.components.RandomItemComponent;
 import java.util.concurrent.ThreadLocalRandom;
 import frontierstories.common.components.MarkingsComponent;
@@ -220,6 +221,10 @@ public final class PrototypeRegistry {
             case "bodyPart" -> {
                 var part = bodyParts.get(prototypeId);
                 yield (x, y) -> part;
+            }
+            case "priorities" -> {
+                var priorities = JSON.fromJson(data, PrioritiesComponent.class);
+                yield (x, y) -> priorities;
             }
             case "inventory" -> {
                 var inventory = new InventoryComponent(grams(data, "capacityGrams"), List.of());

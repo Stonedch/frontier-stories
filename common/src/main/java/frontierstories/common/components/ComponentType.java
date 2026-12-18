@@ -31,6 +31,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(BodyPartComponent.class, BodyPartComponent::define),
         new ComponentType<>(MovementComponent.class, MovementComponent::define),
         new ComponentType<>(StatsComponent.class, StatsComponent::define),
+        new ComponentType<>(PrioritiesComponent.class, PrioritiesComponent::define),
         new ComponentType<>(InventoryComponent.class, InventoryComponent::define,
             InventoryComponent::remove, "editor.confirm"),
         new ComponentType<>(RandomItemComponent.class, RandomItemComponent::define),
