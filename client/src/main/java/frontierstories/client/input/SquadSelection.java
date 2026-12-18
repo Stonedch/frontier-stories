@@ -2,6 +2,7 @@ package frontierstories.client.input;
 
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.components.SquadComponent;
+import frontierstories.common.components.WorkComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.SquadRoster;
 
@@ -58,6 +59,20 @@ public final class SquadSelection {
 
     public Set<Entity> members() {
         return view;
+    }
+
+    public boolean allWorking() {
+        for (var unit : selected) {
+            if (!WorkComponent.isEnabled(unit)) return false;
+        }
+        return !selected.isEmpty();
+    }
+
+    public void toggleWork() {
+        boolean enabled = !allWorking();
+        for (var unit : selected) {
+            if (WorkComponent.isEnabled(unit) != enabled) unit.add(new WorkComponent(enabled));
+        }
     }
 
     public boolean inActiveSquad(Entity entity) {

@@ -4,7 +4,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.button.UiButton;
-import frontierstories.common.components.WorkComponent;
 
 import static frontierstories.client.localization.Localization.text;
 
@@ -17,19 +16,15 @@ public final class WorkToggle extends Table {
         this.selection = selection;
         setBackground(theme.panel);
         pad(6);
-        button = new UiButton(text("unit.work"), theme.accent, () -> {
-            var unit = selection.primary();
-            if (unit != null) unit.add(new WorkComponent(!WorkComponent.isEnabled(unit)));
-        });
+        button = new UiButton(text("unit.work"), theme.accent, selection::toggleWork);
         button.setProgrammaticChangeEvents(false);
         add(button).width(78).growY();
         refresh();
     }
 
     private void refresh() {
-        var unit = selection.primary();
-        button.setDisabled(unit == null);
-        button.setChecked(unit != null && WorkComponent.isEnabled(unit));
+        button.setDisabled(selection.members().isEmpty());
+        button.setChecked(selection.allWorking());
     }
 
     @Override
