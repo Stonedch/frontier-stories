@@ -33,22 +33,29 @@ public final class MovementSystem implements SimulationSystem {
 
     private final MovementCollision collision = new MovementCollision();
 
+    static boolean canOrder(SimulationContext context, Entity member, UUID playerId) {
+        var squad = member.get(SquadComponent.class);
+        var owner = member.get(OwnerComponent.class);
+        return owner != null && owner.playerId().equals(playerId) && squad != null && squad.playerId().equals(playerId)
+            && context.entityRegistry().contains(member) && member.get(TransformComponent.class) != null
+            && member.get(MovementComponent.class) != null;
+    }
+
     public MovementSystem(SimulationContext context) {
         tiles = context.tiles();
         orders = context.events().subscribe(Order.class, order -> {
             var member = order.member();
-            var squad = member.get(SquadComponent.class);
-            var owner = member.get(OwnerComponent.class);
-            if (owner == null || !owner.playerId().equals(order.playerId())) return;
+            if (!canOrder(context, member, order.playerId())) return;
             var motion = member.get(MovementComponent.class);
-            if (squad == null || !squad.playerId().equals(order.playerId()) || motion == null
-                    || !context.entityRegistry().contains(member) || member.get(TransformComponent.class) == null) return;
             var position = member.get(TransformComponent.class);
             var start = order.append() && !motion.route().isEmpty()
                 ? motion.route().getLast() : new Target(position.x(), position.y());
             collision.refresh(context.entityRegistry().entities());
             var path = collision.path(tiles, member, start, order.target());
-            if (!path.isEmpty()) member.add(motion.withPath(path, order.append()));
+            if (!path.isEmpty()) {
+                member.remove(MiningSystem.Task.class);
+                member.add(motion.withPath(path, order.append()));
+            }
         });
     }
 
@@ -77,7 +84,8 @@ public final class MovementSystem implements SimulationSystem {
 
     private Target wanderTarget(Entity unit, TransformComponent position, MovementComponent motion,
                                 WanderState state, float delta) {
-        if (!motion.route().isEmpty() || unit.get(WanderingComponent.class) == null || !WorkComponent.isEnabled(unit)) {
+        if (!motion.route().isEmpty() || unit.get(MiningSystem.Task.class) != null
+                || unit.get(WanderingComponent.class) == null || !WorkComponent.isEnabled(unit)) {
             if (state != null) unit.remove(WanderState.class);
             return null;
         }
@@ -125,6 +133,7 @@ public final class MovementSystem implements SimulationSystem {
         var initialStats = StatsComponent.of(entity);
         var stats = initialStats;
         var route = wander == null ? motion.route() : List.of(wander);
+        boolean mining = entity.get(MiningSystem.Task.class) != null;
         int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
@@ -171,9 +180,9 @@ public final class MovementSystem implements SimulationSystem {
             } else if (distance == 0) {
                 next++;
             } else {
-                // Brake before turns to avoid drifting past the obstacle's edge.
-                boolean turning = next + 1 < route.size();
-                if (turning) spaceSpeed = Math.min(spaceSpeed, (float) Math.sqrt(acceleration * distance));
+                // Brake at corners and at the mining position instead of drifting past it.
+                boolean stopAtTarget = mining || next + 1 < route.size();
+                if (stopAtTarget) spaceSpeed = Math.min(spaceSpeed, (float) Math.sqrt(acceleration * distance));
                 float currentX = vx;
                 float currentY = vy;
                 if (brakingSecondsLeft > 0) {
@@ -193,20 +202,23 @@ public final class MovementSystem implements SimulationSystem {
                 float nextY = currentY + changeY * factor;
                 float stepX = (vx + nextX) * 0.5f * dt;
                 float stepY = (vy + nextY) * 0.5f * dt;
-                if (turning && distance <= acceleration * dt * dt && Math.hypot(vx, vy) <= 2 * acceleration * dt) {
+                if (stopAtTarget && distance <= acceleration * dt * dt && Math.hypot(vx, vy) <= 2 * acceleration * dt) {
                     x = target.x();
                     y = target.y();
                     vx = vy = 0;
                     next++;
                 } else {
-                    if (!turning && passesTarget(dx, dy, stepX, stepY)) next++;
+                    if (!stopAtTarget && passesTarget(dx, dy, stepX, stepY)) next++;
                     x += stepX;
                     y += stepY;
                     vx = nextX;
                     vy = nextY;
                 }
             }
-            if (target != null && next == route.size()) brakingSecondsLeft = 0;
+            if (target != null && next == route.size()) {
+                brakingSecondsLeft = 0;
+                if (mining) vx = vy = 0;
+            }
             float fraction = collision.allowedFraction(entity, startX, startY, x, y);
             if (fraction < 1) {
                 x = startX + (x - startX) * fraction;

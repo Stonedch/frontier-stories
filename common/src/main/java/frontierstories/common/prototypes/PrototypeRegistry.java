@@ -22,6 +22,7 @@ import frontierstories.common.components.PrioritiesComponent;
 import frontierstories.common.components.RandomItemComponent;
 import java.util.concurrent.ThreadLocalRandom;
 import frontierstories.common.components.MarkingsComponent;
+import frontierstories.common.components.MineableComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.StatsComponent;
@@ -215,6 +216,7 @@ public final class PrototypeRegistry {
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "gridPlacement" -> (x, y) -> new GridPlacementComponent();
+            case "mineable" -> (x, y) -> new MineableComponent();
             case "shadow" -> {
                 var shadow = JSON.fromJson(data, ShadowComponent.class);
                 yield (x, y) -> shadow;

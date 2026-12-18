@@ -3,11 +3,14 @@ package frontierstories.client.input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
+import frontierstories.common.components.MineableComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.MovementSystem.Order;
+import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -98,10 +101,28 @@ public final class SquadInput extends InputAdapter {
             selection.selectWorld(context.entityRegistry().entities(), origin.x, origin.y, world.x, world.y,
                 dragging, extend);
         } else {
+            if (!dragging) {
+                context.viewport().unproject(world.set(pointer));
+                var wall = wallAt(Cell.at(world.x, world.y));
+                if (wall != null) {
+                    var members = ordered.stream().filter(this::canMove).toList();
+                    context.events().publish(new MiningSystem.Order(playerId, members, wall));
+                    return cancel();
+                }
+            }
             destinations().forEach((member, target) ->
                 context.events().publish(new Order(playerId, member, target, extend)));
         }
         return cancel();
+    }
+
+    private Entity wallAt(Cell cell) {
+        for (var entity : context.entityRegistry().entities()) {
+            if (entity.get(MineableComponent.class) == null) continue;
+            var position = entity.get(TransformComponent.class);
+            if (position != null && cell.equals(Cell.at(position.x(), position.y()))) return entity;
+        }
+        return null;
     }
 
     @Override

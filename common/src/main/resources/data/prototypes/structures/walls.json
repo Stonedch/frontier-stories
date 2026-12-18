@@ -4,6 +4,7 @@
     "components": {
       "transform": {"direction": "south"},
       "gridPlacement": {},
+      "mineable": {},
       "collision": {"width": 32, "height": 32},
       "sprite": {"layers": ["frontierstories:sprites/walls/stone"]}
     }
@@ -13,6 +14,7 @@
     "components": {
       "transform": {"direction": "south"},
       "gridPlacement": {},
+      "mineable": {},
       "collision": {"width": 32, "height": 32},
       "sprite": {"layers": ["frontierstories:sprites/walls/stone-chromite"]}
     }
@@ -22,6 +24,7 @@
     "components": {
       "transform": {"direction": "south"},
       "gridPlacement": {},
+      "mineable": {},
       "collision": {"width": 32, "height": 32},
       "sprite": {"layers": ["frontierstories:sprites/walls/stone-sand"]}
     }

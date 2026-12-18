@@ -65,11 +65,12 @@ public final class FragmentWindow extends ModalWindow {
         var fragments = new ArrayList<FragmentFile>();
         boolean failed = false;
         if (Files.isDirectory(DIRECTORY)) {
-            var ids = PrototypeRegistry.load().tiles().stream().map(tile -> tile.id()).toList();
+            var prototypes = PrototypeRegistry.load();
+            var ids = prototypes.tiles().stream().map(tile -> tile.id()).toList();
             try (var files = Files.newDirectoryStream(DIRECTORY, "*.json")) {
                 for (var file : files) {
                     try {
-                        var fragment = TileFragment.read(file);
+                        var fragment = TileFragment.read(file, prototypes);
                         for (var tile : fragment.tiles()) {
                             if (!ids.contains(Identifier.parse(tile.id()))) throw new IOException(tile.id());
                         }

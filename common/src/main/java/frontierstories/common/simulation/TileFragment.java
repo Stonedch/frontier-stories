@@ -80,9 +80,16 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
     }
 
     public static TileFragment read(Path file) throws IOException {
+        return read(file, PrototypeRegistry.load());
+    }
+
+    public static TileFragment read(Path file, PrototypeRegistry prototypes) throws IOException {
         var fragment = JSON.fromJson(Files.readString(file), TileFragment.class);
         if (fragment == null) throw new IOException("Empty fragment");
-        return fragment;
+        if (fragment.entities.isEmpty()) return fragment;
+        var restored = new EntityRegistry();
+        GameState.restoreEntities(restored, fragment.entities, prototypes);
+        return new TileFragment(fragment.key, fragment.name, fragment.tiles, GameState.captureEntities(restored));
     }
 
     public void write(Path file) throws IOException {

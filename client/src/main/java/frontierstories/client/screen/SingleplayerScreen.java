@@ -9,6 +9,7 @@ import frontierstories.client.presentation.systems.background.render.SpaceBackdr
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.GameState;
+import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.MovementSystem;
 
 import frontierstories.common.simulation.SimulationContext;
@@ -35,6 +36,7 @@ public class SingleplayerScreen extends GameScreen {
 
     protected void registerSimulationSystems(SimulationPipeline simulation, SimulationContext context) {
         simulation.addSystem(new MovementSystem(context));
+        simulation.addSystem(new MiningSystem(context));
     }
 
     @Override

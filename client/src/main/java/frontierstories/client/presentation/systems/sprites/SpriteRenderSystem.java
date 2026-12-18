@@ -6,6 +6,7 @@ import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.LightingSystem;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.TileMap.Cell;
 
 public final class SpriteRenderSystem extends PresentationSystem {
@@ -30,6 +31,8 @@ public final class SpriteRenderSystem extends PresentationSystem {
             var transform = entity.get(TransformComponent.class);
             if (sprite == null || transform == null) continue;
             var tint = lighting.tint(transform.x(), transform.y());
+            var mining = entity.get(MiningSystem.Task.class);
+            float sway = mining == null ? 0 : 9f * (float) Math.sin(mining.elapsed() * Math.PI * 3);
             for (var layer : sprite.layers()) {
                 var region = sprites.frame(layer.sprite(), transform.direction());
                 int rgb = layer.rgb();
@@ -40,7 +43,10 @@ public final class SpriteRenderSystem extends PresentationSystem {
                 var wall = sprites.wall(layer.sprite());
                 float x = transform.x() - width / 2;
                 float y = transform.y() - height / 2;
-                if (wall == null) {
+                if (sway != 0 && wall == null) {
+                    // Rotate the body and held tool together around the feet.
+                    batch.draw(region, x, y, width / 2, height / 2 + 12, width, height, 1, 1, sway);
+                } else if (wall == null) {
                     batch.draw(region, x, y, width, height);
                 } else {
                     var cell = Cell.at(transform.x(), transform.y());
