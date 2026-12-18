@@ -1,12 +1,16 @@
 package frontierstories.common.simulation;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializer;
 import frontierstories.common.BuildInfo;
 import frontierstories.common.components.ComponentType;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.ecs.Component;
+import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
 
 import java.io.IOException;
@@ -19,7 +23,11 @@ import java.util.List;
 import java.util.UUID;
 
 public final class GameState {
-    private static final Gson JSON = new Gson();
+    private static final Gson JSON = new GsonBuilder()
+        .registerTypeAdapter(Entity.class, (JsonSerializer<Entity>) (entity, type, context) -> captureEntity(entity))
+        .registerTypeAdapter(Entity.class, (JsonDeserializer<Entity>) (json, type, context) ->
+            restoreEntity(new EntityRegistry(), json.getAsJsonObject()))
+        .create();
 
     private static final List<Class<? extends Component>> TYPES = new ArrayList<>();
 
@@ -54,15 +62,17 @@ public final class GameState {
 
     static List<JsonObject> captureEntities(EntityRegistry entities) {
         var rows = new ArrayList<JsonObject>();
-        for (var entity : entities.entities()) {
-            var row = new JsonObject();
-            for (var type : TYPES) {
-                var component = entity.get(type);
-                if (component != null) row.add(type.getSimpleName(), JSON.toJsonTree(component));
-            }
-            rows.add(row);
-        }
+        for (var entity : entities.entities()) rows.add(captureEntity(entity));
         return List.copyOf(rows);
+    }
+
+    private static JsonObject captureEntity(Entity entity) {
+        var row = new JsonObject();
+        for (var type : TYPES) {
+            var component = entity.get(type);
+            if (component != null) row.add(type.getSimpleName(), JSON.toJsonTree(component));
+        }
+        return row;
     }
 
     public void save(Path file, View view) throws IOException {
@@ -100,18 +110,23 @@ public final class GameState {
     }
 
     static void restoreEntities(EntityRegistry entities, List<JsonObject> rows) {
-        for (var row : rows) {
-            var movement = row.getAsJsonObject(MovementComponent.class.getSimpleName());
-            if (movement != null && movement.has("speed")) {
-                var speed = movement.remove("speed");
-                movement.add("groundSpeed", speed);
-                movement.add("spaceSpeed", speed);
-            }
-            var entity = entities.createEntity();
-            for (var type : TYPES) {
-                var value = row.get(type.getSimpleName());
-                if (value != null) entity.add(JSON.fromJson(value, type));
-            }
+        for (var row : rows) restoreEntity(entities, row);
+    }
+
+    private static Entity restoreEntity(EntityRegistry entities, JsonObject row) {
+        var movement = row.getAsJsonObject(MovementComponent.class.getSimpleName());
+        if (movement != null && movement.has("speed")) {
+            var speed = movement.remove("speed");
+            movement.add("groundSpeed", speed);
+            movement.add("spaceSpeed", speed);
         }
+        // Older inventory entries stored the raw component map keyed by Class.toString().
+        var legacy = row.getAsJsonObject("components");
+        var entity = entities.createEntity();
+        for (var type : TYPES) {
+            var value = legacy == null ? row.get(type.getSimpleName()) : legacy.get(type.toString());
+            if (value != null) entity.add(JSON.fromJson(value, type));
+        }
+        return entity;
     }
 }
