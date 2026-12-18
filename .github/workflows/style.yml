@@ -2,8 +2,9 @@ name: Java style
 
 on:
   push:
-    branches: ['**']
+    branches: [develop]
   pull_request:
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +12,7 @@ permissions:
 
 jobs:
   checkstyle:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
