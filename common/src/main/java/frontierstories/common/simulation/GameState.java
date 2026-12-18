@@ -9,8 +9,10 @@ import frontierstories.common.BuildInfo;
 import frontierstories.common.components.ComponentType;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.MovementComponent;
+import frontierstories.common.components.PrioritiesComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.TransformComponent;
+import frontierstories.common.components.WorkComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
@@ -136,6 +138,10 @@ public final class GameState {
         // Older inventory entries stored the raw component map keyed by Class.toString().
         var legacy = row.getAsJsonObject("components");
         var entity = entities.createEntity();
+        var priorities = row.getAsJsonObject(PrioritiesComponent.class.getSimpleName());
+        if (priorities != null && priorities.has("workEnabled") && !row.has(WorkComponent.class.getSimpleName())) {
+            entity.add(new WorkComponent(priorities.get("workEnabled").getAsBoolean()));
+        }
         for (var type : TYPES) {
             var value = legacy == null ? row.get(type.getSimpleName()) : legacy.get(type.toString());
             if (value != null) entity.add(JSON.fromJson(value, type));
