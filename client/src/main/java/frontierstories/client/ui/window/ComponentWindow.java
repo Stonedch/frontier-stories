@@ -122,6 +122,7 @@ final class ComponentWindow extends ModalWindow {
             @Override
             public void changed(ChangeEvent event, Actor actor) { show(0); }
         }
+
         var pages = new Pages();
         search.addListener(pages);
         var nav = new Table();
