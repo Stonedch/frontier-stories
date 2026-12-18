@@ -7,15 +7,25 @@ import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.StatsComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.components.TransformComponent.Direction;
+import frontierstories.common.components.WanderingComponent;
+import frontierstories.common.components.WorkComponent;
 import frontierstories.common.config.MovementSettings;
 import frontierstories.common.config.StatDefinition;
+import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.event.EventRegistry.Subscription;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class MovementSystem implements SimulationSystem {
     public record Order(UUID playerId, Entity member, Target target, boolean append) { }
+
+    // Keep autonomous destinations separate from saved and queued player orders.
+    private record WanderState(Target target, float pause) implements Component { }
+
+    private static final int WANDER_RADIUS = 3;
 
     private final Subscription orders;
 
@@ -49,13 +59,64 @@ public final class MovementSystem implements SimulationSystem {
         collision.refresh(entities);
         for (var entity : entities) {
             var motion = entity.get(MovementComponent.class);
-            if (motion == null || (motion.route().isEmpty() && motion.velocityX() == 0 && motion.velocityY() == 0)) continue;
+            if (motion == null) continue;
             var transform = entity.get(TransformComponent.class);
-            if (transform != null) move(entity, transform, motion, steps, delta / steps);
+            if (transform == null) continue;
+            var state = entity.get(WanderState.class);
+            var wander = wanderTarget(entity, transform, motion, state, delta);
+            if (wander == null && motion.route().isEmpty()) {
+                if (state != null && state.target() != null) {
+                    entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed()));
+                    continue;
+                }
+                if (motion.velocityX() == 0 && motion.velocityY() == 0) continue;
+            }
+            move(entity, transform, motion, wander, steps, delta / steps);
         }
     }
 
-    private void move(Entity entity, TransformComponent transform, MovementComponent motion, int steps, float dt) {
+    private Target wanderTarget(Entity unit, TransformComponent position, MovementComponent motion,
+                                WanderState state, float delta) {
+        if (!motion.route().isEmpty() || unit.get(WanderingComponent.class) == null || !WorkComponent.isEnabled(unit)) {
+            if (state != null) unit.remove(WanderState.class);
+            return null;
+        }
+        var origin = TileMap.Cell.at(position.x(), position.y());
+        if (tiles.get(origin) == null) {
+            if (state != null) unit.remove(WanderState.class);
+            return null;
+        }
+        if (state != null && state.pause() > delta) {
+            unit.add(new WanderState(null, state.pause() - delta));
+            return null;
+        }
+        var start = new Target(position.x(), position.y());
+        if (state != null && state.target() != null && collision.walkable(tiles, unit, start, state.target())) {
+            return state.target();
+        }
+        var random = ThreadLocalRandom.current();
+        Target choice = null;
+        int count = 0;
+        for (int dx = -WANDER_RADIUS; dx <= WANDER_RADIUS; dx++) {
+            for (int dy = -WANDER_RADIUS; dy <= WANDER_RADIUS; dy++) {
+                if ((dx == 0 && dy == 0) || dx * dx + dy * dy > WANDER_RADIUS * WANDER_RADIUS) continue;
+                var cell = origin.offset(dx, dy);
+                if (tiles.get(cell) == null) continue;
+                var goal = new Target(cell.centerX(), cell.centerY());
+                if (!collision.walkable(tiles, unit, start, goal)) continue;
+                count++;
+                if (random.nextInt(count) == 0) choice = goal;
+            }
+        }
+        unit.add(choice == null ? wanderPause() : new WanderState(choice, 0));
+        return choice;
+    }
+
+    private static WanderState wanderPause() {
+        return new WanderState(null, ThreadLocalRandom.current().nextFloat(1, 3));
+    }
+
+    private void move(Entity entity, TransformComponent transform, MovementComponent motion, Target wander, int steps, float dt) {
         float x = transform.x();
         float y = transform.y();
         float vx = motion.velocityX();
@@ -63,7 +124,7 @@ public final class MovementSystem implements SimulationSystem {
         double brakingSecondsLeft = motion.brakingSecondsLeft();
         var initialStats = StatsComponent.of(entity);
         var stats = initialStats;
-        var route = motion.route();
+        var route = wander == null ? motion.route() : List.of(wander);
         int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
@@ -162,8 +223,9 @@ public final class MovementSystem implements SimulationSystem {
         if (next == route.size() && tiles.get(TileMap.Cell.at(x, y)) != null) vx = vy = 0;
         if (stats != initialStats) entity.add(stats);
         entity.add(new TransformComponent(x, y, direction));
-        entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed(), vx, vy,
-            next == 0 ? route : route.subList(next, route.size()), brakingSecondsLeft));
+        if (wander != null && next == route.size()) entity.add(wanderPause());
+        var remaining = next == 0 || wander != null ? motion.route() : route.subList(next, route.size());
+        entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed(), vx, vy, remaining, brakingSecondsLeft));
     }
 
     private StatsComponent travel(StatsComponent stats, float x, float y, float endX, float endY) {

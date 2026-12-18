@@ -33,6 +33,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(StatsComponent.class, StatsComponent::define),
         new ComponentType<>(PrioritiesComponent.class, PrioritiesComponent::define),
         new ComponentType<>(WorkComponent.class, WorkComponent::define),
+        new ComponentType<>(WanderingComponent.class, WanderingComponent::define),
         new ComponentType<>(InventoryComponent.class, InventoryComponent::define,
             InventoryComponent::remove, "editor.confirm"),
         new ComponentType<>(RandomItemComponent.class, RandomItemComponent::define),

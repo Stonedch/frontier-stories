@@ -87,7 +87,7 @@ public final class MovementCollision {
         return List.of();
     }
 
-    private boolean walkable(TileMap tiles, Entity unit, Target from, Target to) {
+    boolean walkable(TileMap tiles, Entity unit, Target from, Target to) {
         return tiles.covers(from.x(), from.y(), to.x(), to.y()) && visible(unit, from, to);
     }
 

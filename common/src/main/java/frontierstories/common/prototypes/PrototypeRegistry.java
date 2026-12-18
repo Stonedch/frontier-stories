@@ -24,6 +24,7 @@ import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
 import frontierstories.common.components.StatsComponent;
 import frontierstories.common.components.TransformComponent;
+import frontierstories.common.components.WanderingComponent;
 import frontierstories.common.components.WorkComponent;
 import frontierstories.common.config.MovementSettings;
 import frontierstories.common.config.StatDefinition;
@@ -223,6 +224,7 @@ public final class PrototypeRegistry {
                 var part = bodyParts.get(prototypeId);
                 yield (x, y) -> part;
             }
+            case "wandering" -> (x, y) -> new WanderingComponent();
             case "work" -> {
                 var work = JSON.fromJson(data, WorkComponent.class);
                 yield (x, y) -> work;
