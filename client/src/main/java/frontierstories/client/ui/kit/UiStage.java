@@ -109,6 +109,8 @@ public final class UiStage extends Stage {
         return theme;
     }
 
+    public boolean hasModal() { return topModal() != null; }
+
     private ModalWindow topModal() {
         var actors = getActors();
         for (int i = actors.size - 1; i >= 0; i--) {

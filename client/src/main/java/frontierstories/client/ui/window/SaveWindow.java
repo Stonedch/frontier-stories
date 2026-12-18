@@ -47,7 +47,7 @@ public final class SaveWindow extends ModalWindow {
                 message("save.noQuickSave");
                 return;
             }
-            confirmLoad(path);
+            load(path);
         }
 
         private void confirmLoad(Path path) {
@@ -116,7 +116,7 @@ public final class SaveWindow extends ModalWindow {
                 click = modified == 0 ? write : () -> new ConfirmationWindow(stage,
                     text("save.overwrite"), text("menu.saveGame"), write).open();
             } else if (modified != 0) {
-                click = actions.writer() == null ? () -> actions.load(path)
+                click = i == 0 || actions.writer() == null ? () -> actions.load(path)
                     : () -> actions.confirmLoad(path);
             }
             content.add(new UiButton(name + "   " + date, stage.theme().primary, click)).row();

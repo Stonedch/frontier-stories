@@ -16,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 import frontierstories.client.config.SessionSettings;
+import frontierstories.client.input.InputActions;
+import frontierstories.client.input.InputService;
 import frontierstories.client.ui.window.FragmentWindow;
 import frontierstories.client.ui.window.SaveWindow;
 import frontierstories.common.simulation.GameState;
@@ -42,6 +44,8 @@ public final class MainMenuScreen extends Screen {
 
     private final InputMultiplexer input = new InputMultiplexer();
 
+    private final InputService shortcuts;
+
     private InputProcessor previousInput;
 
     private SettingsWindow settings;
@@ -52,6 +56,7 @@ public final class MainMenuScreen extends Screen {
                           Consumer<GameState> loadGame, Consumer<FragmentWindow.FragmentFile> editor, Texture texture) {
         this.editor = editor;
         stage = new UiStage(session);
+        shortcuts = new InputService(session.controls());
         saves = new SaveWindow.Actions(stage, loadGame, null);
         stage.onRebuild(() -> {
             heading.dispose();
@@ -83,6 +88,7 @@ public final class MainMenuScreen extends Screen {
         var scenarios = new ScenarioWindow(stage, scenario -> Gdx.app.postRunnable(() -> startGame.accept(scenario)));
         buttons.add(new UiButton(text("menu.newGame"), theme.primary, scenarios::open)).height(42).row();
         buttons.add(new UiButton(text("menu.continue"), theme.primary, saves.continueAction())).row();
+        buttons.add(new UiButton(text("menu.quickLoad"), theme.primary, saves::quickLoad)).row();
         buttons.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
@@ -93,6 +99,7 @@ public final class MainMenuScreen extends Screen {
             if (stage.session().general().developerMode()) new FragmentWindow(stage, editor).open();
         });
         Runnable refresh = () -> {
+            shortcuts.apply(stage.session().controls());
             links.clearChildren();
             links.add(guide).size(240, 36).row();
             if (stage.session().general().developerMode()) links.add(editorButton).size(240, 36).padTop(5);
@@ -127,6 +134,7 @@ public final class MainMenuScreen extends Screen {
             }
         });
         input.addProcessor(stage);
+        input.addProcessor(shortcuts);
     }
 
     private void openSettings() {
@@ -142,6 +150,7 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     public void hide() {
+        shortcuts.reset();
         if (Gdx.input.getInputProcessor() == input) Gdx.input.setInputProcessor(previousInput);
     }
 
@@ -153,6 +162,9 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     public void render(float delta) {
+        shortcuts.beginFrame(Gdx.input);
+        if (!stage.hasModal() && shortcuts.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
+        shortcuts.endFrame();
         super.render(delta);
         drawStage(stage, delta);
     }
