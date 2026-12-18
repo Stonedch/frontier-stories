@@ -233,8 +233,10 @@ public abstract class GameScreen extends Screen {
         right.add(controls).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
         var developerWindow = session.general().developerMode() ? createDeveloper(context) : null;
-        var bar = new GameBar(stage, selection, inventory,
-            developerWindow == null ? null : developerWindow::open, pauseMenu::open);
+        var bar = new GameBar(stage, selection, inventory, squadInput, order -> {
+            if (developer != null) developer.cancel();
+            squadInput.startAreaOrder(order);
+        }, developerWindow == null ? null : developerWindow::open, pauseMenu::open);
         hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(new DeveloperOverlay(context, sprites, () -> developer));

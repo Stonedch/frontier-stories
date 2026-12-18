@@ -1,5 +1,6 @@
 package frontierstories.client.input;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
@@ -10,6 +11,7 @@ import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.MovementSystem.Order;
+import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.Comparator;
@@ -30,6 +32,17 @@ public final class SquadInput extends InputAdapter {
     private final SquadSelection selection;
 
     private boolean selecting;
+
+    public enum AreaOrder { MINE, CANCEL }
+
+    private AreaOrder areaOrder;
+
+    public AreaOrder areaOrder() { return areaOrder; }
+
+    public void startAreaOrder(AreaOrder order) {
+        cancel();
+        areaOrder = order;
+    }
 
     private boolean extend;
 
@@ -61,8 +74,10 @@ public final class SquadInput extends InputAdapter {
     @Override
     public boolean touchDown(int x, int y, int pointerId, int button) {
         if (pointerId != 0) return false;
+        if (areaOrder != null && button == Input.Buttons.RIGHT) return cancel();
         var input = context.inputService();
-        boolean select = input.matchesButton(InputActions.SQUAD_SELECT, button);
+        boolean select = areaOrder != null ? button == Input.Buttons.LEFT : input.matchesButton(InputActions.SQUAD_SELECT, button);
+        if (areaOrder != null && !select) return false;
         if (!select && !input.matchesButton(InputActions.SQUAD_MOVE, button)) return false;
         if (activeButton != -1) return true;
         var stage = context.stage();
@@ -94,7 +109,10 @@ public final class SquadInput extends InputAdapter {
     @Override
     public boolean touchUp(int x, int y, int pointerId, int button) {
         if (button != activeButton || !touchDragged(x, y, pointerId)) return false;
-        if (selecting) {
+        if (areaOrder != null) {
+            markArea();
+            return finishGesture();
+        } else if (selecting) {
             context.viewport().unproject(world.set(pointer));
             if (dragging) context.viewport().unproject(origin.set(start));
             else origin.set(world);
@@ -116,6 +134,33 @@ public final class SquadInput extends InputAdapter {
         return cancel();
     }
 
+    private void markArea() {
+        context.viewport().unproject(world.set(pointer));
+        var first = Cell.at(origin.x, origin.y);
+        var last = Cell.at(world.x, world.y);
+        var order = new MineableComponent(areaOrder == AreaOrder.CANCEL ? null : playerId);
+        for (var entity : context.entityRegistry().entities()) {
+            var mineable = entity.get(MineableComponent.class);
+            if (mineable == null) continue;
+            var position = entity.get(TransformComponent.class);
+            if (position == null) continue;
+            var cell = Cell.at(position.x(), position.y());
+            if (cell.x() < Math.min(first.x(), last.x()) || cell.x() > Math.max(first.x(), last.x())
+                    || cell.y() < Math.min(first.y(), last.y()) || cell.y() > Math.max(first.y(), last.y())) continue;
+            if (mineable.orderedBy() == null || playerId.equals(mineable.orderedBy())) entity.add(order);
+        }
+    }
+
+    public boolean miningBox(Vector2 first, Vector2 last) {
+        if (areaOrder == null || activeButton == -1) return false;
+        context.viewport().unproject(world.set(pointer));
+        var a = Cell.at(origin.x, origin.y);
+        var b = Cell.at(world.x, world.y);
+        first.set(Math.min(a.x(), b.x()) * TileMap.SIZE, Math.min(a.y(), b.y()) * TileMap.SIZE);
+        last.set((Math.max(a.x(), b.x()) + 1) * TileMap.SIZE, (Math.max(a.y(), b.y()) + 1) * TileMap.SIZE);
+        return true;
+    }
+
     private Entity wallAt(Cell cell) {
         for (var entity : context.entityRegistry().entities()) {
             if (entity.get(MineableComponent.class) == null) continue;
@@ -131,6 +176,12 @@ public final class SquadInput extends InputAdapter {
     }
 
     public boolean cancel() {
+        boolean marking = areaOrder != null;
+        areaOrder = null;
+        return finishGesture() || marking;
+    }
+
+    private boolean finishGesture() {
         boolean active = activeButton != -1;
         selecting = false;
         activeButton = -1;
@@ -140,7 +191,7 @@ public final class SquadInput extends InputAdapter {
     }
 
     public boolean selectionBox(Vector2 first, Vector2 last) {
-        if (!selecting || !dragging) return false;
+        if (areaOrder != null || !selecting || !dragging) return false;
         context.stage().screenToStageCoordinates(first.set(start));
         context.stage().screenToStageCoordinates(last.set(pointer));
         return true;

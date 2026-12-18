@@ -6,8 +6,10 @@ import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.MineableComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
+import frontierstories.common.components.OwnerComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.components.TransformComponent.Direction;
+import frontierstories.common.components.WorkComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.event.EventRegistry.Subscription;
@@ -22,7 +24,7 @@ import java.util.UUID;
 public final class MiningSystem implements SimulationSystem {
     public record Order(UUID playerId, List<Entity> members, Entity wall) { }
 
-    public record Task(Entity wall, Cell cell, Target destination, float elapsed) implements Component { }
+    public record Task(Entity wall, Cell cell, Target destination, float elapsed, boolean automatic) implements Component { }
 
     private static final Identifier PICKAXE = Identifier.parse("frontierstories:pickaxe");
 
@@ -33,6 +35,8 @@ public final class MiningSystem implements SimulationSystem {
     private final MovementCollision collision = new MovementCollision();
 
     private final Subscription orders;
+
+    private float assignmentDelay;
 
     public MiningSystem(SimulationContext context) {
         this.context = context;
@@ -60,10 +64,14 @@ public final class MiningSystem implements SimulationSystem {
     }
 
     private void order(Order order) {
+        collision.refresh(context.entityRegistry().entities());
+        assign(order, false);
+    }
+
+    private void assign(Order order, boolean automatic) {
         var cell = wallCell(order.wall());
         if (cell == null) return;
         var entities = context.entityRegistry().entities();
-        collision.refresh(entities);
         var occupied = new HashSet<Target>();
         var occupiedCells = new HashSet<Cell>();
         for (var entity : entities) {
@@ -89,7 +97,7 @@ public final class MiningSystem implements SimulationSystem {
                 if (path.isEmpty()) continue;
                 if (tool != EquipmentComponent.inHands(unit) && !inventory.equip(unit, tool)) break;
                 unit.add(unit.get(MovementComponent.class).withPath(path, false));
-                unit.add(new Task(order.wall(), cell, spot, 0));
+                unit.add(new Task(order.wall(), cell, spot, 0, automatic));
                 occupied.add(spot);
                 occupiedCells.add(Cell.at(spot.x(), spot.y()));
                 break;
@@ -109,15 +117,68 @@ public final class MiningSystem implements SimulationSystem {
         return spots;
     }
 
+    private void assignMarkedWalls(Iterable<Entity> entities) {
+        var walls = new ArrayList<Entity>();
+        var busy = new HashSet<Entity>();
+        var workers = new ArrayList<Entity>();
+        for (var entity : entities) {
+            var wall = entity.get(MineableComponent.class);
+            if (wall != null && wall.orderedBy() != null && wallCell(entity) != null) walls.add(entity);
+            var task = entity.get(Task.class);
+            if (task != null) {
+                busy.add(task.wall());
+                continue;
+            }
+            if (!WorkComponent.isEnabled(entity)) continue;
+            var owner = entity.get(OwnerComponent.class);
+            if (owner != null && MovementSystem.canOrder(context, entity, owner.playerId())
+                    && entity.get(MovementComponent.class).route().isEmpty() && pickaxe(entity) != null) workers.add(entity);
+        }
+        walls.removeAll(busy);
+        if (walls.isEmpty() || workers.isEmpty()) return;
+        collision.refresh(entities);
+        for (var worker : workers) {
+            var player = worker.get(OwnerComponent.class).playerId();
+            var position = worker.get(TransformComponent.class);
+            walls.sort(Comparator.comparingDouble(wall -> {
+                var target = wall.get(TransformComponent.class);
+                return Math.hypot(target.x() - position.x(), target.y() - position.y());
+            }));
+            var candidates = walls.iterator();
+            while (candidates.hasNext()) {
+                var wall = candidates.next();
+                if (!player.equals(wall.get(MineableComponent.class).orderedBy())) continue;
+                assign(new Order(player, List.of(worker), wall), true);
+                if (worker.get(Task.class) != null) {
+                    candidates.remove();
+                    break;
+                }
+            }
+        }
+    }
+
+    private static boolean stillAssigned(Entity unit, Entity wall) {
+        var owner = unit.get(OwnerComponent.class);
+        var mineable = wall.get(MineableComponent.class);
+        return WorkComponent.isEnabled(unit) && owner != null && mineable != null
+            && owner.playerId().equals(mineable.orderedBy());
+    }
+
     @Override
     public void update(Iterable<Entity> entities, float delta) {
         if (!(delta > 0) || !Float.isFinite(delta)) return;
+        assignmentDelay -= delta;
+        if (assignmentDelay <= 0) {
+            assignMarkedWalls(entities);
+            assignmentDelay = 0.5f;
+        }
         for (var unit : entities) {
             var task = unit.get(Task.class);
             if (task == null) continue;
             var movement = unit.get(MovementComponent.class);
             var position = unit.get(TransformComponent.class);
             if (movement == null || position == null || !task.cell().equals(wallCell(task.wall()))
+                    || (task.automatic() && !stillAssigned(unit, task.wall()))
                     || !isPickaxe(EquipmentComponent.inHands(unit))) {
                 unit.remove(Task.class);
                 if (movement != null) unit.add(new MovementComponent(movement.groundSpeed(), movement.spaceSpeed()));
@@ -133,7 +194,7 @@ public final class MiningSystem implements SimulationSystem {
             var facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? Direction.EAST : Direction.WEST)
                 : (dy > 0 ? Direction.SOUTH : Direction.NORTH);
             if (position.direction() != facing) unit.add(new TransformComponent(position.x(), position.y(), facing));
-            unit.add(new Task(task.wall(), task.cell(), task.destination(), task.elapsed() + delta));
+            unit.add(new Task(task.wall(), task.cell(), task.destination(), task.elapsed() + delta, task.automatic()));
         }
     }
 
