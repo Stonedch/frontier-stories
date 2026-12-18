@@ -11,7 +11,7 @@ import java.util.function.Function;
 public final class ComponentForm {
     public record Context(PrototypeRegistry prototypes, List<Identifier> sprites, SquadRoster roster) { }
 
-    public enum Kind { TEXT, NUMBER, COLOR, SELECT }
+    public enum Kind { TEXT, NUMBER, COLOR, SELECT, ITEM_RATE }
 
     public static final class Field<T> {
         private final String name;
@@ -46,7 +46,7 @@ public final class ComponentForm {
 
         public T value() { return parse.apply(input); }
 
-        public T orCurrent(T current) { return initial.equals(input) ? current : value(); }
+        public T orCurrent(T current) { return java.util.Objects.equals(initial, input) ? current : value(); }
     }
 
     private final List<Field<?>> fields = new ArrayList<>();
@@ -70,6 +70,11 @@ public final class ComponentForm {
 
     public Field<Float> number(String name, float value) {
         return add(new Field<>(name, Kind.NUMBER, Float.toString(value), List.of(), ComponentForm::parseNumber));
+    }
+
+    public Field<Float> itemRate(String name, float rate, boolean enabled) {
+        return add(new Field<>(name, Kind.ITEM_RATE, enabled ? Float.toString(rate) : null, List.of(),
+            input -> input == null ? null : parseNumber(input)));
     }
 
     public Field<Integer> color(String name, int rgb) {

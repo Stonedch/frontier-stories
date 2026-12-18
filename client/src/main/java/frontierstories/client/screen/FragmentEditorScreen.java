@@ -57,7 +57,7 @@ public final class FragmentEditorScreen extends GameScreen {
         presentation.addSystem(new SpriteRenderSystem(context, sprites, lighting));
         var stage = context.stage();
         var theme = stage.theme();
-        developer = createTools(context);
+        developer = createTools(context, true);
         var spawn = new SpawnPrototypeWindow(stage, developer);
         var editor = new EntityEditorWindow(stage, entityRegistry(), prototypes, sprites, roster);
         var tiles = new TileWindow(stage, developer);

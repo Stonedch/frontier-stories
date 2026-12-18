@@ -43,6 +43,8 @@ public final class DeveloperInput extends InputAdapter {
 
     private final TileMap tiles;
 
+    private final boolean editingFragment;
+
     private Identifier tile;
 
     private boolean erasing;
@@ -56,7 +58,8 @@ public final class DeveloperInput extends InputAdapter {
     private Consumer<Entity> editor;
 
     public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites,
-                          TileMap tiles, BodySpriteSystem bodies) {
+                          TileMap tiles, BodySpriteSystem bodies, boolean editingFragment) {
+        this.editingFragment = editingFragment;
         this.context = context;
         this.bodies = bodies;
         this.tiles = tiles;
@@ -110,7 +113,7 @@ public final class DeveloperInput extends InputAdapter {
         if (active) return;
         prototype = id;
         var preview = new EntityRegistry();
-        ghost = prototypes.spawn(id, preview, 0, 0);
+        ghost = prototypes.instantiate(id, preview, 0, 0);
         bodies.update(preview.entities(), 0);
     }
 
@@ -153,7 +156,7 @@ public final class DeveloperInput extends InputAdapter {
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
         if (selected != null) {
-            selected.spawn(tiles, context.entityRegistry(), cellAt(x, y));
+            selected.spawn(tiles, context.entityRegistry(), cellAt(x, y), editingFragment ? null : prototypes);
             return true;
         }
         if (tiling() || placingOnGrid()) {
@@ -164,7 +167,7 @@ public final class DeveloperInput extends InputAdapter {
         context.viewport().unproject(point.set(x, y));
         var registry = context.entityRegistry();
         if (prototype != null) {
-            prototypes.spawn(prototype, registry, point.x, point.y);
+            spawn(point.x, point.y);
         } else {
             var target = targetAt(point.x, point.y);
             if (target != null && editing()) {
@@ -176,6 +179,11 @@ public final class DeveloperInput extends InputAdapter {
             }
         }
         return true;
+    }
+
+    private void spawn(float x, float y) {
+        if (editingFragment) prototypes.instantiate(prototype, context.entityRegistry(), x, y);
+        else prototypes.spawn(prototype, context.entityRegistry(), x, y);
     }
 
     public boolean placingOnGrid() {
@@ -256,7 +264,7 @@ public final class DeveloperInput extends InputAdapter {
         for (int i = 1; i <= steps; i++) {
             var next = last.offset(Math.round((float) dx * i / steps), Math.round((float) dy * i / steps));
             if (placingOnGrid()) {
-                if (!occupied(next)) prototypes.spawn(prototype, context.entityRegistry(), next.centerX(), next.centerY());
+                if (!occupied(next)) spawn(next.centerX(), next.centerY());
             } else if (erasing) tiles.remove(next);
             else tiles.put(next, tile);
         }

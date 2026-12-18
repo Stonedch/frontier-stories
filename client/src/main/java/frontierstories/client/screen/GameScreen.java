@@ -180,8 +180,8 @@ public abstract class GameScreen extends Screen {
         setupWorld(context, presentation, lighting);
     }
 
-    protected DeveloperInput createTools(PresentationContext context) {
-        return new DeveloperInput(context, prototypes, sprites, state.tiles, bodies);
+    protected DeveloperInput createTools(PresentationContext context, boolean editingFragment) {
+        return new DeveloperInput(context, prototypes, sprites, state.tiles, bodies, editingFragment);
     }
 
     protected void setupWorld(PresentationContext context, PresentationPipeline presentation, LightingSystem lighting) {
@@ -256,7 +256,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private DeveloperWindow createDeveloper(PresentationContext context) {
-        developer = createTools(context);
+        developer = createTools(context, false);
         var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
         return new DeveloperWindow(stage, developer, editor::edit);
     }

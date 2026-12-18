@@ -1,4 +1,5 @@
 {
+  "frontierstories:sprites/items/random": {"rsi": "assets/structures/random.rsi", "state": "randomgrille"},
   "frontierstories:sprites/walls/stone": {"rsi": "assets/structures/walls/stone.rsi", "state": "full", "corners": "stone"},
   "frontierstories:sprites/walls/stone-chromite": {"rsi": "assets/structures/walls/stone-chromite.rsi", "state": "full", "corners": "stone"},
   "frontierstories:sprites/walls/stone-sand": {"rsi": "assets/structures/walls/stone-sand.rsi", "state": "full", "corners": "stone"},

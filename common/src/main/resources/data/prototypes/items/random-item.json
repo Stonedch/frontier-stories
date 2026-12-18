@@ -1,0 +1,8 @@
+{
+  "id": "frontierstories:random-item",
+  "components": {
+    "transform": {"direction": "south"},
+    "randomItem": {"spawnChance": 100, "items": {}},
+    "sprite": {"layers": ["frontierstories:sprites/items/random"]}
+  }
+}

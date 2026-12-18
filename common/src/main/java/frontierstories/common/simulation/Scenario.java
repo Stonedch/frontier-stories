@@ -49,6 +49,7 @@ public record Scenario(String name, String description, List<Unit> units) {
         }
         for (var unit : units) {
             var entity = prototypes.spawn(Identifier.parse(unit.prototype()), entities, unit.x(), unit.y());
+            if (entity == null) continue;
             entity.add(new NameComponent(unit.name()));
             if (!roster.recruit(entity, squad)) throw new IllegalStateException("Cannot recruit " + unit.name());
         }

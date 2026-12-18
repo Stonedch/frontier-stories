@@ -33,6 +33,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(StatsComponent.class, StatsComponent::define),
         new ComponentType<>(InventoryComponent.class, InventoryComponent::define,
             InventoryComponent::remove, "editor.confirm"),
+        new ComponentType<>(RandomItemComponent.class, RandomItemComponent::define),
         new ComponentType<>(ItemComponent.class, ItemComponent::define),
         new ComponentType<>(SpriteComponent.class, SpriteComponent::define),
         new ComponentType<>(OwnerComponent.class, OwnerComponent::define, OwnerComponent::remove, "editor.removeOwner"),

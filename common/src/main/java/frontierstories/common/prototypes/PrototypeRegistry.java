@@ -16,6 +16,8 @@ import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
+import frontierstories.common.components.RandomItemComponent;
+import java.util.concurrent.ThreadLocalRandom;
 import frontierstories.common.components.MarkingsComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.SpriteComponent;
@@ -56,6 +58,10 @@ public final class PrototypeRegistry {
 
     private final Map<Identifier, BodyPartComponent> bodyParts = new HashMap<>();
 
+    private final List<Identifier> items = new ArrayList<>();
+
+    public List<Identifier> itemIds() { return List.copyOf(items); }
+
     private PrototypeRegistry() { }
 
     public static PrototypeRegistry load() {
@@ -88,7 +94,36 @@ public final class PrototypeRegistry {
         return prototypes.keySet().stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
     }
 
+    public void resolveRandomItems(EntityRegistry entities) {
+        var pending = new ArrayList<Entity>();
+        for (var entity : entities.entities()) {
+            if (entity.get(RandomItemComponent.class) != null) pending.add(entity);
+        }
+        for (var entity : pending) resolveItem(entity, entities);
+    }
+
     public Entity spawn(Identifier id, EntityRegistry entities, float x, float y) {
+        var entity = instantiate(id, entities, x, y);
+        return resolveItem(entity, entities);
+    }
+
+    public Entity resolveItem(Entity entity, EntityRegistry entities) {
+        var random = entity.get(RandomItemComponent.class);
+        var position = entity.get(TransformComponent.class);
+        if (random == null || position == null) return entity;
+        var rng = ThreadLocalRandom.current();
+        if (random.items().isEmpty() || rng.nextDouble(100) >= random.spawnChance()) {
+            entities.removeEntity(entity);
+            return null;
+        }
+        var id = random.choose(rng);
+        if (!items.contains(id)) return entity;
+        var item = instantiate(id, entities, position.x(), position.y());
+        entities.removeEntity(entity);
+        return item;
+    }
+
+    public Entity instantiate(Identifier id, EntityRegistry entities, float x, float y) {
         var prototype = prototypes.get(id);
         if (prototype == null) throw new IllegalArgumentException("Unknown entity prototype: " + id);
         return prototype.spawn(entities, x, y);
@@ -130,6 +165,7 @@ public final class PrototypeRegistry {
             throw new IllegalArgumentException("Expected a components object for " + id);
         }
         var components = data.getAsJsonObject("components");
+        if (components.has("item") && !components.has("randomItem")) items.add(id);
         if (components.has("bodyPart")) {
             var slot = BodyComponent.Slot.parse(requiredString(components.getAsJsonObject("bodyPart"), "slot"));
             if (bodyParts.putIfAbsent(id, new BodyPartComponent(slot)) != null) {
@@ -188,6 +224,18 @@ public final class PrototypeRegistry {
             case "inventory" -> {
                 var inventory = new InventoryComponent(grams(data, "capacityGrams"), List.of());
                 yield (x, y) -> inventory;
+            }
+            case "randomItem" -> {
+                var choices = new ArrayList<RandomItemComponent.Choice>();
+                if (data.has("items")) {
+                    for (var entry : data.getAsJsonObject("items").entrySet()) {
+                        var id = Identifier.parse(entry.getKey());
+                        if (!items.contains(id)) throw new IllegalArgumentException("Unknown item: " + id);
+                        choices.add(new RandomItemComponent.Choice(id, entry.getValue().getAsFloat()));
+                    }
+                }
+                var random = new RandomItemComponent(choices, data.has("spawnChance") ? data.get("spawnChance").getAsFloat() : 100f);
+                yield (x, y) -> random;
             }
             case "item" -> {
                 var item = new ItemComponent(requiredString(data, "name"), grams(data, "weightGrams"));
