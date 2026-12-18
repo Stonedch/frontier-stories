@@ -20,7 +20,7 @@ record EntityPrototype(Identifier id, List<ComponentFactory> components) {
     }
 
     Entity spawn(EntityRegistry registry, float x, float y) {
-        var entity = registry.createEntity();
+        var entity = registry.createEntity(id);
         for (var component : components) {
             entity.add(component.create(x, y));
         }

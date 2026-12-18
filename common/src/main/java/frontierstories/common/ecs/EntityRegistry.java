@@ -1,5 +1,7 @@
 package frontierstories.common.ecs;
 
+import frontierstories.common.Identifier;
+
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -14,7 +16,11 @@ public class EntityRegistry {
     }
 
     public Entity createEntity() {
-        var entity = new Entity();
+        return createEntity(null);
+    }
+
+    public Entity createEntity(Identifier prototypeId) {
+        var entity = new Entity(prototypeId);
         entities.add(entity);
         return entity;
     }

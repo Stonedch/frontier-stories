@@ -6,6 +6,7 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializer;
 import frontierstories.common.BuildInfo;
+import frontierstories.common.Identifier;
 import frontierstories.common.components.ComponentType;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.MovementComponent;
@@ -16,6 +17,7 @@ import frontierstories.common.components.WorkComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.ecs.EntityRegistry;
+import frontierstories.common.prototypes.PrototypeRegistry;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -29,9 +31,9 @@ import java.util.UUID;
 public final class GameState {
     private static final Gson JSON = new GsonBuilder()
         .registerTypeAdapter(Entity.class, (JsonSerializer<Entity>) (entity, type, context) -> captureEntity(entity))
-        .registerTypeAdapter(Entity.class, (JsonDeserializer<Entity>) (json, type, context) ->
-            restoreEntity(new EntityRegistry(), json.getAsJsonObject()))
         .create();
+
+    private static final EntityReader COPIER = new EntityReader(null);
 
     private static final List<Class<? extends Component>> TYPES = new ArrayList<>();
 
@@ -73,7 +75,7 @@ public final class GameState {
     public static Entity duplicate(Entity source, EntityRegistry destination, float x, float y) {
         var position = source.get(TransformComponent.class);
         if (position == null) throw new IllegalArgumentException("Cannot place an entity without a transform");
-        var copy = restoreEntity(destination, captureEntity(source));
+        var copy = COPIER.read(destination, captureEntity(source));
         copy.add(GridPlacementComponent.place(copy, new TransformComponent(x, y, position.direction())));
         var movement = copy.get(MovementComponent.class);
         if (movement != null) copy.add(new MovementComponent(movement.groundSpeed(), movement.spaceSpeed()));
@@ -83,6 +85,7 @@ public final class GameState {
 
     private static JsonObject captureEntity(Entity entity) {
         var row = new JsonObject();
+        if (entity.prototypeId() != null) row.addProperty("prototypeId", entity.prototypeId().toString());
         for (var type : TYPES) {
             var component = entity.get(type);
             if (component != null) row.add(type.getSimpleName(), JSON.toJsonTree(component));
@@ -116,7 +119,7 @@ public final class GameState {
         }
         var state = new GameState(snapshot.player, snapshot.view);
         state.clock.restore(snapshot.elapsed, snapshot.speed, snapshot.resumeSpeed);
-        restoreEntities(state.entities, snapshot.entities);
+        restoreEntities(state.entities, snapshot.entities, PrototypeRegistry.load());
         state.roster.restore(snapshot.squads);
         if (snapshot.tiles != null) {
             for (var tile : snapshot.tiles) state.tiles.put(tile.cell(), tile.id());
@@ -124,28 +127,45 @@ public final class GameState {
         return state;
     }
 
-    static void restoreEntities(EntityRegistry entities, List<JsonObject> rows) {
-        for (var row : rows) restoreEntity(entities, row);
+    static void restoreEntities(EntityRegistry entities, List<JsonObject> rows, PrototypeRegistry prototypes) {
+        if (rows.isEmpty()) return;
+        var reader = new EntityReader(prototypes);
+        for (var row : rows) reader.read(entities, row);
     }
 
-    private static Entity restoreEntity(EntityRegistry entities, JsonObject row) {
-        var movement = row.getAsJsonObject(MovementComponent.class.getSimpleName());
-        if (movement != null && movement.has("speed")) {
-            var speed = movement.remove("speed");
-            movement.add("groundSpeed", speed);
-            movement.add("spaceSpeed", speed);
+    private static final class EntityReader {
+        private final PrototypeRegistry prototypes;
+
+        private final Gson json = new GsonBuilder()
+            .registerTypeAdapter(Entity.class, (JsonDeserializer<Entity>) (value, type, context) ->
+                read(new EntityRegistry(), value.getAsJsonObject()))
+            .create();
+
+        private EntityReader(PrototypeRegistry prototypes) {
+            this.prototypes = prototypes;
         }
-        // Older inventory entries stored the raw component map keyed by Class.toString().
-        var legacy = row.getAsJsonObject("components");
-        var entity = entities.createEntity();
-        var priorities = row.getAsJsonObject(PrioritiesComponent.class.getSimpleName());
-        if (priorities != null && priorities.has("workEnabled") && !row.has(WorkComponent.class.getSimpleName())) {
-            entity.add(new WorkComponent(priorities.get("workEnabled").getAsBoolean()));
+
+        private Entity read(EntityRegistry entities, JsonObject row) {
+            var movement = row.getAsJsonObject(MovementComponent.class.getSimpleName());
+            if (movement != null && movement.has("speed")) {
+                var speed = movement.remove("speed");
+                movement.add("groundSpeed", speed);
+                movement.add("spaceSpeed", speed);
+            }
+            // Older inventory entries stored the raw component map keyed by Class.toString().
+            var legacy = row.getAsJsonObject("components");
+            var id = row.has("prototypeId") ? Identifier.parse(row.get("prototypeId").getAsString()) : null;
+            // Saved components override defaults. Exact duplicates skip prototype expansion.
+            var entity = id == null || prototypes == null ? entities.createEntity(id) : prototypes.restore(id, entities);
+            var priorities = row.getAsJsonObject(PrioritiesComponent.class.getSimpleName());
+            if (priorities != null && priorities.has("workEnabled") && !row.has(WorkComponent.class.getSimpleName())) {
+                entity.add(new WorkComponent(priorities.get("workEnabled").getAsBoolean()));
+            }
+            for (var type : TYPES) {
+                var value = legacy == null ? row.get(type.getSimpleName()) : legacy.get(type.toString());
+                if (value != null) entity.add(json.fromJson(value, type));
+            }
+            return entity;
         }
-        for (var type : TYPES) {
-            var value = legacy == null ? row.get(type.getSimpleName()) : legacy.get(type.toString());
-            if (value != null) entity.add(JSON.fromJson(value, type));
-        }
-        return entity;
     }
 }

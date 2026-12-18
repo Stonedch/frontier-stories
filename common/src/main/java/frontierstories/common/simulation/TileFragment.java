@@ -48,12 +48,20 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
     }
 
     public void restore(GameState state) {
-        spawn(state.tiles, state.entities, new Cell(0, 0), null);
+        restore(state, PrototypeRegistry.load());
+    }
+
+    public void restore(GameState state, PrototypeRegistry prototypes) {
+        spawn(state.tiles, state.entities, new Cell(0, 0), prototypes, false);
     }
 
     public void spawn(TileMap map, EntityRegistry registry, Cell origin, PrototypeRegistry prototypes) {
+        spawn(map, registry, origin, prototypes == null ? PrototypeRegistry.load() : prototypes, prototypes != null);
+    }
+
+    public void spawn(TileMap map, EntityRegistry registry, Cell origin, PrototypeRegistry prototypes, boolean resolveItems) {
         var copies = new EntityRegistry();
-        GameState.restoreEntities(copies, entities);
+        GameState.restoreEntities(copies, entities, prototypes);
         for (var entity : copies.entities()) {
             var position = entity.get(TransformComponent.class);
             if (position == null) continue;
@@ -63,7 +71,7 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
         place(map, origin);
         for (var entity : copies.entities()) {
             registry.restoreEntity(entity);
-            if (prototypes != null) prototypes.resolveItem(entity, registry);
+            if (resolveItems) prototypes.resolveItem(entity, registry);
         }
     }
 

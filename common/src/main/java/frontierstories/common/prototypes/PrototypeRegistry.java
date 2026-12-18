@@ -126,6 +126,11 @@ public final class PrototypeRegistry {
         return item;
     }
 
+    public Entity restore(Identifier id, EntityRegistry entities) {
+        var prototype = prototypes.get(id);
+        return prototype == null ? entities.createEntity(id) : prototype.spawn(entities, 0, 0);
+    }
+
     public Entity instantiate(Identifier id, EntityRegistry entities, float x, float y) {
         var prototype = prototypes.get(id);
         if (prototype == null) throw new IllegalArgumentException("Unknown entity prototype: " + id);

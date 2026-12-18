@@ -1,14 +1,21 @@
 package frontierstories.common.ecs;
 
+import frontierstories.common.Identifier;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
 public class Entity {
-    private Map<Class<? extends Component>, Component> components = new LinkedHashMap<>();
+    private final Identifier prototypeId;
 
-    Entity() {
+    private final Map<Class<? extends Component>, Component> components = new LinkedHashMap<>();
+
+    Entity(Identifier prototypeId) {
+        this.prototypeId = prototypeId;
     }
+
+    public Identifier prototypeId() { return prototypeId; }
 
     public Entity add(Component component) {
         Objects.requireNonNull(component, "component");

@@ -134,7 +134,7 @@ public final class DeveloperInput extends InputAdapter {
     public void selectFragment(TileFragment source) {
         cancel();
         var preview = new GameState();
-        source.restore(preview);
+        source.restore(preview, prototypes);
         bodies.update(preview.entities.entities(), 0);
         selected = source;
         fragment = preview;
@@ -173,7 +173,7 @@ public final class DeveloperInput extends InputAdapter {
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
         if (selected != null) {
-            selected.spawn(tiles, context.entityRegistry(), cellAt(x, y), editingFragment ? null : prototypes);
+            selected.spawn(tiles, context.entityRegistry(), cellAt(x, y), prototypes, !editingFragment);
             return true;
         }
         if (tiling() || placingOnGrid()) {

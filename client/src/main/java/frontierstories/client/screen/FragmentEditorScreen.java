@@ -49,7 +49,7 @@ public final class FragmentEditorScreen extends GameScreen {
         this.prototypes = prototypes;
         map = state.tiles;
         this.selected = selected;
-        if (selected != null) selected.fragment().restore(state);
+        if (selected != null) selected.fragment().restore(state, prototypes);
     }
 
     @Override
