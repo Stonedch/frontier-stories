@@ -1,16 +1,17 @@
-package frontierstories.client.ui.window;
+package frontierstories.client.ui.components;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.text.UiLabel;
-import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.NameComponent;
@@ -20,7 +21,9 @@ import frontierstories.common.ecs.Entity;
 
 import static frontierstories.client.localization.Localization.text;
 
-public final class UnitInfoWindow extends ModalWindow {
+public final class UnitInfoPanel extends Table {
+    private final UiStage stage;
+
     private final SquadSelection selection;
 
     private final TextField name;
@@ -45,15 +48,21 @@ public final class UnitInfoWindow extends ModalWindow {
 
     private AppearanceComponent appearance;
 
-    public UnitInfoWindow(UiStage stage, SquadSelection selection) {
-        super(stage, 300, text("unit.info"));
+    public UnitInfoPanel(UiStage stage, SquadSelection selection) {
+        this.stage = stage;
         this.selection = selection;
-        content.top();
-        name = new TextField("", stage.theme().textField);
+        setBackground(stage.theme().panel);
+        setTouchable(Touchable.enabled);
+        pad(16);
+        defaults().size(254, 28).space(6);
+        var nameStyle = new TextField.TextFieldStyle(stage.theme().textField);
+        nameStyle.background = new BaseDrawable();
+        nameStyle.focusedBackground = stage.theme().header;
+        name = new TextField("", nameStyle);
         name.setMessageText("-");
         name.setAlignment(Align.right);
         name.setTextFieldListener((field, key) -> {
-            if (key == '\r' || key == '\n') stage.setKeyboardFocus(this);
+            if (key == '\r' || key == '\n') stage.setKeyboardFocus(null);
         });
         name.addListener(new FocusListener() {
             @Override
@@ -63,8 +72,8 @@ public final class UnitInfoWindow extends ModalWindow {
         });
         var nameRow = new Table();
         nameRow.add(new UiLabel(text("unit.name"), stage.theme().title, Align.left)).padRight(12);
-        nameRow.add(name).minWidth(0).grow();
-        content.add(nameRow).growX().height(32).space(4).row();
+        nameRow.add(name).size(160, 24).expandX().right();
+        add(nameRow).row();
         skin = row("unit.skinColor", swatch);
         sex = row("unit.sex", null);
         squad = row("unit.squad", null);
@@ -84,7 +93,7 @@ public final class UnitInfoWindow extends ModalWindow {
         } else {
             row.add(value).minWidth(0).growX();
         }
-        content.add(row).growX().height(28).space(4).row();
+        add(row).row();
         return value;
     }
 
@@ -96,19 +105,8 @@ public final class UnitInfoWindow extends ModalWindow {
     }
 
     @Override
-    public void open() {
-        if (!available()) return;
-        refresh();
-        super.open();
-    }
-
-    @Override
     public void act(float delta) {
-        if (!available()) {
-            requestClose();
-            return;
-        }
-        refresh();
+        if (available()) refresh();
         super.act(delta);
     }
 
@@ -126,7 +124,7 @@ public final class UnitInfoWindow extends ModalWindow {
     private void refresh() {
         var unit = selection.primary();
         if (unit != displayedUnit) {
-            if (name.hasKeyboardFocus()) stage.setKeyboardFocus(this);
+            if (name.hasKeyboardFocus()) stage.setKeyboardFocus(null);
             displayedUnit = unit;
         }
         if (!name.hasKeyboardFocus()) {

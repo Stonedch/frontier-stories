@@ -240,7 +240,7 @@ public abstract class GameScreen extends Screen {
             squadInput.startAreaOrder(order);
         }, developerWindow == null ? null : developerWindow::open, pauseMenu::open);
         left.row();
-        left.add(bar.architect()).left();
+        left.add(bar.panels()).left();
         hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(new DeveloperOverlay(context, sprites, () -> developer));

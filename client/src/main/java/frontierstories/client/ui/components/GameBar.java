@@ -10,7 +10,6 @@ import frontierstories.client.ui.window.InventoryWindow;
 import frontierstories.client.ui.window.PrioritiesWindow;
 import frontierstories.client.ui.window.SquadsWindow;
 import frontierstories.client.ui.window.StatsWindow;
-import frontierstories.client.ui.window.UnitInfoWindow;
 import frontierstories.common.simulation.InventorySystem;
 
 import java.util.function.Consumer;
@@ -18,15 +17,15 @@ import java.util.function.Consumer;
 import static frontierstories.client.localization.Localization.text;
 
 public final class GameBar extends Table {
-    private final Table architect = new Table();
+    private final Table panels = new Table();
 
-    private final ArchitectPanel panel;
+    private final ArchitectPanel architect;
 
     private final UiButton architectButton;
 
     private final SquadInput input;
 
-    private final UnitInfoWindow info;
+    private final UnitInfoPanel info;
 
     private final UiButton infoButton;
 
@@ -50,12 +49,13 @@ public final class GameBar extends Table {
                    SquadInput input, Consumer<SquadInput.AreaOrder> selectOrder, Runnable openDeveloper, Runnable openMenu) {
         var theme = stage.theme();
         this.input = input;
-        info = new UnitInfoWindow(stage, selection);
-        infoButton = new UiButton(text("unit.info"), theme.primary, info::open);
+        info = new UnitInfoPanel(stage, selection);
+        infoButton = new UiButton(text("unit.info"), theme.accent, () -> togglePanel(info));
+        infoButton.setProgrammaticChangeEvents(false);
         infoButton.setDisabled(!info.available());
         pad(0, 12, 12, 12);
         defaults().size(100, 34).space(6);
-        panel = new ArchitectPanel(theme, input, selectOrder);
+        architect = new ArchitectPanel(theme, input, selectOrder);
         architectButton = new UiButton(text("architect.title"), theme.accent, this::toggleArchitect);
         architectButton.setProgrammaticChangeEvents(false);
         add(architectButton).width(124);
@@ -80,19 +80,22 @@ public final class GameBar extends Table {
         add(new UiButton(text("menu.title"), theme.primary, openMenu));
     }
 
-    public Table architect() {
-        return architect;
+    public Table panels() {
+        return panels;
     }
 
     public void toggleArchitect() {
-        if (architect.hasChildren()) {
-            architect.clearChildren();
-            if (input.areaOrder() != null) input.cancel();
-        } else {
-            architect.add(panel).padTop(6);
-        }
-        architectButton.setChecked(architect.hasChildren());
-        architect.invalidateHierarchy();
+        togglePanel(architect);
+    }
+
+    private void togglePanel(Table panel) {
+        boolean opening = panel.getParent() == null;
+        if (architect.getParent() != null && input.areaOrder() != null) input.cancel();
+        panels.clearChildren();
+        if (opening) panels.add(panel).padTop(6);
+        architectButton.setChecked(architect.getParent() != null);
+        infoButton.setChecked(info.getParent() != null);
+        panels.invalidateHierarchy();
     }
 
     public void setDeveloper(UiStage stage, Runnable open) {
@@ -105,7 +108,6 @@ public final class GameBar extends Table {
     }
 
     public void restoreWindows(UiStage stage) {
-        if (stage.wasOpen(UnitInfoWindow.class)) info.open();
         if (stage.wasOpen(StatsWindow.class)) stats.open();
         if (stage.wasOpen(InventoryWindow.class)) inventory.open();
         if (stage.wasOpen(SquadsWindow.class)) squads.open();
@@ -116,6 +118,7 @@ public final class GameBar extends Table {
     public void act(float delta) {
         prioritiesButton.setDisabled(!priorities.available());
         infoButton.setDisabled(!info.available());
+        if (infoButton.isDisabled() && info.getParent() != null) togglePanel(info);
         statsButton.setDisabled(!stats.available());
         inventoryButton.setDisabled(!inventory.available());
         super.act(delta);
