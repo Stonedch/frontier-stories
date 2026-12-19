@@ -33,6 +33,8 @@ public final class SquadBar extends WidgetGroup {
 
     private static final float GAP = 2;
 
+    private static final long DOUBLE_PRESS_NANOS = 400_000_000L;
+
     private final SpriteRegistry sprites;
 
     private final Camera camera;
@@ -52,6 +54,10 @@ public final class SquadBar extends WidgetGroup {
     private final SquadSelection selection;
 
     private final InputService input;
+
+    private Entity lastHotkeyMember;
+
+    private long lastHotkeyTime;
 
     public SquadBar(UiTheme theme, SpriteRegistry sprites, Camera camera,
                     InputService input, SquadSelection selection) {
@@ -96,6 +102,7 @@ public final class SquadBar extends WidgetGroup {
             rebuild = cards.get(i).member() != visible.get(i);
         }
         if (rebuild) {
+            lastHotkeyMember = null;
             clearChildren();
             cards.clear();
             selection.retain(visible);
@@ -107,13 +114,21 @@ public final class SquadBar extends WidgetGroup {
             invalidateHierarchy();
         }
         if (input.isJustPressed(InputActions.SQUAD_ALL)) {
+            lastHotkeyMember = null;
             selection.toggleAll(visible);
         } else if (step != 0) {
+            lastHotkeyMember = null;
             if (!switchSquad) selection.cycle(visible, step);
         } else {
             int count = Math.min(visible.size(), InputActions.SQUAD_MEMBERS.size());
             for (int i = 0; i < count; i++) {
-                if (input.isJustPressed(InputActions.SQUAD_MEMBERS.get(i))) select(visible.get(i));
+                if (!input.isJustPressed(InputActions.SQUAD_MEMBERS.get(i))) continue;
+                var member = visible.get(i);
+                long now = System.nanoTime();
+                boolean twice = member == lastHotkeyMember && now - lastHotkeyTime < DOUBLE_PRESS_NANOS;
+                select(member, twice);
+                lastHotkeyMember = twice ? null : member;
+                lastHotkeyTime = now;
             }
         }
         var primary = selection.primary();
@@ -131,8 +146,14 @@ public final class SquadBar extends WidgetGroup {
         super.act(delta);
     }
 
-    private void select(Entity member) {
+    private void select(Entity member, boolean centerCamera) {
         selection.select(member, input.isPressed(InputActions.SQUAD_MULTI));
+        if (!centerCamera) return;
+        var transform = member.get(TransformComponent.class);
+        if (transform != null) {
+            camera.position.set(transform.x(), transform.y(), camera.position.z);
+            camera.update();
+        }
     }
 
     private Card createCard(Entity member) {
@@ -168,12 +189,8 @@ public final class SquadBar extends WidgetGroup {
         button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                select(member);
-                var transform = member.get(TransformComponent.class);
-                if (getTapCount() == 2 && transform != null) {
-                    camera.position.set(transform.x(), transform.y(), camera.position.z);
-                    camera.update();
-                }
+                lastHotkeyMember = null;
+                select(member, getTapCount() == 2);
             }
         });
         var name = new UiLabel("", theme.smallLabel, Align.left);
