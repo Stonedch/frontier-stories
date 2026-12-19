@@ -24,10 +24,6 @@ public final class GameBar extends Table {
 
     private final SquadInput input;
 
-    private final UnitInfoPanel info;
-
-    private final UiButton infoButton;
-
     private final StatsPanel stats;
 
     private final UiButton statsButton;
@@ -48,18 +44,13 @@ public final class GameBar extends Table {
                    SquadInput input, Consumer<SquadInput.AreaOrder> selectOrder, Runnable openDeveloper, Runnable openMenu) {
         var theme = stage.theme();
         this.input = input;
-        info = new UnitInfoPanel(stage, selection);
-        infoButton = new UiButton(text("unit.info"), theme.accent, () -> togglePanel(info));
-        infoButton.setProgrammaticChangeEvents(false);
-        infoButton.setDisabled(!info.available());
         pad(0, 12, 12, 12);
         defaults().size(100, 34).space(6);
         architect = new ArchitectPanel(theme, input, selectOrder);
         architectButton = new UiButton(text("architect.title"), theme.accent, this::toggleArchitect);
         architectButton.setProgrammaticChangeEvents(false);
         add(architectButton).width(124);
-        add(infoButton);
-        stats = new StatsPanel(theme, selection);
+        stats = new StatsPanel(stage, selection);
         statsButton = new UiButton(text("stats.title"), theme.accent, this::toggleStats);
         statsButton.setProgrammaticChangeEvents(false);
         statsButton.setDisabled(!stats.available());
@@ -99,7 +90,6 @@ public final class GameBar extends Table {
         panels.clearChildren();
         if (opening) panels.add(panel).padTop(6);
         architectButton.setChecked(architect.getParent() != null);
-        infoButton.setChecked(info.getParent() != null);
         statsButton.setChecked(stats.getParent() != null);
         panels.invalidateHierarchy();
     }
@@ -122,8 +112,6 @@ public final class GameBar extends Table {
     @Override
     public void act(float delta) {
         prioritiesButton.setDisabled(!priorities.available());
-        infoButton.setDisabled(!info.available());
-        if (infoButton.isDisabled() && info.getParent() != null) togglePanel(info);
         statsButton.setDisabled(!stats.available());
         if (statsButton.isDisabled() && stats.getParent() != null) togglePanel(stats);
         inventoryButton.setDisabled(!inventory.available());

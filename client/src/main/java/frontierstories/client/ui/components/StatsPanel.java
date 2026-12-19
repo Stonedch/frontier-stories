@@ -4,7 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.input.SquadSelection;
-import frontierstories.client.ui.kit.UiTheme;
+import frontierstories.client.ui.kit.UiStage;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.StatsComponent;
 import frontierstories.common.config.StatDefinition;
@@ -12,22 +12,30 @@ import frontierstories.common.config.StatDefinition;
 public final class StatsPanel extends Table {
     private final SquadSelection selection;
 
+    private final UnitInfoPanel info;
+
+    private final Table tabs = new Table();
+
+    private final Cell<Table> movements;
+
     private final StatBlock ground;
 
     private final StatBlock space;
 
     private final Cell<StatBlock> details;
 
-    public StatsPanel(UiTheme theme, SquadSelection selection) {
+    public StatsPanel(UiStage stage, SquadSelection selection) {
         this.selection = selection;
+        var theme = stage.theme();
+        info = new UnitInfoPanel(stage, selection);
+        add(info).bottom();
         ground = new StatBlock(theme, "stats.ground", StatDefinition.GROUND, this::select);
         space = new StatBlock(theme, "stats.space", StatDefinition.SPACE, this::select);
-        var tabs = new Table();
         tabs.setTouchable(Touchable.enabled);
         tabs.defaults().minWidth(286).height(32).growX().space(4);
         tabs.add(ground.summary()).row();
         tabs.add(space.summary());
-        add(tabs).bottom();
+        movements = add((Table) null).bottom();
         details = add((StatBlock) null).bottom();
     }
 
@@ -41,13 +49,19 @@ public final class StatsPanel extends Table {
     }
 
     public boolean available() {
-        var unit = selection.primary();
-        return unit != null && unit.get(MovementComponent.class) != null;
+        return info.available();
     }
 
     @Override
     public void act(float delta) {
-        if (available()) refresh();
+        var unit = selection.primary();
+        boolean moving = unit != null && unit.get(MovementComponent.class) != null;
+        if (moving != (movements.getActor() != null)) {
+            movements.setActor(moving ? tabs : null);
+            movements.padLeft(moving ? 6 : 0);
+            select(null);
+        }
+        if (moving) refresh();
         super.act(delta);
     }
 
