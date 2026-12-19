@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.common.simulation.TileMap;
+import frontierstories.common.simulation.WorldBounds;
 
 public final class TileGrid extends Actor {
     private final PresentationContext context;
@@ -38,7 +39,7 @@ public final class TileGrid extends Actor {
         context.viewport().unproject(point.set(Gdx.input.getX(), Gdx.input.getY()));
         var cell = TileMap.Cell.at(point.x, point.y);
         if (!cell.equals(previous)) {
-            coordinates.setText("X " + cell.x() + "     Y " + cell.y());
+            coordinates.setText(WorldBounds.contains(cell) ? "X " + cell.x() + "     Y " + cell.y() : "");
             previous = cell;
         }
     }
@@ -52,13 +53,18 @@ public final class TileGrid extends Actor {
         float dy = height * TileMap.SIZE / (camera.viewportHeight * camera.zoom);
         float originX = width / 2 - camera.position.x * dx / TileMap.SIZE;
         float originY = height / 2 + camera.position.y * dy / TileMap.SIZE;
-        for (float x = originX % dx; x < width; x += dx) {
-            line.draw(batch, Math.round(x), 0, 1, height);
+        int limit = WorldBounds.CELL_LIMIT;
+        float left = Math.max(0, originX - limit * dx);
+        float right = Math.min(width, originX + limit * dx);
+        float bottom = Math.max(0, originY - limit * dy);
+        float top = Math.min(height, originY + limit * dy);
+        for (float x = originX % dx; x <= right; x += dx) {
+            if (Math.round(x) >= Math.round(left)) line.draw(batch, Math.round(x), bottom, 1, top - bottom);
         }
-        for (float y = originY % dy; y < height; y += dy) {
-            line.draw(batch, 0, Math.round(y), width, 1);
+        for (float y = originY % dy; y <= top; y += dy) {
+            if (Math.round(y) >= Math.round(bottom)) line.draw(batch, left, Math.round(y), right - left, 1);
         }
-        axis.draw(batch, Math.round(originX), 0, 2, height);
-        axis.draw(batch, 0, Math.round(originY), width, 2);
+        axis.draw(batch, Math.round(originX), bottom, 2, top - bottom);
+        axis.draw(batch, left, Math.round(originY), right - left, 2);
     }
 }

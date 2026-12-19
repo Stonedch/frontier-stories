@@ -219,6 +219,14 @@ public final class MovementSystem implements SimulationSystem {
                 brakingSecondsLeft = 0;
                 if (mining) vx = vy = 0;
             }
+            if (Math.abs(x) > WorldBounds.LIMIT) {
+                x = WorldBounds.clamp(x);
+                vx = 0;
+            }
+            if (Math.abs(y) > WorldBounds.LIMIT) {
+                y = WorldBounds.clamp(y);
+                vy = 0;
+            }
             float fraction = collision.allowedFraction(entity, startX, startY, x, y);
             if (fraction < 1) {
                 x = startX + (x - startX) * fraction;

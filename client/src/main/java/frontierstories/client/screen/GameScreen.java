@@ -21,6 +21,7 @@ import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.LightingSystem;
 import frontierstories.client.presentation.systems.ShadowRenderSystem;
 import frontierstories.client.presentation.systems.TileRenderSystem;
+import frontierstories.client.presentation.systems.WorldBarrierSystem;
 import frontierstories.client.presentation.systems.background.SpaceBackdropSystem;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
 import frontierstories.client.presentation.systems.camera.CameraControlSystem;
@@ -182,6 +183,7 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(bodies);
         presentation.addSystem(new ShadowRenderSystem(context, lighting, effects.contactIntensity));
         setupWorld(context, presentation, lighting);
+        presentation.addSystem(new WorldBarrierSystem(context));
     }
 
     protected DeveloperInput createTools(PresentationContext context, boolean editingFragment) {

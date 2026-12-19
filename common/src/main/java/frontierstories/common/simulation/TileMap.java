@@ -110,6 +110,7 @@ public final class TileMap {
     }
 
     public void put(Cell cell, Identifier id) {
+        if (!WorldBounds.contains(cell)) return;
         if (tiles.put(cell, new Tile(cell, id)) == null) revision++;
     }
 

@@ -13,6 +13,7 @@ import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.MovementSystem.Order;
 import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileMap.Cell;
+import frontierstories.common.simulation.WorldBounds;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -156,9 +157,12 @@ public final class SquadInput extends InputAdapter {
         context.viewport().unproject(world.set(pointer));
         var a = Cell.at(origin.x, origin.y);
         var b = Cell.at(world.x, world.y);
-        first.set(Math.min(a.x(), b.x()) * TileMap.SIZE, Math.min(a.y(), b.y()) * TileMap.SIZE);
-        last.set((Math.max(a.x(), b.x()) + 1) * TileMap.SIZE, (Math.max(a.y(), b.y()) + 1) * TileMap.SIZE);
-        return true;
+        int limit = WorldBounds.CELL_LIMIT;
+        first.set(Math.max(-limit, Math.min(a.x(), b.x())) * TileMap.SIZE,
+            Math.max(-limit, Math.min(a.y(), b.y())) * TileMap.SIZE);
+        last.set(Math.min(limit, Math.max(a.x(), b.x()) + 1) * TileMap.SIZE,
+            Math.min(limit, Math.max(a.y(), b.y()) + 1) * TileMap.SIZE);
+        return first.x < last.x && first.y < last.y;
     }
 
     private Entity wallAt(Cell cell) {
@@ -220,18 +224,22 @@ public final class SquadInput extends InputAdapter {
                 return axis.dot(position.x(), position.y());
             })).toList();
             for (int i = 0; i < sorted.size(); i++) {
-                targets.put(sorted.get(i), new Target(origin.x + axis.x * spacing * i, origin.y + axis.y * spacing * i));
+                targets.put(sorted.get(i), destination(origin.x + axis.x * spacing * i, origin.y + axis.y * spacing * i));
             }
         } else {
-            targets.put(members.getFirst(), new Target(world.x, world.y));
+            targets.put(members.getFirst(), destination(world.x, world.y));
             int count = members.size() - 1;
             double radius = count <= 2 ? SPACING : Math.max(SPACING, SPACING / (2 * Math.sin(Math.PI / count)));
             for (int i = 0; i < count; i++) {
                 double angle = 2 * Math.PI * i / count;
-                targets.put(members.get(i + 1), new Target(world.x + (float) (radius * Math.cos(angle)),
+                targets.put(members.get(i + 1), destination(world.x + (float) (radius * Math.cos(angle)),
                     world.y + (float) (radius * Math.sin(angle))));
             }
         }
         return targets;
+    }
+
+    private Target destination(float x, float y) {
+        return new Target(WorldBounds.clamp(x), WorldBounds.clamp(y));
     }
 }

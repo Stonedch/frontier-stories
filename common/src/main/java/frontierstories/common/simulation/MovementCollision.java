@@ -134,6 +134,7 @@ public final class MovementCollision {
     }
 
     private boolean inside(Entity unit, Target point) {
+        if (!WorldBounds.contains(point.x(), point.y())) return true;
         for (var box : obstacles) {
             if (box.entity != unit && point.x() > box.left && point.x() < box.right
                     && point.y() > box.top && point.y() < box.bottom) return true;
@@ -142,7 +143,8 @@ public final class MovementCollision {
     }
 
     private boolean visible(Entity unit, Target from, Target to) {
-        return allowedFraction(unit, from.x(), from.y(), to.x(), to.y()) == 1;
+        return WorldBounds.contains(to.x(), to.y())
+            && allowedFraction(unit, from.x(), from.y(), to.x(), to.y()) == 1;
     }
 
     private static double distance(Target from, Target to) {

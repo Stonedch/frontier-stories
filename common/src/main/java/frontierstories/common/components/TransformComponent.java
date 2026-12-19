@@ -2,6 +2,7 @@ package frontierstories.common.components;
 
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.WorldBounds;
 
 import java.util.List;
 import java.util.Objects;
@@ -11,6 +12,8 @@ public record TransformComponent(float x, float y, Direction direction) implemen
     public TransformComponent {
         if (!Float.isFinite(x) || !Float.isFinite(y)) throw new IllegalArgumentException("editor.invalidNumber");
         Objects.requireNonNull(direction);
+        x = WorldBounds.clamp(x);
+        y = WorldBounds.clamp(y);
     }
 
     static Consumer<Entity> define(ComponentForm form, TransformComponent initial) {

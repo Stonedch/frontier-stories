@@ -6,6 +6,7 @@ import frontierstories.client.config.CameraSettings;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.WorldBounds;
 
 import static frontierstories.client.input.InputActions.CAMERA_BOOST;
 import static frontierstories.client.input.InputActions.CAMERA_DOWN;
@@ -47,7 +48,8 @@ public final class CameraControlSystem extends PresentationSystem {
         float scale = 1f / zoom;
         int dragX = input.dragX(CAMERA_DRAG);
         int dragY = input.dragY(CAMERA_DRAG);
-        if (direction.isZero() && dragX == 0 && dragY == 0 && camera.zoom == scale) {
+        if (direction.isZero() && dragX == 0 && dragY == 0 && camera.zoom == scale
+                && WorldBounds.contains(camera.position.x, camera.position.y)) {
             return;
         }
 
@@ -63,6 +65,8 @@ public final class CameraControlSystem extends PresentationSystem {
             direction.y -= dragY * viewport.getWorldHeight() * scale / viewport.getScreenHeight();
         }
         camera.translate(direction.x, direction.y, 0f);
+        camera.position.x = WorldBounds.clamp(camera.position.x);
+        camera.position.y = WorldBounds.clamp(camera.position.y);
         camera.update();
     }
 }

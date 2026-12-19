@@ -18,6 +18,7 @@ import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileFragment;
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.TileMap.Cell;
+import frontierstories.common.simulation.WorldBounds;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -173,7 +174,8 @@ public final class DeveloperInput extends InputAdapter {
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
         if (selected != null) {
-            selected.spawn(tiles, context.entityRegistry(), cellAt(x, y), prototypes, !editingFragment);
+            var origin = hoveredCell(x, y);
+            if (origin != null) selected.spawn(tiles, context.entityRegistry(), origin, prototypes, !editingFragment);
             return true;
         }
         if (tiling() || placingOnGrid()) {
@@ -182,6 +184,7 @@ public final class DeveloperInput extends InputAdapter {
             return true;
         }
         context.viewport().unproject(point.set(x, y));
+        if (!WorldBounds.contains(point.x, point.y)) return true;
         var registry = context.entityRegistry();
         if (ghost != null) {
             spawn(point.x, point.y);
@@ -239,9 +242,11 @@ public final class DeveloperInput extends InputAdapter {
     public Entity hoveredEntity(int x, int y) {
         if ((ghost == null && !deleting) || overUi(x, y)) return null;
         context.viewport().unproject(point.set(x, y));
+        if (!WorldBounds.contains(point.x, point.y)) return null;
         if (deleting) return targetAt(point.x, point.y);
         var position = ghost.get(TransformComponent.class);
-        if (position == null || (placingOnGrid() && occupied(Cell.at(point.x, point.y)))) return null;
+        var cell = Cell.at(point.x, point.y);
+        if (position == null || (placingOnGrid() && (!WorldBounds.contains(cell) || occupied(cell)))) return null;
         ghost.add(GridPlacementComponent.place(ghost, new TransformComponent(point.x, point.y, position.direction())));
         return ghost;
     }
@@ -270,7 +275,22 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public Cell hoveredCell(int x, int y) {
-        return (fragment != null || tiling()) && !overUi(x, y) ? cellAt(x, y) : null;
+        if ((fragment == null && !tiling()) || overUi(x, y)) return null;
+        var anchor = cellAt(x, y);
+        if (!WorldBounds.contains(anchor)) return null;
+        if (fragment == null) return anchor;
+        for (var tile : fragment.tiles.tiles()) {
+            if (!WorldBounds.contains(anchor.offset(tile.cell().x(), tile.cell().y()))) return null;
+        }
+        for (var entity : fragment.entities.entities()) {
+            var position = entity.get(TransformComponent.class);
+            if (position == null) continue;
+            float px = position.x() + anchor.x() * TileMap.SIZE;
+            float py = position.y() + anchor.y() * TileMap.SIZE;
+            if (!WorldBounds.contains(px, py)) return null;
+            if (entity.get(GridPlacementComponent.class) != null && !WorldBounds.contains(Cell.at(px, py))) return null;
+        }
+        return anchor;
     }
 
     private Cell cellAt(int x, int y) {
@@ -287,6 +307,7 @@ public final class DeveloperInput extends InputAdapter {
         int steps = Math.max(1, Math.max(Math.abs(dx), Math.abs(dy)));
         for (int i = 1; i <= steps; i++) {
             var next = last.offset(Math.round((float) dx * i / steps), Math.round((float) dy * i / steps));
+            if (!WorldBounds.contains(next)) continue;
             if (placingOnGrid()) {
                 if (!occupied(next)) spawn(next.centerX(), next.centerY());
             } else if (erasing) tiles.remove(next);

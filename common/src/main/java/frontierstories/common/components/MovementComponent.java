@@ -3,6 +3,7 @@ package frontierstories.common.components;
 import frontierstories.common.config.MovementSettings;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
+import frontierstories.common.simulation.WorldBounds;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,13 @@ public record MovementComponent(float groundSpeed, float spaceSpeed, float veloc
         }
         if (!Float.isFinite(velocityX) || !Float.isFinite(velocityY)) {
             throw new IllegalArgumentException("editor.invalidNumber");
+        }
+        for (int i = 0; i < route.size(); i++) {
+            var point = route.get(i);
+            if (!WorldBounds.contains(point.x(), point.y())) {
+                route = route.subList(0, i);
+                break;
+            }
         }
         route = List.copyOf(route);
         if (velocityX == 0 && velocityY == 0) brakingSecondsLeft = 0;
