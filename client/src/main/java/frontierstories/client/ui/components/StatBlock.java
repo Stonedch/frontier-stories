@@ -1,15 +1,18 @@
 package frontierstories.client.ui.components;
 
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiTheme;
+import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.common.config.StatDefinition;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static frontierstories.client.localization.Localization.text;
 
@@ -18,21 +21,29 @@ public final class StatBlock extends Table {
 
     private final StatDefinition stat;
 
-    private final UiLabel summary;
+    private final UiButton summary;
 
     private int lastLevel = -1;
 
     private BigInteger lastExperience;
 
-    public StatBlock(UiTheme theme, String key, StatDefinition stat) {
+    public StatBlock(UiTheme theme, String key, StatDefinition stat, Consumer<StatBlock> select) {
         title = text(key);
         this.stat = stat;
+        setBackground(theme.panel);
+        setTouchable(Touchable.enabled);
+        pad(16);
         defaults().growX().left();
-        summary = new UiLabel("", theme.label, Align.left);
-        summary.setWrap(true);
-        add(summary).minHeight(26).row();
+        summary = new UiButton(title, theme.accent, () -> select.accept(this));
+        summary.setProgrammaticChangeEvents(false);
+        summary.getLabel().setAlignment(Align.left);
+        summary.getLabelCell().growX().padLeft(6).padRight(6);
         section(theme, "stats.affects", stat.affects());
         section(theme, "stats.training", stat.training());
+    }
+
+    public UiButton summary() {
+        return summary;
     }
 
     private void section(UiTheme theme, String key, List<String> entries) {

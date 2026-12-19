@@ -390,6 +390,7 @@ public final class SettingsWindow extends ModalWindow {
         group(page, "settings.group.interface");
         binding(page, text("controls.menu"), InputActions.MENU);
         binding(page, text("architect.title"), InputActions.ARCHITECT);
+        binding(page, text("stats.title"), InputActions.STATS);
         return page;
     }
 

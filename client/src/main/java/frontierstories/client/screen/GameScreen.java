@@ -329,7 +329,10 @@ public abstract class GameScreen extends Screen {
         try {
             updateGame(input, delta);
             events.dispatch();
-            if (bar != null && !stage.hasModal() && input.isJustPressed(InputActions.ARCHITECT)) bar.toggleArchitect();
+            if (bar != null && !stage.hasModal()) {
+                if (input.isJustPressed(InputActions.ARCHITECT)) bar.toggleArchitect();
+                else if (input.isJustPressed(InputActions.STATS)) bar.toggleStats();
+            }
             if (saves != null && input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
             else if (saves != null && input.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
             super.render(delta);

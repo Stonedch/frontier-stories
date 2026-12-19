@@ -9,7 +9,6 @@ import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.window.InventoryWindow;
 import frontierstories.client.ui.window.PrioritiesWindow;
 import frontierstories.client.ui.window.SquadsWindow;
-import frontierstories.client.ui.window.StatsWindow;
 import frontierstories.common.simulation.InventorySystem;
 
 import java.util.function.Consumer;
@@ -29,7 +28,7 @@ public final class GameBar extends Table {
 
     private final UiButton infoButton;
 
-    private final StatsWindow stats;
+    private final StatsPanel stats;
 
     private final UiButton statsButton;
 
@@ -60,8 +59,9 @@ public final class GameBar extends Table {
         architectButton.setProgrammaticChangeEvents(false);
         add(architectButton).width(124);
         add(infoButton);
-        stats = new StatsWindow(stage, selection);
-        statsButton = new UiButton(text("stats.title"), theme.primary, stats::open);
+        stats = new StatsPanel(theme, selection);
+        statsButton = new UiButton(text("stats.title"), theme.accent, this::toggleStats);
+        statsButton.setProgrammaticChangeEvents(false);
         statsButton.setDisabled(!stats.available());
         add(statsButton);
         inventory = new InventoryWindow(stage, selection, items);
@@ -88,13 +88,19 @@ public final class GameBar extends Table {
         togglePanel(architect);
     }
 
+    public void toggleStats() {
+        if (stats.available()) togglePanel(stats);
+    }
+
     private void togglePanel(Table panel) {
         boolean opening = panel.getParent() == null;
+        if (stats.getParent() != null) stats.select(null);
         if (architect.getParent() != null && input.areaOrder() != null) input.cancel();
         panels.clearChildren();
         if (opening) panels.add(panel).padTop(6);
         architectButton.setChecked(architect.getParent() != null);
         infoButton.setChecked(info.getParent() != null);
+        statsButton.setChecked(stats.getParent() != null);
         panels.invalidateHierarchy();
     }
 
@@ -108,7 +114,6 @@ public final class GameBar extends Table {
     }
 
     public void restoreWindows(UiStage stage) {
-        if (stage.wasOpen(StatsWindow.class)) stats.open();
         if (stage.wasOpen(InventoryWindow.class)) inventory.open();
         if (stage.wasOpen(SquadsWindow.class)) squads.open();
         if (stage.wasOpen(PrioritiesWindow.class)) priorities.open();
@@ -120,6 +125,7 @@ public final class GameBar extends Table {
         infoButton.setDisabled(!info.available());
         if (infoButton.isDisabled() && info.getParent() != null) togglePanel(info);
         statsButton.setDisabled(!stats.available());
+        if (statsButton.isDisabled() && stats.getParent() != null) togglePanel(stats);
         inventoryButton.setDisabled(!inventory.available());
         super.act(delta);
     }
