@@ -1,5 +1,10 @@
-package frontierstories.client.ui.window;
+package frontierstories.client.ui.components;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.SquadSelection;
@@ -8,7 +13,6 @@ import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
-import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.components.EquipmentComponent;
 import frontierstories.common.components.EquippableComponent;
 import frontierstories.common.components.InventoryComponent;
@@ -25,7 +29,13 @@ import java.util.Map;
 
 import static frontierstories.client.localization.Localization.text;
 
-public final class InventoryWindow extends ModalWindow {
+public final class InventoryPanel extends Table {
+    private final UiStage stage;
+
+    private final Table pack = new Table();
+
+    private final Table ground = new Table();
+
     private final SquadSelection selection;
 
     private final InventorySystem inventory;
@@ -42,11 +52,40 @@ public final class InventoryWindow extends ModalWindow {
 
     private float elapsed;
 
-    public InventoryWindow(UiStage stage, SquadSelection selection, InventorySystem inventory) {
-        super(stage, 400, text("inventory.title"));
+    public InventoryPanel(UiStage stage, SquadSelection selection, InventorySystem inventory) {
+        this.stage = stage;
         this.selection = selection;
         this.inventory = inventory;
+        add(column(pack)).width(400).bottom().spaceRight(6);
+        add(column(ground)).width(320).bottom();
+    }
+
+    private Table column(Table content) {
+        var column = new Table();
+        column.setBackground(stage.theme().panel);
+        column.setTouchable(Touchable.enabled);
+        column.pad(16);
         content.top();
+        var scroll = new ScrollPane(content, stage.theme().scrollPane);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setOverscroll(false, false);
+        scroll.setFadeScrollBars(false);
+        scroll.addListener(new InputListener() {
+            @Override
+            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                if (pointer == -1) stage.setScrollFocus(scroll);
+            }
+
+            @Override
+            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+                if (pointer == -1 && stage.getScrollFocus() == scroll
+                        && (toActor == null || !toActor.isDescendantOf(scroll))) {
+                    stage.setScrollFocus(null);
+                }
+            }
+        });
+        column.add(scroll).growX().maxHeight(280);
+        return column;
     }
 
     public boolean available() {
@@ -55,19 +94,13 @@ public final class InventoryWindow extends ModalWindow {
             && selected.get(InventoryComponent.class) != null && selected.get(TransformComponent.class) != null;
     }
 
-    @Override
-    public void open() {
-        if (!available()) return;
+    void refresh() {
         refresh("");
-        super.open();
     }
 
     @Override
     public void act(float delta) {
-        if (!available()) {
-            requestClose();
-            return;
-        }
+        if (!available()) return;
         if (unit != selection.primary() || carried != unit.get(InventoryComponent.class)
                 || equipment != unit.get(EquipmentComponent.class)) refresh("");
         super.act(delta);
@@ -82,20 +115,21 @@ public final class InventoryWindow extends ModalWindow {
         carried = unit.get(InventoryComponent.class);
         equipment = unit.get(EquipmentComponent.class);
         nearby = group(inventory.nearby(unit));
-        content.clearChildren();
+        pack.clearChildren();
+        ground.clearChildren();
         if (equipment != null) {
-            content.add(handsRow()).growX().height(28).row();
-            content.add(new Divider(stage.theme())).growX().height(1).pad(8, 0, 8, 0).row();
+            pack.add(handsRow()).growX().height(28).row();
+            pack.add(new Divider(stage.theme())).growX().height(1).pad(8, 0, 8, 0).row();
         }
-        content.add(panel(group(carried.items()), true)).growX().row();
-        content.add(new Divider(stage.theme())).growX().height(1).pad(8, 0, 8, 0).row();
-        content.add(panel(nearby, false)).growX().row();
+        pack.add(panel(group(carried.items()), true)).growX().row();
+        ground.add(panel(nearby, false)).growX().row();
         if (!message.isEmpty()) {
             var status = new UiLabel(message, stage.theme().smallLabel, Align.left);
             status.setWrap(true);
-            content.add(status).growX().padTop(4).row();
+            pack.add(status).growX().padTop(4).row();
         }
-        content.invalidateHierarchy();
+        pack.invalidateHierarchy();
+        ground.invalidateHierarchy();
     }
 
     private Table handsRow() {
