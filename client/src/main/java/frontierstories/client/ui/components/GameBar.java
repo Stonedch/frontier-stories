@@ -60,6 +60,7 @@ public final class GameBar extends Table {
         inventoryButton.setProgrammaticChangeEvents(false);
         inventoryButton.setDisabled(!inventory.available());
         add(inventoryButton).width(118);
+        add().expandX().width(0);
         squads = new SquadsWindow(stage, selection);
         add(new UiButton(text("squads.title"), theme.primary, squads::open));
         priorities = new PrioritiesWindow(stage, selection);
@@ -68,7 +69,6 @@ public final class GameBar extends Table {
         add(prioritiesButton).width(124);
         developerCell = add((UiButton) null);
         setDeveloper(stage, openDeveloper);
-        add().expandX().width(0);
         add(new UiButton(text("menu.title"), theme.primary, openMenu));
     }
 
