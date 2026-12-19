@@ -85,8 +85,9 @@ public final class MainMenuScreen extends Screen {
         }
         buttons.pad(14);
         buttons.defaults().width(240).height(36).space(5);
-        var scenarios = new ScenarioWindow(stage, scenario -> Gdx.app.postRunnable(() -> startGame.accept(scenario)));
-        buttons.add(new UiButton(text("menu.newGame"), theme.primary, scenarios::open)).height(42).row();
+        buttons.add(new UiButton(text("menu.newGame"), theme.primary, () ->
+            new ScenarioWindow(stage, scenario -> Gdx.app.postRunnable(() -> startGame.accept(scenario))).open()
+        )).height(42).row();
         buttons.add(new UiButton(text("menu.continue"), theme.primary, saves.continueAction())).row();
         buttons.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();

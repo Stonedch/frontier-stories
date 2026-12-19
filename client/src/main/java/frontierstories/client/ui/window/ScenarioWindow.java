@@ -19,7 +19,9 @@ public final class ScenarioWindow extends ModalWindow {
     public ScenarioWindow(UiStage stage, Consumer<Scenario> startGame) {
         super(stage, WIDTH, text("scenario.title"));
         var theme = stage.theme();
-        var scenarios = Scenario.load();
+        boolean developerMode = stage.session().general().developerMode();
+        var scenarios = Scenario.load().stream()
+            .filter(scenario -> developerMode || !scenario.developerOnly()).toList();
         var picker = new UiSelector<>(theme, scenarios, scenarios.getFirst(), Scenario::name);
         content.top();
         var description = new UiLabel(picker.value().description(), theme.label, Align.left);
