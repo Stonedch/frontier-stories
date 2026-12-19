@@ -389,6 +389,7 @@ public final class SettingsWindow extends ModalWindow {
         binding(page, text("menu.quickLoad"), InputActions.QUICK_LOAD);
         group(page, "settings.group.interface");
         binding(page, text("controls.menu"), InputActions.MENU);
+        binding(page, text("architect.title"), InputActions.ARCHITECT);
         return page;
     }
 

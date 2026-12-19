@@ -98,6 +98,8 @@ public abstract class GameScreen extends Screen {
 
     private SquadInput squadInput;
 
+    private GameBar bar;
+
     private UiStage stage;
 
     private PauseMenu pauseMenu;
@@ -233,10 +235,12 @@ public abstract class GameScreen extends Screen {
         right.add(controls).expand().bottom().right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
         var developerWindow = session.general().developerMode() ? createDeveloper(context) : null;
-        var bar = new GameBar(stage, selection, inventory, squadInput, order -> {
+        bar = new GameBar(stage, selection, inventory, squadInput, order -> {
             if (developer != null) developer.cancel();
             squadInput.startAreaOrder(order);
         }, developerWindow == null ? null : developerWindow::open, pauseMenu::open);
+        left.row();
+        left.add(bar.architect()).left();
         hud.add(bar).colspan(2).growX();
         stage.addActor(new SelectionOverlay(context, squadInput));
         stage.addActor(new DeveloperOverlay(context, sprites, () -> developer));
@@ -325,6 +329,7 @@ public abstract class GameScreen extends Screen {
         try {
             updateGame(input, delta);
             events.dispatch();
+            if (bar != null && !stage.hasModal() && input.isJustPressed(InputActions.ARCHITECT)) bar.toggleArchitect();
             if (saves != null && input.isJustPressed(InputActions.QUICK_SAVE)) saves.quickSave();
             else if (saves != null && input.isJustPressed(InputActions.QUICK_LOAD)) saves.quickLoad();
             super.render(delta);
