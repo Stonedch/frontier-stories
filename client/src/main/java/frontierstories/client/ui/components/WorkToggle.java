@@ -14,7 +14,6 @@ public final class WorkToggle extends Table {
 
     public WorkToggle(UiTheme theme, SquadSelection selection) {
         this.selection = selection;
-        setBackground(theme.panel);
         pad(6);
         button = new UiButton(text("unit.work"), theme.accent, selection::toggleWork);
         button.setProgrammaticChangeEvents(false);
