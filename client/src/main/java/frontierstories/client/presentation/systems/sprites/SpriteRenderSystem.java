@@ -32,7 +32,18 @@ public final class SpriteRenderSystem extends PresentationSystem {
             if (sprite == null || transform == null) continue;
             var tint = lighting.tint(transform.x(), transform.y());
             var mining = entity.get(MiningSystem.Task.class);
-            float sway = mining == null ? 0 : 9f * (float) Math.sin(mining.elapsed() * Math.PI * 3);
+            float offsetX = 0;
+            float offsetY = 0;
+            if (mining != null && mining.elapsed() > 0) {
+                float dx = mining.cell().centerX() - transform.x();
+                float dy = mining.cell().centerY() - transform.y();
+                float distance = (float) Math.hypot(dx, dy);
+                if (distance > 0) {
+                    float scale = strikeOffset(mining.elapsed()) / distance;
+                    offsetX = dx * scale;
+                    offsetY = dy * scale;
+                }
+            }
             for (var layer : sprite.layers()) {
                 var region = sprites.frame(layer.sprite(), transform.direction());
                 int rgb = layer.rgb();
@@ -43,9 +54,9 @@ public final class SpriteRenderSystem extends PresentationSystem {
                 var wall = sprites.wall(layer.sprite());
                 float x = transform.x() - width / 2;
                 float y = transform.y() - height / 2;
-                if (sway != 0 && wall == null) {
+                if ((offsetX != 0 || offsetY != 0) && wall == null) {
                     // Rotate the body and held tool together around the feet.
-                    batch.draw(region, x, y, width / 2, height / 2 + 12, width, height, 1, 1, sway);
+                    batch.draw(region, x + offsetX, y + offsetY, width / 2, height / 2 + 12, width, height, 1, 1, offsetX);
                 } else if (wall == null) {
                     batch.draw(region, x, y, width, height);
                 } else {
@@ -55,6 +66,20 @@ public final class SpriteRenderSystem extends PresentationSystem {
             }
         }
         batch.end();
+    }
+
+    private static float strikeOffset(float elapsed) {
+        float phase = elapsed * 1.5f % 1f;
+        if (phase < 0.45f) {
+            float t = phase / 0.45f;
+            return -4f * t * t * (3 - 2 * t);
+        }
+        if (phase < 0.57f) {
+            float t = (phase - 0.45f) / 0.12f;
+            return -4f + 12f * t * t;
+        }
+        float t = (1f - phase) / 0.43f;
+        return 8f * t * t;
     }
 
     @Override
