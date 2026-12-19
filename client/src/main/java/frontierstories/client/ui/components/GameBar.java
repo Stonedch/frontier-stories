@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import frontierstories.client.input.SquadInput;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.window.PrioritiesWindow;
@@ -39,7 +40,7 @@ public final class GameBar extends Table {
 
     private final UiButton inventoryButton;
 
-    public GameBar(UiStage stage, SquadSelection selection, InventorySystem items,
+    public GameBar(UiStage stage, SquadSelection selection, InventorySystem items, SpriteRegistry sprites,
                    SquadInput input, Consumer<SquadInput.AreaOrder> selectOrder, Runnable openDeveloper, Runnable openMenu) {
         var theme = stage.theme();
         this.input = input;
@@ -54,7 +55,7 @@ public final class GameBar extends Table {
         statsButton.setProgrammaticChangeEvents(false);
         statsButton.setDisabled(!stats.available());
         add(statsButton);
-        inventory = new InventoryPanel(stage, selection, items);
+        inventory = new InventoryPanel(stage, selection, items, sprites);
         inventoryButton = new UiButton(text("inventory.title"), theme.accent, this::toggleInventory);
         inventoryButton.setProgrammaticChangeEvents(false);
         inventoryButton.setDisabled(!inventory.available());
@@ -92,6 +93,7 @@ public final class GameBar extends Table {
     private void togglePanel(Table panel) {
         boolean opening = panel.getParent() == null;
         if (stats.getParent() != null) stats.select(null);
+        if (inventory.getParent() != null) inventory.close();
         if (architect.getParent() != null && input.areaOrder() != null) input.cancel();
         panels.clearChildren();
         if (opening) panels.add(panel).padTop(6);
