@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
@@ -53,12 +54,12 @@ public abstract class ModalWindow extends Table {
         var caption = new UiLabel(title, theme.title, Align.left);
         caption.setEllipsis(true);
         caption.setTouchable(Touchable.disabled);
-        header.add(caption).minWidth(0).prefWidth(0).growX();
+        header.add(caption).minWidth(0).growX();
         header.add(new UiButton("", theme.restore, this::restoreSize)).size(22, 28);
         header.add(new UiButton("", theme.close, this::requestClose)).size(22, 28);
 
         var padded = new Table();
-        padded.add(content).grow().padRight(CONTENT_INSET - SCROLL_INSET);
+        padded.add(content).prefWidth(Value.minWidth).grow().padRight(CONTENT_INSET - SCROLL_INSET);
         body = new ScrollPane(padded, theme.scrollPane);
         body.setFadeScrollBars(false);
         body.setScrollbarsOnTop(true);
@@ -76,7 +77,7 @@ public abstract class ModalWindow extends Table {
                 }
             }
         });
-        body.setScrollingDisabled(true, false);
+        body.setScrollingDisabled(false, false);
         body.setOverscroll(false, false);
         setBackground(theme.windowPanel);
         pad(3);
@@ -98,7 +99,19 @@ public abstract class ModalWindow extends Table {
 
     @Override
     public float getMinWidth() {
-        return Math.max(super.getMinWidth(), contentWidth + 2 * CONTENT_INSET + getPadX());
+        float innerWidth = Math.max(contentWidth, content.getMinWidth()) + 2 * CONTENT_INSET;
+        float required = Math.max(header.getPrefWidth(), innerWidth) + getPadX();
+        return Math.max(super.getMinWidth(), MathUtils.ceil(required));
+    }
+
+    @Override
+    public void layout() {
+        float minimum = Math.min(getMinWidth(), getMaxWidth());
+        if (getWidth() < minimum) {
+            setWidth(minimum);
+            setX(Math.min(getX(), stage.getWidth() - minimum));
+        }
+        super.layout();
     }
 
     @Override

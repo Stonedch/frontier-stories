@@ -82,7 +82,6 @@ public final class SettingsWindow extends ModalWindow {
 
     public SettingsWindow(UiStage stage) {
         super(stage, 560, text("menu.settings"));
-        body.setScrollingDisabled(false, false);
         status = new UiLabel("", stage.theme().title, Align.left);
         status.setEllipsis(true);
         var theme = stage.theme();
