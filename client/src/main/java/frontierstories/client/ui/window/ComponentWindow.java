@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import java.util.Locale;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.UiStepper;
@@ -41,7 +42,7 @@ final class ComponentWindow extends ModalWindow {
 
     ComponentWindow(UiStage stage, EntityRegistry entities, Entity entity, ComponentType<?> type,
                     ComponentForm.Context context) {
-        super(stage, 490, type.type().getSimpleName());
+        super(stage, 490, Localization.editorLabel(type.type().getSimpleName()));
         this.entities = entities;
         this.entity = entity;
         this.type = type;
@@ -79,7 +80,8 @@ final class ComponentWindow extends ModalWindow {
         var fields = form.fields();
         for (var field : fields) {
             if (field.kind() == ComponentForm.Kind.ITEM_RATE) continue;
-            content.add(new UiLabel(field.name(), theme.title, Align.left)).width(124).left().padRight(8);
+            content.add(new UiLabel(Localization.editorLabel(field.name()), theme.title, Align.left))
+                .width(124).left().padRight(8);
             content.add(widget(field)).minWidth(0).growX().height(32).padBottom(4).row();
         }
         var rates = fields.stream().filter(field -> field.kind() == ComponentForm.Kind.ITEM_RATE)
@@ -156,7 +158,7 @@ final class ComponentWindow extends ModalWindow {
     private Actor widget(ComponentForm.Field<?> field) {
         var theme = stage.theme();
         if (field.kind() == ComponentForm.Kind.SELECT) {
-            var selector = new UiSelector<>(theme, field.options(), field.initial(), value -> value);
+            var selector = new UiSelector<>(theme, field.options(), field.initial(), Localization::editorLabel);
             inputs.add(() -> field.set(selector.value()));
             return selector;
         }

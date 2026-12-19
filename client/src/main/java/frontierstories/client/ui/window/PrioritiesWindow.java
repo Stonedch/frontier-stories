@@ -2,6 +2,7 @@ package frontierstories.client.ui.window;
 
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.text.UiLabel;
@@ -65,7 +66,7 @@ public final class PrioritiesWindow extends ModalWindow {
 
     private void addUnit(Entity unit) {
         var name = unit.get(NameComponent.class);
-        var label = new UiLabel(name == null ? "-" : name.nickname(), stage.theme().label, Align.left);
+        var label = new UiLabel(name == null ? "-" : Localization.displayName(name.nickname()), stage.theme().label, Align.left);
         label.setEllipsis(true);
         content.add(label).minWidth(0).prefWidth(0).growX();
         var priorities = unit.get(PrioritiesComponent.class);

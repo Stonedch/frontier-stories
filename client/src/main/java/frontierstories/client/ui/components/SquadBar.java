@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.PortraitComponent;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -124,7 +125,7 @@ public final class SquadBar extends WidgetGroup {
                 card.name().setStyle(focused ? primaryName : theme.smallLabel);
             }
             var name = card.member().get(NameComponent.class);
-            card.name().setText(name == null ? "" : name.nickname());
+            card.name().setText(name == null ? "" : Localization.displayName(name.nickname()));
             card.button().setChecked(selection.members().contains(card.member()));
         }
         super.act(delta);

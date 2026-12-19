@@ -3,6 +3,7 @@ package frontierstories.client.ui.components;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import frontierstories.client.input.SquadSelection;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiTheme;
 import frontierstories.client.ui.kit.button.UiButton;
 
@@ -41,7 +42,7 @@ public final class SquadTabs extends WidgetGroup {
             clearChildren();
             tabs.clear();
             for (var squad : roster.squads()) {
-                var tab = new UiButton((tabs.size() + 1) + ". " + squad.name(), theme.accent,
+                var tab = new UiButton((tabs.size() + 1) + ". " + Localization.displayName(squad.name()), theme.accent,
                     () -> selection.activate(squad));
                 tab.getLabel().setEllipsis(true);
                 tab.getLabelCell().minWidth(0);

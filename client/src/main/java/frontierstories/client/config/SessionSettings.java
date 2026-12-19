@@ -2,6 +2,7 @@ package frontierstories.client.config;
 
 import com.badlogic.gdx.utils.Disposable;
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.localization.Localization;
 
 public final class SessionSettings {
     public interface Display extends Disposable {
@@ -22,6 +23,7 @@ public final class SessionSettings {
 
     public SessionSettings(Display display, AudioService audioService, UserSettings settings) {
         this.settings = settings;
+        Localization.setLanguage(settings.ui().language());
         this.display = display;
         this.audioService = audioService;
     }
@@ -42,6 +44,7 @@ public final class SessionSettings {
                               ControlSettings controls) {
         if (!graphics().sameValues(graphics)) display.apply(graphics);
         if (!audio().sameValues(audio)) audioService.apply(audio);
+        if (!ui().language().equals(ui.language())) Localization.setLanguage(ui.language());
         settings = new UserSettings(general, ui().sameValues(ui) ? ui() : ui, graphics, audio, new ControlSettings(controls));
         return settings;
     }

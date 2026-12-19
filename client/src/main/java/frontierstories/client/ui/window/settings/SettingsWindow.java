@@ -163,7 +163,7 @@ public final class SettingsWindow extends ModalWindow {
         var session = stage.session();
         var previousUi = session.ui();
         int index = tabs.selectedIndex();
-        String message = text("settings.applied");
+        String message = "settings.applied";
         try {
             var nextGeneral = new GeneralSettings(general.values());
             var nextUi = new InterfaceSettings(ui.values());
@@ -172,7 +172,7 @@ public final class SettingsWindow extends ModalWindow {
             session.apply(nextGeneral, nextUi, nextGraphics, nextAudio, keys).save();
         } catch (IOException error) {
             Gdx.app.error("SettingsWindow", "Cannot save settings", error);
-            message = text("settings.saveFailed");
+            message = "settings.saveFailed";
         } catch (IllegalArgumentException ex) {
             status.setText("settings.displayError".equals(ex.getMessage()) ? text("settings.displayError") : ex.getMessage());
             return;
@@ -181,11 +181,11 @@ public final class SettingsWindow extends ModalWindow {
             stage.rebuild();
             if (stage.getKeyboardFocus() instanceof SettingsWindow window) {
                 window.tabs.select(index);
-                window.status.setText(message);
+                window.status.setText(text(message));
             }
         } else {
             stage.refreshSettings();
-            status.setText(message);
+            status.setText(text(message));
         }
     }
 
@@ -199,7 +199,9 @@ public final class SettingsWindow extends ModalWindow {
     private Table interfacePage(InterfaceSettings settings) {
         var page = new Table().top();
         group(page, "settings.group.preferences");
-        control(page, "settings.language", new UiSelector<>(stage.theme(), List.of("en"), "en", id -> text("language.name")));
+        var language = new UiSelector<>(stage.theme(), InterfaceSettings.LANGUAGES, settings.language(), Localization::languageName);
+        control(page, "settings.language", language);
+        ui.add("language", language::value);
         percent(page, ui, "scale.default", "settings.interfaceScale", settings.scalePercent(), 50, 150);
         percent(page, ui, "interfaceOpacityPercent", "settings.interfaceOpacity", settings.interfaceOpacityPercent(), 1, 100);
         percent(page, ui, "textOpacityPercent", "settings.textOpacity", settings.textOpacityPercent(), 1, 100);

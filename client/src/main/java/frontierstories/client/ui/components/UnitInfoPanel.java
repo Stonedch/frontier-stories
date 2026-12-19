@@ -114,11 +114,11 @@ public final class UnitInfoPanel extends Table {
         if (displayedUnit == null) return;
         var value = name.getText().strip();
         var current = displayedUnit.get(NameComponent.class);
-        if (!value.isEmpty() && (current == null || !value.equals(current.nickname()))) {
+        if (!value.isEmpty() && (current == null || !value.equals(Localization.displayName(current.nickname())))) {
             displayedUnit.add(new NameComponent(value));
         }
         var saved = displayedUnit.get(NameComponent.class);
-        name.setText(saved == null ? "" : saved.nickname());
+        name.setText(saved == null ? "" : Localization.displayName(saved.nickname()));
     }
 
     private void refresh() {
@@ -129,10 +129,10 @@ public final class UnitInfoPanel extends Table {
         }
         if (!name.hasKeyboardFocus()) {
             var identity = unit.get(NameComponent.class);
-            name.setText(identity == null ? "" : identity.nickname());
+            name.setText(identity == null ? "" : Localization.displayName(identity.nickname()));
         }
         var group = unit.get(SquadComponent.class);
-        squad.setText(group == null ? "-" : group.name());
+        squad.setText(group == null ? "-" : Localization.displayName(group.name()));
         var movement = unit.get(MovementComponent.class);
         var stats = StatsComponent.of(unit);
         float ground = movement == null ? 0 : stats.groundSpeed(movement);

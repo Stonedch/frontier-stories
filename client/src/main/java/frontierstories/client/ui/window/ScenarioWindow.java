@@ -2,6 +2,7 @@ package frontierstories.client.ui.window;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
@@ -22,15 +23,15 @@ public final class ScenarioWindow extends ModalWindow {
         boolean developerMode = stage.session().general().developerMode();
         var scenarios = Scenario.load().stream()
             .filter(scenario -> developerMode || !scenario.developerOnly()).toList();
-        var picker = new UiSelector<>(theme, scenarios, scenarios.getFirst(), Scenario::name);
+        var picker = new UiSelector<>(theme, scenarios, scenarios.getFirst(), ScenarioWindow::name);
         content.top();
-        var description = new UiLabel(picker.value().description(), theme.label, Align.left);
+        var description = new UiLabel(description(picker.value()), theme.label, Align.left);
         description.setWrap(true);
         description.setWidth(WIDTH);
         if (scenarios.size() == 1) {
-            content.add(new UiLabel(picker.value().name(), theme.title, Align.left)).growX().row();
+            content.add(new UiLabel(name(picker.value()), theme.title, Align.left)).growX().row();
         } else {
-            picker.onChange(() -> description.setText(picker.value().description()));
+            picker.onChange(() -> description.setText(description(picker.value())));
             content.add(picker).minWidth(0).growX().height(36).row();
         }
         content.add(description).growX().padTop(8).row();
@@ -43,6 +44,14 @@ public final class ScenarioWindow extends ModalWindow {
             startGame.accept(picker.value());
         }));
         content.add(actions).growX().padTop(16);
+    }
+
+    private static String name(Scenario scenario) {
+        return Localization.textOrDefault("scenario." + scenario.name() + ".name", scenario.name());
+    }
+
+    private static String description(Scenario scenario) {
+        return Localization.textOrDefault("scenario." + scenario.name() + ".description", scenario.description());
     }
 
 }

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import static frontierstories.client.localization.Localization.displayName;
 import static frontierstories.client.localization.Localization.format;
 import static frontierstories.client.localization.Localization.text;
 
@@ -84,7 +85,8 @@ public final class SquadsWindow extends ModalWindow {
     }
 
     private void rename() {
-        if (displayed != selection.active() || name.getText().isBlank()) return;
+        if (displayed != selection.active() || name.getText().isBlank()
+                || name.getText().strip().equals(displayName(displayed.name()))) return;
         roster.rename(displayed, name.getText());
         stage.setKeyboardFocus(this);
     }
@@ -115,8 +117,8 @@ public final class SquadsWindow extends ModalWindow {
     private void refresh() {
         var active = selection.active();
         roster.collectUnits(current, active);
-        if (active != displayed) name.setText(active.name());
-        rename.setDisabled(name.getText().isBlank() || name.getText().strip().equals(active.name()));
+        if (active != displayed) name.setText(displayName(active.name()));
+        rename.setDisabled(name.getText().isBlank() || name.getText().strip().equals(displayName(active.name())));
         if (revision == roster.revision() && displayed == active && units.equals(current) && namesUnchanged()) return;
         displayed = active;
         revision = roster.revision();
@@ -141,9 +143,9 @@ public final class SquadsWindow extends ModalWindow {
             boolean first = i == 0 || !Objects.equals(units.get(i - 1).get(SquadComponent.class), squad);
             boolean last = i + 1 == units.size() || !Objects.equals(units.get(i + 1).get(SquadComponent.class), squad);
             if (first) number = 0;
-            var unitName = identity == null ? "-" : identity.nickname();
+            var unitName = identity == null ? "-" : displayName(identity.nickname());
             var group = squad == null ? text("squads.free")
-                : (roster.squads().indexOf(squad) + 1) + ". " + squad.name();
+                : (roster.squads().indexOf(squad) + 1) + ". " + displayName(squad.name());
             cell(++number + ". " + unitName);
             cell(group);
             var arrows = new Table();

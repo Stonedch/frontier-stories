@@ -19,6 +19,7 @@ import frontierstories.common.simulation.SquadRoster;
 import java.util.HashSet;
 import java.util.Set;
 
+import static frontierstories.client.localization.Localization.editorLabel;
 import static frontierstories.client.localization.Localization.format;
 import static frontierstories.client.localization.Localization.text;
 
@@ -85,7 +86,7 @@ public final class EntityEditorWindow extends ModalWindow {
         for (var type : types) {
             var target = entity;
             var row = new Table();
-            var label = new UiLabel(type.type().getSimpleName(), theme.label, Align.left);
+            var label = new UiLabel(editorLabel(type.type().getSimpleName()), theme.label, Align.left);
             label.setEllipsis(true);
             row.add(label).minWidth(0).growX().padRight(8);
             var action = text(present ? "editor.edit" : "editor.add");
@@ -103,7 +104,7 @@ public final class EntityEditorWindow extends ModalWindow {
     }
 
     private void confirm(Entity target, ComponentType<?> type) {
-        var question = format(type.confirmation(), type.type().getSimpleName());
+        var question = format(type.confirmation(), editorLabel(type.type().getSimpleName()));
         new ConfirmationWindow(stage, question, text("editor.remove"), () -> {
             if (!stage.session().general().developerMode() || !entities.contains(target) || !type.present(target)) return;
             try {

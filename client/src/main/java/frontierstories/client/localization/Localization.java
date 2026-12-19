@@ -6,24 +6,56 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 public final class Localization {
-    private static final Locale LOCALE = new LocalizationSettings().locale();
+    private static Locale locale = new LocalizationSettings().locale();
 
-    private static final ResourceBundle TEXT = ResourceBundle.getBundle("i18n.localize", LOCALE,
-        ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+    private static ResourceBundle bundle = load(locale);
 
     private Localization() { }
 
+    private static ResourceBundle load(Locale language) {
+        return ResourceBundle.getBundle("i18n.localize", language,
+            ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+    }
+
+    public static void setLanguage(String language) {
+        locale = Locale.forLanguageTag(language);
+        bundle = load(locale);
+    }
+
+    public static String languageName(String language) {
+        return load(Locale.forLanguageTag(language)).getString("language.name");
+    }
+
     public static String text(String key) {
-        return TEXT.getString(key);
+        return bundle.getString(key);
+    }
+
+    public static String textOrDefault(String key, String fallback) {
+        return bundle.containsKey(key) ? text(key) : fallback;
+    }
+
+    public static String displayName(String name) {
+        return "Unnamed".equals(name) ? textOrDefault("name.unnamed", name) : name;
+    }
+
+    public static String itemName(String name) {
+        return textOrDefault("item." + name, name);
+    }
+
+    public static String editorLabel(String name) {
+        if (name.startsWith("sprite ")) {
+            return textOrDefault("field.sprite", "sprite") + name.substring(6);
+        }
+        return textOrDefault("field." + name, name);
     }
 
     public static String format(String key, Object... args) {
-        return String.format(LOCALE, text(key), args);
+        return String.format(locale, text(key), args);
     }
 
     public static String seasonName(String season) {
         String key = "season." + season.toLowerCase(Locale.ROOT).replace(' ', '_');
-        return TEXT.containsKey(key) ? text(key) : season.toUpperCase(LOCALE);
+        return textOrDefault(key, season.toUpperCase(locale));
     }
 
     public static String speedLabel(float speed) {

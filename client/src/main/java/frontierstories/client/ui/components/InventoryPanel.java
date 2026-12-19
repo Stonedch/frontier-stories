@@ -201,7 +201,7 @@ public final class InventoryPanel extends Table {
         row.add(new UiLabel(text("inventory.hands"), theme.title, Align.left)).padRight(12);
         var held = equipment.hands();
         if (held != null) row.add(icon(held)).size(26).padRight(6);
-        var name = held == null ? text("inventory.emptyHands") : held.get(ItemComponent.class).name();
+        var name = held == null ? text("inventory.emptyHands") : Localization.itemName(held.get(ItemComponent.class).name());
         var label = new UiLabel(name, theme.label, Align.left);
         label.setEllipsis(true);
         row.add(label).minWidth(0).growX();
@@ -298,7 +298,7 @@ public final class InventoryPanel extends Table {
         row.setTouchable(Touchable.enabled);
         row.pad(0, 4, 0, 6);
         row.add(icon(stack.getFirst())).size(28).padRight(6);
-        var label = new UiLabel(item.name(), theme.label, Align.left);
+        var label = new UiLabel(Localization.itemName(item.name()), theme.label, Align.left);
         label.setEllipsis(true);
         row.add(label).minWidth(0).growX();
         String weight = Localization.format("inventory.weight", kilos(item.weightGrams()));

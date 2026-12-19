@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Locale;
 
 public final class InterfaceSettings extends Settings {
+    public static final List<String> LANGUAGES = List.of("en", "ru");
+
     public static final List<String> PALETTE = List.of(
         "background", "surface", "raised", "border", "shadow",
         "text", "muted", "accent", "highlight", "danger"
@@ -33,6 +35,9 @@ public final class InterfaceSettings extends Settings {
 
     public InterfaceSettings(java.util.Map<String, String> overrides) {
         super("/config/interface.properties", overrides);
+        if (!hasProperty("language") || !LANGUAGES.contains(language())) {
+            setProperty("language", new LocalizationSettings().locale().getLanguage());
+        }
         scalePercent = readInt("scale.default", 50, 150);
         showFps = readBoolean("showFps");
         maxWindowSizePercent = readInt("maxWindowSizePercent", 1, 100);
@@ -50,6 +55,7 @@ public final class InterfaceSettings extends Settings {
 
     public boolean sameTheme(InterfaceSettings other) {
         return scalePercent == other.scalePercent
+            && language().equals(other.language())
             && interfaceOpacityPercent == other.interfaceOpacityPercent
             && windowOpacityPercent == other.windowOpacityPercent
             && textOpacityPercent == other.textOpacityPercent
@@ -58,6 +64,10 @@ public final class InterfaceSettings extends Settings {
 
     public String color(String name) {
         return readString("palette." + name).toUpperCase(Locale.ROOT);
+    }
+
+    public String language() {
+        return readString("language");
     }
 
     public boolean showFps() {
