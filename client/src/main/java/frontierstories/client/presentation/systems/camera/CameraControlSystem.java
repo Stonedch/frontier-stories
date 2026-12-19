@@ -3,8 +3,10 @@ package frontierstories.client.presentation.systems.camera;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.config.CameraSettings;
+import frontierstories.client.input.InputAction;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
+import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.WorldBounds;
 
@@ -24,6 +26,10 @@ public final class CameraControlSystem extends PresentationSystem {
 
     private final OrthographicCamera camera;
 
+    private Entity followed;
+
+    private InputAction followKey;
+
     private float zoom = settings.initialZoom();
 
     public CameraControlSystem(PresentationContext context, boolean restored) {
@@ -32,12 +38,32 @@ public final class CameraControlSystem extends PresentationSystem {
         if (restored) zoom = 1f / camera.zoom;
     }
 
+    public void focus(Entity member, InputAction key) {
+        var position = member.get(TransformComponent.class);
+        if (position == null) return;
+        camera.position.set(position.x(), position.y(), camera.position.z);
+        camera.update();
+        followed = key == null ? null : member;
+        followKey = key;
+    }
+
     @Override
     public void update(Iterable<Entity> entities, float delta) {
         var input = context().inputService();
         float steps = input.value(CAMERA_ZOOM_IN) - input.value(CAMERA_ZOOM_OUT);
         if (steps != 0f) {
             zoom = settings.adjustZoom(zoom, steps);
+        }
+
+        if (followed != null) {
+            if (input.isPressed(followKey) && !input.isJustReleased(followKey)
+                    && context().entityRegistry().contains(followed) && followed.get(TransformComponent.class) != null) {
+                camera.zoom = 1f / zoom;
+                focus(followed, followKey);
+                return;
+            }
+            followed = null;
+            followKey = null;
         }
 
         direction.setZero();

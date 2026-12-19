@@ -1,6 +1,5 @@
 package frontierstories.client.ui.components;
 
-import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -14,6 +13,7 @@ import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
 import frontierstories.client.input.SquadSelection;
 import frontierstories.client.localization.Localization;
+import frontierstories.client.presentation.systems.camera.CameraControlSystem;
 import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.PortraitComponent;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -37,7 +37,7 @@ public final class SquadBar extends WidgetGroup {
 
     private final SpriteRegistry sprites;
 
-    private final Camera camera;
+    private final CameraControlSystem camera;
 
     private final UiTheme theme;
 
@@ -59,7 +59,7 @@ public final class SquadBar extends WidgetGroup {
 
     private long lastHotkeyTime;
 
-    public SquadBar(UiTheme theme, SpriteRegistry sprites, Camera camera,
+    public SquadBar(UiTheme theme, SpriteRegistry sprites, CameraControlSystem camera,
                     InputService input, SquadSelection selection) {
         this.selection = selection;
         this.input = input;
@@ -122,11 +122,13 @@ public final class SquadBar extends WidgetGroup {
         } else {
             int count = Math.min(visible.size(), InputActions.SQUAD_MEMBERS.size());
             for (int i = 0; i < count; i++) {
-                if (!input.isJustPressed(InputActions.SQUAD_MEMBERS.get(i))) continue;
+                var action = InputActions.SQUAD_MEMBERS.get(i);
+                if (!input.isJustPressed(action)) continue;
                 var member = visible.get(i);
                 long now = System.nanoTime();
                 boolean twice = member == lastHotkeyMember && now - lastHotkeyTime < DOUBLE_PRESS_NANOS;
-                select(member, twice);
+                select(member);
+                if (twice) camera.focus(member, action);
                 lastHotkeyMember = twice ? null : member;
                 lastHotkeyTime = now;
             }
@@ -146,14 +148,8 @@ public final class SquadBar extends WidgetGroup {
         super.act(delta);
     }
 
-    private void select(Entity member, boolean centerCamera) {
+    private void select(Entity member) {
         selection.select(member, input.isPressed(InputActions.SQUAD_MULTI));
-        if (!centerCamera) return;
-        var transform = member.get(TransformComponent.class);
-        if (transform != null) {
-            camera.position.set(transform.x(), transform.y(), camera.position.z);
-            camera.update();
-        }
     }
 
     private Card createCard(Entity member) {
@@ -190,7 +186,8 @@ public final class SquadBar extends WidgetGroup {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 lastHotkeyMember = null;
-                select(member, getTapCount() == 2);
+                select(member);
+                if (getTapCount() == 2) camera.focus(member, null);
             }
         });
         var name = new UiLabel("", theme.smallLabel, Align.left);

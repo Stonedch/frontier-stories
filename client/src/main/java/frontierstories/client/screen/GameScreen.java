@@ -100,6 +100,8 @@ public abstract class GameScreen extends Screen {
 
     private SquadInput squadInput;
 
+    private CameraControlSystem cameraControls;
+
     private GameBar bar;
 
     private UiStage stage;
@@ -174,7 +176,8 @@ public abstract class GameScreen extends Screen {
     }
 
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
-        presentation.addSystem(new CameraControlSystem(context, state.initialView != null));
+        cameraControls = new CameraControlSystem(context, state.initialView != null);
+        presentation.addSystem(cameraControls);
         presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
         var lighting = new LightingSystem(context, state.tiles, sprites, effects);
         presentation.addSystem(lighting);
@@ -221,7 +224,7 @@ public abstract class GameScreen extends Screen {
         hud.setFillParent(true);
         hud.setTouchable(Touchable.childrenOnly);
         hud.bottom();
-        var squad = new SquadBar(stage.theme(), sprites, viewport().getCamera(), input, selection);
+        var squad = new SquadBar(stage.theme(), sprites, cameraControls, input, selection);
         var left = new Table();
         left.setTouchable(Touchable.childrenOnly);
         left.add(new SquadTabs(stage.theme(), selection)).minWidth(0).growX().padBottom(6).row();
