@@ -7,7 +7,7 @@ import java.util.List;
 public final class GameClock {
     private final GameClockSettings settings = new GameClockSettings();
 
-    private double elapsedSeconds;
+    private double elapsedSeconds = (16 * 60 + 20) * (double) settings.secondsPerHour / 60;
 
     private float speed = settings.defaultSpeed;
 
