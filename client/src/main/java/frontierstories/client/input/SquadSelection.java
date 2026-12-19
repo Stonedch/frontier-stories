@@ -120,5 +120,6 @@ public final class SquadSelection {
             else hit = member; // Last drawn member is on top.
         }
         if (hit != null) select(hit, extend);
+        else if (!box && !extend) selected.clear();
     }
 }
