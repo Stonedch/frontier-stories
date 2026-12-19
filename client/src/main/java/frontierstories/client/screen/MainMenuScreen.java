@@ -15,13 +15,16 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
+import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
+import frontierstories.client.localization.Localization;
 import frontierstories.client.ui.window.FragmentWindow;
 import frontierstories.client.ui.window.SaveWindow;
 import frontierstories.common.simulation.GameState;
 import frontierstories.client.ui.components.VersionLabel;
+import frontierstories.client.ui.kit.UiSelector;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
@@ -31,6 +34,7 @@ import frontierstories.client.ui.window.ScenarioWindow;
 import frontierstories.client.ui.window.settings.SettingsWindow;
 import frontierstories.common.simulation.Scenario;
 
+import java.io.IOException;
 import java.util.function.Consumer;
 
 import static frontierstories.client.localization.Localization.text;
@@ -63,7 +67,7 @@ public final class MainMenuScreen extends Screen {
             settings = null;
             input.clear();
             build(startGame, texture, false);
-            openSettings();
+            if (stage.wasOpen(SettingsWindow.class)) openSettings();
         });
         build(startGame, texture, true);
     }
@@ -116,7 +120,13 @@ public final class MainMenuScreen extends Screen {
         layout.add(title).colspan(2).left().padBottom(12).row();
         layout.add().expand();
         layout.add(buttons).right().row();
-        layout.add(new VersionLabel(theme)).colspan(2).right().padTop(12);
+        var language = new UiSelector<>(theme, InterfaceSettings.LANGUAGES, stage.settings().language(),
+            Localization::languageName);
+        language.onChange(() -> Gdx.app.postRunnable(() -> {
+            if (language.getStage() == stage) changeLanguage(language.value());
+        }));
+        layout.add(language).left().size(150, 34).padTop(12);
+        layout.add(new VersionLabel(theme)).right().padTop(12);
 
         var scroll = new ScrollPane(layout, theme.scrollPane);
         scroll.setFillParent(true);
@@ -135,6 +145,20 @@ public final class MainMenuScreen extends Screen {
         });
         input.addProcessor(stage);
         input.addProcessor(shortcuts);
+    }
+
+    private void changeLanguage(String language) {
+        var session = stage.session();
+        if (language.equals(session.ui().language())) return;
+        var values = session.ui().values();
+        values.put("language", language);
+        try {
+            session.apply(session.general(), new InterfaceSettings(values), session.graphics(), session.audio(),
+                session.controls()).save();
+        } catch (IOException error) {
+            Gdx.app.error("MainMenuScreen", "Cannot save language", error);
+        }
+        stage.rebuild();
     }
 
     private void openSettings() {
