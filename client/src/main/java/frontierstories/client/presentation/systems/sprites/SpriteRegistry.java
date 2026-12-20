@@ -24,7 +24,7 @@ public final class SpriteRegistry {
 
     private static final String LEFT_HAND = "inhand-left";
 
-    private record Sprite(TextureRegion[] frames, float[] ends) {
+    private record Sprite(TextureRegion[] frames, float[] ends, boolean unshaded) {
         TextureRegion frame(Direction direction, double time) {
             if (frames.length == 1) return frames[0];
             if (ends != null) {
@@ -69,7 +69,8 @@ public final class SpriteRegistry {
             var path = (rsi.startsWith("assets/") ? rsi : "assets/sprites/" + rsi) + "/";
             var sheet = sheets.computeIfAbsent(path, Rsi::new);
             var state = entry.getString("state");
-            if (sources.putIfAbsent(id, () -> sheet.sprite(assets, state)) != null) {
+            boolean unshaded = entry.getBoolean("unshaded", false);
+            if (sources.putIfAbsent(id, () -> sheet.sprite(assets, state, unshaded)) != null) {
                 throw new IllegalArgumentException("Duplicate sprite: " + id);
             }
             sheet.queue(assets, state);
@@ -77,7 +78,7 @@ public final class SpriteRegistry {
                 if (!sheet.directions.containsKey(hand)) continue;
                 var layer = handLayer(id, hand);
                 sheet.queue(assets, hand);
-                if (sources.putIfAbsent(layer, () -> sheet.sprite(assets, hand)) != null) {
+                if (sources.putIfAbsent(layer, () -> sheet.sprite(assets, hand, false)) != null) {
                     throw new IllegalArgumentException("Duplicate sprite: " + layer);
                 }
             }
@@ -152,6 +153,8 @@ public final class SpriteRegistry {
         return false;
     }
 
+    boolean unshaded(Identifier id) { return sprites.get(id).unshaded(); }
+
     void advance(float delta) {
         animationTime += delta;
     }
@@ -201,8 +204,8 @@ public final class SpriteRegistry {
             if (queued.add(name)) assets.load(path + name + ".png", Texture.class);
         }
 
-        Sprite sprite(AssetManager assets, String name) {
-            return new Sprite(frames(assets, name), frameEnds.get(name));
+        Sprite sprite(AssetManager assets, String name, boolean unshaded) {
+            return new Sprite(frames(assets, name), frameEnds.get(name), unshaded);
         }
 
         TextureRegion[] frames(AssetManager assets, String name) {

@@ -1,5 +1,6 @@
 package frontierstories.client.presentation.systems.sprites;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
@@ -35,7 +36,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
             var sprite = BodySpriteSystem.renderedSprite(entity);
             var transform = entity.get(TransformComponent.class);
             if (sprite == null || transform == null) continue;
-            var tint = lighting.tint(transform.x(), transform.y());
+            var light = lighting.tint(transform.x(), transform.y());
             var mining = entity.get(MiningSystem.Task.class);
             float offsetX = 0;
             float offsetY = 0;
@@ -51,6 +52,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
             }
             for (var layer : sprite.layers()) {
                 var region = sprites.frame(layer.sprite(), transform.direction());
+                var tint = sprites.unshaded(layer.sprite()) ? Color.WHITE : light;
                 int rgb = layer.rgb();
                 batch.setColor(tint.r * (rgb >> 16 & 255) / 255f, tint.g * (rgb >> 8 & 255) / 255f,
                     tint.b * (rgb & 255) / 255f, 1);

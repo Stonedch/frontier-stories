@@ -1,5 +1,8 @@
 {
   "frontierstories:sprites/bonfire/burning": {"rsi": "assets/structures/bonfire.rsi", "state": "burning"},
+  "frontierstories:sprites/decorated-fir-tree/base": {"rsi": "assets/structures/decorated_fir_tree.rsi", "state": "base"},
+  "frontierstories:sprites/decorated-fir-tree/balls": {"rsi": "assets/structures/decorated_fir_tree.rsi", "state": "balls"},
+  "frontierstories:sprites/decorated-fir-tree/lights": {"rsi": "assets/structures/decorated_fir_tree.rsi", "state": "lights", "unshaded": true},
   "frontierstories:sprites/items/random": {"rsi": "assets/structures/random.rsi", "state": "randomgrille"},
   "frontierstories:sprites/walls/barricades/barricade": {"rsi": "assets/structures/walls/barricades.rsi", "state": "barricade"},
   "frontierstories:sprites/walls/barricades/full": {"rsi": "assets/structures/walls/barricades.rsi", "state": "barricade_full"},

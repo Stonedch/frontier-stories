@@ -1,0 +1,15 @@
+{
+  "id": "frontierstories:structures/decorated-fir-tree",
+  "components": {
+    "transform": {"direction": "south"},
+    "gridPlacement": {},
+    "light": {"rgb": 16777215, "radius": 51.2, "intensity": 2},
+    "sprite": {
+      "layers": [
+        "frontierstories:sprites/decorated-fir-tree/base",
+        "frontierstories:sprites/decorated-fir-tree/balls",
+        "frontierstories:sprites/decorated-fir-tree/lights"
+      ]
+    }
+  }
+}
