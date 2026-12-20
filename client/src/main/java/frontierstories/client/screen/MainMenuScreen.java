@@ -20,7 +20,6 @@ import frontierstories.client.config.SessionSettings;
 import frontierstories.client.input.InputActions;
 import frontierstories.client.input.InputService;
 import frontierstories.client.localization.Localization;
-import frontierstories.client.ui.window.FragmentWindow;
 import frontierstories.client.ui.window.SaveWindow;
 import frontierstories.common.simulation.GameState;
 import frontierstories.client.ui.components.VersionLabel;
@@ -42,8 +41,6 @@ import static frontierstories.client.localization.Localization.text;
 public final class MainMenuScreen extends Screen {
     private final UiStage stage;
 
-    private final Consumer<FragmentWindow.FragmentFile> editor;
-
     private BitmapFont heading;
 
     private final InputMultiplexer input = new InputMultiplexer();
@@ -57,8 +54,7 @@ public final class MainMenuScreen extends Screen {
     private final SaveWindow.Actions saves;
 
     public MainMenuScreen(SessionSettings session, Consumer<Scenario> startGame,
-                          Consumer<GameState> loadGame, Consumer<FragmentWindow.FragmentFile> editor, Texture texture) {
-        this.editor = editor;
+                          Consumer<GameState> loadGame, Texture texture) {
         stage = new UiStage(session);
         shortcuts = new InputService(session.controls());
         saves = new SaveWindow.Actions(stage, loadGame, null);
@@ -96,21 +92,9 @@ public final class MainMenuScreen extends Screen {
         buttons.add(new UiButton(text("menu.loadGame"), theme.primary, saves::openLoad)).row();
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.settings"), theme.primary, this::openSettings)).row();
-        var guide = new UiButton(text("menu.guide"), theme.primary, null);
-        var links = new Table();
-        buttons.add(links).height(com.badlogic.gdx.scenes.scene2d.ui.Value.prefHeight).row();
-        var editorButton = new UiButton(text("menu.fragmentEditor"), theme.primary, () -> {
-            if (stage.session().general().developerMode()) new FragmentWindow(stage, editor).open();
-        });
-        Runnable refresh = () -> {
-            shortcuts.apply(stage.session().controls());
-            links.clearChildren();
-            links.add(guide).size(240, 36).row();
-            if (stage.session().general().developerMode()) links.add(editorButton).size(240, 36).padTop(5);
-            links.invalidateHierarchy();
-        };
-        stage.onSettingsChanged(refresh);
-        refresh.run();
+        buttons.add(new UiButton(text("menu.guide"), theme.primary, null)).row();
+        stage.onSettingsChanged(() -> shortcuts.apply(stage.session().controls()));
+        shortcuts.apply(stage.session().controls());
         buttons.add(new Divider(theme)).height(1).space(10).row();
         buttons.add(new UiButton(text("menu.quit"), theme.danger, quit::open));
 

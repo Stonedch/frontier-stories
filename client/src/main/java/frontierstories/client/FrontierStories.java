@@ -12,8 +12,6 @@ import frontierstories.client.screen.LoadingScreen;
 import frontierstories.client.screen.MainMenuScreen;
 import frontierstories.client.screen.Screen;
 import frontierstories.client.screen.SingleplayerScreen;
-import frontierstories.client.screen.FragmentEditorScreen;
-import frontierstories.client.ui.window.FragmentWindow;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.Scenario;
 
@@ -59,12 +57,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
         String background = backgrounds.getFirst();
         load(background, LoadingScreen.Target.MENU, manager ->
             () -> new MainMenuScreen(session, this::showSingleplayer, this::showSingleplayer,
-                this::showFragmentEditor, manager.get(background, Texture.class)));
-    }
-
-    private void showFragmentEditor(FragmentWindow.FragmentFile selected) {
-        openWorld((backdrop, sprites, prototypes) -> new FragmentEditorScreen(session, audioService,
-            this::showMainMenu, backdrop, sprites, prototypes, new GameState(), selected));
+                manager.get(background, Texture.class)));
     }
 
     public void showSingleplayer(Scenario scenario) {

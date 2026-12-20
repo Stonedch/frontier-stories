@@ -28,10 +28,6 @@ public final class Localization {
         return load(Locale.forLanguageTag(language)).getString("language.name");
     }
 
-    public static String englishText(String key) {
-        return english.getString(key);
-    }
-
     public static String text(String key) {
         return (bundle.containsKey(key) ? bundle : english).getString(key);
     }

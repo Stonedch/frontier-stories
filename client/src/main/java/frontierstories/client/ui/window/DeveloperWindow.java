@@ -73,7 +73,7 @@ public final class DeveloperWindow extends ModalWindow {
 
     private void openFragments() {
         tools.cancel();
-        FragmentWindow.picker(stage, tools::selectFragment).open();
+        new FragmentWindow(stage, tools::selectFragment).open();
     }
 
     public static void closeAll(UiStage stage) {

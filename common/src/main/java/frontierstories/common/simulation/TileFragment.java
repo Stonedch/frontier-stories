@@ -11,8 +11,6 @@ import frontierstories.common.simulation.TileMap.Cell;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 
@@ -35,20 +33,6 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
         for (var tile : tiles) {
             if (!cells.add(new Cell(tile.x(), tile.y()))) throw new IllegalArgumentException("Duplicate cell");
         }
-    }
-
-    public static TileFragment from(String key, String name, TileMap map, EntityRegistry entities) {
-        return new TileFragment(key, name, map.tiles().stream()
-            .map(tile -> new Entry(tile.cell().x(), tile.cell().y(), tile.id().toString()))
-            .sorted(Comparator.comparingInt(Entry::y).thenComparingInt(Entry::x)).toList(), GameState.captureEntities(entities));
-    }
-
-    public boolean matches(EntityRegistry registry) {
-        return entities.equals(GameState.captureEntities(registry));
-    }
-
-    public void restore(GameState state) {
-        restore(state, PrototypeRegistry.load());
     }
 
     public void restore(GameState state, PrototypeRegistry prototypes) {
@@ -92,14 +76,4 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
         return new TileFragment(fragment.key, fragment.name, fragment.tiles, GameState.captureEntities(restored));
     }
 
-    public void write(Path file) throws IOException {
-        var directory = Files.createDirectories(file.toAbsolutePath().getParent());
-        var temp = Files.createTempFile(directory, "fragment", ".tmp");
-        try {
-            Files.writeString(temp, JSON.toJson(this));
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
-        } finally {
-            Files.deleteIfExists(temp);
-        }
-    }
 }

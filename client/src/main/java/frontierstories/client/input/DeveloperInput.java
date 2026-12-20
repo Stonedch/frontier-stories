@@ -44,8 +44,6 @@ public final class DeveloperInput extends InputAdapter {
 
     private final TileMap tiles;
 
-    private final boolean editingFragment;
-
     private Identifier tile;
 
     private boolean erasing;
@@ -61,8 +59,7 @@ public final class DeveloperInput extends InputAdapter {
     private Consumer<Entity> editor;
 
     public DeveloperInput(PresentationContext context, PrototypeRegistry prototypes, SpriteRegistry sprites,
-                          TileMap tiles, BodySpriteSystem bodies, boolean editingFragment) {
-        this.editingFragment = editingFragment;
+                          TileMap tiles, BodySpriteSystem bodies) {
         this.context = context;
         this.bodies = bodies;
         this.tiles = tiles;
@@ -175,7 +172,7 @@ public final class DeveloperInput extends InputAdapter {
         if (overUi(x, y)) return false;
         if (selected != null) {
             var origin = hoveredCell(x, y);
-            if (origin != null) selected.spawn(tiles, context.entityRegistry(), origin, prototypes, !editingFragment);
+            if (origin != null) selected.spawn(tiles, context.entityRegistry(), origin, prototypes);
             return true;
         }
         if (tiling() || placingOnGrid()) {
@@ -208,9 +205,8 @@ public final class DeveloperInput extends InputAdapter {
     private void spawn(float x, float y) {
         if (duplicating) {
             var copy = GameState.duplicate(ghost, context.entityRegistry(), x, y);
-            if (!editingFragment) prototypes.resolveItem(copy, context.entityRegistry());
-        } else if (editingFragment) prototypes.instantiate(prototype, context.entityRegistry(), x, y);
-        else prototypes.spawn(prototype, context.entityRegistry(), x, y);
+            prototypes.resolveItem(copy, context.entityRegistry());
+        } else prototypes.spawn(prototype, context.entityRegistry(), x, y);
     }
 
     public boolean placingOnGrid() {

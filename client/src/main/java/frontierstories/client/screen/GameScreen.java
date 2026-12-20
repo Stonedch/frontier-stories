@@ -189,10 +189,6 @@ public abstract class GameScreen extends Screen {
         presentation.addSystem(new WorldBarrierSystem(context));
     }
 
-    protected DeveloperInput createTools(PresentationContext context, boolean editingFragment) {
-        return new DeveloperInput(context, prototypes, sprites, state.tiles, bodies, editingFragment);
-    }
-
     protected void setupWorld(PresentationContext context, PresentationPipeline presentation, LightingSystem lighting) {
         pauseMenu = createPauseMenu();
         var selection = new SquadSelection(roster, sprites);
@@ -274,7 +270,7 @@ public abstract class GameScreen extends Screen {
     }
 
     private DeveloperWindow createDeveloper(PresentationContext context) {
-        developer = createTools(context, false);
+        developer = new DeveloperInput(context, prototypes, sprites, state.tiles, bodies);
         var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
         return new DeveloperWindow(stage, developer, editor::edit, pauseMenu::openDeveloperSettings);
     }
