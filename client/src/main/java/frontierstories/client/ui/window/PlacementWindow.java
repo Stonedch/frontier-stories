@@ -22,17 +22,29 @@ import static frontierstories.client.localization.Localization.text;
 
 public final class PlacementWindow extends SearchWindow {
     private final DeveloperInput tools;
+
     private final Map<Identifier, UiButton> prototypes = new LinkedHashMap<>();
+
     private final Map<Identifier, UiButton> tiles = new LinkedHashMap<>();
+
     private final UiButton prototypeTab;
+
     private final UiButton tileTab;
+
     private final UiButton erase;
+
     private final Table actions = new Table();
+
     private final Set<String> expanded = new HashSet<>();
+
     private final Set<String> collapsedMatches = new HashSet<>();
+
     private String lastQuery = "";
+
     private String prototypeQuery = "";
+
     private String tileQuery = "";
+
     private boolean showingTiles;
 
     public PlacementWindow(UiStage stage, DeveloperInput tools) {

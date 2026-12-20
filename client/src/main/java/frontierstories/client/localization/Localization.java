@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 public final class Localization {
-    private static final ResourceBundle english = load(Locale.ENGLISH);
+    private static final ResourceBundle ENGLISH = load(Locale.ENGLISH);
 
     private static Locale locale = new LocalizationSettings().locale();
 
@@ -29,11 +29,11 @@ public final class Localization {
     }
 
     public static String text(String key) {
-        return (bundle.containsKey(key) ? bundle : english).getString(key);
+        return (bundle.containsKey(key) ? bundle : ENGLISH).getString(key);
     }
 
     public static String textOrDefault(String key, String fallback) {
-        return bundle.containsKey(key) || english.containsKey(key) ? text(key) : fallback;
+        return bundle.containsKey(key) || ENGLISH.containsKey(key) ? text(key) : fallback;
     }
 
     public static String displayName(String name) {

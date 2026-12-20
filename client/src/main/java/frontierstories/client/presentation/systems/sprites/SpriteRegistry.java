@@ -33,12 +33,13 @@ public final class SpriteRegistry {
                     if (phase < ends[i]) return frames[i];
                 }
             }
-            return frames[switch (direction) {
+            int frameIndex = switch (direction) {
                 case SOUTH -> 0;
                 case NORTH -> 1;
                 case EAST -> 2;
                 case WEST -> 3;
-            }];
+            };
+            return frames[frameIndex];
         }
     }
 

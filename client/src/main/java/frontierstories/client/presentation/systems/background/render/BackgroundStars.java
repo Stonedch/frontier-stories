@@ -8,6 +8,7 @@ import java.util.Random;
 
 final class BackgroundStars {
     private static final int WIDTH = 1920;
+
     private static final int HEIGHT = 1080;
 
     static Texture generate(JsonValue stars) {

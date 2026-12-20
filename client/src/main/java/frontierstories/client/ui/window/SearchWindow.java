@@ -15,6 +15,7 @@ import static frontierstories.client.localization.Localization.text;
 
 abstract class SearchWindow extends ModalWindow {
     protected final Table toolbar;
+
     protected final TextField search;
 
     SearchWindow(UiStage stage, String title, String placeholder) {
