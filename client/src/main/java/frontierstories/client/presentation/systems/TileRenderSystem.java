@@ -10,6 +10,9 @@ import frontierstories.client.presentation.systems.sprites.TileSprites;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileMap.Cell;
+import frontierstories.common.simulation.TileMap.Tile;
+
+import java.util.ArrayList;
 
 import static frontierstories.client.presentation.systems.LightingSystem.BLOCK;
 import static frontierstories.client.presentation.systems.LightingSystem.BLOCKS;
@@ -17,6 +20,8 @@ import static frontierstories.common.simulation.TileMap.SIZE;
 
 public final class TileRenderSystem extends PresentationSystem {
     private final SpriteBatch batch = new SpriteBatch();
+
+    private final ArrayList<Tile> edgeTiles = new ArrayList<>();
 
     private final TileMap map;
 
@@ -39,6 +44,7 @@ public final class TileRenderSystem extends PresentationSystem {
         var min = Cell.at(camera.position.x - width, camera.position.y - height);
         var max = Cell.at(camera.position.x + width, camera.position.y + height);
         batch.setProjectionMatrix(camera.combined);
+        edgeTiles.clear();
         batch.begin();
         for (var tile : map.tiles()) {
             var cell = tile.cell();
@@ -46,7 +52,11 @@ public final class TileRenderSystem extends PresentationSystem {
             var art = sprites.tile(tile.id());
             if (art == null) continue;
             draw(art.frame(cell), cell, 0);
-            if (art.edge(0) == null) continue;
+            if (art.edge(0) != null) edgeTiles.add(tile);
+        }
+        for (var tile : edgeTiles) {
+            var cell = tile.cell();
+            var art = sprites.tile(tile.id());
             drawEdge(art, cell, 0, 1, 0);
             drawEdge(art, cell, -1, 0, 1);
             drawEdge(art, cell, 0, -1, 2);
@@ -95,12 +105,17 @@ public final class TileRenderSystem extends PresentationSystem {
     // The source strips face up and the corner sprites occupy the upper left.
     private void drawEdge(TileSprites art, Cell cell, int dx, int dy, int turn) {
         var side = cell.offset(dx, dy);
-        if (map.get(side) != null) return;
+        if (sameTile(art, side)) return;
         draw(art.edge(turn), side, turn);
         var corner = side.offset(dy, -dx);
-        if (map.get(corner) == null && map.get(cell.offset(dy, -dx)) == null) {
+        if (!sameTile(art, corner) && !sameTile(art, cell.offset(dy, -dx))) {
             draw(art.edge(turn + 4), corner, turn);
         }
+    }
+
+    private boolean sameTile(TileSprites art, Cell cell) {
+        var tile = map.get(cell);
+        return tile != null && sprites.tile(tile.id()) == art;
     }
 
     @Override
