@@ -1,0 +1,98 @@
+[
+  {
+    "id": "frontierstories:structures/banner",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/red",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/red"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/blue",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/blue"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/yellow",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/yellow"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/green",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/green"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/engineering",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/engineering"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/medical",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/medical"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/science",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/science"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/cargo",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/cargo"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/security",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/security"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/revolution",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/revolution"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/banner/syndicate",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/banner/syndicate"]}
+    }
+  }
+]
