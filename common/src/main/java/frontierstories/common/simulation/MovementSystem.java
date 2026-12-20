@@ -63,7 +63,7 @@ public final class MovementSystem implements SimulationSystem {
     public void update(Iterable<Entity> entities, float delta) {
         if (!(delta > 0) || !Float.isFinite(delta)) return;
         int steps = (int) Math.ceil(delta * 60);
-        collision.refresh(entities);
+        collision.refresh(entities, true);
         for (var entity : entities) {
             var motion = entity.get(MovementComponent.class);
             if (motion == null) continue;
@@ -99,7 +99,7 @@ public final class MovementSystem implements SimulationSystem {
             return null;
         }
         var start = new Target(position.x(), position.y());
-        if (state != null && state.target() != null && collision.walkable(tiles, unit, start, state.target())) {
+        if (state != null && state.target() != null && collision.canWander(tiles, unit, start, state.target())) {
             return state.target();
         }
         var random = ThreadLocalRandom.current();
@@ -111,7 +111,7 @@ public final class MovementSystem implements SimulationSystem {
                 var cell = origin.offset(dx, dy);
                 if (tiles.get(cell) == null) continue;
                 var goal = new Target(cell.centerX(), cell.centerY());
-                if (!collision.walkable(tiles, unit, start, goal)) continue;
+                if (!collision.canWander(tiles, unit, start, goal)) continue;
                 count++;
                 if (random.nextInt(count) == 0) choice = goal;
             }
@@ -242,7 +242,9 @@ public final class MovementSystem implements SimulationSystem {
         }
         if (next == route.size() && tiles.get(TileMap.Cell.at(x, y)) != null) vx = vy = 0;
         if (stats != initialStats) entity.add(stats);
-        entity.add(new TransformComponent(x, y, direction));
+        var position = new TransformComponent(x, y, direction);
+        entity.add(position);
+        collision.updateWanderObstacle(entity, position);
         if (wander != null && next == route.size()) entity.add(wanderPause());
         var remaining = next == 0 || wander != null ? motion.route() : route.subList(next, route.size());
         entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed(), vx, vy, remaining, brakingSecondsLeft));

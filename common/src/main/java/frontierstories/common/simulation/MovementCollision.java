@@ -1,6 +1,7 @@
 package frontierstories.common.simulation;
 
 import frontierstories.common.components.CollisionComponent;
+import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
@@ -20,17 +21,40 @@ public final class MovementCollision {
 
     private final List<Obstacle> obstacles = new ArrayList<>();
 
+    private final HashMap<Entity, Obstacle> wanderObstacles = new HashMap<>();
+
     public void refresh(Iterable<Entity> entities) {
+        refresh(entities, false);
+    }
+
+    void refresh(Iterable<Entity> entities, boolean includeWandering) {
         obstacles.clear();
+        wanderObstacles.clear();
         for (var entity : entities) {
             var collision = entity.get(CollisionComponent.class);
-            if (collision == null) continue;
             var position = entity.get(TransformComponent.class);
             if (position == null) continue;
+            if (collision == null) {
+                if (includeWandering) updateWanderObstacle(entity, position);
+                continue;
+            }
             float w = collision.width() / 2 + UNIT_HALF_SIZE;
             float h = collision.height() / 2 + UNIT_HALF_SIZE;
             obstacles.add(new Obstacle(entity, position.x() - w, position.y() - h, position.x() + w, position.y() + h));
         }
+    }
+
+    void updateWanderObstacle(Entity entity, TransformComponent position) {
+        if (entity.get(CollisionComponent.class) != null) return;
+        float half = entity.get(MovementComponent.class) == null ? TileMap.SIZE / 2f : UNIT_HALF_SIZE;
+        float extent = half + UNIT_HALF_SIZE;
+        wanderObstacles.put(entity, new Obstacle(entity, position.x() - extent, position.y() - extent,
+            position.x() + extent, position.y() + extent));
+    }
+
+    boolean canWander(TileMap tiles, Entity unit, Target from, Target to) {
+        return walkable(tiles, unit, from, to)
+            && allowedFraction(unit, from.x(), from.y(), to.x(), to.y(), wanderObstacles.values(), true) == 1;
     }
 
     private record Step(Target point, Step previous, double cost, double estimate) { }
@@ -153,16 +177,26 @@ public final class MovementCollision {
 
     // Sweep the unit center against boxes expanded by its footprint. Parallel movement along a face is allowed.
     float allowedFraction(Entity unit, float x, float y, float endX, float endY) {
+        return allowedFraction(unit, x, y, endX, endY, obstacles, false);
+    }
+
+    private float allowedFraction(Entity unit, float x, float y, float endX, float endY,
+                                  Iterable<Obstacle> boxes, boolean wandering) {
         float dx = endX - x;
         float dy = endY - y;
         float limit = 1;
-        for (var box : obstacles) {
+        for (var box : boxes) {
             if (box.entity == unit || Math.max(x, endX) <= box.left || Math.min(x, endX) >= box.right
                     || Math.max(y, endY) <= box.top || Math.min(y, endY) >= box.bottom) continue;
             float enterX = dx == 0 ? Float.NEGATIVE_INFINITY : ((dx > 0 ? box.left : box.right) - x) / dx;
             float enterY = dy == 0 ? Float.NEGATIVE_INFINITY : ((dy > 0 ? box.top : box.bottom) - y) / dy;
             float entry = Math.max(enterX, enterY);
             if (entry < 0) {
+                if (wandering) {
+                    if (endX > box.left && endX < box.right && endY > box.top && endY < box.bottom) return 0;
+                    if (dx * (box.left + box.right - 2 * x) + dy * (box.top + box.bottom - 2 * y) > 0) return 0;
+                    continue;
+                }
                 // A wall placed against a unit may already overlap its footprint. Let it move away.
                 float nearestX = Math.min(x - box.left, box.right - x);
                 float nearestY = Math.min(y - box.top, box.bottom - y);
