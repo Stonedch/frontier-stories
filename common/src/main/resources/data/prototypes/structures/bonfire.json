@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:bonfire",
+  "id": "frontierstories:structures/bonfire",
   "components": {
     "transform": {"direction": "south"},
     "gridPlacement": {},
