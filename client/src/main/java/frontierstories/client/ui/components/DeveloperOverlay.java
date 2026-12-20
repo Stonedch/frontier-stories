@@ -26,6 +26,8 @@ public final class DeveloperOverlay extends Actor {
 
     private final Drawable danger;
 
+    private final Drawable accent;
+
     private final Vector2 origin = new Vector2();
 
     private final Vector2 end = new Vector2();
@@ -35,6 +37,7 @@ public final class DeveloperOverlay extends Actor {
         this.sprites = sprites;
         this.developer = developer;
         danger = context.stage().theme().swatch(context.stage().settings().color("danger"));
+        accent = context.stage().theme().swatch(context.stage().settings().color("accent"));
         setTouchable(Touchable.disabled);
     }
 
@@ -48,6 +51,16 @@ public final class DeveloperOverlay extends Actor {
     public void draw(Batch batch, float parentAlpha) {
         var tools = developer.get();
         if (tools == null || !tools.active()) return;
+        if (tools.selecting()) {
+            var area = tools.area();
+            if (area == null) return;
+            float color = batch.getPackedColor();
+            project(origin, area.first().x() * SIZE, (area.last().y() + 1) * SIZE);
+            project(end, (area.last().x() + 1) * SIZE, area.first().y() * SIZE);
+            highlight(batch, parentAlpha, accent);
+            batch.setPackedColor(color);
+            return;
+        }
         int mx = Gdx.input.getX();
         int my = Gdx.input.getY();
         if (mx < 0 || my < 0 || mx >= Gdx.graphics.getWidth() || my >= Gdx.graphics.getHeight()) return;
@@ -70,7 +83,7 @@ public final class DeveloperOverlay extends Actor {
             if (cell == null) return;
             bounds(cell.centerX(), cell.centerY(), SIZE, SIZE);
             if (tools.erasing()) {
-                highlight(batch, parentAlpha);
+                highlight(batch, parentAlpha, danger);
             } else {
                 batch.setColor(1, 1, 1, parentAlpha * 0.7f);
                 batch.draw(tools.preview(tools.tile(), cell), origin.x, origin.y, end.x - origin.x, end.y - origin.y);
@@ -109,22 +122,22 @@ public final class DeveloperOverlay extends Actor {
         }
         if (deleting) {
             bounds(transform.x(), transform.y(), width, height);
-            highlight(batch, alpha);
+            highlight(batch, alpha, danger);
         }
     }
 
-    private void highlight(Batch batch, float alpha) {
+    private void highlight(Batch batch, float alpha, Drawable paint) {
         float x = origin.x;
         float y = origin.y;
         float width = end.x - x;
         float height = end.y - y;
         float line = Math.min(2, Math.min(width, height) / 4);
         batch.setColor(1, 1, 1, alpha * 0.25f);
-        danger.draw(batch, x, y, width, height);
+        paint.draw(batch, x, y, width, height);
         batch.setColor(1, 1, 1, alpha);
-        danger.draw(batch, x, y, width, line);
-        danger.draw(batch, x, y + height - line, width, line);
-        danger.draw(batch, x, y, line, height);
-        danger.draw(batch, x + width - line, y, line, height);
+        paint.draw(batch, x, y, width, line);
+        paint.draw(batch, x, y + height - line, width, line);
+        paint.draw(batch, x, y, line, height);
+        paint.draw(batch, x + width - line, y, line, height);
     }
 }

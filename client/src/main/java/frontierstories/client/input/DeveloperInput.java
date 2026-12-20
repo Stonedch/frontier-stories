@@ -38,6 +38,12 @@ public final class DeveloperInput extends InputAdapter {
 
     private TileFragment selected;
 
+    private boolean selecting;
+
+    private Cell selectionStart;
+
+    private TileFragment.Area area;
+
     private GameState fragment;
 
     private final BodySpriteSystem bodies;
@@ -129,6 +135,20 @@ public final class DeveloperInput extends InputAdapter {
 
     public GameState fragment() { return fragment; }
 
+    public boolean selecting() { return selecting; }
+
+    public TileFragment.Area area() { return area; }
+
+    public void toggleSelection() {
+        boolean active = selecting;
+        cancel();
+        selecting = !active;
+    }
+
+    public TileFragment.Draft captureSelection() {
+        return area.capture(tiles, context.entityRegistry());
+    }
+
     public void selectFragment(TileFragment source) {
         cancel();
         var preview = new GameState();
@@ -145,7 +165,7 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public boolean active() {
-        return fragment != null || prototype != null || duplicating || deleting || editing() || tiling();
+        return selecting || fragment != null || prototype != null || duplicating || deleting || editing() || tiling();
     }
 
     public boolean cancel() {
@@ -159,6 +179,9 @@ public final class DeveloperInput extends InputAdapter {
         prototype = null;
         ghost = null;
         selected = null;
+        selecting = false;
+        selectionStart = null;
+        area = null;
         fragment = null;
         deleting = false;
         return active;
@@ -170,6 +193,14 @@ public final class DeveloperInput extends InputAdapter {
         if (button == Input.Buttons.RIGHT) return cancel();
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
+        if (selecting) {
+            var cell = cellAt(x, y);
+            if (WorldBounds.contains(cell)) {
+                selectionStart = cell;
+                area = TileFragment.Area.between(cell, cell);
+            }
+            return true;
+        }
         if (selected != null) {
             var origin = hoveredCell(x, y);
             if (origin != null) selected.spawn(tiles, context.entityRegistry(), origin, prototypes);
@@ -256,6 +287,11 @@ public final class DeveloperInput extends InputAdapter {
 
     @Override
     public boolean touchDragged(int x, int y, int pointer) {
+        if (pointer == 0 && selectionStart != null) {
+            var cell = cellAt(x, y);
+            if (WorldBounds.contains(cell)) area = TileFragment.Area.between(selectionStart, cell);
+            return true;
+        }
         if (pointer != 0 || !painting) return false;
         if (overUi(x, y)) last = null;
         else paint(x, y);
@@ -265,6 +301,7 @@ public final class DeveloperInput extends InputAdapter {
     @Override
     public boolean touchUp(int x, int y, int pointer, int button) {
         if (button != Input.Buttons.LEFT || !touchDragged(x, y, pointer)) return false;
+        selectionStart = null;
         painting = false;
         last = null;
         return true;

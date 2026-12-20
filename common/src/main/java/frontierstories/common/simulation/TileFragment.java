@@ -11,11 +11,54 @@ import frontierstories.common.simulation.TileMap.Cell;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
 public record TileFragment(String key, String name, List<Entry> tiles, List<JsonObject> entities) {
     private static final Gson JSON = new Gson();
+
+    public record Area(Cell first, Cell last) {
+        public static Area between(Cell a, Cell b) {
+            return new Area(new Cell(Math.min(a.x(), b.x()), Math.min(a.y(), b.y())),
+                new Cell(Math.max(a.x(), b.x()), Math.max(a.y(), b.y())));
+        }
+
+        private boolean contains(Cell cell) {
+            return cell.x() >= first.x() && cell.x() <= last.x() && cell.y() >= first.y() && cell.y() <= last.y();
+        }
+
+        public Draft capture(TileMap map, EntityRegistry registry) {
+            var entries = new ArrayList<Entry>();
+            for (var tile : map.tiles()) {
+                var cell = tile.cell();
+                if (contains(cell)) entries.add(new Entry(cell.x() - first.x(), cell.y() - first.y(), tile.id().toString()));
+            }
+            var copies = new EntityRegistry();
+            for (var entity : registry.entities()) {
+                var position = entity.get(TransformComponent.class);
+                if (position == null || !contains(Cell.at(position.x(), position.y()))) continue;
+                var copy = GameState.duplicate(entity, copies, position.x(), position.y());
+                copy.add(new TransformComponent(position.x() - first.x() * TileMap.SIZE,
+                    position.y() - first.y() * TileMap.SIZE, position.direction()));
+            }
+            return new Draft(List.copyOf(entries), GameState.captureEntities(copies));
+        }
+    }
+
+    public record Draft(List<Entry> tiles, List<JsonObject> entities) {
+        public void save(Path file, String key, String name) throws IOException {
+            var fragment = new TileFragment(key, name, tiles, entities);
+            var directory = Files.createDirectories(file.getParent());
+            var temp = Files.createTempFile(directory, "fragment", ".tmp");
+            try {
+                Files.writeString(temp, JSON.toJson(fragment));
+                Files.move(temp, file);
+            } finally {
+                Files.deleteIfExists(temp);
+            }
+        }
+    }
 
     public record Entry(int x, int y, String id) {
         public Entry {
