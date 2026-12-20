@@ -21,7 +21,9 @@ import java.util.function.Consumer;
 public class SingleplayerScreen extends GameScreen {
     private final SimulationContext simulationContext;
 
-    private final List<InputAction> speedActions = clock().speeds().stream().map(InputActions::timeSpeed).toList();
+    private final List<Float> boundSpeeds = clock().speeds();
+
+    private final List<InputAction> speedActions = boundSpeeds.stream().map(InputActions::timeSpeed).toList();
 
     private SimulationPipeline simulation;
 
@@ -63,7 +65,8 @@ public class SingleplayerScreen extends GameScreen {
     protected void updateGame(InputService input, float delta) {
         if (input.isJustPressed(InputActions.TIME_PAUSE)) clock().togglePause();
         for (int i = 0; i < speedActions.size(); i++) {
-            if (input.isJustPressed(speedActions.get(i))) clock().setSpeed(clock().speeds().get(i));
+            float speed = boundSpeeds.get(i);
+            if (input.isJustPressed(speedActions.get(i)) && clock().speeds().contains(speed)) clock().setSpeed(speed);
         }
         float simulationDelta = clock().advance(delta);
         if (simulationDelta > 0f) simulation.update(simulationDelta);

@@ -11,6 +11,8 @@ public final class GameClock {
 
     private float speed = settings.defaultSpeed;
 
+    private List<Float> speeds = settings.speeds;
+
     private float resumeSpeed = speed > 0 ? speed : settings.speeds.stream()
         .filter(value -> value > 0).findFirst().orElseThrow();
 
@@ -20,7 +22,13 @@ public final class GameClock {
         return simulationDelta;
     }
 
-    float resumeSpeed() { return resumeSpeed; }
+    float persistentSpeed() { return speed == 0 ? 0 : persistentResumeSpeed(); }
+
+    float persistentResumeSpeed() {
+        if (settings.speeds.contains(resumeSpeed)) return resumeSpeed;
+        return settings.defaultSpeed > 0 ? settings.defaultSpeed : settings.speeds.stream()
+            .filter(value -> value > 0).findFirst().orElseThrow();
+    }
 
     void restore(double elapsed, float speed, float resumeSpeed) {
         setSpeed(savedSpeed(resumeSpeed));
@@ -55,7 +63,15 @@ public final class GameClock {
     }
 
     public List<Float> speeds() {
-        return settings.speeds;
+        return speeds;
+    }
+
+    public void setSpeeds(List<Float> values) {
+        speeds = List.copyOf(values);
+        if (!speeds.contains(resumeSpeed)) {
+            resumeSpeed = speeds.stream().filter(value -> value > 0).findFirst().orElseThrow();
+        }
+        if (speed != 0) speed = resumeSpeed;
     }
 
     public float speed() {
@@ -63,7 +79,7 @@ public final class GameClock {
     }
 
     public void setSpeed(float multiplier) {
-        if (!settings.speeds.contains(multiplier)) {
+        if (!speeds.contains(multiplier)) {
             throw new IllegalArgumentException("Invalid game speed: " + multiplier);
         }
         speed = multiplier;

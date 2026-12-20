@@ -19,6 +19,7 @@ public final class TimeControls extends Table {
         this.speeds = List.copyOf(speeds);
         buttons = new UiButton[speeds.size()];
         for (int i = 0; i < buttons.length; i++) {
+            if (i > 0 && i % 5 == 0) row();
             float speed = speeds.get(i);
             var style = speed == 0 ? theme.warning : theme.accent;
             String label = Localization.speedLabel(speed);

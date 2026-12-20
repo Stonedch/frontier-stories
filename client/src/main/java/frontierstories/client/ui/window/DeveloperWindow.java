@@ -31,7 +31,7 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final UiButton duplicate;
 
-    public DeveloperWindow(UiStage stage, DeveloperInput tools, Consumer<Entity> openEditor) {
+    public DeveloperWindow(UiStage stage, DeveloperInput tools, Consumer<Entity> openEditor, Runnable openSettings) {
         super(stage, 330, text("developer.title"));
         this.tools = tools;
         var theme = stage.theme();
@@ -53,6 +53,8 @@ public final class DeveloperWindow extends ModalWindow {
         entities.add(edit).uniformX();
         entities.add(duplicate).uniformX().row();
         entities.add(delete).colspan(2);
+        content.add(new Divider(theme)).height(1).padBottom(6).row();
+        content.add(new UiButton(text("developer.settings"), theme.primary, openSettings)).height(34).row();
         for (var button : new UiButton[]{spawn, fragment, paint, edit, duplicate, delete}) {
             button.setProgrammaticChangeEvents(false);
         }

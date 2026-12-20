@@ -37,7 +37,12 @@ public final class CameraSettings extends Settings {
         return initialZoom;
     }
 
-    public float adjustZoom(float zoom, float steps) {
-        return (float) Math.clamp(zoom * Math.pow(zoomFactor, steps), minZoom, maxZoom);
+    public float minZoom() { return minZoom; }
+
+    public float maxZoom() { return maxZoom; }
+
+    public float adjustZoom(float zoom, float steps, DeveloperSettings limits) {
+        double target = steps == 0 ? zoom : zoom * Math.pow(zoomFactor, steps);
+        return (float) Math.clamp(target, limits.minZoom(), limits.maxZoom());
     }
 }

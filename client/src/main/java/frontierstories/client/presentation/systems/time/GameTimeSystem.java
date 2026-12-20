@@ -26,6 +26,7 @@ public final class GameTimeSystem extends PresentationSystem {
     }
 
     public void rebuild() {
+        clock.setSpeeds(context().stage().session().developer().speeds());
         panel.clearChildren();
         displayedMinute = -1;
         var theme = context().stage().theme();

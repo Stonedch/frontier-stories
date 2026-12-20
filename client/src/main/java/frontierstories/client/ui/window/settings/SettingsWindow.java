@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.config.AudioSettings;
 import frontierstories.client.config.ControlSettings;
+import frontierstories.client.config.DeveloperSettings;
 import frontierstories.client.config.GeneralSettings;
 import frontierstories.client.config.GraphicsSettings;
 import frontierstories.client.config.GraphicsSettings.DisplayMode;
@@ -38,6 +39,8 @@ import java.util.function.Supplier;
 import static frontierstories.client.localization.Localization.text;
 
 public final class SettingsWindow extends ModalWindow {
+    private static final int DEVELOPER_TAB = 5;
+
     private static final float FIELD_GAP = 6;
 
     private static final float FIELD_HEIGHT = 32;
@@ -80,6 +83,12 @@ public final class SettingsWindow extends ModalWindow {
 
     private ControlSettings keys;
 
+    private final List<TextField> speedFields = new ArrayList<>();
+
+    private TextField minZoom;
+
+    private TextField maxZoom;
+
     public SettingsWindow(UiStage stage) {
         super(stage, 560, text("menu.settings"));
         status = new UiLabel("", stage.theme().title, Align.left);
@@ -117,6 +126,11 @@ public final class SettingsWindow extends ModalWindow {
         tabs.addTab(text("settings.audio"), audio(stage.session().audio()));
         keys = new ControlSettings(stage.session().controls());
         tabs.addTab(text("settings.controls"), controls(new GameClockSettings()));
+        if (stage.session().general().developerMode()) {
+            tabs.addTab(text("developer.title"), developer(stage.session().developer()));
+        } else if (index == DEVELOPER_TAB) {
+            index = 0;
+        }
         tabs.onSelect(() -> status.setText(""));
         tabs.select(index);
         content.add(tabs).grow().minHeight(400);
@@ -124,6 +138,14 @@ public final class SettingsWindow extends ModalWindow {
         body.setScrollY(0);
         body.updateVisualScroll();
         invalidateHierarchy();
+    }
+
+    public void openDeveloper() {
+        if (!stage.session().general().developerMode()) return;
+        tabs.select(DEVELOPER_TAB);
+        body.setScrollY(0);
+        body.updateVisualScroll();
+        open();
     }
 
     private void revertTab() {
@@ -136,6 +158,7 @@ public final class SettingsWindow extends ModalWindow {
                 keys = new ControlSettings();
                 yield controls(new GameClockSettings());
             }
+            case DEVELOPER_TAB -> developer(DeveloperSettings.defaults());
             default -> null;
         };
         if (defaults == null) return;
@@ -161,6 +184,7 @@ public final class SettingsWindow extends ModalWindow {
     private void applyDraft() {
         var session = stage.session();
         var previousUi = session.ui();
+        boolean developerMode = session.general().developerMode();
         int index = tabs.selectedIndex();
         String message = "settings.applied";
         try {
@@ -168,7 +192,10 @@ public final class SettingsWindow extends ModalWindow {
             var nextUi = new InterfaceSettings(ui.values());
             var nextGraphics = new GraphicsSettings(graphics.values());
             var nextAudio = new AudioSettings(audio.values());
-            session.apply(nextGeneral, nextUi, nextGraphics, nextAudio, keys).save();
+            var nextDeveloper = developerMode && nextGeneral.developerMode() ? developerDraft() : null;
+            var settings = session.apply(nextGeneral, nextUi, nextGraphics, nextAudio, keys);
+            if (nextDeveloper != null) session.setDeveloper(nextDeveloper);
+            settings.save();
         } catch (IOException error) {
             Gdx.app.error("SettingsWindow", "Cannot save settings", error);
             message = "settings.saveFailed";
@@ -176,6 +203,8 @@ public final class SettingsWindow extends ModalWindow {
             status.setText("settings.displayError".equals(ex.getMessage()) ? text("settings.displayError") : ex.getMessage());
             return;
         }
+        boolean modeChanged = developerMode != session.general().developerMode();
+        if (modeChanged && index == DEVELOPER_TAB) index = 0;
         if (!previousUi.sameTheme(session.ui())) {
             stage.rebuild();
             if (stage.getKeyboardFocus() instanceof SettingsWindow window) {
@@ -183,6 +212,7 @@ public final class SettingsWindow extends ModalWindow {
                 window.status.setText(text(message));
             }
         } else {
+            if (modeChanged) build(index);
             stage.refreshSettings();
             status.setText(text(message));
         }
@@ -193,6 +223,65 @@ public final class SettingsWindow extends ModalWindow {
         group(page, "settings.group.developer");
         toggle(page, general, "developerMode", "settings.developerMode", settings.developerMode());
         return page;
+    }
+
+    private Table developer(DeveloperSettings settings) {
+        var page = new Table().top();
+        var theme = stage.theme();
+        page.add(new UiLabel(text("developer.sessionOnly"), theme.label, Align.left)).growX().padLeft(ROW_INSET).row();
+        group(page, "developer.speeds");
+        speedFields.clear();
+        for (float speed : settings.speeds()) {
+            if (speed > 0) speedFields.add(decimal(speed));
+        }
+        var rows = new Table();
+        page.add(rows).growX().row();
+        speedRows(rows);
+        page.add(new UiButton(text("developer.addSpeed"), theme.primary, () -> {
+            var field = new TextField("", theme.textField);
+            speedFields.add(field);
+            speedRows(rows);
+            stage.setKeyboardFocus(field);
+        })).height(FIELD_HEIGHT).growX().pad(FIELD_GAP, ROW_INSET, 0, ROW_INSET).row();
+        group(page, "developer.zoom");
+        minZoom = decimal(settings.minZoom());
+        maxZoom = decimal(settings.maxZoom());
+        control(page, "developer.minZoom", minZoom);
+        control(page, "developer.maxZoom", maxZoom);
+        return page;
+    }
+
+    private TextField decimal(float value) {
+        return new TextField(Float.toString(value).replaceFirst("\\.0$", ""), stage.theme().textField);
+    }
+
+    private void speedRows(Table rows) {
+        rows.clearChildren();
+        for (var field : speedFields) {
+            var row = settingsRow(rows, text("developer.multiplier"));
+            row.add(field).width(122).height(FIELD_HEIGHT).padRight(FIELD_GAP);
+            var remove = new UiButton(text("editor.remove"), stage.theme().danger, () -> {
+                speedFields.remove(field);
+                speedRows(rows);
+            });
+            remove.setDisabled(speedFields.size() == 1);
+            row.add(remove).width(92).height(FIELD_HEIGHT);
+        }
+    }
+
+    private DeveloperSettings developerDraft() {
+        try {
+            var speeds = new ArrayList<Float>();
+            speeds.add(0f);
+            for (var field : speedFields) speeds.add(decimalValue(field));
+            return new DeveloperSettings(speeds, decimalValue(minZoom), decimalValue(maxZoom));
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException(text("developer.invalidNumber"));
+        }
+    }
+
+    private float decimalValue(TextField field) {
+        return Float.parseFloat(field.getText().strip().replace(',', '.'));
     }
 
     private Table interfacePage(InterfaceSettings settings) {

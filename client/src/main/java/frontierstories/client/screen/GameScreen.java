@@ -256,6 +256,7 @@ public abstract class GameScreen extends Screen {
         if (developerWindow != null) developerWindow.restoreWindows();
         stage.onSettingsChanged(() -> {
             input.apply(session.controls());
+            if (!clock.speeds().equals(session.developer().speeds())) time.rebuild();
             fps.setVisible(stage.settings().showFps());
             if (session.general().developerMode() == (developer != null)) return;
             if (developer == null) {
@@ -275,7 +276,7 @@ public abstract class GameScreen extends Screen {
     private DeveloperWindow createDeveloper(PresentationContext context) {
         developer = createTools(context, false);
         var editor = new EntityEditorWindow(stage, entityRegistry, prototypes, sprites, roster);
-        return new DeveloperWindow(stage, developer, editor::edit);
+        return new DeveloperWindow(stage, developer, editor::edit, pauseMenu::openDeveloperSettings);
     }
 
     @Override

@@ -95,8 +95,8 @@ public final class GameState {
 
     public void save(Path file, View view) throws IOException {
         var rows = captureEntities(entities);
-        var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.speed(),
-            clock.resumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()));
+        var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.persistentSpeed(),
+            clock.persistentResumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()));
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(directory, "save-", ".tmp");
         try {

@@ -21,6 +21,14 @@ public final class SessionSettings {
 
     private UserSettings settings;
 
+    private final DeveloperSettings defaults = DeveloperSettings.defaults();
+
+    private DeveloperSettings developer = defaults;
+
+    public DeveloperSettings developer() { return general().developerMode() ? developer : defaults; }
+
+    public void setDeveloper(DeveloperSettings developer) { this.developer = developer; }
+
     public SessionSettings(Display display, AudioService audioService, UserSettings settings) {
         this.settings = settings;
         Localization.setLanguage(settings.ui().language());

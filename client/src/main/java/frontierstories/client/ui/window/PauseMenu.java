@@ -31,9 +31,17 @@ public final class PauseMenu extends ModalWindow {
         content.add(new UiButton(text("menu.quit"), theme.danger, quit::open));
     }
 
-    public void openSettings() {
+    private SettingsWindow settingsWindow() {
         if (settings == null) settings = new SettingsWindow(stage);
-        settings.open();
+        return settings;
+    }
+
+    public void openSettings() {
+        settingsWindow().open();
+    }
+
+    public void openDeveloperSettings() {
+        settingsWindow().openDeveloper();
     }
 
     private void disabled(String text) {

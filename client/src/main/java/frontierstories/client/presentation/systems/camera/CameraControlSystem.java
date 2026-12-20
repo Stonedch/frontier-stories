@@ -51,9 +51,7 @@ public final class CameraControlSystem extends PresentationSystem {
     public void update(Iterable<Entity> entities, float delta) {
         var input = context().inputService();
         float steps = input.value(CAMERA_ZOOM_IN) - input.value(CAMERA_ZOOM_OUT);
-        if (steps != 0f) {
-            zoom = settings.adjustZoom(zoom, steps);
-        }
+        zoom = settings.adjustZoom(zoom, steps, context().stage().session().developer());
 
         if (followed != null) {
             if (input.isPressed(followKey) && !input.isJustReleased(followKey)
