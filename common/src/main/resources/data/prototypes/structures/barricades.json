@@ -1,0 +1,32 @@
+[
+  {
+    "id": "frontierstories:wall/barricades/barricade",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/barricades/barricade"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/barricades/full",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/barricades/full"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/barricades/directional",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/barricades/directional"]}
+    }
+  }
+]

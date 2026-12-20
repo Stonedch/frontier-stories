@@ -1,5 +1,105 @@
 [
   {
+    "id": "frontierstories:wall/wood",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/wood"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/brass",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/brass"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/brick",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/brick"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/card",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/card"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/concrete",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/concrete"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/debug",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/debug"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/debugalt",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/debugalt"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/gold",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/gold"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/grille",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/grille"]}
+    }
+  },
+  {
+    "id": "frontierstories:wall/grille/broken",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/grille/broken"]}
+    }
+  },
+  {
     "id": "frontierstories:wall/stone",
     "components": {
       "transform": {"direction": "south"},
