@@ -1,87 +1,68 @@
 package frontierstories.client.presentation.systems.background.render;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import frontierstories.client.presentation.systems.background.render.BackdropData.Layer;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import static frontierstories.client.presentation.systems.background.render.BackgroundSprites.wrap;
-
 public final class SpaceBackdrop implements Disposable {
+    private record Layer(Texture texture, float slowness, boolean generated) { }
+
     private final SpriteBatch batch = new SpriteBatch();
 
     private final Matrix4 backdropProjection = new Matrix4();
 
-    private final BackgroundSprites sprites;
-
-    private final BackgroundStars stars;
-
-    private final BackgroundDrift drift;
-
-    private final List<Layer> layers;
-
-    private final float updatesPerSecond;
+    private final List<Layer> layers = new ArrayList<>();
 
     public static Supplier<SpaceBackdrop> queue(AssetManager assets) {
-        var data = BackdropData.queueAssets(assets);
-        return () -> new SpaceBackdrop(assets, data);
-    }
-
-    private SpaceBackdrop(AssetManager assets, BackdropData data) {
-        var settings = data.settings();
-        updatesPerSecond = settings.updatesPerSecond();
-        layers = data.layers();
-        sprites = new BackgroundSprites(batch, assets);
-        stars = new BackgroundStars(sprites, settings);
-        for (var layer : layers) {
-            sprites.texture(layer.texture()).setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
+        var config = new JsonReader().parse(Gdx.files.classpath("data/backgrounds/backdrop.json")).get("layers");
+        for (var layer : config) {
+            if (layer.has("texture")) assets.load(layer.getString("texture"), Texture.class);
         }
-        drift = new BackgroundDrift(sprites, data.objects(), settings);
+        return () -> new SpaceBackdrop(assets, config);
     }
 
-    public void draw(Viewport viewport, double animationTime) {
+    private SpaceBackdrop(AssetManager assets, JsonValue config) {
+        for (var layer : config) {
+            boolean generated = layer.has("stars");
+            var texture = generated ? BackgroundStars.generate(layer.get("stars"))
+                : assets.get(layer.getString("texture"), Texture.class);
+            texture.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
+            layers.add(new Layer(texture, layer.getFloat("slowness"), generated));
+        }
+    }
+
+    public void draw(Viewport viewport, boolean animated) {
         var camera = (OrthographicCamera) viewport.getCamera();
         float width = viewport.getWorldWidth() * camera.zoom;
         float height = viewport.getWorldHeight() * camera.zoom;
-        var position = camera.position;
-        float time = (float) (Math.floor(animationTime * updatesPerSecond) / updatesPerSecond);
         batch.setProjectionMatrix(backdropProjection.setToOrtho2D(0, height, width, -height));
         batch.begin();
         for (var layer : layers) {
-            drawLayer(layer, width, height, position.x, position.y, time);
+            var texture = layer.texture();
+            float parallax = animated ? 1f - layer.slowness() : 0f;
+            float u = 0.5f + (camera.position.x * parallax - width * 0.5f) / texture.getWidth();
+            float v = 0.5f + (camera.position.y * parallax - height * 0.5f) / texture.getHeight();
+            batch.draw(texture, 0, 0, width, height, u, v, u + width / texture.getWidth(), v + height / texture.getHeight());
         }
-        drift.draw(width, height, position.x, position.y, time);
         batch.end();
-    }
-
-    private void drawLayer(Layer layer, float width, float height, float cameraX, float cameraY, float time) {
-        var texture = sprites.texture(layer.texture());
-        float tileWidth = texture.getWidth();
-        float tileHeight = texture.getHeight();
-        float parallax = 1f - layer.slowness();
-        float originX = (width - tileWidth) * 0.5f - cameraX * parallax;
-        float originY = (height - tileHeight) * 0.5f - cameraY * parallax;
-        originX += layer.velocity().x() * time;
-        originY += layer.velocity().y() * time;
-
-        float u = wrap(-originX, tileWidth) / tileWidth;
-        float v = wrap(-originY, tileHeight) / tileHeight;
-        batch.setColor(Color.WHITE);
-        batch.draw(texture, 0, 0, width, height, u, v, u + width / tileWidth, v + height / tileHeight);
-        stars.draw(layer, originX, originY, width, height, time);
     }
 
     @Override
     public void dispose() {
-        sprites.dispose();
+        for (var layer : layers) {
+            if (layer.generated()) layer.texture().dispose();
+        }
         batch.dispose();
     }
 }

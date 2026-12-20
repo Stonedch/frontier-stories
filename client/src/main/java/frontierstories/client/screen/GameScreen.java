@@ -178,7 +178,7 @@ public abstract class GameScreen extends Screen {
     private void registerPresentationSystems(PresentationPipeline presentation, PresentationContext context) {
         cameraControls = new CameraControlSystem(context, state.initialView != null);
         presentation.addSystem(cameraControls);
-        presentation.addSystem(new SpaceBackdropSystem(context, clock, backdrop));
+        presentation.addSystem(new SpaceBackdropSystem(context, backdrop));
         var lighting = new LightingSystem(context, state.tiles, sprites, effects);
         presentation.addSystem(lighting);
         presentation.addSystem(new TileRenderSystem(context, state.tiles, sprites, lighting));
