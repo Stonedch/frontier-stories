@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:slime",
+  "id": "frontierstories:races/slime",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:slime/head",
-        "torso": "frontierstories:slime/torso",
-        "leftArm": "frontierstories:slime/left_arm",
-        "rightArm": "frontierstories:slime/right_arm",
-        "leftHand": "frontierstories:slime/left_hand",
-        "rightHand": "frontierstories:slime/right_hand",
-        "leftLeg": "frontierstories:slime/left_leg",
-        "rightLeg": "frontierstories:slime/right_leg",
-        "leftFoot": "frontierstories:slime/left_foot",
-        "rightFoot": "frontierstories:slime/right_foot"
+        "head": "frontierstories:races/slime/head",
+        "torso": "frontierstories:races/slime/torso",
+        "leftArm": "frontierstories:races/slime/left_arm",
+        "rightArm": "frontierstories:races/slime/right_arm",
+        "leftHand": "frontierstories:races/slime/left_hand",
+        "rightHand": "frontierstories:races/slime/right_hand",
+        "leftLeg": "frontierstories:races/slime/left_leg",
+        "rightLeg": "frontierstories:races/slime/right_leg",
+        "leftFoot": "frontierstories:races/slime/left_foot",
+        "rightFoot": "frontierstories:races/slime/right_foot"
       }
     },
     "appearance": {

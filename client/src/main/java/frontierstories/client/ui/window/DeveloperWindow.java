@@ -1,5 +1,6 @@
 package frontierstories.client.ui.window;
 
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.DeveloperInput;
 import frontierstories.client.ui.kit.UiStage;
@@ -20,9 +21,7 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final UiButton fragment;
 
-    private final SpawnPrototypeWindow prototypes;
-
-    private final TileWindow tiles;
+    private final PlacementWindow picker;
 
     private final UiButton paint;
 
@@ -32,37 +31,42 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final UiButton duplicate;
 
-    private final UiLabel hint;
-
     public DeveloperWindow(UiStage stage, DeveloperInput tools, Consumer<Entity> openEditor) {
         super(stage, 330, text("developer.title"));
         this.tools = tools;
         var theme = stage.theme();
-        content.top().defaults().growX().space(6);
-        hint = new UiLabel(text("developer.idle"), theme.title, Align.left);
-        content.add(hint).height(24).row();
-        content.add(new Divider(theme)).height(1).row();
-        prototypes = new SpawnPrototypeWindow(stage, tools);
-        spawn = new UiButton(text("developer.spawn"), theme.accent, prototypes::open);
-        spawn.setProgrammaticChangeEvents(false);
-        content.add(spawn).height(34).row();
-        fragment = new UiButton(text("developer.spawnFragment"), theme.accent, this::openFragments);
-        fragment.setProgrammaticChangeEvents(false);
-        content.add(fragment).height(34).row();
-        edit = new UiButton(text("developer.edit"), theme.accent, () -> tools.toggleEdit(openEditor));
-        edit.setProgrammaticChangeEvents(false);
-        content.add(edit).height(34).row();
+        content.top().defaults().growX();
+        picker = new PlacementWindow(stage, tools);
+
+        var placement = group("developer.placement");
+        spawn = new UiButton(text("developer.spawn"), theme.accent, picker::openPrototypes);
+        fragment = new UiButton(text("developer.fragment"), theme.accent, this::openFragments);
+        paint = new UiButton(text("developer.tiles"), theme.accent, picker::openTiles);
+        placement.add(spawn).colspan(2).row();
+        placement.add(fragment).uniformX();
+        placement.add(paint).uniformX();
+
+        var entities = group("developer.entities");
+        edit = new UiButton(text("developer.editAction"), theme.accent, () -> tools.toggleEdit(openEditor));
         duplicate = new UiButton(text("developer.duplicate"), theme.accent, tools::toggleDuplicate);
-        duplicate.setProgrammaticChangeEvents(false);
-        content.add(duplicate).height(34).row();
         delete = new UiButton(text("developer.delete"), theme.warning, tools::toggleDelete);
-        delete.setProgrammaticChangeEvents(false);
-        content.add(delete).height(34).row();
-        content.add(new Divider(theme)).height(1).row();
-        tiles = new TileWindow(stage, tools);
-        paint = new UiButton(text("developer.tiles"), theme.accent, tiles::open);
-        paint.setProgrammaticChangeEvents(false);
-        content.add(paint).height(34);
+        entities.add(edit).uniformX();
+        entities.add(duplicate).uniformX().row();
+        entities.add(delete).colspan(2);
+        for (var button : new UiButton[]{spawn, fragment, paint, edit, duplicate, delete}) {
+            button.setProgrammaticChangeEvents(false);
+        }
+    }
+
+    private Table group(String key) {
+        var heading = new Table();
+        heading.add(new UiLabel(text(key), stage.theme().title, Align.left)).padRight(10);
+        heading.add(new Divider(stage.theme())).growX().height(1);
+        content.add(heading).padBottom(6).row();
+        var buttons = new Table();
+        buttons.defaults().growX().height(34).space(6);
+        content.add(buttons).spaceBottom(14).row();
+        return buttons;
     }
 
     private void openFragments() {
@@ -74,7 +78,7 @@ public final class DeveloperWindow extends ModalWindow {
         var actors = stage.getActors();
         for (int i = actors.size - 1; i >= 0; i--) {
             var actor = actors.get(i);
-            if (actor instanceof DeveloperWindow || actor instanceof SpawnPrototypeWindow || actor instanceof TileWindow
+            if (actor instanceof DeveloperWindow || actor instanceof PlacementWindow
                     || actor instanceof FragmentWindow || actor instanceof EntityEditorWindow || actor instanceof ComponentWindow) {
                 ((ModalWindow) actor).requestClose();
             }
@@ -83,9 +87,11 @@ public final class DeveloperWindow extends ModalWindow {
 
     public void restoreWindows() {
         if (stage.wasOpen(DeveloperWindow.class)) open();
-        if (stage.wasOpen(SpawnPrototypeWindow.class)) prototypes.open();
+        if (stage.wasOpen(PlacementWindow.class)) {
+            if (tools.tiling()) picker.openTiles();
+            else picker.openPrototypes();
+        }
         if (stage.wasOpen(FragmentWindow.class)) openFragments();
-        if (stage.wasOpen(TileWindow.class)) tiles.open();
     }
 
     @Override
@@ -96,12 +102,6 @@ public final class DeveloperWindow extends ModalWindow {
         delete.setChecked(tools.deleting());
         edit.setChecked(tools.editing());
         duplicate.setChecked(tools.duplicating());
-        hint.setText(text(tools.tiling() || tools.placingOnGrid() ? "developer.painting"
-            : tools.deleting() ? "developer.deleting"
-            : tools.editing() ? "developer.editing"
-            : tools.choosingSource() ? "developer.chooseSource"
-            : tools.duplicating() ? "developer.placing"
-            : tools.prototype() != null || tools.fragment() != null ? "developer.placing" : "developer.idle"));
         super.act(delta);
     }
 

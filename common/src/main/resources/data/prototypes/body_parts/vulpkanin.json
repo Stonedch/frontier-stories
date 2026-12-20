@@ -1,6 +1,6 @@
 [
   {
-    "id": "frontierstories:vulpkanin/head",
+    "id": "frontierstories:races/vulpkanin/head",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
@@ -9,7 +9,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/torso",
+    "id": "frontierstories:races/vulpkanin/torso",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
@@ -18,7 +18,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/left_arm",
+    "id": "frontierstories:races/vulpkanin/left_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
@@ -27,7 +27,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/right_arm",
+    "id": "frontierstories:races/vulpkanin/right_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
@@ -36,7 +36,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/left_hand",
+    "id": "frontierstories:races/vulpkanin/left_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
@@ -45,7 +45,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/right_hand",
+    "id": "frontierstories:races/vulpkanin/right_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
@@ -54,7 +54,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/left_leg",
+    "id": "frontierstories:races/vulpkanin/left_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
@@ -63,7 +63,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/right_leg",
+    "id": "frontierstories:races/vulpkanin/right_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
@@ -72,7 +72,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/left_foot",
+    "id": "frontierstories:races/vulpkanin/left_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
@@ -81,7 +81,7 @@
     }
   },
   {
-    "id": "frontierstories:vulpkanin/right_foot",
+    "id": "frontierstories:races/vulpkanin/right_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},

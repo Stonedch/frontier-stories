@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:arachnid",
+  "id": "frontierstories:races/arachnid",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:arachnid/head",
-        "torso": "frontierstories:arachnid/torso",
-        "leftArm": "frontierstories:arachnid/left_arm",
-        "rightArm": "frontierstories:arachnid/right_arm",
-        "leftHand": "frontierstories:arachnid/left_hand",
-        "rightHand": "frontierstories:arachnid/right_hand",
-        "leftLeg": "frontierstories:arachnid/left_leg",
-        "rightLeg": "frontierstories:arachnid/right_leg",
-        "leftFoot": "frontierstories:arachnid/left_foot",
-        "rightFoot": "frontierstories:arachnid/right_foot"
+        "head": "frontierstories:races/arachnid/head",
+        "torso": "frontierstories:races/arachnid/torso",
+        "leftArm": "frontierstories:races/arachnid/left_arm",
+        "rightArm": "frontierstories:races/arachnid/right_arm",
+        "leftHand": "frontierstories:races/arachnid/left_hand",
+        "rightHand": "frontierstories:races/arachnid/right_hand",
+        "leftLeg": "frontierstories:races/arachnid/left_leg",
+        "rightLeg": "frontierstories:races/arachnid/right_leg",
+        "leftFoot": "frontierstories:races/arachnid/left_foot",
+        "rightFoot": "frontierstories:races/arachnid/right_foot"
       }
     },
     "markings": {

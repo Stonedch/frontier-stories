@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:gingerbread",
+  "id": "frontierstories:races/gingerbread",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:gingerbread/head",
-        "torso": "frontierstories:gingerbread/torso",
-        "leftArm": "frontierstories:gingerbread/left_arm",
-        "rightArm": "frontierstories:gingerbread/right_arm",
-        "leftHand": "frontierstories:gingerbread/left_hand",
-        "rightHand": "frontierstories:gingerbread/right_hand",
-        "leftLeg": "frontierstories:gingerbread/left_leg",
-        "rightLeg": "frontierstories:gingerbread/right_leg",
-        "leftFoot": "frontierstories:gingerbread/left_foot",
-        "rightFoot": "frontierstories:gingerbread/right_foot"
+        "head": "frontierstories:races/gingerbread/head",
+        "torso": "frontierstories:races/gingerbread/torso",
+        "leftArm": "frontierstories:races/gingerbread/left_arm",
+        "rightArm": "frontierstories:races/gingerbread/right_arm",
+        "leftHand": "frontierstories:races/gingerbread/left_hand",
+        "rightHand": "frontierstories:races/gingerbread/right_hand",
+        "leftLeg": "frontierstories:races/gingerbread/left_leg",
+        "rightLeg": "frontierstories:races/gingerbread/right_leg",
+        "leftFoot": "frontierstories:races/gingerbread/left_foot",
+        "rightFoot": "frontierstories:races/gingerbread/right_foot"
       }
     },
     "appearance": {

@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:reptilian",
+  "id": "frontierstories:races/reptilian",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:reptilian/head",
-        "torso": "frontierstories:reptilian/torso",
-        "leftArm": "frontierstories:reptilian/left_arm",
-        "rightArm": "frontierstories:reptilian/right_arm",
-        "leftHand": "frontierstories:reptilian/left_hand",
-        "rightHand": "frontierstories:reptilian/right_hand",
-        "leftLeg": "frontierstories:reptilian/left_leg",
-        "rightLeg": "frontierstories:reptilian/right_leg",
-        "leftFoot": "frontierstories:reptilian/left_foot",
-        "rightFoot": "frontierstories:reptilian/right_foot"
+        "head": "frontierstories:races/reptilian/head",
+        "torso": "frontierstories:races/reptilian/torso",
+        "leftArm": "frontierstories:races/reptilian/left_arm",
+        "rightArm": "frontierstories:races/reptilian/right_arm",
+        "leftHand": "frontierstories:races/reptilian/left_hand",
+        "rightHand": "frontierstories:races/reptilian/right_hand",
+        "leftLeg": "frontierstories:races/reptilian/left_leg",
+        "rightLeg": "frontierstories:races/reptilian/right_leg",
+        "leftFoot": "frontierstories:races/reptilian/left_foot",
+        "rightFoot": "frontierstories:races/reptilian/right_foot"
       }
     },
     "markings": {

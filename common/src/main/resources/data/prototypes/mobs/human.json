@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:human",
+  "id": "frontierstories:races/human",
   "components": {
     "transform": {
       "direction": "south"
@@ -14,16 +14,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:human/head",
-        "torso": "frontierstories:human/torso",
-        "leftArm": "frontierstories:human/left_arm",
-        "rightArm": "frontierstories:human/right_arm",
-        "leftHand": "frontierstories:human/left_hand",
-        "rightHand": "frontierstories:human/right_hand",
-        "leftLeg": "frontierstories:human/left_leg",
-        "rightLeg": "frontierstories:human/right_leg",
-        "leftFoot": "frontierstories:human/left_foot",
-        "rightFoot": "frontierstories:human/right_foot"
+        "head": "frontierstories:races/human/head",
+        "torso": "frontierstories:races/human/torso",
+        "leftArm": "frontierstories:races/human/left_arm",
+        "rightArm": "frontierstories:races/human/right_arm",
+        "leftHand": "frontierstories:races/human/left_hand",
+        "rightHand": "frontierstories:races/human/right_hand",
+        "leftLeg": "frontierstories:races/human/left_leg",
+        "rightLeg": "frontierstories:races/human/right_leg",
+        "leftFoot": "frontierstories:races/human/left_foot",
+        "rightFoot": "frontierstories:races/human/right_foot"
       }
     },
     "markings": {},

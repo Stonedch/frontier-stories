@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:vulpkanin",
+  "id": "frontierstories:races/vulpkanin",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:vulpkanin/head",
-        "torso": "frontierstories:vulpkanin/torso",
-        "leftArm": "frontierstories:vulpkanin/left_arm",
-        "rightArm": "frontierstories:vulpkanin/right_arm",
-        "leftHand": "frontierstories:vulpkanin/left_hand",
-        "rightHand": "frontierstories:vulpkanin/right_hand",
-        "leftLeg": "frontierstories:vulpkanin/left_leg",
-        "rightLeg": "frontierstories:vulpkanin/right_leg",
-        "leftFoot": "frontierstories:vulpkanin/left_foot",
-        "rightFoot": "frontierstories:vulpkanin/right_foot"
+        "head": "frontierstories:races/vulpkanin/head",
+        "torso": "frontierstories:races/vulpkanin/torso",
+        "leftArm": "frontierstories:races/vulpkanin/left_arm",
+        "rightArm": "frontierstories:races/vulpkanin/right_arm",
+        "leftHand": "frontierstories:races/vulpkanin/left_hand",
+        "rightHand": "frontierstories:races/vulpkanin/right_hand",
+        "leftLeg": "frontierstories:races/vulpkanin/left_leg",
+        "rightLeg": "frontierstories:races/vulpkanin/right_leg",
+        "leftFoot": "frontierstories:races/vulpkanin/left_foot",
+        "rightFoot": "frontierstories:races/vulpkanin/right_foot"
       }
     },
     "markings": {

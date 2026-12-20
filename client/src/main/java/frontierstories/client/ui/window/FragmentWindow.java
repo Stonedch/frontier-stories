@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 
 import frontierstories.common.prototypes.PrototypeRegistry;
 
+import static frontierstories.client.localization.Localization.englishText;
 import static frontierstories.client.localization.Localization.text;
 
 public final class FragmentWindow extends ModalWindow {
@@ -57,8 +58,12 @@ public final class FragmentWindow extends ModalWindow {
         if (edit != null) {
             content.add(new UiButton(text("editor.new"), stage.theme().primary, () -> edit.accept(null))).height(38).row();
         }
-        content.add(new UiLabel(text("editor.library"), stage.theme().title, Align.left)).padTop(10).row();
+        content.add(new UiLabel(libraryText("editor.library"), stage.theme().title, Align.left)).padTop(10).row();
         listFragments();
+    }
+
+    private String libraryText(String key) {
+        return spawn == null ? text(key) : englishText(key);
     }
 
     private void listFragments() {
@@ -87,7 +92,7 @@ public final class FragmentWindow extends ModalWindow {
         }
         var theme = stage.theme();
         if (failed || fragments.isEmpty()) {
-            content.add(new UiLabel(text(failed ? "editor.error" : "editor.empty"), theme.label, Align.left)).row();
+            content.add(new UiLabel(libraryText(failed ? "editor.error" : "editor.empty"), theme.label, Align.left)).row();
         }
         fragments.sort(Comparator.comparing((FragmentFile v) -> v.fragment.key()).thenComparing(FragmentFile::file));
         for (var selected : fragments) {

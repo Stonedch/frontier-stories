@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:moth",
+  "id": "frontierstories:races/moth",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:moth/head",
-        "torso": "frontierstories:moth/torso",
-        "leftArm": "frontierstories:moth/left_arm",
-        "rightArm": "frontierstories:moth/right_arm",
-        "leftHand": "frontierstories:moth/left_hand",
-        "rightHand": "frontierstories:moth/right_hand",
-        "leftLeg": "frontierstories:moth/left_leg",
-        "rightLeg": "frontierstories:moth/right_leg",
-        "leftFoot": "frontierstories:moth/left_foot",
-        "rightFoot": "frontierstories:moth/right_foot"
+        "head": "frontierstories:races/moth/head",
+        "torso": "frontierstories:races/moth/torso",
+        "leftArm": "frontierstories:races/moth/left_arm",
+        "rightArm": "frontierstories:races/moth/right_arm",
+        "leftHand": "frontierstories:races/moth/left_hand",
+        "rightHand": "frontierstories:races/moth/right_hand",
+        "leftLeg": "frontierstories:races/moth/left_leg",
+        "rightLeg": "frontierstories:races/moth/right_leg",
+        "leftFoot": "frontierstories:races/moth/left_foot",
+        "rightFoot": "frontierstories:races/moth/right_foot"
       }
     },
     "markings": {

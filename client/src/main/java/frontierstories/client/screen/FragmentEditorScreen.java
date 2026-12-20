@@ -16,8 +16,7 @@ import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.components.DeveloperOverlay;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.window.FragmentWindow;
-import frontierstories.client.ui.window.TileWindow;
-import frontierstories.client.ui.window.SpawnPrototypeWindow;
+import frontierstories.client.ui.window.PlacementWindow;
 import frontierstories.client.ui.window.EntityEditorWindow;
 import frontierstories.client.presentation.PresentationPipeline;
 import frontierstories.client.presentation.systems.sprites.SpriteRenderSystem;
@@ -59,9 +58,8 @@ public final class FragmentEditorScreen extends GameScreen {
         var stage = context.stage();
         var theme = stage.theme();
         developer = createTools(context, true);
-        var spawn = new SpawnPrototypeWindow(stage, developer);
+        var picker = new PlacementWindow(stage, developer);
         var editor = new EntityEditorWindow(stage, entityRegistry(), prototypes, sprites, roster);
-        var tiles = new TileWindow(stage, developer);
         var coordinates = new UiLabel("", theme.label, Align.right);
         var title = new UiLabel("", theme.label, Align.left);
         title.setEllipsis(true);
@@ -75,11 +73,11 @@ public final class FragmentEditorScreen extends GameScreen {
         info.add(coordinates).padLeft(8);
         var tools = new Table();
         tools.defaults().height(34).space(6).minWidth(0).growX();
-        tools.add(tool("developer.spawn", theme.accent, spawn::open, () -> developer.prototype() != null));
+        tools.add(tool("developer.spawn", theme.accent, picker::openPrototypes, () -> developer.prototype() != null));
         tools.add(tool("developer.edit", theme.accent, () -> developer.toggleEdit(editor::edit), developer::editing));
         tools.add(tool("developer.duplicate", theme.accent, developer::toggleDuplicate, developer::duplicating));
         tools.add(tool("developer.delete", theme.warning, developer::toggleDelete, developer::deleting));
-        tools.add(tool("developer.tiles", theme.accent, tiles::open, developer::tiling));
+        tools.add(tool("developer.tiles", theme.accent, picker::openTiles, developer::tiling));
         var menu = new UiButton(text("menu.title"), theme.primary, this::openMenu);
         var bar = new WidgetGroup() {
             @Override
@@ -105,8 +103,8 @@ public final class FragmentEditorScreen extends GameScreen {
         bar.addActor(info);
         bar.addActor(menu);
         stage.addActor(bar);
-        tiles.open();
-        tiles.setPosition(12, Math.max(54, stage.getHeight() - tiles.getHeight() - 12));
+        picker.openTiles();
+        picker.setPosition(12, Math.max(54, stage.getHeight() - picker.getHeight() - 12));
         developer.toggleTile(developer.tiles().getFirst().id());
     }
 

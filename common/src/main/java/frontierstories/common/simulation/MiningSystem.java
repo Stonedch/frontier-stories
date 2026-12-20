@@ -26,7 +26,7 @@ public final class MiningSystem implements SimulationSystem {
 
     public record Task(Entity wall, Cell cell, Target destination, float elapsed, boolean automatic) implements Component { }
 
-    private static final Identifier PICKAXE = Identifier.parse("frontierstories:pickaxe");
+    private static final Identifier PICKAXE = Identifier.parse("frontierstories:items/pickaxe");
 
     private final SimulationContext context;
 

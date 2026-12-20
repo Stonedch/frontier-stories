@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:diona",
+  "id": "frontierstories:races/diona",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:diona/head",
-        "torso": "frontierstories:diona/torso",
-        "leftArm": "frontierstories:diona/left_arm",
-        "rightArm": "frontierstories:diona/right_arm",
-        "leftHand": "frontierstories:diona/left_hand",
-        "rightHand": "frontierstories:diona/right_hand",
-        "leftLeg": "frontierstories:diona/left_leg",
-        "rightLeg": "frontierstories:diona/right_leg",
-        "leftFoot": "frontierstories:diona/left_foot",
-        "rightFoot": "frontierstories:diona/right_foot"
+        "head": "frontierstories:races/diona/head",
+        "torso": "frontierstories:races/diona/torso",
+        "leftArm": "frontierstories:races/diona/left_arm",
+        "rightArm": "frontierstories:races/diona/right_arm",
+        "leftHand": "frontierstories:races/diona/left_hand",
+        "rightHand": "frontierstories:races/diona/right_hand",
+        "leftLeg": "frontierstories:races/diona/left_leg",
+        "rightLeg": "frontierstories:races/diona/right_leg",
+        "leftFoot": "frontierstories:races/diona/left_foot",
+        "rightFoot": "frontierstories:races/diona/right_foot"
       }
     },
     "markings": {

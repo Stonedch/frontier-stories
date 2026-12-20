@@ -1,5 +1,5 @@
 {
-  "id": "frontierstories:skeleton",
+  "id": "frontierstories:races/skeleton",
   "components": {
     "transform": {
       "direction": "south"
@@ -13,16 +13,16 @@
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},
     "body": {
       "parts": {
-        "head": "frontierstories:skeleton/head",
-        "torso": "frontierstories:skeleton/torso",
-        "leftArm": "frontierstories:skeleton/left_arm",
-        "rightArm": "frontierstories:skeleton/right_arm",
-        "leftHand": "frontierstories:skeleton/left_hand",
-        "rightHand": "frontierstories:skeleton/right_hand",
-        "leftLeg": "frontierstories:skeleton/left_leg",
-        "rightLeg": "frontierstories:skeleton/right_leg",
-        "leftFoot": "frontierstories:skeleton/left_foot",
-        "rightFoot": "frontierstories:skeleton/right_foot"
+        "head": "frontierstories:races/skeleton/head",
+        "torso": "frontierstories:races/skeleton/torso",
+        "leftArm": "frontierstories:races/skeleton/left_arm",
+        "rightArm": "frontierstories:races/skeleton/right_arm",
+        "leftHand": "frontierstories:races/skeleton/left_hand",
+        "rightHand": "frontierstories:races/skeleton/right_hand",
+        "leftLeg": "frontierstories:races/skeleton/left_leg",
+        "rightLeg": "frontierstories:races/skeleton/right_leg",
+        "leftFoot": "frontierstories:races/skeleton/left_foot",
+        "rightFoot": "frontierstories:races/skeleton/right_foot"
       }
     },
     "appearance": {

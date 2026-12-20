@@ -1,6 +1,6 @@
 [
   {
-    "id": "frontierstories:moth/head",
+    "id": "frontierstories:races/moth/head",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
@@ -9,7 +9,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/torso",
+    "id": "frontierstories:races/moth/torso",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
@@ -18,7 +18,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/left_arm",
+    "id": "frontierstories:races/moth/left_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
@@ -27,7 +27,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/right_arm",
+    "id": "frontierstories:races/moth/right_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
@@ -36,7 +36,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/left_hand",
+    "id": "frontierstories:races/moth/left_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
@@ -45,7 +45,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/right_hand",
+    "id": "frontierstories:races/moth/right_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
@@ -54,7 +54,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/left_leg",
+    "id": "frontierstories:races/moth/left_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
@@ -63,7 +63,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/right_leg",
+    "id": "frontierstories:races/moth/right_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
@@ -72,7 +72,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/left_foot",
+    "id": "frontierstories:races/moth/left_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
@@ -81,7 +81,7 @@
     }
   },
   {
-    "id": "frontierstories:moth/right_foot",
+    "id": "frontierstories:races/moth/right_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},

@@ -1,6 +1,6 @@
 [
   {
-    "id": "frontierstories:diona/head",
+    "id": "frontierstories:races/diona/head",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
@@ -9,7 +9,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/torso",
+    "id": "frontierstories:races/diona/torso",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
@@ -18,7 +18,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/left_arm",
+    "id": "frontierstories:races/diona/left_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
@@ -27,7 +27,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/right_arm",
+    "id": "frontierstories:races/diona/right_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
@@ -36,7 +36,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/left_hand",
+    "id": "frontierstories:races/diona/left_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
@@ -45,7 +45,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/right_hand",
+    "id": "frontierstories:races/diona/right_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
@@ -54,7 +54,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/left_leg",
+    "id": "frontierstories:races/diona/left_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
@@ -63,7 +63,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/right_leg",
+    "id": "frontierstories:races/diona/right_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
@@ -72,7 +72,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/left_foot",
+    "id": "frontierstories:races/diona/left_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
@@ -81,7 +81,7 @@
     }
   },
   {
-    "id": "frontierstories:diona/right_foot",
+    "id": "frontierstories:races/diona/right_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},

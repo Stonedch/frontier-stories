@@ -1,6 +1,6 @@
 [
   {
-    "id": "frontierstories:reptilian/head",
+    "id": "frontierstories:races/reptilian/head",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "head"},
@@ -9,7 +9,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/torso",
+    "id": "frontierstories:races/reptilian/torso",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "torso"},
@@ -18,7 +18,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/left_arm",
+    "id": "frontierstories:races/reptilian/left_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftArm"},
@@ -27,7 +27,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/right_arm",
+    "id": "frontierstories:races/reptilian/right_arm",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightArm"},
@@ -36,7 +36,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/left_hand",
+    "id": "frontierstories:races/reptilian/left_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftHand"},
@@ -45,7 +45,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/right_hand",
+    "id": "frontierstories:races/reptilian/right_hand",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightHand"},
@@ -54,7 +54,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/left_leg",
+    "id": "frontierstories:races/reptilian/left_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftLeg"},
@@ -63,7 +63,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/right_leg",
+    "id": "frontierstories:races/reptilian/right_leg",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightLeg"},
@@ -72,7 +72,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/left_foot",
+    "id": "frontierstories:races/reptilian/left_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "leftFoot"},
@@ -81,7 +81,7 @@
     }
   },
   {
-    "id": "frontierstories:reptilian/right_foot",
+    "id": "frontierstories:races/reptilian/right_foot",
     "components": {
       "transform": {"direction": "south"},
       "bodyPart": {"slot": "rightFoot"},

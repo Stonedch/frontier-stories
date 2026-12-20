@@ -44,6 +44,10 @@ public abstract class ModalWindow extends Table {
     }
 
     protected ModalWindow(UiStage stage, float contentWidth, String title) {
+        this(stage, contentWidth, title, null);
+    }
+
+    protected ModalWindow(UiStage stage, float contentWidth, String title, Table toolbar) {
         this.stage = stage;
         this.contentWidth = contentWidth;
         var theme = stage.theme();
@@ -83,7 +87,8 @@ public abstract class ModalWindow extends Table {
         pad(3);
         add(header).growX().height(28).row();
         add(new Divider(theme)).growX().height(1).row();
-        add(body).grow().pad(16, CONTENT_INSET, 16, SCROLL_INSET);
+        if (toolbar != null) add(toolbar).growX().pad(16, CONTENT_INSET, 0, CONTENT_INSET).row();
+        add(body).grow().pad(toolbar == null ? 16 : 8, CONTENT_INSET, 16, SCROLL_INSET);
         addCaptureListener(new DragListener());
         addListener(event -> event instanceof InputEvent input
             && input.getType() == InputEvent.Type.touchDown);

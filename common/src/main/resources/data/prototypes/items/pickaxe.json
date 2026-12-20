@@ -1,6 +1,6 @@
 [
   {
-    "id": "frontierstories:pickaxe",
+    "id": "frontierstories:items/pickaxe",
     "components": {
       "transform": {"direction": "south"},
       "item": {"name": "Pickaxe", "weightGrams": 1000},
