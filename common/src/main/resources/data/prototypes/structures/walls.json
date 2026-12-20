@@ -33,6 +33,16 @@
     }
   },
   {
+    "id": "frontierstories:wall/catwalk",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "collision": {"width": 32, "height": 32},
+      "ambientOcclusion": {},
+      "sprite": {"layers": ["frontierstories:sprites/walls/catwalk"]}
+    }
+  },
+  {
     "id": "frontierstories:wall/floor-web",
     "components": {
       "transform": {"direction": "south"},
