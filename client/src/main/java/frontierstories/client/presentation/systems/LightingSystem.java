@@ -6,6 +6,8 @@ import frontierstories.client.config.PostProcessingSettings;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
+import frontierstories.common.components.AmbientOcclusionComponent;
+import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileMap.Cell;
@@ -43,6 +45,10 @@ public final class LightingSystem extends PresentationSystem {
 
     private Set<Cell> walls = Set.of();
 
+    private Set<Cell> occluders = Set.of();
+
+    private final Set<Cell> currentOccluders = new HashSet<>();
+
     private long revision = -1;
 
     public LightingSystem(PresentationContext context, TileMap map, SpriteRegistry sprites, PostProcessingSettings effects) {
@@ -60,7 +66,13 @@ public final class LightingSystem extends PresentationSystem {
     @Override
     public void update(Iterable<Entity> entities, float delta) {
         var current = sprites.indexWalls(entities);
-        boolean changed = revision != map.revision() || !walls.equals(current);
+        currentOccluders.clear();
+        for (var entity : entities) {
+            if (entity.get(AmbientOcclusionComponent.class) == null) continue;
+            var position = entity.get(TransformComponent.class);
+            if (position != null) currentOccluders.add(Cell.at(position.x(), position.y()));
+        }
+        boolean changed = revision != map.revision() || !walls.equals(current) || !occluders.equals(currentOccluders);
         if (changed) rebuild(current);
         local.update(entities, walls, blocks, changed);
     }
@@ -68,6 +80,7 @@ public final class LightingSystem extends PresentationSystem {
     private void rebuild(Set<Cell> current) {
         revision = map.revision();
         walls = Set.copyOf(current);
+        occluders = Set.copyOf(currentOccluders);
         var levels = calculate(map, walls);
         blocks.clear();
         occlusion.clear();
@@ -186,8 +199,9 @@ public final class LightingSystem extends PresentationSystem {
         float[] factors = null;
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
-                if (!walls.contains(cell.offset(dx, dy))) continue;
-                if (dx != 0 && dy != 0 && (walls.contains(cell.offset(dx, 0)) || walls.contains(cell.offset(0, dy)))) continue;
+                if (dx == 0 && dy == 0) continue;
+                if (!occluders.contains(cell.offset(dx, dy))) continue;
+                if (dx != 0 && dy != 0 && (occluders.contains(cell.offset(dx, 0)) || occluders.contains(cell.offset(0, dy)))) continue;
                 if (factors == null) {
                     factors = new float[BLOCKS * BLOCKS];
                     java.util.Arrays.fill(factors, 1);

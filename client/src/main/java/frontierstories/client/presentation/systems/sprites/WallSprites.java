@@ -13,7 +13,10 @@ import static frontierstories.client.presentation.systems.LightingSystem.BLOCKS;
 final class WallSprites {
     private final TextureRegion[][] corners = new TextureRegion[8][];
 
-    WallSprites(IntFunction<TextureRegion[]> load) {
+    final boolean foreground;
+
+    WallSprites(IntFunction<TextureRegion[]> load, boolean foreground) {
+        this.foreground = foreground;
         for (int mask = 0; mask < corners.length; mask++) {
             corners[mask] = load.apply(mask);
             if (corners[mask].length != 4) throw new IllegalArgumentException("Expected four wall corners for mask " + mask);

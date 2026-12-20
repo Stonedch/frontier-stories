@@ -9,8 +9,12 @@ import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.TileMap.Cell;
 
+import java.util.ArrayList;
+
 public final class SpriteRenderSystem extends PresentationSystem {
     private final SpriteBatch batch = new SpriteBatch();
+
+    private final ArrayList<Runnable> foreground = new ArrayList<>();
 
     private final SpriteRegistry sprites;
 
@@ -61,10 +65,20 @@ public final class SpriteRenderSystem extends PresentationSystem {
                     batch.draw(region, x, y, width, height);
                 } else {
                     var cell = Cell.at(transform.x(), transform.y());
-                    wall.drawLit(batch, sprites.neighbors(), cell, x, y, width, height, lighting.blocks(cell), rgb);
+                    if (wall.foreground) {
+                        float color = batch.getPackedColor();
+                        foreground.add(() -> {
+                            batch.setPackedColor(color);
+                            wall.drawLit(batch, sprites.neighbors(), cell, x, y, width, height, lighting.blocks(cell), rgb);
+                        });
+                    } else {
+                        wall.drawLit(batch, sprites.neighbors(), cell, x, y, width, height, lighting.blocks(cell), rgb);
+                    }
                 }
             }
         }
+        foreground.forEach(Runnable::run);
+        foreground.clear();
         batch.end();
     }
 

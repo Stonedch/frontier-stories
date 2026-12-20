@@ -64,7 +64,8 @@ public final class SpriteRegistry {
             if (entry.has("corners")) {
                 var prefix = entry.getString("corners");
                 for (int mask = 0; mask < 8; mask++) sheet.queue(assets, prefix + mask);
-                walls.put(id, () -> new WallSprites(mask -> sheet.frames(assets, prefix + mask)));
+                boolean foreground = entry.getBoolean("foreground", false);
+                walls.put(id, () -> new WallSprites(mask -> sheet.frames(assets, prefix + mask), foreground));
             }
         }
         return () -> {
