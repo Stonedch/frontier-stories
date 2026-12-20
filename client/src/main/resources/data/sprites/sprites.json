@@ -1,4 +1,5 @@
 {
+  "frontierstories:sprites/bonfire/burning": {"rsi": "assets/structures/bonfire.rsi", "state": "burning"},
   "frontierstories:sprites/items/random": {"rsi": "assets/structures/random.rsi", "state": "randomgrille"},
   "frontierstories:sprites/walls/barricades/barricade": {"rsi": "assets/structures/walls/barricades.rsi", "state": "barricade"},
   "frontierstories:sprites/walls/barricades/full": {"rsi": "assets/structures/walls/barricades.rsi", "state": "barricade_full"},

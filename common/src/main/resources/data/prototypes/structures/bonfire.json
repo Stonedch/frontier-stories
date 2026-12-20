@@ -1,0 +1,9 @@
+{
+  "id": "frontierstories:bonfire",
+  "components": {
+    "transform": {"direction": "south"},
+    "gridPlacement": {},
+    "light": {"rgb": 16763148, "radius": 160, "intensity": 3},
+    "sprite": {"layers": ["frontierstories:sprites/bonfire/burning"]}
+  }
+}

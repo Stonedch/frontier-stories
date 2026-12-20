@@ -28,6 +28,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
+        sprites.advance(delta);
         batch.setProjectionMatrix(context().viewport().getCamera().combined);
         batch.begin();
         for (var entity : entities) {

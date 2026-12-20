@@ -24,7 +24,27 @@ public final class SpriteRegistry {
 
     private static final String LEFT_HAND = "inhand-left";
 
-    private final Map<Identifier, TextureRegion[]> sprites = new HashMap<>();
+    private record Sprite(TextureRegion[] frames, float[] ends) {
+        TextureRegion frame(Direction direction, double time) {
+            if (frames.length == 1) return frames[0];
+            if (ends != null) {
+                double phase = time % ends[ends.length - 1];
+                for (int i = 0; i < ends.length; i++) {
+                    if (phase < ends[i]) return frames[i];
+                }
+            }
+            return frames[switch (direction) {
+                case SOUTH -> 0;
+                case NORTH -> 1;
+                case EAST -> 2;
+                case WEST -> 3;
+            }];
+        }
+    }
+
+    private double animationTime;
+
+    private final Map<Identifier, Sprite> sprites = new HashMap<>();
 
     private final Map<Identifier, TileSprites> tiles = new HashMap<>();
 
@@ -42,14 +62,14 @@ public final class SpriteRegistry {
         var config = new JsonReader().parse(Gdx.files.classpath("data/sprites/sprites.json"));
         var sheets = new HashMap<String, Rsi>();
         var walls = new HashMap<Identifier, Supplier<WallSprites>>();
-        var sources = new HashMap<Identifier, Supplier<TextureRegion[]>>();
+        var sources = new HashMap<Identifier, Supplier<Sprite>>();
         for (var entry : config) {
             var id = Identifier.parse(entry.name);
             var rsi = entry.getString("rsi");
             var path = (rsi.startsWith("assets/") ? rsi : "assets/sprites/" + rsi) + "/";
             var sheet = sheets.computeIfAbsent(path, Rsi::new);
             var state = entry.getString("state");
-            if (sources.putIfAbsent(id, () -> sheet.frames(assets, state)) != null) {
+            if (sources.putIfAbsent(id, () -> sheet.sprite(assets, state)) != null) {
                 throw new IllegalArgumentException("Duplicate sprite: " + id);
             }
             sheet.queue(assets, state);
@@ -57,7 +77,7 @@ public final class SpriteRegistry {
                 if (!sheet.directions.containsKey(hand)) continue;
                 var layer = handLayer(id, hand);
                 sheet.queue(assets, hand);
-                if (sources.putIfAbsent(layer, () -> sheet.frames(assets, hand)) != null) {
+                if (sources.putIfAbsent(layer, () -> sheet.sprite(assets, hand)) != null) {
                     throw new IllegalArgumentException("Duplicate sprite: " + layer);
                 }
             }
@@ -132,17 +152,14 @@ public final class SpriteRegistry {
         return false;
     }
 
+    void advance(float delta) {
+        animationTime += delta;
+    }
+
     public TextureRegion frame(Identifier id, Direction direction) {
-        var frames = sprites.get(id);
-        if (frames == null) throw new IllegalArgumentException("Unknown sprite: " + id);
-        if (frames.length == 1) return frames[0];
-        int frameIndex = switch (direction) {
-            case SOUTH -> 0;
-            case NORTH -> 1;
-            case EAST -> 2;
-            case WEST -> 3;
-        };
-        return frames[frameIndex];
+        var sprite = sprites.get(id);
+        if (sprite == null) throw new IllegalArgumentException("Unknown sprite: " + id);
+        return sprite.frame(direction, animationTime);
     }
 
     private static final class Rsi {
@@ -154,6 +171,8 @@ public final class SpriteRegistry {
 
         private final Map<String, Integer> directions = new HashMap<>();
 
+        private final Map<String, float[]> frameEnds = new HashMap<>();
+
         private final HashSet<String> queued = new HashSet<>();
 
         Rsi(String path) {
@@ -162,7 +181,15 @@ public final class SpriteRegistry {
             width = meta.get("size").getInt("x");
             height = meta.get("size").getInt("y");
             for (var state : meta.get("states")) {
-                directions.put(state.getString("name"), state.getInt("directions", 1));
+                var name = state.getString("name");
+                int count = state.getInt("directions", 1);
+                directions.put(name, count);
+                if (count != 1 || !state.has("delays")) continue;
+                var ends = state.get("delays").get(0).asFloatArray();
+                for (int i = 0; i < ends.length; i++) {
+                    if (i > 0) ends[i] += ends[i - 1];
+                }
+                if (ends.length > 1 && ends[ends.length - 1] > 0) frameEnds.put(name, ends);
             }
         }
 
@@ -174,10 +201,15 @@ public final class SpriteRegistry {
             if (queued.add(name)) assets.load(path + name + ".png", Texture.class);
         }
 
+        Sprite sprite(AssetManager assets, String name) {
+            return new Sprite(frames(assets, name), frameEnds.get(name));
+        }
+
         TextureRegion[] frames(AssetManager assets, String name) {
             var texture = assets.get(path + name + ".png", Texture.class);
             int columns = texture.getWidth() / width;
-            int count = directions.get(name);
+            var ends = frameEnds.get(name);
+            int count = ends == null ? directions.get(name) : ends.length;
             if (columns * (texture.getHeight() / height) < count) {
                 throw new IllegalArgumentException("Incomplete direction sheet: " + path + name);
             }
