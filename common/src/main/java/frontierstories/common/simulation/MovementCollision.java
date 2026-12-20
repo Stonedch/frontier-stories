@@ -3,6 +3,7 @@ package frontierstories.common.simulation;
 import frontierstories.common.components.CollisionComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
+import frontierstories.common.components.OpenOnPassageComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.TileMap.Cell;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 public final class MovementCollision {
-    private static final float UNIT_HALF_SIZE = TileMap.SIZE / 4f;
+    public static final float UNIT_HALF_SIZE = TileMap.SIZE / 4f;
 
     private record Obstacle(Entity entity, float left, float top, float right, float bottom) { }
 
@@ -45,7 +46,7 @@ public final class MovementCollision {
     }
 
     void updateWanderObstacle(Entity entity, TransformComponent position) {
-        if (entity.get(CollisionComponent.class) != null) return;
+        if (entity.get(CollisionComponent.class) != null || entity.get(OpenOnPassageComponent.class) != null) return;
         float half = entity.get(MovementComponent.class) == null ? TileMap.SIZE / 2f : UNIT_HALF_SIZE;
         float extent = half + UNIT_HALF_SIZE;
         wanderObstacles.put(entity, new Obstacle(entity, position.x() - extent, position.y() - extent,

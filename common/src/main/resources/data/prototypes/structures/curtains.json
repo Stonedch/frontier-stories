@@ -1,0 +1,101 @@
+[
+  {
+    "id": "frontierstories:structures/curtains/black",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/black/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/black/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/blue",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/blue/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/blue/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/cyan",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/cyan/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/cyan/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/green",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/green/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/green/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/hospital",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/hospital/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/hospital/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/orange",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/orange/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/orange/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/pink",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/pink/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/pink/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/purple",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/purple/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/purple/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/red",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/red/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/red/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/skyblue",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/skyblue/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/skyblue/open"}
+    }
+  },
+  {
+    "id": "frontierstories:structures/curtains/white",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/curtains/white/closed"]},
+      "openOnPassage": {"openSprite": "frontierstories:sprites/curtains/white/open"}
+    }
+  }
+]

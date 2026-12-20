@@ -5,17 +5,25 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.LightingSystem;
+import frontierstories.common.components.MovementComponent;
+import frontierstories.common.components.OpenOnPassageComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+
+import static frontierstories.common.simulation.MovementCollision.UNIT_HALF_SIZE;
+import static frontierstories.common.simulation.TileMap.SIZE;
 
 public final class SpriteRenderSystem extends PresentationSystem {
     private final SpriteBatch batch = new SpriteBatch();
 
     private final ArrayList<Runnable> foreground = new ArrayList<>();
+
+    private final HashSet<Cell> occupied = new HashSet<>();
 
     private final SpriteRegistry sprites;
 
@@ -30,6 +38,18 @@ public final class SpriteRenderSystem extends PresentationSystem {
     @Override
     public void update(Iterable<Entity> entities, float delta) {
         sprites.advance(delta);
+        occupied.clear();
+        for (var entity : entities) {
+            if (entity.get(MovementComponent.class) == null) continue;
+            var position = entity.get(TransformComponent.class);
+            if (position == null) continue;
+            var first = Cell.at(position.x() - UNIT_HALF_SIZE, position.y() - UNIT_HALF_SIZE);
+            for (int y = first.y(); y * SIZE < position.y() + UNIT_HALF_SIZE; y++) {
+                for (int x = first.x(); x * SIZE < position.x() + UNIT_HALF_SIZE; x++) {
+                    occupied.add(new Cell(x, y));
+                }
+            }
+        }
         batch.setProjectionMatrix(context().viewport().getCamera().combined);
         batch.begin();
         for (var entity : entities) {
@@ -50,15 +70,18 @@ public final class SpriteRenderSystem extends PresentationSystem {
                     offsetY = dy * scale;
                 }
             }
+            var passage = entity.get(OpenOnPassageComponent.class);
+            boolean open = passage != null && occupied.contains(Cell.at(transform.x(), transform.y()));
             for (var layer : sprite.layers()) {
-                var region = sprites.frame(layer.sprite(), transform.direction());
-                var tint = sprites.unshaded(layer.sprite()) ? Color.WHITE : light;
+                var id = open && layer == sprite.layers().getFirst() ? passage.openSprite() : layer.sprite();
+                var region = sprites.frame(id, transform.direction());
+                var tint = sprites.unshaded(id) ? Color.WHITE : light;
                 int rgb = layer.rgb();
                 batch.setColor(tint.r * (rgb >> 16 & 255) / 255f, tint.g * (rgb >> 8 & 255) / 255f,
                     tint.b * (rgb & 255) / 255f, 1);
                 float width = region.getRegionWidth();
                 float height = region.getRegionHeight();
-                var wall = sprites.wall(layer.sprite());
+                var wall = sprites.wall(id);
                 float x = transform.x() - width / 2;
                 float y = transform.y() - height / 2;
                 if ((offsetX != 0 || offsetY != 0) && wall == null) {

@@ -19,6 +19,7 @@ import frontierstories.common.components.EquipmentComponent;
 import frontierstories.common.components.EquippableComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
+import frontierstories.common.components.OpenOnPassageComponent;
 import frontierstories.common.components.PrioritiesComponent;
 import frontierstories.common.components.RandomItemComponent;
 import java.util.concurrent.ThreadLocalRandom;
@@ -217,6 +218,10 @@ public final class PrototypeRegistry {
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "gridPlacement" -> (x, y) -> new GridPlacementComponent();
+            case "openOnPassage" -> {
+                var openSprite = Identifier.parse(requiredString(data, "openSprite"));
+                yield (x, y) -> new OpenOnPassageComponent(openSprite);
+            }
             case "mineable" -> (x, y) -> new MineableComponent();
             case "ambientOcclusion" -> (x, y) -> new AmbientOcclusionComponent();
             case "shadow" -> {
