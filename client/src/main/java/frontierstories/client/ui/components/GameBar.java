@@ -8,7 +8,6 @@ import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.window.PrioritiesWindow;
-import frontierstories.client.ui.window.SquadsWindow;
 import frontierstories.common.simulation.InventorySystem;
 
 import java.util.function.Consumer;
@@ -28,7 +27,9 @@ public final class GameBar extends Table {
 
     private final UiButton statsButton;
 
-    private final SquadsWindow squads;
+    private final SquadsPanel squads;
+
+    private final UiButton squadsButton;
 
     private final PrioritiesWindow priorities;
 
@@ -60,9 +61,11 @@ public final class GameBar extends Table {
         inventoryButton.setProgrammaticChangeEvents(false);
         inventoryButton.setDisabled(!inventory.available());
         add(inventoryButton).width(118);
+        squads = new SquadsPanel(stage, selection);
+        squadsButton = new UiButton(text("squads.title"), theme.accent, () -> togglePanel(squads));
+        squadsButton.setProgrammaticChangeEvents(false);
+        add(squadsButton);
         add().expandX().width(0);
-        squads = new SquadsWindow(stage, selection);
-        add(new UiButton(text("squads.title"), theme.primary, squads::open));
         priorities = new PrioritiesWindow(stage, selection);
         prioritiesButton = new UiButton(text("priorities.title"), theme.primary, priorities::open);
         prioritiesButton.setDisabled(!priorities.available());
@@ -96,10 +99,12 @@ public final class GameBar extends Table {
         if (inventory.getParent() != null) inventory.close();
         if (architect.getParent() != null && input.areaOrder() != null) input.cancel();
         panels.clearChildren();
+        if (opening && panel == squads) squads.refresh();
         if (opening) panels.add(panel).padTop(6);
         architectButton.setChecked(architect.getParent() != null);
         statsButton.setChecked(stats.getParent() != null);
         inventoryButton.setChecked(inventory.getParent() != null);
+        squadsButton.setChecked(squads.getParent() != null);
         panels.invalidateHierarchy();
     }
 
@@ -113,7 +118,6 @@ public final class GameBar extends Table {
     }
 
     public void restoreWindows(UiStage stage) {
-        if (stage.wasOpen(SquadsWindow.class)) squads.open();
         if (stage.wasOpen(PrioritiesWindow.class)) priorities.open();
     }
 

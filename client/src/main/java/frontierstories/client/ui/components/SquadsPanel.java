@@ -1,17 +1,20 @@
-package frontierstories.client.ui.window;
+package frontierstories.client.ui.components;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Align;
 import frontierstories.client.input.SquadSelection;
-import frontierstories.client.ui.components.SquadTabs;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
 import frontierstories.client.ui.kit.panel.Divider;
 import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ConfirmationWindow;
-import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.ecs.Entity;
@@ -25,7 +28,9 @@ import static frontierstories.client.localization.Localization.displayName;
 import static frontierstories.client.localization.Localization.format;
 import static frontierstories.client.localization.Localization.text;
 
-public final class SquadsWindow extends ModalWindow {
+public final class SquadsPanel extends Table {
+    private final UiStage stage;
+
     private final SquadSelection selection;
 
     private final SquadRoster roster;
@@ -52,13 +57,15 @@ public final class SquadsWindow extends ModalWindow {
 
     private int revision = -1;
 
-    public SquadsWindow(UiStage stage, SquadSelection selection) {
-        super(stage, 470, text("squads.title"));
+    public SquadsPanel(UiStage stage, SquadSelection selection) {
+        this.stage = stage;
         this.selection = selection;
         roster = selection.roster();
         var theme = stage.theme();
-        content.top();
-        content.defaults().growX().space(8);
+        setBackground(theme.panel);
+        setTouchable(Touchable.enabled);
+        pad(16);
+        defaults().width(438).space(8);
         var toolbar = new Table();
         count = new UiLabel("", theme.title, Align.left);
         create = new UiButton(text("squads.create"), theme.primary, () -> {
@@ -68,8 +75,8 @@ public final class SquadsWindow extends ModalWindow {
         toolbar.add(count).expandX().left();
         toolbar.add(create).size(100, 32).padRight(6);
         toolbar.add(delete).size(100, 32);
-        content.add(toolbar).row();
-        content.add(new SquadTabs(theme, selection)).minWidth(0).row();
+        add(toolbar).row();
+        add(new SquadTabs(theme, selection)).row();
 
         var editor = new Table();
         name = new TextField("", theme.textField);
@@ -79,16 +86,35 @@ public final class SquadsWindow extends ModalWindow {
         rename = new UiButton(text("squads.rename"), theme.primary, this::rename);
         editor.add(name).minWidth(0).growX().height(34).padRight(6);
         editor.add(rename).size(100, 34);
-        content.add(editor).row();
-        content.add(new Divider(theme)).height(1).row();
-        content.add(rows).row();
+        add(editor).row();
+        add(new Divider(theme)).height(1).row();
+        rows.top();
+        var scroll = new ScrollPane(rows, theme.scrollPane);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setOverscroll(false, false);
+        scroll.setFadeScrollBars(false);
+        scroll.addListener(new InputListener() {
+            @Override
+            public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                if (pointer == -1) stage.setScrollFocus(scroll);
+            }
+
+            @Override
+            public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+                if (pointer == -1 && stage.getScrollFocus() == scroll
+                        && (toActor == null || !toActor.isDescendantOf(scroll))) {
+                    stage.setScrollFocus(null);
+                }
+            }
+        });
+        add(scroll).maxHeight(224);
     }
 
     private void rename() {
         if (displayed != selection.active() || name.getText().isBlank()
                 || name.getText().strip().equals(displayName(displayed.name()))) return;
         roster.rename(displayed, name.getText());
-        stage.setKeyboardFocus(this);
+        stage.setKeyboardFocus(null);
     }
 
     private void confirmDelete() {
@@ -102,22 +128,15 @@ public final class SquadsWindow extends ModalWindow {
     }
 
     @Override
-    public void open() {
-        if (getStage() == null) displayed = null;
-        refresh();
-        super.open();
-    }
-
-    @Override
     public void act(float delta) {
         refresh();
         super.act(delta);
     }
 
-    private void refresh() {
+    void refresh() {
         var active = selection.active();
         roster.collectUnits(current, active);
-        if (active != displayed) name.setText(displayName(active.name()));
+        if (getParent() == null || active != displayed) name.setText(displayName(active.name()));
         rename.setDisabled(name.getText().isBlank() || name.getText().strip().equals(displayName(active.name())));
         if (revision == roster.revision() && displayed == active && units.equals(current) && namesUnchanged()) return;
         displayed = active;
