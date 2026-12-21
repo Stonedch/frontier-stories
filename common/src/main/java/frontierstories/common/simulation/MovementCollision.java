@@ -223,11 +223,17 @@ public final class MovementCollision {
 
     private static final class ObstacleTree {
         private final float left;
+
         private final float top;
+
         private final float right;
+
         private final float bottom;
+
         private final ObstacleTree first;
+
         private final ObstacleTree second;
+
         private final List<Obstacle> boxes;
 
         ObstacleTree(List<Obstacle> entries) {

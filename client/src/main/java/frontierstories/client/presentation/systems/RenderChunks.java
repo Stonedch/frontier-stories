@@ -23,27 +23,49 @@ import java.util.Set;
 
 public final class RenderChunks {
     private final EntityRegistry registry;
+
     private final int padding;
+
     private final Map<Chunk, Set<Entity>> chunks = new HashMap<>();
+
     private final Map<Entity, Chunk> locations = new HashMap<>();
+
     private final Map<Entity, Long> order = new HashMap<>();
+
     private final Map<Entity, Float> reach = new HashMap<>();
+
     private final List<Entity> active = new ArrayList<>();
+
     private final List<Entity> visible = new ArrayList<>();
+
     private final List<Tile> activeTiles = new ArrayList<>();
+
     private final List<Tile> visibleTiles = new ArrayList<>();
+
     private Chunk first;
+
     private Chunk last;
+
     private long nextOrder;
+
     private long revision = -1;
+
     private boolean moved;
+
     private boolean changed;
+
     private boolean tilesChanged;
+
     private boolean rangeChanged = true;
+
     private int margin;
+
     private float left;
+
     private float right;
+
     private float top;
+
     private float bottom;
 
     RenderChunks(EntityRegistry registry, int maxSpriteSize) {
