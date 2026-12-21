@@ -35,7 +35,7 @@ final class CreateTemplateWindow extends ModalWindow {
                 stage.setKeyboardFocus(key);
                 return;
             }
-            var file = TemplateWindow.DIRECTORY.resolve(UUID.randomUUID() + ".json");
+            var file = TileTemplate.DIRECTORY.resolve(UUID.randomUUID() + ".json");
             try {
                 draft.save(file, key.getText(), name.getText());
                 requestClose();

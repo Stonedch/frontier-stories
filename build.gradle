@@ -49,6 +49,20 @@ project(':common') {
         }
     }
 
+    def templates = fileTree('src/main/resources/data/templates') {
+        include '*.json'
+    }
+    def templateIndex = layout.buildDirectory.file('generated/templates/index.txt')
+    def generateTemplateIndex = tasks.register('generateTemplateIndex') {
+        inputs.files(templates).withPathSensitivity(PathSensitivity.RELATIVE)
+        outputs.file(templateIndex)
+        doLast {
+            def output = templateIndex.get().asFile
+            output.parentFile.mkdirs()
+            output.setText(templates.files.collect { it.name }.sort().join('\n'), 'UTF-8')
+        }
+    }
+
     tasks.named('processResources') {
         inputs.property('buildNumber', project.version)
         filesMatching('build-info.properties') {
@@ -56,6 +70,9 @@ project(':common') {
         }
         from(generateIndex) {
             into 'data/prototypes'
+        }
+        from(generateTemplateIndex) {
+            into 'data/templates'
         }
     }
 }

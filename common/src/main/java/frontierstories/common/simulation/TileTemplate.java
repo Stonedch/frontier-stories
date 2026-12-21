@@ -8,7 +8,10 @@ import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.simulation.TileMap.Cell;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -17,6 +20,24 @@ import java.util.List;
 
 public record TileTemplate(String key, String name, List<Entry> tiles, List<JsonObject> entities) {
     private static final Gson JSON = new Gson();
+
+    public static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories", "templates");
+
+    public static void installDefaults() throws IOException {
+        try (var index = TileTemplate.class.getResourceAsStream("/data/templates/index.txt")) {
+            if (index == null) throw new IOException("Missing template index");
+            var reader = new BufferedReader(new InputStreamReader(index, StandardCharsets.UTF_8));
+            Files.createDirectories(DIRECTORY);
+            for (String file; (file = reader.readLine()) != null;) {
+                var target = DIRECTORY.resolve(file);
+                if (Files.exists(target)) continue;
+                try (var source = TileTemplate.class.getResourceAsStream("/data/templates/" + file)) {
+                    if (source == null) throw new IOException("Missing template: " + file);
+                    Files.copy(source, target);
+                }
+            }
+        }
+    }
 
     public record Area(Cell first, Cell last) {
         public static Area between(Cell a, Cell b) {

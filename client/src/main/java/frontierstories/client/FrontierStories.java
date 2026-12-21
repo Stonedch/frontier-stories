@@ -1,5 +1,6 @@
 package frontierstories.client;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
@@ -16,6 +17,8 @@ import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.Scenario;
 
 import frontierstories.common.simulation.GameState;
+import frontierstories.common.simulation.TileTemplate;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -47,6 +50,11 @@ public class FrontierStories extends com.badlogic.gdx.Game {
 
     @Override
     public void create() {
+        try {
+            TileTemplate.installDefaults();
+        } catch (IOException error) {
+            Gdx.app.error("FrontierStories", "Could not install default templates", error);
+        }
         assets = new AssetManager(new ClasspathFileHandleResolver());
         Collections.shuffle(backgrounds);
         audioService.apply(session.audio());

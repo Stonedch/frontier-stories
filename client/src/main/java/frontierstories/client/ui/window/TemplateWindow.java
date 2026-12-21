@@ -22,10 +22,9 @@ import frontierstories.common.prototypes.PrototypeRegistry;
 
 import static frontierstories.client.localization.Localization.format;
 import static frontierstories.client.localization.Localization.text;
+import static frontierstories.common.simulation.TileTemplate.DIRECTORY;
 
 public final class TemplateWindow extends ModalWindow {
-    static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories", "templates");
-
     private record TemplateFile(Path file, TileTemplate template) { }
 
     private final Consumer<TileTemplate> spawn;
