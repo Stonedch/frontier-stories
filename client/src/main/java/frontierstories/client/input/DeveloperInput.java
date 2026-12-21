@@ -4,6 +4,9 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
+import com.badlogic.gdx.utils.Scaling;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
@@ -93,6 +96,25 @@ public final class DeveloperInput extends InputAdapter {
         return sprites.tile(id).preview(cell);
     }
 
+    public Stack preview(Identifier id) {
+        var icon = new Stack();
+        var entity = previewEntity(id);
+        var sprite = BodySpriteSystem.renderedSprite(entity);
+        if (sprite == null) return icon;
+        var position = entity.get(TransformComponent.class);
+        var direction = position == null ? TransformComponent.Direction.SOUTH : position.direction();
+        for (var layer : sprite.layers()) {
+            var frame = new TextureRegion(sprites.frame(layer.sprite(), direction));
+            if (frame.isFlipY()) frame.flip(false, true);
+            var image = new Image(frame);
+            image.setScaling(Scaling.fit);
+            int rgb = layer.rgb();
+            image.setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, 1);
+            icon.add(image);
+        }
+        return icon;
+    }
+
     public Identifier tile() { return tile; }
 
     public boolean erasing() { return erasing; }
@@ -136,9 +158,14 @@ public final class DeveloperInput extends InputAdapter {
         cancel();
         if (active) return;
         prototype = id;
+        ghost = previewEntity(id);
+    }
+
+    private Entity previewEntity(Identifier id) {
         var preview = new EntityRegistry();
-        ghost = prototypes.instantiate(id, preview, 0, 0);
+        var entity = prototypes.instantiate(id, preview, 0, 0);
         bodies.update(preview.entities(), 0);
+        return entity;
     }
 
     public GameState template() { return template; }

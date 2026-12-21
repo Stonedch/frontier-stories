@@ -69,7 +69,10 @@ public final class PlacementWindow extends SearchWindow {
             expanded.add(id.namespace() + ":");
             var label = id.path().substring(id.path().lastIndexOf('/') + 1);
             var button = new UiButton(label, theme.accent, () -> tools.toggleSpawn(id));
+            button.clearChildren();
+            button.add(tools.preview(id)).size(32).padRight(6);
             button.getLabel().setEllipsis(true);
+            button.add(button.getLabel()).minWidth(0).growX();
             button.setProgrammaticChangeEvents(false);
             prototypes.put(id, button);
         }
@@ -101,6 +104,7 @@ public final class PlacementWindow extends SearchWindow {
             var path = prefix + label;
             var first = children.getFirst();
             var prototype = first.toString().equals(path) ? prototypes.get(first) : null;
+            int height = prototype == null ? 34 : 40;
             if (prototype != null) children.removeFirst();
             var row = new Table();
             var branch = path + separator;
@@ -121,7 +125,7 @@ public final class PlacementWindow extends SearchWindow {
             } else {
                 row.add().width(36);
             }
-            row.add(prototype).minWidth(0).growX().height(34);
+            row.add(prototype).minWidth(0).growX().height(height);
             content.add(row).padLeft(depth * 18).row();
             if (open && !children.isEmpty()) {
                 addBranches(children, branch, depth + 1, searching);
