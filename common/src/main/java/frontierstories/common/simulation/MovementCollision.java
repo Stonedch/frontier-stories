@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.WeakHashMap;
 
 public final class MovementCollision {
     public static final float UNIT_HALF_SIZE = TileMap.SIZE / 4f;
@@ -23,6 +24,12 @@ public final class MovementCollision {
 
     private final List<Obstacle> obstacles = new ArrayList<>();
 
+    private record Route(TileMap tiles, long revision, Target start, Target goal, List<Target> points) { }
+
+    private final WeakHashMap<Entity, Route> routes = new WeakHashMap<>();
+
+    private ObstacleTree index;
+
     private final HashMap<Entity, Obstacle> wanderObstacles = new HashMap<>();
 
     public void refresh(Iterable<Entity> entities) {
@@ -30,7 +37,7 @@ public final class MovementCollision {
     }
 
     void refresh(Iterable<Entity> entities, boolean includeWandering) {
-        obstacles.clear();
+        int count = 0;
         wanderObstacles.clear();
         for (var entity : entities) {
             var collision = entity.get(CollisionComponent.class);
@@ -42,8 +49,21 @@ public final class MovementCollision {
             }
             float w = collision.width() / 2 + UNIT_HALF_SIZE;
             float h = collision.height() / 2 + UNIT_HALF_SIZE;
-            obstacles.add(new Obstacle(entity, position.x() - w, position.y() - h, position.x() + w, position.y() + h));
+            var box = new Obstacle(entity, position.x() - w, position.y() - h, position.x() + w, position.y() + h);
+            if (count == obstacles.size()) {
+                obstacles.add(box);
+                index = null;
+            } else if (!obstacles.get(count).equals(box)) {
+                obstacles.set(count, box);
+                index = null;
+            }
+            count++;
         }
+        if (count < obstacles.size()) {
+            obstacles.subList(count, obstacles.size()).clear();
+            index = null;
+        }
+        if (index == null) routes.clear();
     }
 
     void updateWanderObstacle(Entity entity, TransformComponent position) {
@@ -65,6 +85,16 @@ public final class MovementCollision {
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     public List<Target> path(TileMap tiles, Entity unit, Target start, Target goal) {
+        var cached = routes.get(unit);
+        if (cached != null && cached.tiles == tiles && cached.revision == tiles.revision()
+                && cached.start.equals(start) && cached.goal.equals(goal)) return cached.points;
+        if (index == null) index = new ObstacleTree(new ArrayList<>(obstacles));
+        var points = List.copyOf(findPath(tiles, unit, start, goal));
+        routes.put(unit, new Route(tiles, tiles.revision(), start, goal, points));
+        return points;
+    }
+
+    private List<Target> findPath(TileMap tiles, Entity unit, Target start, Target goal) {
         if (inside(unit, goal)) return List.of();
         if (tiles.get(Cell.at(start.x(), start.y())) != null && tiles.get(Cell.at(goal.x(), goal.y())) != null) {
             var grounded = groundPath(tiles, unit, start, goal);
@@ -118,11 +148,52 @@ public final class MovementCollision {
         return tiles.covers(from.x(), from.y(), to.x(), to.y()) && visible(unit, from, to);
     }
 
+    private record Search(Step step, ObstacleTree region, double estimate) {
+        Search(Step step, ObstacleTree region, Target goal) {
+            this(step, region, step.cost + region.distanceTo(step.point) + region.distanceTo(goal));
+        }
+    }
+
     // A shortest detour around rectangular obstacles turns only at exposed corners.
     private List<Target> unrestrictedPath(Entity unit, Target start, Target goal) {
         if (visible(unit, start, goal)) return List.of(goal);
+        var corners = new HashMap<ObstacleTree, List<Target>>();
+        var open = new PriorityQueue<>(Comparator.comparingDouble(Search::estimate));
+        var best = new HashMap<Target, Step>();
+        var first = new Step(start, null, 0, distance(start, goal));
+        open.add(new Search(first, index, goal));
+        best.put(start, first);
+        while (!open.isEmpty()) {
+            var search = open.remove();
+            var current = search.step;
+            if (best.get(current.point) != current) continue;
+            var region = search.region;
+            if (region == null) {
+                if (visible(unit, current.point, goal)) return route(current, goal);
+                open.add(new Search(current, index, goal));
+                continue;
+            }
+            if (region.boxes == null) {
+                open.add(new Search(current, region.first, goal));
+                open.add(new Search(current, region.second, goal));
+                continue;
+            }
+            for (var point : corners.computeIfAbsent(region, key -> exposedCorners(unit, key.boxes))) {
+                double cost = current.cost + distance(current.point, point);
+                var known = best.get(point);
+                if (known != null && known.cost <= cost) continue;
+                if (!visible(unit, current.point, point)) continue;
+                var step = new Step(point, current, cost, cost + distance(point, goal));
+                best.put(point, step);
+                open.add(new Search(step, null, step.estimate));
+            }
+        }
+        return List.of();
+    }
+
+    private List<Target> exposedCorners(Entity unit, List<Obstacle> boxes) {
         var corners = new LinkedHashSet<Target>();
-        for (var box : obstacles) {
+        for (var box : boxes) {
             if (box.entity == unit) continue;
             corners.add(new Target(box.left, box.top));
             corners.add(new Target(box.right, box.top));
@@ -130,27 +201,7 @@ public final class MovementCollision {
             corners.add(new Target(box.right, box.bottom));
         }
         corners.removeIf(point -> inside(unit, point));
-        var open = new PriorityQueue<>(Comparator.comparingDouble(Step::estimate));
-        var best = new HashMap<Target, Step>();
-        var first = new Step(start, null, 0, distance(start, goal));
-        open.add(first);
-        best.put(start, first);
-        while (!open.isEmpty()) {
-            var current = open.remove();
-            if (best.get(current.point) != current) continue;
-            corners.remove(current.point);
-            if (visible(unit, current.point, goal)) return route(current, goal);
-            for (var point : corners) {
-                double cost = current.cost + distance(current.point, point);
-                var known = best.get(point);
-                if (known != null && known.cost <= cost) continue;
-                if (!visible(unit, current.point, point)) continue;
-                var step = new Step(point, current, cost, cost + distance(point, goal));
-                best.put(point, step);
-                open.add(step);
-            }
-        }
-        return List.of();
+        return List.copyOf(corners);
     }
 
     private static List<Target> route(Step current, Target goal) {
@@ -161,17 +212,83 @@ public final class MovementCollision {
     }
 
     private boolean inside(Entity unit, Target point) {
-        if (!WorldBounds.contains(point.x(), point.y())) return true;
-        for (var box : obstacles) {
-            if (box.entity != unit && point.x() > box.left && point.x() < box.right
-                    && point.y() > box.top && point.y() < box.bottom) return true;
-        }
-        return false;
+        return !WorldBounds.contains(point.x(), point.y()) || index.contains(unit, point);
     }
 
     private boolean visible(Entity unit, Target from, Target to) {
-        return WorldBounds.contains(to.x(), to.y())
-            && allowedFraction(unit, from.x(), from.y(), to.x(), to.y()) == 1;
+        if (!WorldBounds.contains(to.x(), to.y())) return false;
+        if (index != null) return !index.blocks(unit, from, to);
+        return allowedFraction(unit, from.x(), from.y(), to.x(), to.y()) == 1;
+    }
+
+    private static final class ObstacleTree {
+        private final float left;
+        private final float top;
+        private final float right;
+        private final float bottom;
+        private final ObstacleTree first;
+        private final ObstacleTree second;
+        private final List<Obstacle> boxes;
+
+        ObstacleTree(List<Obstacle> entries) {
+            float minX = Float.POSITIVE_INFINITY;
+            float minY = Float.POSITIVE_INFINITY;
+            float maxX = Float.NEGATIVE_INFINITY;
+            float maxY = Float.NEGATIVE_INFINITY;
+            for (var box : entries) {
+                minX = Math.min(minX, box.left);
+                minY = Math.min(minY, box.top);
+                maxX = Math.max(maxX, box.right);
+                maxY = Math.max(maxY, box.bottom);
+            }
+            left = minX;
+            top = minY;
+            right = maxX;
+            bottom = maxY;
+            if (entries.size() <= 8) {
+                boxes = List.copyOf(entries);
+                first = second = null;
+            } else {
+                boxes = null;
+                boolean horizontal = right - left >= bottom - top;
+                entries.sort(Comparator.comparingDouble(box -> horizontal ? box.left + box.right : box.top + box.bottom));
+                int middle = entries.size() / 2;
+                first = new ObstacleTree(entries.subList(0, middle));
+                second = new ObstacleTree(entries.subList(middle, entries.size()));
+            }
+        }
+
+        double distanceTo(Target point) {
+            float dx = Math.max(0, Math.max(left - point.x(), point.x() - right));
+            float dy = Math.max(0, Math.max(top - point.y(), point.y() - bottom));
+            return Math.hypot(dx, dy);
+        }
+
+        boolean contains(Entity unit, Target point) {
+            if (point.x() <= left || point.x() >= right || point.y() <= top || point.y() >= bottom) return false;
+            if (boxes == null) return first.contains(unit, point) || second.contains(unit, point);
+            for (var box : boxes) {
+                if (box.entity != unit && point.x() > box.left && point.x() < box.right
+                        && point.y() > box.top && point.y() < box.bottom) return true;
+            }
+            return false;
+        }
+
+        boolean blocks(Entity unit, Target from, Target to) {
+            if (Math.max(from.x(), to.x()) <= left || Math.min(from.x(), to.x()) >= right
+                    || Math.max(from.y(), to.y()) <= top || Math.min(from.y(), to.y()) >= bottom) return false;
+            if (boxes != null) return allowedFraction(unit, from.x(), from.y(), to.x(), to.y(), boxes, false) < 1;
+            float dx = to.x() - from.x();
+            float dy = to.y() - from.y();
+            if (dx != 0 && dy != 0) {
+                float enterX = ((dx > 0 ? left : right) - from.x()) / dx;
+                float enterY = ((dy > 0 ? top : bottom) - from.y()) / dy;
+                float exitX = ((dx > 0 ? right : left) - from.x()) / dx;
+                float exitY = ((dy > 0 ? bottom : top) - from.y()) / dy;
+                if (Math.max(enterX, enterY) >= Math.min(exitX, exitY)) return false;
+            }
+            return first.blocks(unit, from, to) || second.blocks(unit, from, to);
+        }
     }
 
     private static double distance(Target from, Target to) {
@@ -183,7 +300,7 @@ public final class MovementCollision {
         return allowedFraction(unit, x, y, endX, endY, obstacles, false);
     }
 
-    private float allowedFraction(Entity unit, float x, float y, float endX, float endY,
+    private static float allowedFraction(Entity unit, float x, float y, float endX, float endY,
                                   Iterable<Obstacle> boxes, boolean wandering) {
         float dx = endX - x;
         float dy = endY - y;
