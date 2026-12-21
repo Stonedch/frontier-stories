@@ -5,11 +5,19 @@ import frontierstories.common.Identifier;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class EntityRegistry {
     private final Set<Entity> entities = new LinkedHashSet<>();
 
     private final Set<Entity> view = Collections.unmodifiableSet(entities);
+
+    private Consumer<Entity> onChange;
+
+    public void onChange(Consumer<Entity> listener) {
+        onChange = listener;
+        for (var entity : entities) entity.onChange = listener;
+    }
 
     public Iterable<Entity> entities() {
         return view;
@@ -21,7 +29,7 @@ public class EntityRegistry {
 
     public Entity createEntity(Identifier prototypeId) {
         var entity = new Entity(prototypeId);
-        entities.add(entity);
+        restoreEntity(entity);
         return entity;
     }
 
@@ -30,14 +38,23 @@ public class EntityRegistry {
     }
 
     public boolean removeEntity(Entity entity) {
-        return entities.remove(entity);
+        if (!entities.remove(entity)) return false;
+        entity.onChange = null;
+        if (onChange != null) onChange.accept(entity);
+        return true;
     }
 
     public void restoreEntity(Entity entity) {
-        entities.add(entity);
+        if (!entities.add(entity)) return;
+        entity.onChange = onChange;
+        if (onChange != null) onChange.accept(entity);
     }
 
     public void clear() {
-        entities.clear();
+        if (onChange == null) {
+            entities.clear();
+            return;
+        }
+        for (var entity : entities.toArray(Entity[]::new)) removeEntity(entity);
     }
 }

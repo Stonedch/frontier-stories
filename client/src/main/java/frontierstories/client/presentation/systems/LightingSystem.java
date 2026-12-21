@@ -1,6 +1,7 @@
 package frontierstories.client.presentation.systems;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.config.PostProcessingSettings;
 import frontierstories.client.presentation.PresentationContext;
@@ -19,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 public final class LightingSystem extends PresentationSystem {
-    private static final int RANGE = 8;
+    static final int RANGE = 8;
 
     static final int STEPS = 12;
 
@@ -49,12 +50,15 @@ public final class LightingSystem extends PresentationSystem {
 
     private final Set<Cell> currentOccluders = new HashSet<>();
 
-    private long revision = -1;
+    private final RenderChunks chunks;
+
+    public RenderChunks chunks() { return chunks; }
 
     public LightingSystem(PresentationContext context, TileMap map, SpriteRegistry sprites, PostProcessingSettings effects) {
         super(context);
         this.effects = effects;
         this.map = map;
+        chunks = new RenderChunks(context.entityRegistry(), sprites.maxSpriteSize());
         this.sprites = sprites;
         var ambient = new Color(0.08f, 0.09f, 0.12f, 1);
         var spaceLight = new Color(0.23f, 0.39f, 0.68f, 1);
@@ -65,26 +69,26 @@ public final class LightingSystem extends PresentationSystem {
 
     @Override
     public void update(Iterable<Entity> entities, float delta) {
-        var current = sprites.indexWalls(entities);
+        if (!chunks.update((OrthographicCamera) context().viewport().getCamera(), map)) return;
+        var current = sprites.indexWalls(chunks.active());
         currentOccluders.clear();
-        for (var entity : entities) {
+        for (var entity : chunks.active()) {
             if (entity.get(AmbientOcclusionComponent.class) == null) continue;
             var position = entity.get(TransformComponent.class);
             if (position != null) currentOccluders.add(Cell.at(position.x(), position.y()));
         }
-        boolean changed = revision != map.revision() || !walls.equals(current) || !occluders.equals(currentOccluders);
+        boolean changed = chunks.tilesChanged() || !walls.equals(current) || !occluders.equals(currentOccluders);
         if (changed) rebuild(current);
-        local.update(entities, walls, blocks, changed);
+        local.update(chunks.active(), walls, blocks, changed);
     }
 
     private void rebuild(Set<Cell> current) {
-        revision = map.revision();
-        walls = Set.copyOf(current);
-        occluders = Set.copyOf(currentOccluders);
-        var levels = calculate(map, walls);
+        walls = new HashSet<>(current);
+        occluders = new HashSet<>(currentOccluders);
+        var levels = calculate(map, walls, chunks.activeTiles());
         blocks.clear();
         occlusion.clear();
-        for (var tile : map.tiles()) {
+        for (var tile : chunks.activeTiles()) {
             if (!walls.contains(tile.cell())) cache(tile.cell(), levels);
         }
         for (var wall : walls) {
@@ -98,7 +102,7 @@ public final class LightingSystem extends PresentationSystem {
         // Edge strips and corner sprites occupy the adjacent empty cells.
         // Include them only in the rendering grid, after space light propagation.
         var exposed = new Color[]{palette[STEPS]};
-        for (var tile : map.tiles()) {
+        for (var tile : chunks.activeTiles()) {
             if (sprites.tile(tile.id()) == null || sprites.tile(tile.id()).edge(0) == null) continue;
             for (int dy = -1; dy <= 1; dy++) {
                 for (int dx = -1; dx <= 1; dx++) {
@@ -143,9 +147,9 @@ public final class LightingSystem extends PresentationSystem {
         return Math.round(STEPS * exposure);
     }
 
-    static Map<Cell, Float> calculate(TileMap map, Set<Cell> walls) {
+    static Map<Cell, Float> calculate(TileMap map, Set<Cell> walls, Iterable<TileMap.Tile> tiles) {
         var levels = new HashMap<Cell, Float>();
-        for (var tile : map.tiles()) {
+        for (var tile : tiles) {
             var cell = tile.cell();
             if (walls.contains(cell)) continue;
             for (var side : SIDES) {
@@ -282,5 +286,5 @@ public final class LightingSystem extends PresentationSystem {
     }
 
     @Override
-    public void dispose() { }
+    public void dispose() { chunks.dispose(); }
 }

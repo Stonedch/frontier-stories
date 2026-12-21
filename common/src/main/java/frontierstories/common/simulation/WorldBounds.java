@@ -4,7 +4,11 @@ import frontierstories.common.config.Settings;
 import frontierstories.common.simulation.TileMap.Cell;
 
 public final class WorldBounds extends Settings {
-    public static final int LIMIT = new WorldBounds().readInt("limit", TileMap.SIZE, Integer.MAX_VALUE);
+    private static final WorldBounds SETTINGS = new WorldBounds();
+
+    public static final int LIMIT = SETTINGS.readInt("limit", TileMap.SIZE, Integer.MAX_VALUE);
+
+    public static final int CHUNK_SIZE = SETTINGS.readInt("chunkSize", 1, Integer.MAX_VALUE);
 
     public static final int CELL_LIMIT = LIMIT / TileMap.SIZE;
 

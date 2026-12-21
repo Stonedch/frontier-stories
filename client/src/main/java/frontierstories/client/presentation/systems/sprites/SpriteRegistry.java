@@ -55,6 +55,16 @@ public final class SpriteRegistry {
 
     public TileSprites tile(Identifier id) { return tiles.get(id); }
 
+    public int maxSpriteSize() {
+        int size = 0;
+        for (var sprite : sprites.values()) {
+            for (var frame : sprite.frames()) {
+                size = Math.max(size, Math.max(frame.getRegionWidth(), frame.getRegionHeight()));
+            }
+        }
+        return size;
+    }
+
     private SpriteRegistry() { }
 
     public static Supplier<SpriteRegistry> queue(AssetManager assets, PrototypeRegistry prototypes) {

@@ -11,6 +11,8 @@ import java.util.Objects;
 public final class TileMap {
     public static final int SIZE = 32;
 
+    public record Chunk(int x, int y) { }
+
     public record Cell(int x, int y) {
         public static Cell at(float x, float y) {
             return new Cell((int) Math.floor(x / SIZE), (int) Math.floor(y / SIZE));
@@ -18,6 +20,10 @@ public final class TileMap {
 
         public Cell offset(int dx, int dy) {
             return new Cell(x + dx, y + dy);
+        }
+
+        public Chunk chunk() {
+            return new Chunk(Math.floorDiv(x, WorldBounds.CHUNK_SIZE), Math.floorDiv(y, WorldBounds.CHUNK_SIZE));
         }
 
         public float centerX() { return (x + 0.5f) * SIZE; }
@@ -34,11 +40,18 @@ public final class TileMap {
 
     private final Map<Cell, Tile> tiles = new HashMap<>();
 
+    private final Map<Chunk, Map<Cell, Tile>> chunks = new HashMap<>();
+
     private long revision;
 
     public long revision() { return revision; }
 
     public Collection<Tile> tiles() { return Collections.unmodifiableCollection(tiles.values()); }
+
+    public Collection<Tile> tiles(Chunk chunk) {
+        var entries = chunks.get(chunk);
+        return entries == null ? Collections.emptyList() : Collections.unmodifiableCollection(entries.values());
+    }
 
     public Tile get(Cell cell) { return tiles.get(cell); }
 
@@ -111,10 +124,18 @@ public final class TileMap {
 
     public void put(Cell cell, Identifier id) {
         if (!WorldBounds.contains(cell)) return;
-        if (tiles.put(cell, new Tile(cell, id)) == null) revision++;
+        var tile = new Tile(cell, id);
+        if (tile.equals(tiles.put(cell, tile))) return;
+        chunks.computeIfAbsent(cell.chunk(), key -> new HashMap<>()).put(cell, tile);
+        revision++;
     }
 
     public void remove(Cell cell) {
-        if (tiles.remove(cell) != null) revision++;
+        if (tiles.remove(cell) == null) return;
+        var chunk = cell.chunk();
+        var entries = chunks.get(chunk);
+        entries.remove(cell);
+        if (entries.isEmpty()) chunks.remove(chunk);
+        revision++;
     }
 }

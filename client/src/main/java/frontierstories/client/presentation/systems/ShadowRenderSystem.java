@@ -43,7 +43,7 @@ public final class ShadowRenderSystem extends PresentationSystem {
         var camera = (OrthographicCamera) context().viewport().getCamera();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        for (var entity : entities) {
+        for (var entity : lighting.chunks().active()) {
             var shadow = entity.get(ShadowComponent.class);
             if (shadow == null || shadow.opacity() == 0) continue;
             var position = entity.get(TransformComponent.class);

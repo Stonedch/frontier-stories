@@ -46,7 +46,7 @@ public final class TileRenderSystem extends PresentationSystem {
         batch.setProjectionMatrix(camera.combined);
         edgeTiles.clear();
         batch.begin();
-        for (var tile : map.tiles()) {
+        for (var tile : lighting.chunks().visibleTiles()) {
             var cell = tile.cell();
             if (cell.x() < min.x() - 1 || cell.x() > max.x() + 1 || cell.y() < min.y() - 1 || cell.y() > max.y() + 1) continue;
             var art = sprites.tile(tile.id());

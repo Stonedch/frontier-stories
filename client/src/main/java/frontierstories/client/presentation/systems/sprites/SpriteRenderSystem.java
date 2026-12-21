@@ -43,7 +43,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
     public void update(Iterable<Entity> entities, float delta) {
         sprites.advance(delta);
         occupied.clear();
-        for (var entity : entities) {
+        for (var entity : lighting.chunks().active()) {
             if (entity.get(MovementComponent.class) == null) continue;
             var position = entity.get(TransformComponent.class);
             if (position == null) continue;
@@ -56,7 +56,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
         }
         batch.setProjectionMatrix(context().viewport().getCamera().combined);
         batch.begin();
-        for (var entity : entities) {
+        for (var entity : lighting.chunks().visible()) {
             var sprite = BodySpriteSystem.renderedSprite(entity);
             var transform = entity.get(TransformComponent.class);
             if (sprite == null || transform == null) continue;
@@ -106,6 +106,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
                 var wall = sprites.wall(id);
                 float x = transform.x() - width / 2;
                 float y = transform.y() - height / 2;
+                if (!lighting.chunks().intersects(x + offsetX, y + offsetY, width, height)) continue;
                 if ((offsetX != 0 || offsetY != 0) && wall == null) {
                     // Rotate the body and held tool together around the feet.
                     batch.draw(region, x + offsetX, y + offsetY, width / 2, height / 2 + 12, width, height, 1, 1, offsetX);
