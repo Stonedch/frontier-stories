@@ -18,6 +18,7 @@ import frontierstories.common.simulation.Scenario;
 
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.TileTemplate;
+import frontierstories.common.simulation.WorldGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -97,6 +98,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
         openSingleplayer(prototypes -> {
             var state = new GameState();
             scenario.start(prototypes, state.entities, state.roster);
+            WorldGenerator.generate(state, prototypes, 0);
             return state;
         });
     }

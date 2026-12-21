@@ -45,7 +45,10 @@ public final class GameState {
     public record View(float x, float y, float zoom) { }
 
     private record Snapshot(String buildNumber, UUID player, double elapsed, float speed, float resumeSpeed,
-                            View view, List<SquadComponent> squads, List<JsonObject> entities, List<TileMap.Tile> tiles) { }
+                            View view, List<SquadComponent> squads, List<JsonObject> entities, List<TileMap.Tile> tiles,
+                            int generatedLimit) { }
+
+    private int generatedLimit = WorldBounds.CELL_LIMIT;
 
     public final EntityRegistry entities = new EntityRegistry();
 
@@ -96,7 +99,7 @@ public final class GameState {
     public void save(Path file, View view) throws IOException {
         var rows = captureEntities(entities);
         var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.persistentSpeed(),
-            clock.persistentResumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()));
+            clock.persistentResumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()), generatedLimit);
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(directory, "save-", ".tmp");
         try {
@@ -119,11 +122,16 @@ public final class GameState {
         }
         var state = new GameState(snapshot.player, snapshot.view);
         state.clock.restore(snapshot.elapsed);
-        restoreEntities(state.entities, snapshot.entities, PrototypeRegistry.load());
+        var prototypes = PrototypeRegistry.load();
+        restoreEntities(state.entities, snapshot.entities, prototypes);
         state.roster.restore(snapshot.squads);
         if (snapshot.tiles != null) {
             for (var tile : snapshot.tiles) state.tiles.put(tile.cell(), tile.id());
         }
+        if (snapshot.generatedLimit > 0 && snapshot.generatedLimit < WorldBounds.CELL_LIMIT) {
+            WorldGenerator.generate(state, prototypes, snapshot.generatedLimit);
+        }
+        state.generatedLimit = Math.max(state.generatedLimit, snapshot.generatedLimit);
         return state;
     }
 
