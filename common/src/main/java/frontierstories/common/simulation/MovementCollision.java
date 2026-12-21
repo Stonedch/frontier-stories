@@ -1,6 +1,7 @@
 package frontierstories.common.simulation;
 
 import frontierstories.common.components.CollisionComponent;
+import frontierstories.common.components.DoorComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.OpenOnPassageComponent;
@@ -46,7 +47,8 @@ public final class MovementCollision {
     }
 
     void updateWanderObstacle(Entity entity, TransformComponent position) {
-        if (entity.get(CollisionComponent.class) != null || entity.get(OpenOnPassageComponent.class) != null) return;
+        if (entity.get(CollisionComponent.class) != null || entity.get(OpenOnPassageComponent.class) != null
+                || entity.get(DoorComponent.class) != null) return;
         float half = entity.get(MovementComponent.class) == null ? TileMap.SIZE / 2f : UNIT_HALF_SIZE;
         float extent = half + UNIT_HALF_SIZE;
         wanderObstacles.put(entity, new Obstacle(entity, position.x() - extent, position.y() - extent,

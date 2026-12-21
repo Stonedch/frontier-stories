@@ -23,6 +23,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(TransformComponent.class, TransformComponent::define),
         new ComponentType<>(GridPlacementComponent.class, GridPlacementComponent::define),
         new ComponentType<>(OpenOnPassageComponent.class, OpenOnPassageComponent::define),
+        new ComponentType<>(DoorComponent.class, DoorComponent::define),
         new ComponentType<>(CollisionComponent.class, CollisionComponent::define),
         new ComponentType<>(MineableComponent.class, MineableComponent::define),
         new ComponentType<>(LightComponent.class, LightComponent::define),

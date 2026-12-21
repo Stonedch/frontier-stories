@@ -1,0 +1,13 @@
+{
+  "id": "frontierstories:structures/doors/airlock-base",
+  "components": {
+    "transform": {"direction": "south"},
+    "gridPlacement": {},
+    "sprite": {"layers": ["frontierstories:sprites/doors/airlock-base/closed"]},
+    "door": {
+      "openingSprite": "frontierstories:sprites/doors/airlock-base/opening",
+      "openSprite": "frontierstories:sprites/doors/airlock-base/open",
+      "closingSprite": "frontierstories:sprites/doors/airlock-base/closing"
+    }
+  }
+}

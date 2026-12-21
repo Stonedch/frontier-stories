@@ -1,4 +1,8 @@
 {
+  "frontierstories:sprites/doors/airlock-base/closed": {"rsi": "assets/structures/doors/airlock-base.rsi", "state": "closed"},
+  "frontierstories:sprites/doors/airlock-base/opening": {"rsi": "assets/structures/doors/airlock-base.rsi", "state": "opening"},
+  "frontierstories:sprites/doors/airlock-base/open": {"rsi": "assets/structures/doors/airlock-base.rsi", "state": "open"},
+  "frontierstories:sprites/doors/airlock-base/closing": {"rsi": "assets/structures/doors/airlock-base.rsi", "state": "closing"},
   "frontierstories:sprites/curtains/black/closed": {"rsi": "assets/structures/curtains/black.rsi", "state": "closed"},
   "frontierstories:sprites/curtains/black/open": {"rsi": "assets/structures/curtains/black.rsi", "state": "open"},
   "frontierstories:sprites/curtains/blue/closed": {"rsi": "assets/structures/curtains/blue.rsi", "state": "closed"},

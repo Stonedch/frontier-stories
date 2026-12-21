@@ -11,6 +11,7 @@ import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.BodyPartComponent;
 import frontierstories.common.components.CollisionComponent;
+import frontierstories.common.components.DoorComponent;
 import frontierstories.common.components.LightComponent;
 import frontierstories.common.components.ShadowComponent;
 import frontierstories.common.components.ComponentForm;
@@ -218,6 +219,12 @@ public final class PrototypeRegistry {
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "gridPlacement" -> (x, y) -> new GridPlacementComponent();
+            case "door" -> {
+                var opening = Identifier.parse(requiredString(data, "openingSprite"));
+                var open = Identifier.parse(requiredString(data, "openSprite"));
+                var closing = Identifier.parse(requiredString(data, "closingSprite"));
+                yield (x, y) -> new DoorComponent(opening, open, closing);
+            }
             case "openOnPassage" -> {
                 var openSprite = Identifier.parse(requiredString(data, "openSprite"));
                 yield (x, y) -> new OpenOnPassageComponent(openSprite);

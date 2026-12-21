@@ -27,19 +27,19 @@ public final class SpriteRegistry {
     private record Sprite(TextureRegion[] frames, float[] ends, boolean unshaded) {
         TextureRegion frame(Direction direction, double time) {
             if (frames.length == 1) return frames[0];
-            if (ends != null) {
-                double phase = time % ends[ends.length - 1];
-                for (int i = 0; i < ends.length; i++) {
-                    if (phase < ends[i]) return frames[i];
-                }
-            }
-            int frameIndex = switch (direction) {
+            int directionIndex = switch (direction) {
                 case SOUTH -> 0;
                 case NORTH -> 1;
                 case EAST -> 2;
                 case WEST -> 3;
             };
-            return frames[frameIndex];
+            if (ends == null) return frames[directionIndex];
+            int offset = frames.length == ends.length ? 0 : directionIndex * ends.length;
+            double phase = time % ends[ends.length - 1];
+            for (int i = 0; i < ends.length; i++) {
+                if (phase < ends[i]) return frames[offset + i];
+            }
+            return frames[offset + ends.length - 1];
         }
     }
 
@@ -161,9 +161,18 @@ public final class SpriteRegistry {
     }
 
     public TextureRegion frame(Identifier id, Direction direction) {
+        return frame(id, direction, animationTime);
+    }
+
+    float duration(Identifier id) {
+        var ends = sprites.get(id).ends();
+        return ends == null ? 0 : ends[ends.length - 1];
+    }
+
+    TextureRegion frame(Identifier id, Direction direction, double time) {
         var sprite = sprites.get(id);
         if (sprite == null) throw new IllegalArgumentException("Unknown sprite: " + id);
-        return sprite.frame(direction, animationTime);
+        return sprite.frame(direction, time);
     }
 
     private static final class Rsi {
@@ -188,7 +197,7 @@ public final class SpriteRegistry {
                 var name = state.getString("name");
                 int count = state.getInt("directions", 1);
                 directions.put(name, count);
-                if (count != 1 || !state.has("delays")) continue;
+                if (!state.has("delays")) continue;
                 var ends = state.get("delays").get(0).asFloatArray();
                 for (int i = 0; i < ends.length; i++) {
                     if (i > 0) ends[i] += ends[i - 1];
@@ -213,7 +222,7 @@ public final class SpriteRegistry {
             var texture = assets.get(path + name + ".png", Texture.class);
             int columns = texture.getWidth() / width;
             var ends = frameEnds.get(name);
-            int count = ends == null ? directions.get(name) : ends.length;
+            int count = directions.get(name) * (ends == null ? 1 : ends.length);
             if (columns * (texture.getHeight() / height) < count) {
                 throw new IllegalArgumentException("Incomplete direction sheet: " + path + name);
             }

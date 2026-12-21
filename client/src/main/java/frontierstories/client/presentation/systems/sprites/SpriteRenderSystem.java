@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.PresentationSystem;
 import frontierstories.client.presentation.systems.LightingSystem;
+import frontierstories.common.components.DoorComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.OpenOnPassageComponent;
 import frontierstories.common.components.TransformComponent;
@@ -14,6 +15,7 @@ import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.WeakHashMap;
 
 import static frontierstories.common.simulation.MovementCollision.UNIT_HALF_SIZE;
 import static frontierstories.common.simulation.TileMap.SIZE;
@@ -24,6 +26,8 @@ public final class SpriteRenderSystem extends PresentationSystem {
     private final ArrayList<Runnable> foreground = new ArrayList<>();
 
     private final HashSet<Cell> occupied = new HashSet<>();
+
+    private final WeakHashMap<Entity, Float> doorProgress = new WeakHashMap<>();
 
     private final SpriteRegistry sprites;
 
@@ -71,10 +75,28 @@ public final class SpriteRenderSystem extends PresentationSystem {
                 }
             }
             var passage = entity.get(OpenOnPassageComponent.class);
-            boolean open = passage != null && occupied.contains(Cell.at(transform.x(), transform.y()));
+            var door = entity.get(DoorComponent.class);
+            boolean open = (passage != null || door != null) && occupied.contains(Cell.at(transform.x(), transform.y()));
             for (var layer : sprite.layers()) {
-                var id = open && layer == sprite.layers().getFirst() ? passage.openSprite() : layer.sprite();
-                var region = sprites.frame(id, transform.direction());
+                var id = layer.sprite();
+                float time = -1;
+                if (layer == sprite.layers().getFirst()) {
+                    if (door != null) {
+                        var transition = open ? door.openingSprite() : door.closingSprite();
+                        float duration = sprites.duration(transition);
+                        float progress = advanceDoor(entity, open, duration, delta);
+                        if (progress == 1) {
+                            id = door.openSprite();
+                        } else if (progress > 0) {
+                            id = transition;
+                            time = (open ? progress : 1 - progress) * duration;
+                        }
+                    } else if (open) {
+                        id = passage.openSprite();
+                    }
+                }
+                var region = time < 0 ? sprites.frame(id, transform.direction())
+                    : sprites.frame(id, transform.direction(), time);
                 var tint = sprites.unshaded(id) ? Color.WHITE : light;
                 int rgb = layer.rgb();
                 batch.setColor(tint.r * (rgb >> 16 & 255) / 255f, tint.g * (rgb >> 8 & 255) / 255f,
@@ -106,6 +128,16 @@ public final class SpriteRenderSystem extends PresentationSystem {
         foreground.forEach(Runnable::run);
         foreground.clear();
         batch.end();
+    }
+
+    private float advanceDoor(Entity entity, boolean open, float duration, float delta) {
+        float progress = doorProgress.getOrDefault(entity, 0f);
+        if (progress == (open ? 1 : 0)) return progress;
+        float step = duration > 0 ? delta / duration : 1;
+        progress = open ? Math.min(1, progress + step) : Math.max(0, progress - step);
+        if (progress == 0) doorProgress.remove(entity);
+        else doorProgress.put(entity, progress);
+        return progress;
     }
 
     private static float strikeOffset(float elapsed) {
