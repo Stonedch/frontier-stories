@@ -9,7 +9,7 @@ import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ConfirmationWindow;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.Identifier;
-import frontierstories.common.simulation.TileFragment;
+import frontierstories.common.simulation.TileTemplate;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,24 +23,24 @@ import frontierstories.common.prototypes.PrototypeRegistry;
 import static frontierstories.client.localization.Localization.format;
 import static frontierstories.client.localization.Localization.text;
 
-public final class FragmentWindow extends ModalWindow {
-    static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories", "fragments");
+public final class TemplateWindow extends ModalWindow {
+    static final Path DIRECTORY = Path.of(System.getProperty("user.home"), ".frontier-stories", "templates");
 
-    private record FragmentFile(Path file, TileFragment fragment) { }
+    private record TemplateFile(Path file, TileTemplate template) { }
 
-    private final Consumer<TileFragment> spawn;
+    private final Consumer<TileTemplate> spawn;
 
-    public FragmentWindow(UiStage stage, Consumer<TileFragment> spawn) {
-        super(stage, 480, text("developer.spawnFragment"));
+    public TemplateWindow(UiStage stage, Consumer<TileTemplate> spawn) {
+        super(stage, 480, text("developer.spawnTemplate"));
         this.spawn = spawn;
         content.top().defaults().growX().space(6);
-        listFragments();
+        listTemplates();
     }
 
-    private void listFragments() {
+    private void listTemplates() {
         content.clearChildren();
-        content.add(new UiLabel(text("fragment.library"), stage.theme().title, Align.left)).padTop(10).row();
-        var fragments = new ArrayList<FragmentFile>();
+        content.add(new UiLabel(text("template.library"), stage.theme().title, Align.left)).padTop(10).row();
+        var templates = new ArrayList<TemplateFile>();
         boolean failed = false;
         if (Files.isDirectory(DIRECTORY)) {
             var prototypes = PrototypeRegistry.load();
@@ -48,41 +48,41 @@ public final class FragmentWindow extends ModalWindow {
             try (var files = Files.newDirectoryStream(DIRECTORY, "*.json")) {
                 for (var file : files) {
                     try {
-                        var fragment = TileFragment.read(file, prototypes);
-                        for (var tile : fragment.tiles()) {
+                        var template = TileTemplate.read(file, prototypes);
+                        for (var tile : template.tiles()) {
                             if (!ids.contains(Identifier.parse(tile.id()))) throw new IOException(tile.id());
                         }
-                        fragments.add(new FragmentFile(file, fragment));
+                        templates.add(new TemplateFile(file, template));
                     } catch (IOException | RuntimeException error) {
-                        Gdx.app.error("FragmentWindow", file.toString(), error);
+                        Gdx.app.error("TemplateWindow", file.toString(), error);
                         failed = true;
                     }
                 }
             } catch (IOException error) {
-                Gdx.app.error("FragmentWindow", DIRECTORY.toString(), error);
+                Gdx.app.error("TemplateWindow", DIRECTORY.toString(), error);
                 failed = true;
             }
         }
         var theme = stage.theme();
-        if (failed || fragments.isEmpty()) {
-            content.add(new UiLabel(text(failed ? "fragment.error" : "fragment.empty"), theme.label, Align.left)).row();
+        if (failed || templates.isEmpty()) {
+            content.add(new UiLabel(text(failed ? "template.error" : "template.empty"), theme.label, Align.left)).row();
         }
-        fragments.sort(Comparator.comparing((FragmentFile v) -> v.fragment.key()).thenComparing(FragmentFile::file));
-        for (var selected : fragments) {
-            var fragment = selected.fragment;
+        templates.sort(Comparator.comparing((TemplateFile v) -> v.template.key()).thenComparing(TemplateFile::file));
+        for (var selected : templates) {
+            var template = selected.template;
             String id = selected.file.getFileName().toString();
-            String title = "#" + id.substring(0, Math.min(6, id.length())) + "  " + fragment.key()
-                + (fragment.name() == null ? "" : " / " + fragment.name());
+            String title = "#" + id.substring(0, Math.min(6, id.length())) + "  " + template.key()
+                + (template.name() == null ? "" : " / " + template.name());
             var label = new UiLabel(title, theme.label, Align.left);
             label.setEllipsis(true);
             var row = new Table();
             row.add(label).minWidth(0).growX().padRight(8);
-            row.add(new UiButton(text("fragment.spawn"), theme.primary, () -> {
-                spawn.accept(fragment);
+            row.add(new UiButton(text("template.spawn"), theme.primary, () -> {
+                spawn.accept(template);
                 requestClose();
             })).size(94, 34);
-            row.add(new UiButton(text("fragment.delete"), theme.danger, () ->
-                new ConfirmationWindow(stage, format("fragment.confirmDelete", title), text("fragment.delete"),
+            row.add(new UiButton(text("template.delete"), theme.danger, () ->
+                new ConfirmationWindow(stage, format("template.confirmDelete", title), text("template.delete"),
                     () -> delete(selected.file)).open())).size(94, 34).padLeft(6);
             content.add(row).row();
         }
@@ -92,11 +92,11 @@ public final class FragmentWindow extends ModalWindow {
         if (getStage() != stage || !stage.session().general().developerMode()) return;
         try {
             Files.delete(file);
-            listFragments();
+            listTemplates();
         } catch (IOException error) {
-            Gdx.app.error("FragmentWindow", file.toString(), error);
-            listFragments();
-            content.add(new UiLabel(text("fragment.deleteError"), stage.theme().label, Align.left)).row();
+            Gdx.app.error("TemplateWindow", file.toString(), error);
+            listTemplates();
+            content.add(new UiLabel(text("template.deleteError"), stage.theme().label, Align.left)).row();
         }
     }
 }

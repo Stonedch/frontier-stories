@@ -19,7 +19,7 @@ public final class DeveloperWindow extends ModalWindow {
 
     private final UiButton spawn;
 
-    private final UiButton fragment;
+    private final UiButton template;
 
     private final UiButton create;
 
@@ -44,18 +44,18 @@ public final class DeveloperWindow extends ModalWindow {
 
         var placement = group("developer.placement");
         spawn = new UiButton(text("developer.spawn"), theme.accent, picker::openPrototypes);
-        fragment = new UiButton(text("developer.fragment"), theme.accent, this::openFragments);
+        template = new UiButton(text("developer.template"), theme.accent, this::openTemplates);
         paint = new UiButton(text("developer.tiles"), theme.accent, picker::openTiles);
         placement.add(spawn).growX();
         placement.add(paint).row();
 
-        var fragments = group("developer.fragments");
-        create = new UiButton(text("fragment.create"), theme.accent, tools::toggleSelection);
+        var templates = group("developer.templates");
+        create = new UiButton(text("template.create"), theme.accent, tools::toggleSelection);
         apply = new UiButton(text("editor.apply"), theme.primary, this::applySelection);
         apply.setDisabled(true);
-        fragments.add(fragment).colspan(2).row();
-        fragments.add(create).uniformX();
-        fragments.add(apply).uniformX();
+        templates.add(template).colspan(2).row();
+        templates.add(create).uniformX();
+        templates.add(apply).uniformX();
 
         var entities = group("developer.entities");
         edit = new UiButton(text("developer.editAction"), theme.accent, () -> tools.toggleEdit(openEditor));
@@ -66,7 +66,7 @@ public final class DeveloperWindow extends ModalWindow {
         entities.add(delete).colspan(2);
         content.add(new Divider(theme)).height(1).padBottom(6).row();
         content.add(new UiButton(text("developer.settings"), theme.primary, openSettings)).height(34).row();
-        for (var button : new UiButton[]{spawn, fragment, create, paint, edit, duplicate, delete}) {
+        for (var button : new UiButton[]{spawn, template, create, paint, edit, duplicate, delete}) {
             button.setProgrammaticChangeEvents(false);
         }
     }
@@ -86,12 +86,12 @@ public final class DeveloperWindow extends ModalWindow {
         if (tools.area() == null) return;
         var draft = tools.captureSelection();
         tools.cancel();
-        new CreateFragmentWindow(stage, draft).open();
+        new CreateTemplateWindow(stage, draft).open();
     }
 
-    private void openFragments() {
+    private void openTemplates() {
         tools.cancel();
-        new FragmentWindow(stage, tools::selectFragment).open();
+        new TemplateWindow(stage, tools::selectTemplate).open();
     }
 
     public static void closeAll(UiStage stage) {
@@ -99,7 +99,7 @@ public final class DeveloperWindow extends ModalWindow {
         for (int i = actors.size - 1; i >= 0; i--) {
             var actor = actors.get(i);
             if (actor instanceof DeveloperWindow || actor instanceof PlacementWindow
-                    || actor instanceof FragmentWindow || actor instanceof CreateFragmentWindow
+                    || actor instanceof TemplateWindow || actor instanceof CreateTemplateWindow
                     || actor instanceof EntityEditorWindow || actor instanceof ComponentWindow) {
                 ((ModalWindow) actor).requestClose();
             }
@@ -112,13 +112,13 @@ public final class DeveloperWindow extends ModalWindow {
             if (tools.tiling()) picker.openTiles();
             else picker.openPrototypes();
         }
-        if (stage.wasOpen(FragmentWindow.class)) openFragments();
+        if (stage.wasOpen(TemplateWindow.class)) openTemplates();
     }
 
     @Override
     public void act(float delta) {
         spawn.setChecked(tools.prototype() != null);
-        fragment.setChecked(tools.fragment() != null);
+        template.setChecked(tools.template() != null);
         create.setChecked(tools.selecting());
         apply.setDisabled(tools.area() == null);
         paint.setChecked(tools.tiling());
@@ -130,7 +130,7 @@ public final class DeveloperWindow extends ModalWindow {
 
     @Override
     public void requestClose() {
-        if (tools.selecting() || tools.deleting() || tools.editing() || tools.duplicating() || tools.fragment() != null) tools.cancel();
+        if (tools.selecting() || tools.deleting() || tools.editing() || tools.duplicating() || tools.template() != null) tools.cancel();
         super.requestClose();
     }
 }

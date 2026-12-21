@@ -65,10 +65,10 @@ public final class DeveloperOverlay extends Actor {
         int my = Gdx.input.getY();
         if (mx < 0 || my < 0 || mx >= Gdx.graphics.getWidth() || my >= Gdx.graphics.getHeight()) return;
         float color = batch.getPackedColor();
-        if (tools.fragment() != null) {
+        if (tools.template() != null) {
             var anchor = tools.hoveredCell(mx, my);
             if (anchor == null) return;
-            var preview = tools.fragment();
+            var preview = tools.template();
             batch.setColor(1, 1, 1, parentAlpha * 0.7f);
             for (var tile : preview.tiles.tiles()) {
                 var cell = anchor.offset(tile.cell().x(), tile.cell().y());

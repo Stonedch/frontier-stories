@@ -15,7 +15,7 @@ import frontierstories.common.ecs.EntityRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.prototypes.PrototypeRegistry.TilePrototype;
 import frontierstories.common.simulation.TileMap;
-import frontierstories.common.simulation.TileFragment;
+import frontierstories.common.simulation.TileTemplate;
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.TileMap.Cell;
 import frontierstories.common.simulation.WorldBounds;
@@ -36,15 +36,15 @@ public final class DeveloperInput extends InputAdapter {
 
     private Entity ghost;
 
-    private TileFragment selected;
+    private TileTemplate selected;
 
     private boolean selecting;
 
     private Cell selectionStart;
 
-    private TileFragment.Area area;
+    private TileTemplate.Area area;
 
-    private GameState fragment;
+    private GameState template;
 
     private final BodySpriteSystem bodies;
 
@@ -133,11 +133,11 @@ public final class DeveloperInput extends InputAdapter {
         bodies.update(preview.entities(), 0);
     }
 
-    public GameState fragment() { return fragment; }
+    public GameState template() { return template; }
 
     public boolean selecting() { return selecting; }
 
-    public TileFragment.Area area() { return area; }
+    public TileTemplate.Area area() { return area; }
 
     public void toggleSelection() {
         boolean active = selecting;
@@ -145,17 +145,17 @@ public final class DeveloperInput extends InputAdapter {
         selecting = !active;
     }
 
-    public TileFragment.Draft captureSelection() {
+    public TileTemplate.Draft captureSelection() {
         return area.capture(tiles, context.entityRegistry());
     }
 
-    public void selectFragment(TileFragment source) {
+    public void selectTemplate(TileTemplate source) {
         cancel();
         var preview = new GameState();
         source.restore(preview, prototypes);
         bodies.update(preview.entities.entities(), 0);
         selected = source;
-        fragment = preview;
+        template = preview;
     }
 
     public void toggleDelete() {
@@ -165,7 +165,7 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public boolean active() {
-        return selecting || fragment != null || prototype != null || duplicating || deleting || editing() || tiling();
+        return selecting || template != null || prototype != null || duplicating || deleting || editing() || tiling();
     }
 
     public boolean cancel() {
@@ -182,7 +182,7 @@ public final class DeveloperInput extends InputAdapter {
         selecting = false;
         selectionStart = null;
         area = null;
-        fragment = null;
+        template = null;
         deleting = false;
         return active;
     }
@@ -197,7 +197,7 @@ public final class DeveloperInput extends InputAdapter {
             var cell = cellAt(x, y);
             if (WorldBounds.contains(cell)) {
                 selectionStart = cell;
-                area = TileFragment.Area.between(cell, cell);
+                area = TileTemplate.Area.between(cell, cell);
             }
             return true;
         }
@@ -289,7 +289,7 @@ public final class DeveloperInput extends InputAdapter {
     public boolean touchDragged(int x, int y, int pointer) {
         if (pointer == 0 && selectionStart != null) {
             var cell = cellAt(x, y);
-            if (WorldBounds.contains(cell)) area = TileFragment.Area.between(selectionStart, cell);
+            if (WorldBounds.contains(cell)) area = TileTemplate.Area.between(selectionStart, cell);
             return true;
         }
         if (pointer != 0 || !painting) return false;
@@ -308,14 +308,14 @@ public final class DeveloperInput extends InputAdapter {
     }
 
     public Cell hoveredCell(int x, int y) {
-        if ((fragment == null && !tiling()) || overUi(x, y)) return null;
+        if ((template == null && !tiling()) || overUi(x, y)) return null;
         var anchor = cellAt(x, y);
         if (!WorldBounds.contains(anchor)) return null;
-        if (fragment == null) return anchor;
-        for (var tile : fragment.tiles.tiles()) {
+        if (template == null) return anchor;
+        for (var tile : template.tiles.tiles()) {
             if (!WorldBounds.contains(anchor.offset(tile.cell().x(), tile.cell().y()))) return null;
         }
-        for (var entity : fragment.entities.entities()) {
+        for (var entity : template.entities.entities()) {
             var position = entity.get(TransformComponent.class);
             if (position == null) continue;
             float px = position.x() + anchor.x() * TileMap.SIZE;

@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-public record TileFragment(String key, String name, List<Entry> tiles, List<JsonObject> entities) {
+public record TileTemplate(String key, String name, List<Entry> tiles, List<JsonObject> entities) {
     private static final Gson JSON = new Gson();
 
     public record Area(Cell first, Cell last) {
@@ -48,11 +48,11 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
 
     public record Draft(List<Entry> tiles, List<JsonObject> entities) {
         public void save(Path file, String key, String name) throws IOException {
-            var fragment = new TileFragment(key, name, tiles, entities);
+            var template = new TileTemplate(key, name, tiles, entities);
             var directory = Files.createDirectories(file.getParent());
-            var temp = Files.createTempFile(directory, "fragment", ".tmp");
+            var temp = Files.createTempFile(directory, "template", ".tmp");
             try {
-                Files.writeString(temp, JSON.toJson(fragment));
+                Files.writeString(temp, JSON.toJson(template));
                 Files.move(temp, file);
             } finally {
                 Files.deleteIfExists(temp);
@@ -66,12 +66,12 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
         }
     }
 
-    public TileFragment {
+    public TileTemplate {
         key = key.strip();
         name = name == null || name.isBlank() ? null : name.strip();
         tiles = List.copyOf(tiles);
         entities = entities == null ? List.of() : List.copyOf(entities);
-        if (key.isEmpty()) throw new IllegalArgumentException("Missing fragment key");
+        if (key.isEmpty()) throw new IllegalArgumentException("Missing template key");
         var cells = new HashSet<Cell>();
         for (var tile : tiles) {
             if (!cells.add(new Cell(tile.x(), tile.y()))) throw new IllegalArgumentException("Duplicate cell");
@@ -106,17 +106,17 @@ public record TileFragment(String key, String name, List<Entry> tiles, List<Json
         for (var tile : tiles) map.put(origin.offset(tile.x(), tile.y()), Identifier.parse(tile.id()));
     }
 
-    public static TileFragment read(Path file) throws IOException {
+    public static TileTemplate read(Path file) throws IOException {
         return read(file, PrototypeRegistry.load());
     }
 
-    public static TileFragment read(Path file, PrototypeRegistry prototypes) throws IOException {
-        var fragment = JSON.fromJson(Files.readString(file), TileFragment.class);
-        if (fragment == null) throw new IOException("Empty fragment");
-        if (fragment.entities.isEmpty()) return fragment;
+    public static TileTemplate read(Path file, PrototypeRegistry prototypes) throws IOException {
+        var template = JSON.fromJson(Files.readString(file), TileTemplate.class);
+        if (template == null) throw new IOException("Empty template");
+        if (template.entities.isEmpty()) return template;
         var restored = new EntityRegistry();
-        GameState.restoreEntities(restored, fragment.entities, prototypes);
-        return new TileFragment(fragment.key, fragment.name, fragment.tiles, GameState.captureEntities(restored));
+        GameState.restoreEntities(restored, template.entities, prototypes);
+        return new TileTemplate(template.key, template.name, template.tiles, GameState.captureEntities(restored));
     }
 
 }
