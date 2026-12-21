@@ -1,6 +1,7 @@
 package frontierstories.client.ui.window.settings;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -477,6 +478,7 @@ public final class SettingsWindow extends ModalWindow {
         group(page, "settings.group.game");
         binding(page, text("menu.quickSave"), InputActions.QUICK_SAVE);
         binding(page, text("menu.quickLoad"), InputActions.QUICK_LOAD);
+        binding(page, text("controls.rotateEntity"), InputActions.ROTATE_ENTITY);
         group(page, "settings.group.interface");
         binding(page, text("controls.menu"), InputActions.MENU);
         binding(page, text("architect.title"), InputActions.ARCHITECT);
@@ -528,6 +530,8 @@ public final class SettingsWindow extends ModalWindow {
             status.setText("");
             if (binding == null) return;
             if ((mouseOnly && binding.type() != InputBinding.Type.BUTTON)
+                || (action.equals(InputActions.ROTATE_ENTITY) && binding.type() == InputBinding.Type.BUTTON
+                    && (binding.code() == Input.Buttons.LEFT || binding.code() == Input.Buttons.RIGHT))
                 || (menu && binding.type() != InputBinding.Type.KEY)
                 || (binding.type() == InputBinding.Type.SCROLL && !allowsScroll(action))) {
                 status.setText(text("controls.unsupported"));
@@ -548,7 +552,7 @@ public final class SettingsWindow extends ModalWindow {
     private boolean allowsScroll(InputAction action) {
         return !List.of(InputActions.CAMERA_UP, InputActions.CAMERA_DOWN, InputActions.CAMERA_LEFT,
             InputActions.CAMERA_RIGHT, InputActions.CAMERA_BOOST, InputActions.SQUAD_SWITCH,
-            InputActions.SQUAD_MULTI).contains(action);
+            InputActions.SQUAD_MULTI, InputActions.ROTATE_ENTITY).contains(action);
     }
 
     private void group(Table page, String titleKey) {

@@ -85,6 +85,10 @@ public final class InputService extends InputAdapter {
         return state;
     }
 
+    boolean matchesKey(InputAction action, int key) {
+        return state(action).bindings.contains(new InputBinding(InputBinding.Type.KEY, key));
+    }
+
     boolean matchesButton(InputAction action, int button) {
         return state(action).bindings.contains(new InputBinding(InputBinding.Type.BUTTON, button));
     }

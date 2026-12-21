@@ -32,6 +32,12 @@ public final class DeveloperInput extends InputAdapter {
 
     private final Vector2 point = new Vector2();
 
+    private final Vector2 rotationStart = new Vector2();
+
+    private int rotationButton = -1;
+
+    private boolean draggingCamera;
+
     private Identifier prototype;
 
     private Entity ghost;
@@ -178,6 +184,7 @@ public final class DeveloperInput extends InputAdapter {
         editor = null;
         prototype = null;
         ghost = null;
+        rotationButton = -1;
         selected = null;
         selecting = false;
         selectionStart = null;
@@ -187,9 +194,31 @@ public final class DeveloperInput extends InputAdapter {
         return active;
     }
 
+    private boolean rotate() {
+        var position = ghost.get(TransformComponent.class);
+        if (position == null) return false;
+        var directions = TransformComponent.Direction.values();
+        var next = directions[(position.direction().ordinal() + 1) % directions.length];
+        ghost.add(new TransformComponent(position.x(), position.y(), next));
+        return true;
+    }
+
+    @Override
+    public boolean keyDown(int keycode) {
+        return ghost != null && context.inputService().matchesKey(InputActions.ROTATE_ENTITY, keycode) && rotate();
+    }
+
     @Override
     public boolean touchDown(int x, int y, int pointer, int button) {
         if (pointer != 0 || !active()) return false;
+        var input = context.inputService();
+        if (ghost != null && input.matchesButton(InputActions.ROTATE_ENTITY, button) && !overUi(x, y)) {
+            if (!input.matchesButton(InputActions.CAMERA_DRAG, button)) return rotate();
+            rotationStart.set(x, y);
+            rotationButton = button;
+            draggingCamera = false;
+            return false;
+        }
         if (button == Input.Buttons.RIGHT) return cancel();
         if (button != Input.Buttons.LEFT) return false;
         if (overUi(x, y)) return false;
@@ -237,7 +266,14 @@ public final class DeveloperInput extends InputAdapter {
         if (duplicating) {
             var copy = GameState.duplicate(ghost, context.entityRegistry(), x, y);
             prototypes.resolveItem(copy, context.entityRegistry());
-        } else prototypes.spawn(prototype, context.entityRegistry(), x, y);
+        } else {
+            var entity = prototypes.spawn(prototype, context.entityRegistry(), x, y);
+            var preview = ghost.get(TransformComponent.class);
+            var position = entity == null ? null : entity.get(TransformComponent.class);
+            if (position != null && preview != null && position.direction() != preview.direction()) {
+                entity.add(new TransformComponent(position.x(), position.y(), preview.direction()));
+            }
+        }
     }
 
     public boolean placingOnGrid() {
@@ -287,6 +323,10 @@ public final class DeveloperInput extends InputAdapter {
 
     @Override
     public boolean touchDragged(int x, int y, int pointer) {
+        if (pointer == 0 && rotationButton != -1) {
+            draggingCamera |= rotationStart.dst(x, y) >= 6f;
+            return false;
+        }
         if (pointer == 0 && selectionStart != null) {
             var cell = cellAt(x, y);
             if (WorldBounds.contains(cell)) area = TileTemplate.Area.between(selectionStart, cell);
@@ -300,6 +340,11 @@ public final class DeveloperInput extends InputAdapter {
 
     @Override
     public boolean touchUp(int x, int y, int pointer, int button) {
+        if (pointer == 0 && button == rotationButton) {
+            rotationButton = -1;
+            if (!draggingCamera && rotationStart.dst(x, y) < 6f && !overUi(x, y)) rotate();
+            return false;
+        }
         if (button != Input.Buttons.LEFT || !touchDragged(x, y, pointer)) return false;
         selectionStart = null;
         painting = false;

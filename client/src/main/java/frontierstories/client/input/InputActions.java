@@ -36,6 +36,8 @@ public final class InputActions {
 
     public static final InputAction QUICK_LOAD = new InputAction("frontier:game.quickLoad");
 
+    public static final InputAction ROTATE_ENTITY = new InputAction("frontier:game.rotateEntity");
+
     public static final InputAction SQUAD_SELECT = new InputAction("frontier:squad.select");
 
     public static final InputAction SQUAD_MOVE = new InputAction("frontier:squad.move");
@@ -58,7 +60,7 @@ public final class InputActions {
     static void registerDefaults(InputService input, ControlSettings settings) {
         for (var action : List.of(CAMERA_UP, CAMERA_DOWN, CAMERA_LEFT, CAMERA_RIGHT,
                 CAMERA_BOOST, CAMERA_DRAG, CAMERA_ZOOM_IN, CAMERA_ZOOM_OUT, ARCHITECT, STATS, INVENTORY,
-                TIME_PAUSE, QUICK_SAVE, QUICK_LOAD,
+                TIME_PAUSE, QUICK_SAVE, QUICK_LOAD, ROTATE_ENTITY,
                 SQUAD_SELECT, SQUAD_MOVE, SQUAD_PREVIOUS, SQUAD_NEXT, SQUAD_SWITCH, SQUAD_ALL, SQUAD_MULTI)) {
             input.register(action, settings.bindings(action));
         }
