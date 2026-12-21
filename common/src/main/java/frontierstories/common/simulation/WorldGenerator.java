@@ -21,9 +21,14 @@ public final class WorldGenerator {
     private WorldGenerator() { }
 
     public static void generate(GameState state, PrototypeRegistry prototypes, int previousLimit) {
+        generate(state, prototypes, previousLimit, List.of());
+    }
+
+    static void generate(GameState state, PrototypeRegistry prototypes, int previousLimit, List<Scenario.Unit> units) {
         var groups = WorldGeneration.load();
         var templates = loadTemplates(prototypes);
         var occupied = new HashSet<Cell>();
+        for (var unit : units) occupied.add(Cell.at(unit.x(), unit.y()));
         for (var tile : state.tiles.tiles()) occupied.add(tile.cell());
         addEntities(occupied, state.entities);
 

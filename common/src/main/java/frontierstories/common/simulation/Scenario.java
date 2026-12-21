@@ -4,13 +4,19 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.NameComponent;
-import frontierstories.common.ecs.EntityRegistry;
+import frontierstories.common.components.PlayerSpawnPointComponent;
+import frontierstories.common.components.TransformComponent;
+import frontierstories.common.ecs.Entity;
 import frontierstories.common.prototypes.PrototypeRegistry;
+import frontierstories.common.simulation.TileMap.Cell;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public record Scenario(String name, String description, boolean developerOnly, List<Unit> units) {
@@ -42,16 +48,57 @@ public record Scenario(String name, String description, boolean developerOnly, L
         }
     }
 
-    public void start(PrototypeRegistry prototypes, EntityRegistry entities, SquadRoster roster) {
+    TransformComponent start(PrototypeRegistry prototypes, GameState state) {
+        var roster = state.roster;
         var squad = roster.squads().getFirst();
         if (units.size() > roster.capacity() - roster.size(squad)) {
             throw new IllegalArgumentException("Starting squad exceeds capacity: " + name);
         }
-        for (var unit : units) {
-            var entity = prototypes.spawn(Identifier.parse(unit.prototype()), entities, unit.x(), unit.y());
-            if (entity == null) continue;
+        var markers = new ArrayList<Entity>();
+        TransformComponent point = null;
+        for (var entity : state.entities.entities()) {
+            var marker = entity.get(PlayerSpawnPointComponent.class);
+            if (marker == null) continue;
+            markers.add(entity);
+            if (point == null && name.equals(marker.scenario())) point = entity.get(TransformComponent.class);
+        }
+        var cells = point == null ? List.<Cell>of() : spawnCells(state, point);
+        for (int i = 0; i < units.size(); i++) {
+            var unit = units.get(i);
+            float x = point == null ? unit.x() : cells.get(i).centerX();
+            float y = point == null ? unit.y() : cells.get(i).centerY();
+            var entity = prototypes.spawn(Identifier.parse(unit.prototype()), state.entities, x, y);
+            if (entity == null) throw new IllegalStateException("Cannot spawn " + unit.prototype());
             entity.add(new NameComponent(unit.name()));
             if (!roster.recruit(entity, squad)) throw new IllegalStateException("Cannot recruit " + unit.name());
         }
+        markers.forEach(state.entities::removeEntity);
+        return point;
+    }
+
+    private List<Cell> spawnCells(GameState state, TransformComponent point) {
+        var occupied = new HashSet<Cell>();
+        for (var entity : state.entities.entities()) {
+            if (entity.get(PlayerSpawnPointComponent.class) != null) continue;
+            var position = entity.get(TransformComponent.class);
+            if (position != null) occupied.add(Cell.at(position.x(), position.y()));
+        }
+        var origin = Cell.at(point.x(), point.y());
+        boolean onFloor = state.tiles.get(origin) != null;
+        var pending = new ArrayDeque<Cell>();
+        var seen = new HashSet<Cell>();
+        var cells = new ArrayList<Cell>();
+        pending.add(origin);
+        seen.add(origin);
+        while (!pending.isEmpty() && cells.size() < units.size()) {
+            var cell = pending.remove();
+            if (!WorldBounds.contains(cell) || onFloor && state.tiles.get(cell) == null) continue;
+            if (!occupied.contains(cell)) cells.add(cell);
+            for (var next : List.of(cell.offset(1, 0), cell.offset(-1, 0), cell.offset(0, 1), cell.offset(0, -1))) {
+                if (seen.add(next)) pending.add(next);
+            }
+        }
+        if (cells.size() < units.size()) throw new IllegalStateException("Not enough free spawn cells for " + name);
+        return cells;
     }
 }

@@ -5,6 +5,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.assets.loaders.resolvers.ClasspathFileHandleResolver;
 import frontierstories.client.audio.AudioService;
+import frontierstories.client.config.CameraSettings;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.config.UserSettings;
 import frontierstories.client.presentation.systems.background.render.SpaceBackdrop;
@@ -18,7 +19,6 @@ import frontierstories.common.simulation.Scenario;
 
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.TileTemplate;
-import frontierstories.common.simulation.WorldGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -95,12 +95,7 @@ public class FrontierStories extends com.badlogic.gdx.Game {
     }
 
     public void showSingleplayer(Scenario scenario) {
-        openSingleplayer(prototypes -> {
-            var state = new GameState();
-            scenario.start(prototypes, state.entities, state.roster);
-            WorldGenerator.generate(state, prototypes, 0);
-            return state;
-        });
+        openSingleplayer(prototypes -> new GameState(scenario, prototypes, 1f / new CameraSettings().initialZoom()));
     }
 
     private void showSingleplayer(GameState state) {

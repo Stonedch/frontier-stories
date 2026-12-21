@@ -1,0 +1,9 @@
+{
+  "id": "frontierstories:player-spawn-point",
+  "components": {
+    "transform": {"direction": "south"},
+    "gridPlacement": {},
+    "playerSpawnPoint": {"scenario": "NanoTrasen's Debtor"},
+    "sprite": {"layers": ["frontierstories:sprites/walls/debugalt"]}
+  }
+}

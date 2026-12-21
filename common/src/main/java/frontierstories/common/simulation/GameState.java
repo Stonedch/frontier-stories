@@ -64,6 +64,13 @@ public final class GameState {
         this(UUID.randomUUID(), null);
     }
 
+    public GameState(Scenario scenario, PrototypeRegistry prototypes, float zoom) {
+        roster = new SquadRoster(entities, UUID.randomUUID());
+        WorldGenerator.generate(this, prototypes, 0, scenario.units());
+        var point = scenario.start(prototypes, this);
+        initialView = point == null ? null : new View(point.x(), point.y(), zoom);
+    }
+
     private GameState(UUID player, View view) {
         roster = new SquadRoster(entities, player);
         initialView = view;
