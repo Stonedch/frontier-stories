@@ -245,7 +245,7 @@ public abstract class GameScreen extends Screen {
         left.row();
         left.add(bar.panels()).left();
         hud.add(bar).colspan(2).growX();
-        stage.addActor(new SelectionOverlay(context, squadInput));
+        stage.addActor(new SelectionOverlay(context, squadInput, selection, sprites));
         stage.addActor(new DeveloperOverlay(context, sprites, () -> developer));
         stage.addActor(hud);
         bar.restoreWindows(stage);
