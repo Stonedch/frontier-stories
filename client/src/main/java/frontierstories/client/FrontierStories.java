@@ -19,14 +19,23 @@ import frontierstories.common.simulation.Scenario;
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.TileTemplate;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.logging.FileHandler;
+import java.util.logging.Formatter;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 public class FrontierStories extends com.badlogic.gdx.Game {
+    private final Logger lifecycle = Logger.getAnonymousLogger();
+
     private final List<String> backgrounds = new ArrayList<>(List.of(
         "assets/backgrounds/background-00.png",
         "assets/backgrounds/background-01.png",
@@ -50,6 +59,22 @@ public class FrontierStories extends com.badlogic.gdx.Game {
 
     @Override
     public void create() {
+        lifecycle.setUseParentHandlers(false);
+        lifecycle.setLevel(Level.INFO);
+        try {
+            Files.createDirectories(Path.of(System.getProperty("user.home"), ".frontier-stories", "logs"));
+            var file = new FileHandler("%h/.frontier-stories/logs/game.log", true);
+            file.setFormatter(new Formatter() {
+                @Override
+                public String format(LogRecord record) {
+                    return "%1$tF %1$tT [%2$s] %3$s%n".formatted(record.getMillis(), record.getLevel(), formatMessage(record));
+                }
+            });
+            lifecycle.addHandler(file);
+            lifecycle.info("Application started");
+        } catch (IOException error) {
+            Gdx.app.error("FrontierStories", "Could not open game log", error);
+        }
         try {
             TileTemplate.installDefaults();
         } catch (IOException error) {
@@ -141,6 +166,11 @@ public class FrontierStories extends com.badlogic.gdx.Game {
 
     @Override
     public void dispose() {
+        lifecycle.info("Application closing");
+        for (var handler : lifecycle.getHandlers()) {
+            lifecycle.removeHandler(handler);
+            handler.close();
+        }
         var current = getScreen();
         try {
             if (current != null) {
