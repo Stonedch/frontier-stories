@@ -89,6 +89,11 @@ public final class PlacementWindow extends SearchWindow {
         refresh();
     }
 
+    @Override
+    public float getPrefHeight() {
+        return getMaxHeight();
+    }
+
     private void addBranches(List<Identifier> ids, String prefix, int depth, boolean searching) {
         var branches = new TreeMap<String, List<Identifier>>();
         char separator = depth == 0 ? ':' : '/';
