@@ -30,14 +30,8 @@ public final class GameClock {
             .filter(value -> value > 0).findFirst().orElseThrow();
     }
 
-    void restore(double elapsed, float speed, float resumeSpeed) {
-        setSpeed(savedSpeed(resumeSpeed));
-        setSpeed(savedSpeed(speed));
+    void restore(double elapsed) {
         elapsedSeconds = elapsed;
-    }
-
-    private float savedSpeed(float multiplier) {
-        return multiplier == 3 || multiplier == 5 ? 4 : multiplier;
     }
 
     public double elapsedSeconds() {

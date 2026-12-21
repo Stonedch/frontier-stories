@@ -114,11 +114,11 @@ public final class GameState {
     public static GameState load(Path file) throws IOException {
         var snapshot = JSON.fromJson(Files.readString(file), Snapshot.class);
         if (snapshot.player == null || snapshot.squads.isEmpty()
-                || snapshot.view.zoom <= 0 || snapshot.resumeSpeed <= 0) {
+                || snapshot.view.zoom <= 0) {
             throw new IOException("Invalid or unsupported save");
         }
         var state = new GameState(snapshot.player, snapshot.view);
-        state.clock.restore(snapshot.elapsed, snapshot.speed, snapshot.resumeSpeed);
+        state.clock.restore(snapshot.elapsed);
         restoreEntities(state.entities, snapshot.entities, PrototypeRegistry.load());
         state.roster.restore(snapshot.squads);
         if (snapshot.tiles != null) {
