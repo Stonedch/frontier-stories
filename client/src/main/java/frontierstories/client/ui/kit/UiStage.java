@@ -14,6 +14,7 @@ import frontierstories.client.config.InterfaceSettings;
 import frontierstories.client.config.SessionSettings;
 import frontierstories.client.ui.kit.window.ModalWindow;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import com.badlogic.gdx.math.Rectangle;
@@ -121,17 +122,60 @@ public final class UiStage extends Stage {
 
     public void showModal(ModalWindow window) {
         if (window.getStage() != this) {
+            var anchor = topModal();
             addActor(window);
-            window.layoutOnOpen();
+            boolean centered = window.layoutOnOpen();
             var bounds = previousWindows.get(window.getClass());
             if (bounds != null) {
                 if (settings().rememberWindowSizes()) window.setSize(bounds.width, bounds.height);
-                if (settings().rememberWindowPositions()) window.setPosition(bounds.x, bounds.y);
+                if (settings().rememberWindowPositions()) {
+                    window.setPosition(bounds.x, bounds.y);
+                    centered = false;
+                }
                 window.fitToStage();
             }
+            if (anchor != null) placeBeside(window, anchor, centered);
         }
         window.toFront();
         setKeyboardFocus(window);
+    }
+
+    private void placeBeside(ModalWindow window, ModalWindow anchor, boolean centered) {
+        float width = window.getWidth();
+        float height = window.getHeight();
+        float maxX = getWidth() - width;
+        float maxY = getHeight() - height;
+        float centerX = anchor.getX() + (anchor.getWidth() - width) / 2;
+        float centerY = anchor.getY() + (anchor.getHeight() - height) / 2;
+        var candidate = new Rectangle(window.getX(), window.getY(), width, height);
+        var occupied = new ArrayList<Rectangle>();
+        var xs = new ArrayList<Float>();
+        var ys = new ArrayList<Float>();
+        ys.add(Math.clamp(centerY, 0, maxY));
+        for (var actor : getActors()) {
+            if (!(actor instanceof ModalWindow other) || other == window || !other.isVisible()) continue;
+            occupied.add(new Rectangle(other.getX(), other.getY(), other.getWidth(), other.getHeight()));
+            xs.add(other.getRight());
+            xs.add(other.getX() - width);
+            ys.add(other.getY() - height);
+            ys.add(other.getTop());
+        }
+        if (!centered && occupied.stream().noneMatch(candidate::overlaps)) return;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (float x : xs) {
+            if (x < 0 || x > maxX) continue;
+            if (x < anchor.getRight() && x + width > anchor.getX()) continue;
+            for (float y : ys) {
+                if (y < 0 || y > maxY) continue;
+                if (y >= anchor.getTop() || y + height <= anchor.getY()) continue;
+                double distance = Math.hypot(x - centerX, y - centerY);
+                if (distance >= nearest) continue;
+                candidate.setPosition(x, y);
+                if (occupied.stream().anyMatch(candidate::overlaps)) continue;
+                nearest = distance;
+                window.setPosition(x, y);
+            }
+        }
     }
 
     public void dismissModal(ModalWindow window) {

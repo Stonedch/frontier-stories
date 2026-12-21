@@ -134,11 +134,12 @@ public abstract class ModalWindow extends Table {
         return MathUtils.floor(stage.getHeight() * stage.settings().maxWindowSizePercent() / 100f);
     }
 
-    public void layoutOnOpen() {
+    public boolean layoutOnOpen() {
         var settings = stage.settings();
         boolean restoreSize = !positioned || !settings.rememberWindowSizes();
         boolean center = !positioned || !settings.rememberWindowPositions();
         fitToStage(restoreSize, center);
+        return center;
     }
 
     public void fitToStage() {
