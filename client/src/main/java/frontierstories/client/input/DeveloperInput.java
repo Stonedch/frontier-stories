@@ -66,6 +66,8 @@ public final class DeveloperInput extends InputAdapter {
 
     private boolean deleting;
 
+    private final Vector2 lastDelete = new Vector2();
+
     private boolean duplicating;
 
     private Consumer<Entity> editor;
@@ -235,14 +237,13 @@ public final class DeveloperInput extends InputAdapter {
             if (origin != null) selected.spawn(tiles, context.entityRegistry(), origin, prototypes);
             return true;
         }
-        if (tiling() || placingOnGrid()) {
+        if (tiling() || placingOnGrid() || deleting) {
             painting = true;
             paint(x, y);
             return true;
         }
         context.viewport().unproject(point.set(x, y));
         if (!WorldBounds.contains(point.x, point.y)) return true;
-        var registry = context.entityRegistry();
         if (ghost != null) {
             spawn(point.x, point.y);
         } else {
@@ -255,8 +256,6 @@ public final class DeveloperInput extends InputAdapter {
                 var openEditor = editor;
                 cancel();
                 openEditor.accept(target);
-            } else if (target != null && deleting) {
-                registry.removeEntity(target);
             }
         }
         return true;
@@ -378,6 +377,24 @@ public final class DeveloperInput extends InputAdapter {
 
     private void paint(int x, int y) {
         var cell = cellAt(x, y);
+        if (deleting) {
+            if (!WorldBounds.contains(point.x, point.y)) {
+                last = null;
+                return;
+            }
+            if (last == null) lastDelete.set(point);
+            else if (lastDelete.equals(point)) return;
+            int steps = Math.max(1, (int) Math.ceil(lastDelete.dst(point) / TileMap.SIZE));
+            for (int i = 1; i <= steps; i++) {
+                float t = (float) i / steps;
+                var target = targetAt(lastDelete.x + (point.x - lastDelete.x) * t,
+                    lastDelete.y + (point.y - lastDelete.y) * t);
+                if (target != null) context.entityRegistry().removeEntity(target);
+            }
+            lastDelete.set(point);
+            last = cell;
+            return;
+        }
         if (cell.equals(last)) return;
         if (last == null) last = cell;
         int dx = cell.x() - last.x();
