@@ -22,6 +22,7 @@ import frontierstories.common.components.FactionComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
 import frontierstories.common.components.OpenOnPassageComponent;
+import frontierstories.common.components.NpcSpawnPointComponent;
 import frontierstories.common.components.PlayerSpawnPointComponent;
 import frontierstories.common.components.PrioritiesComponent;
 import frontierstories.common.components.RandomItemComponent;
@@ -94,6 +95,10 @@ public final class PrototypeRegistry {
     private final Map<Identifier, BodyPartComponent> bodyParts = new HashMap<>();
 
     private final List<Identifier> items = new ArrayList<>();
+
+    private final List<Identifier> mobs = new ArrayList<>();
+
+    public List<Identifier> mobIds() { return List.copyOf(mobs); }
 
     public List<Identifier> itemIds() { return List.copyOf(items); }
 
@@ -230,6 +235,7 @@ public final class PrototypeRegistry {
             throw new IllegalArgumentException("Expected a components object for " + id);
         }
         var components = data.getAsJsonObject("components");
+        if (file.startsWith("mobs/")) mobs.add(id);
         if (components.has("item") && !components.has("randomItem")) items.add(id);
         if (components.has("bodyPart")) {
             var slot = BodyComponent.Slot.parse(requiredString(components.getAsJsonObject("bodyPart"), "slot"));
@@ -273,6 +279,19 @@ public final class PrototypeRegistry {
             case "faction" -> {
                 var faction = faction(Identifier.parse(requiredString(data, "faction")));
                 yield (x, y) -> new FactionComponent(faction.id());
+            }
+            case "npcSpawnPoint" -> {
+                var faction = faction(Identifier.parse(requiredString(data, "faction")));
+                var residents = new ArrayList<NpcSpawnPointComponent.Resident>();
+                for (var entry : data.getAsJsonObject("residents").entrySet()) {
+                    var id = Identifier.parse(entry.getKey());
+                    if (!mobs.contains(id)) throw new IllegalArgumentException("Unknown NPC prototype: " + id);
+                    var count = entry.getValue().getAsJsonPrimitive();
+                    if (!count.isNumber()) throw new IllegalArgumentException("Expected NPC count for " + id);
+                    residents.add(new NpcSpawnPointComponent.Resident(id, count.getAsBigDecimal().intValueExact()));
+                }
+                var marker = new NpcSpawnPointComponent(faction.id(), residents);
+                yield (x, y) -> marker;
             }
             case "playerSpawnPoint" -> {
                 var scenario = requiredString(data, "scenario");

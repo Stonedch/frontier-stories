@@ -1,0 +1,14 @@
+{
+  "id": "frontierstories:npc-spawn-point",
+  "components": {
+    "transform": {"direction": "south"},
+    "gridPlacement": {},
+    "npcSpawnPoint": {
+      "faction": "frontierstories:dregs",
+      "residents": {
+        "frontierstories:races/human": 1
+      }
+    },
+    "sprite": {"layers": ["frontierstories:sprites/walls/debugalt"]}
+  }
+}

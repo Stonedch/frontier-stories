@@ -70,6 +70,7 @@ public final class GameState {
         roster = new SquadRoster(entities, UUID.randomUUID());
         WorldGenerator.generate(this, prototypes, 0, scenario.units());
         var point = scenario.start(prototypes, this);
+        Scenario.spawnResidents(prototypes, this);
         initialView = point == null ? null : new View(point.x(), point.y(), zoom);
     }
 
@@ -140,6 +141,7 @@ public final class GameState {
         }
         if (snapshot.generatedLimit > 0 && snapshot.generatedLimit < WorldBounds.CELL_LIMIT) {
             WorldGenerator.generate(state, prototypes, snapshot.generatedLimit);
+            Scenario.spawnResidents(prototypes, state);
         }
         state.generatedLimit = Math.max(state.generatedLimit, snapshot.generatedLimit);
         return state;

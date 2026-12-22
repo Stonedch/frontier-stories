@@ -5,6 +5,7 @@ import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.FactionComponent;
 import frontierstories.common.components.NameComponent;
+import frontierstories.common.components.NpcSpawnPointComponent;
 import frontierstories.common.components.PlayerSpawnPointComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.components.WorkComponent;
@@ -64,7 +65,7 @@ public record Scenario(String name, String description, boolean developerOnly, L
             markers.add(entity);
             if (point == null && name.equals(marker.scenario())) point = entity.get(TransformComponent.class);
         }
-        var cells = point == null ? List.<Cell>of() : spawnCells(state, point);
+        var cells = point == null ? List.<Cell>of() : spawnCells(state, point, units.size());
         var playerFaction = prototypes.faction(PrototypeRegistry.FactionPrototype.PLAYER);
         for (int i = 0; i < units.size(); i++) {
             var unit = units.get(i);
@@ -81,7 +82,31 @@ public record Scenario(String name, String description, boolean developerOnly, L
         return point;
     }
 
-    private List<Cell> spawnCells(GameState state, TransformComponent point) {
+    static void spawnResidents(PrototypeRegistry prototypes, GameState state) {
+        var markers = new ArrayList<Entity>();
+        for (var entity : state.entities.entities()) {
+            if (entity.get(NpcSpawnPointComponent.class) != null) markers.add(entity);
+        }
+        for (var marker : markers) {
+            var spawn = marker.get(NpcSpawnPointComponent.class);
+            var point = marker.get(TransformComponent.class);
+            if (point == null) throw new IllegalStateException("Missing NPC spawn position");
+            var faction = prototypes.faction(spawn.faction());
+            int count = 0;
+            for (var resident : spawn.residents()) count = Math.addExact(count, resident.count());
+            state.entities.removeEntity(marker);
+            var cells = spawnCells(state, point, count).iterator();
+            for (var resident : spawn.residents()) {
+                for (int i = 0; i < resident.count(); i++) {
+                    var cell = cells.next();
+                    var npc = prototypes.spawn(resident.prototype(), state.entities, cell.centerX(), cell.centerY());
+                    npc.add(new FactionComponent(faction.id()));
+                }
+            }
+        }
+    }
+
+    private static List<Cell> spawnCells(GameState state, TransformComponent point, int count) {
         var occupied = new HashSet<Cell>();
         for (var entity : state.entities.entities()) {
             if (entity.get(PlayerSpawnPointComponent.class) != null) continue;
@@ -95,7 +120,7 @@ public record Scenario(String name, String description, boolean developerOnly, L
         var cells = new ArrayList<Cell>();
         pending.add(origin);
         seen.add(origin);
-        while (!pending.isEmpty() && cells.size() < units.size()) {
+        while (!pending.isEmpty() && cells.size() < count) {
             var cell = pending.remove();
             if (!WorldBounds.contains(cell) || onFloor && state.tiles.get(cell) == null) continue;
             if (!occupied.contains(cell)) cells.add(cell);
@@ -103,7 +128,7 @@ public record Scenario(String name, String description, boolean developerOnly, L
                 if (seen.add(next)) pending.add(next);
             }
         }
-        if (cells.size() < units.size()) throw new IllegalStateException("Not enough free spawn cells for " + name);
+        if (cells.size() < count) throw new IllegalStateException("Not enough free spawn cells near " + origin);
         return cells;
     }
 }
