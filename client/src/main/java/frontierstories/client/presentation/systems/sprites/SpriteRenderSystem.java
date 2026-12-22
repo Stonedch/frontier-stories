@@ -11,6 +11,7 @@ import frontierstories.common.components.OpenOnPassageComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MiningSystem;
+import frontierstories.common.simulation.MovementSystem;
 import frontierstories.common.simulation.TileMap.Cell;
 
 import java.util.ArrayList;
@@ -62,6 +63,8 @@ public final class SpriteRenderSystem extends PresentationSystem {
             if (sprite == null || transform == null) continue;
             var light = lighting.tint(transform.x(), transform.y());
             var mining = entity.get(MiningSystem.Task.class);
+            var rest = entity.get(MovementSystem.Rest.class);
+            boolean lying = rest != null && rest.lying(entity);
             float offsetX = 0;
             float offsetY = 0;
             if (mining != null && mining.elapsed() > 0) {
@@ -108,7 +111,13 @@ public final class SpriteRenderSystem extends PresentationSystem {
                 float x = transform.x() - width / 2 + handOffset;
                 float y = transform.y() - height / 2;
                 if (!lighting.chunks().intersects(x + offsetX, y + offsetY, width, height)) continue;
-                if ((offsetX != 0 || offsetY != 0) && wall == null) {
+                if (lying) {
+                    float color = batch.getPackedColor();
+                    foreground.add(() -> {
+                        batch.setPackedColor(color);
+                        batch.draw(region, x, y, width / 2 - handOffset, height / 2, width, height, 1, 1, 90);
+                    });
+                } else if ((offsetX != 0 || offsetY != 0) && wall == null) {
                     // Rotate the body and held tool together around the feet.
                     batch.draw(region, x + offsetX, y + offsetY, width / 2 - handOffset, height / 2 + 12, width, height, 1, 1, offsetX);
                 } else if (wall == null) {

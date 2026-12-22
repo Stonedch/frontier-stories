@@ -1,5 +1,6 @@
 package frontierstories.common.simulation;
 
+import frontierstories.common.components.BedComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.OwnerComponent;
@@ -20,7 +21,28 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class MovementSystem implements SimulationSystem {
-    public record Order(UUID playerId, Entity member, Target target, boolean append) { }
+    public record Order(UUID playerId, Entity member, Target target, boolean append, Entity bed) {
+        public Order(UUID playerId, Entity member, Target target, boolean append) {
+            this(playerId, member, target, append, null);
+        }
+    }
+
+    public record Rest(Entity bed, Target target) implements Component {
+        public boolean lying(Entity member) {
+            var motion = member.get(MovementComponent.class);
+            var position = member.get(TransformComponent.class);
+            return motion != null && motion.route().isEmpty() && position != null
+                && position.x() == target.x() && position.y() == target.y();
+        }
+    }
+
+    private final SimulationContext context;
+
+    private boolean validBed(Entity bed, Target target) {
+        var position = bed.get(TransformComponent.class);
+        return context.entityRegistry().contains(bed) && bed.get(BedComponent.class) != null
+            && position != null && position.x() == target.x() && position.y() == target.y();
+    }
 
     // Keep autonomous destinations separate from saved and queued player orders.
     private record WanderState(Target target, float pause) implements Component { }
@@ -42,10 +64,18 @@ public final class MovementSystem implements SimulationSystem {
     }
 
     public MovementSystem(SimulationContext context) {
+        this.context = context;
         tiles = context.tiles();
         orders = context.events().subscribe(Order.class, order -> {
             var member = order.member();
             if (!canOrder(context, member, order.playerId())) return;
+            if (order.bed() != null) {
+                if (!validBed(order.bed(), order.target())) return;
+                for (var unit : context.entityRegistry().entities()) {
+                    var rest = unit.get(Rest.class);
+                    if (rest != null && rest.bed() == order.bed()) return;
+                }
+            }
             var motion = member.get(MovementComponent.class);
             var position = member.get(TransformComponent.class);
             var start = order.append() && !motion.route().isEmpty()
@@ -54,6 +84,8 @@ public final class MovementSystem implements SimulationSystem {
             var path = collision.path(tiles, member, start, order.target());
             if (!path.isEmpty()) {
                 member.remove(MiningSystem.Task.class);
+                if (order.bed() == null) member.remove(Rest.class);
+                else member.add(new Rest(order.bed(), order.target()));
                 member.add(motion.withPath(path, order.append()));
             }
         });
@@ -69,6 +101,12 @@ public final class MovementSystem implements SimulationSystem {
             if (motion == null) continue;
             var transform = entity.get(TransformComponent.class);
             if (transform == null) continue;
+            var rest = entity.get(Rest.class);
+            if (rest != null) {
+                if (!validBed(rest.bed(), rest.target())) entity.remove(Rest.class);
+                else if (rest.lying(entity)) continue;
+                else if (motion.route().isEmpty()) entity.remove(Rest.class);
+            }
             var state = entity.get(WanderState.class);
             var wander = wanderTarget(entity, transform, motion, state, delta);
             if (wander == null && motion.route().isEmpty()) {
@@ -133,7 +171,7 @@ public final class MovementSystem implements SimulationSystem {
         var initialStats = StatsComponent.of(entity);
         var stats = initialStats;
         var route = wander == null ? motion.route() : List.of(wander);
-        boolean mining = entity.get(MiningSystem.Task.class) != null;
+        boolean stopAtEnd = entity.get(MiningSystem.Task.class) != null || entity.get(Rest.class) != null;
         int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
@@ -181,7 +219,7 @@ public final class MovementSystem implements SimulationSystem {
                 next++;
             } else {
                 // Brake at corners and at the mining position instead of drifting past it.
-                boolean stopAtTarget = mining || next + 1 < route.size();
+                boolean stopAtTarget = stopAtEnd || next + 1 < route.size();
                 if (stopAtTarget) spaceSpeed = Math.min(spaceSpeed, (float) Math.sqrt(acceleration * distance));
                 float currentX = vx;
                 float currentY = vy;
@@ -217,7 +255,7 @@ public final class MovementSystem implements SimulationSystem {
             }
             if (target != null && next == route.size()) {
                 brakingSecondsLeft = 0;
-                if (mining) vx = vy = 0;
+                if (stopAtEnd) vx = vy = 0;
             }
             if (Math.abs(x) > WorldBounds.LIMIT) {
                 x = WorldBounds.clamp(x);

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "frontierstories:structures/furniture/bed",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "bed": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/bed"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/furniture/medical-bed",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "bed": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/medical-bed"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/furniture/dog-bed",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "bed": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/dog-bed"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/furniture/mattress",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "bed": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/mattress"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/furniture/psych-bed",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "bed": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/psych-bed"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/furniture/rack",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/rack"]}
+    }
+  },
+  {
+    "id": "frontierstories:structures/furniture/dresser",
+    "components": {
+      "transform": {"direction": "south"},
+      "gridPlacement": {},
+      "sprite": {"layers": ["frontierstories:sprites/furniture/dresser"]}
+    }
+  }
+]

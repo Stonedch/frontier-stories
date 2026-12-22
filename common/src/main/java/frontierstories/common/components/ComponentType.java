@@ -32,6 +32,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
         new ComponentType<>(LightComponent.class, LightComponent::define),
         new ComponentType<>(ShadowComponent.class, ShadowComponent::define),
         new ComponentType<>(AmbientOcclusionComponent.class, AmbientOcclusionComponent::define),
+        new ComponentType<>(BedComponent.class, BedComponent::define),
         new ComponentType<>(AppearanceComponent.class, AppearanceComponent::define),
         new ComponentType<>(MarkingsComponent.class, MarkingsComponent::define),
         new ComponentType<>(BodyComponent.class, BodyComponent::define),

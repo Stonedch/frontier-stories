@@ -4,10 +4,12 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
+import frontierstories.common.components.BedComponent;
 import frontierstories.common.components.MineableComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
+import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.MovementSystem.Order;
@@ -122,10 +124,19 @@ public final class SquadInput extends InputAdapter {
         } else {
             if (!dragging) {
                 context.viewport().unproject(world.set(pointer));
-                var wall = wallAt(Cell.at(world.x, world.y));
+                var cell = Cell.at(world.x, world.y);
+                var wall = entityAt(cell, MineableComponent.class);
                 if (wall != null) {
                     var members = ordered.stream().filter(this::canMove).toList();
                     context.events().publish(new MiningSystem.Order(playerId, members, wall));
+                    return cancel();
+                }
+                var bed = entityAt(cell, BedComponent.class);
+                if (bed != null) {
+                    var position = bed.get(TransformComponent.class);
+                    var target = new Target(position.x(), position.y());
+                    ordered.stream().filter(this::canMove).findFirst().ifPresent(member ->
+                        context.events().publish(new Order(playerId, member, target, extend, bed)));
                     return cancel();
                 }
             }
@@ -165,9 +176,9 @@ public final class SquadInput extends InputAdapter {
         return first.x < last.x && first.y < last.y;
     }
 
-    private Entity wallAt(Cell cell) {
+    private Entity entityAt(Cell cell, Class<? extends Component> type) {
         for (var entity : context.entityRegistry().entities()) {
-            if (entity.get(MineableComponent.class) == null) continue;
+            if (entity.get(type) == null) continue;
             var position = entity.get(TransformComponent.class);
             if (position != null && cell.equals(Cell.at(position.x(), position.y()))) return entity;
         }

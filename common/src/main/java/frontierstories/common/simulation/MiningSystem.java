@@ -96,6 +96,7 @@ public final class MiningSystem implements SimulationSystem {
                 var path = collision.path(context.tiles(), unit, start, spot);
                 if (path.isEmpty()) continue;
                 if (tool != EquipmentComponent.inHands(unit) && !inventory.equip(unit, tool)) break;
+                unit.remove(MovementSystem.Rest.class);
                 unit.add(unit.get(MovementComponent.class).withPath(path, false));
                 unit.add(new Task(order.wall(), cell, spot, 0, automatic));
                 occupied.add(spot);
@@ -129,7 +130,7 @@ public final class MiningSystem implements SimulationSystem {
                 busy.add(task.wall());
                 continue;
             }
-            if (!WorkComponent.isEnabled(entity)) continue;
+            if (!WorkComponent.isEnabled(entity) || entity.get(MovementSystem.Rest.class) != null) continue;
             var owner = entity.get(OwnerComponent.class);
             if (owner != null && MovementSystem.canOrder(context, entity, owner.playerId())
                     && entity.get(MovementComponent.class).route().isEmpty() && pickaxe(entity) != null) workers.add(entity);
