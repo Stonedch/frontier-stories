@@ -61,11 +61,29 @@ public final class InventoryPanel extends Table {
 
     private Table selected;
 
-    private enum Location { PACK, GROUND, HANDS }
+    private enum Location {
+        PACK(null), GROUND(null), HANDS(EquipmentComponent.Slot.HANDS), FEET(EquipmentComponent.Slot.FEET),
+        UNIFORM(EquipmentComponent.Slot.UNIFORM), GLOVES(EquipmentComponent.Slot.GLOVES), HEAD(EquipmentComponent.Slot.HEAD),
+        OUTER_CLOTHING(EquipmentComponent.Slot.OUTER_CLOTHING);
+
+        private final EquipmentComponent.Slot slot;
+
+        Location(EquipmentComponent.Slot slot) { this.slot = slot; }
+    }
 
     private Stack dragIcon;
 
     private Table hands;
+
+    private Table feet;
+
+    private Table uniform;
+
+    private Table gloves;
+
+    private Table head;
+
+    private Table outerClothing;
 
     private final Table packColumn;
 
@@ -175,9 +193,19 @@ public final class InventoryPanel extends Table {
         ground.clearChildren();
         packHeader.clearChildren();
         groundHeader.clearChildren();
-        hands = equipment == null ? null : handsRow();
+        hands = equipment == null ? null : equipmentRow(Location.HANDS);
+        feet = equipment == null ? null : equipmentRow(Location.FEET);
+        uniform = equipment == null ? null : equipmentRow(Location.UNIFORM);
+        gloves = equipment == null ? null : equipmentRow(Location.GLOVES);
+        head = equipment == null ? null : equipmentRow(Location.HEAD);
+        outerClothing = equipment == null ? null : equipmentRow(Location.OUTER_CLOTHING);
         if (hands != null) {
             packHeader.add(hands).growX().height(28).row();
+            packHeader.add(head).growX().height(28).row();
+            packHeader.add(outerClothing).growX().height(28).row();
+            packHeader.add(uniform).growX().height(28).row();
+            packHeader.add(gloves).growX().height(28).row();
+            packHeader.add(feet).growX().height(28).row();
             packHeader.add(new Divider(stage.theme())).growX().height(1).pad(8, 0, 8, 0).row();
         }
         showGround(!nearby.isEmpty());
@@ -194,23 +222,31 @@ public final class InventoryPanel extends Table {
         ground.invalidateHierarchy();
     }
 
-    private Table handsRow() {
+    private Table equipmentRow(Location location) {
         var theme = stage.theme();
         var row = new Table();
         row.setTouchable(Touchable.enabled);
-        row.add(new UiLabel(text("inventory.hands"), theme.title, Align.left)).padRight(12);
-        var held = equipment.hands();
+        var title = text(switch (location.slot) {
+            case HANDS -> "inventory.hands";
+            case FEET -> "inventory.feet";
+            case UNIFORM -> "inventory.uniform";
+            case GLOVES -> "inventory.gloves";
+            case HEAD -> "inventory.head";
+            case OUTER_CLOTHING -> "inventory.outerClothing";
+        });
+        row.add(new UiLabel(title, theme.title, Align.left)).padRight(12);
+        var held = equipment.item(location.slot);
         if (held != null) row.add(icon(held)).size(26).padRight(6);
         var name = held == null ? text("inventory.emptyHands") : Localization.itemName(held.get(ItemComponent.class).name());
         var label = new UiLabel(name, theme.label, Align.left);
         label.setEllipsis(true);
         row.add(label).minWidth(0).growX();
         if (held != null) {
-            draggable(row, List.of(held), Location.HANDS);
-            String weight = Localization.format("inventory.weight", kilos(EquipmentComponent.weight(unit)));
+            draggable(row, List.of(held), location);
+            String weight = Localization.format("inventory.weight", kilos(held.get(ItemComponent.class).weightGrams()));
             row.add(new UiLabel(weight, theme.smallLabel, Align.right)).padRight(8);
             row.add(new UiButton(text("inventory.unequip"), theme.primary, () -> {
-                inventory.unequip(unit);
+                inventory.unequip(unit, location.slot);
                 refresh("");
             })).size(84, 26);
         }
@@ -349,7 +385,7 @@ public final class InventoryPanel extends Table {
         closeMenu();
         menu.clearChildren();
         var theme = stage.theme();
-        if (pack && equipment != null && EquippableComponent.fits(stack.getFirst(), EquipmentComponent.Slot.HANDS)) {
+        if (pack && equipment != null && stack.getFirst().get(EquippableComponent.class) != null) {
             menu.add(new UiButton(text("inventory.equip"), theme.accent, () -> {
                 inventory.equip(unit, stack.getFirst());
                 refresh("");
@@ -423,6 +459,11 @@ public final class InventoryPanel extends Table {
     private Location location(Actor target) {
         if (target == null) return null;
         if (hands != null && target.isDescendantOf(hands)) return Location.HANDS;
+        if (feet != null && target.isDescendantOf(feet)) return Location.FEET;
+        if (uniform != null && target.isDescendantOf(uniform)) return Location.UNIFORM;
+        if (gloves != null && target.isDescendantOf(gloves)) return Location.GLOVES;
+        if (head != null && target.isDescendantOf(head)) return Location.HEAD;
+        if (outerClothing != null && target.isDescendantOf(outerClothing)) return Location.OUTER_CLOTHING;
         if (target.isDescendantOf(packColumn)) return Location.PACK;
         if (target.isDescendantOf(groundColumn)) return Location.GROUND;
         return null;
@@ -430,16 +471,16 @@ public final class InventoryPanel extends Table {
 
     private void move(List<Entity> stack, Location source, Location destination) {
         var item = stack.getFirst();
-        if (destination == Location.HANDS) {
-            if (!EquippableComponent.fits(item, EquipmentComponent.Slot.HANDS)) return;
+        if (destination.slot != null) {
+            if (!EquippableComponent.fits(item, destination.slot)) return;
             if (source == Location.GROUND && !inventory.take(unit, item)) {
                 refresh(text("inventory.full"));
                 return;
             }
             inventory.equip(unit, item);
             refresh();
-        } else if (source == Location.HANDS) {
-            if (inventory.unequip(unit) && destination == Location.GROUND) inventory.drop(unit, item);
+        } else if (source.slot != null) {
+            if (inventory.unequip(unit, source.slot) && destination == Location.GROUND) inventory.drop(unit, item);
             refresh();
         } else {
             transfer(shiftPressed() ? stack : List.of(item), source == Location.PACK);

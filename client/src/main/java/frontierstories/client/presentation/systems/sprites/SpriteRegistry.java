@@ -2,9 +2,12 @@ package frontierstories.client.presentation.systems.sprites;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.assets.loaders.TextureLoader.TextureParameter;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.PixmapTextureData;
 import com.badlogic.gdx.utils.JsonReader;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.TransformComponent;
@@ -23,6 +26,22 @@ public final class SpriteRegistry {
     private static final String RIGHT_HAND = "inhand-right";
 
     private static final String LEFT_HAND = "inhand-left";
+
+    private static final String FEET = "equipped-FEET";
+
+    private static final String UNIFORM = "equipped-INNERCLOTHING";
+
+    private static final String VOX_UNIFORM = UNIFORM + "-vox";
+
+    private static final String GLOVES = "equipped-HAND";
+
+    private static final String VOX_GLOVES = GLOVES + "-vox";
+
+    private static final String HEAD = "equipped-HELMET";
+
+    private static final String OUTER = "equipped-OUTERCLOTHING";
+
+    private static final List<String> HEAD_VARIANTS = List.of("vox", "reptilian", "vulpkanin");
 
     private record Sprite(TextureRegion[] frames, float[] ends, boolean unshaded) {
         TextureRegion frame(Direction direction, double time) {
@@ -85,12 +104,40 @@ public final class SpriteRegistry {
                 throw new IllegalArgumentException("Duplicate sprite: " + id);
             }
             sheet.queue(assets, state);
-            for (var hand : List.of(RIGHT_HAND, LEFT_HAND)) {
-                if (!sheet.directions.containsKey(hand)) continue;
-                var layer = handLayer(id, hand);
-                sheet.queue(assets, hand);
-                if (sources.putIfAbsent(layer, () -> sheet.sprite(assets, hand, false)) != null) {
+            for (var equipped : List.of(RIGHT_HAND, LEFT_HAND, FEET, UNIFORM, GLOVES, OUTER)) {
+                if (!sheet.directions.containsKey(equipped)) continue;
+                var layer = equipmentLayer(id, equipped);
+                sheet.queue(assets, equipped);
+                if (sources.putIfAbsent(layer, () -> sheet.sprite(assets, equipped, false)) != null) {
                     throw new IllegalArgumentException("Duplicate sprite: " + layer);
+                }
+            }
+            if (sheet.directions.containsKey(UNIFORM)) {
+                sheet.queueSpeciesLayer(assets, UNIFORM, "vox", "jumpsuit");
+                sources.put(equipmentLayer(id, VOX_UNIFORM), () -> sheet.sprite(assets, VOX_UNIFORM, false));
+            }
+            if (sheet.directions.containsKey(GLOVES)) {
+                sheet.queueSpeciesLayer(assets, GLOVES, "vox", "hand");
+                sources.put(equipmentLayer(id, VOX_GLOVES), () -> sheet.sprite(assets, VOX_GLOVES, false));
+            }
+            var headState = entry.getString("headState", HEAD);
+            if (sheet.directions.containsKey(headState)) {
+                sheet.queue(assets, headState);
+                sources.put(equipmentLayer(id, HEAD), () -> sheet.sprite(assets, headState, unshaded));
+                for (var species : HEAD_VARIANTS) {
+                    var variant = headState + "-" + species;
+                    sheet.queueSpeciesLayer(assets, headState, species, "head");
+                    sources.put(equipmentLayer(id, HEAD + "-" + species), () -> sheet.sprite(assets, variant, unshaded));
+                }
+            }
+            if (sheet.directions.containsKey(OUTER)) {
+                for (var species : List.of("vox", "reptilian", "moth", "vulpkanin")) {
+                    var variant = OUTER + "-" + species;
+                    if (sheet.directions.containsKey(variant)) sheet.queue(assets, variant);
+                    else if (species.equals("moth")) sheet.queueSpeciesLayer(assets, OUTER, species, "outerclothing");
+                    else if (species.equals("vulpkanin")) sheet.queueSpeciesLayer(assets, OUTER, species, "outerwear");
+                    else continue;
+                    sources.put(equipmentLayer(id, variant), () -> sheet.sprite(assets, variant, false));
                 }
             }
             if (entry.has("corners")) {
@@ -109,12 +156,53 @@ public final class SpriteRegistry {
         };
     }
 
-    private static Identifier handLayer(Identifier sprite, String state) {
+    private static Identifier equipmentLayer(Identifier sprite, String state) {
         return new Identifier(sprite.namespace(), sprite.path() + "/" + state);
     }
 
     Identifier inHand(Identifier sprite, boolean right) {
-        var id = handLayer(sprite, right ? RIGHT_HAND : LEFT_HAND);
+        var id = equipmentLayer(sprite, right ? RIGHT_HAND : LEFT_HAND);
+        return sprites.containsKey(id) ? id : null;
+    }
+
+    Identifier uniform(Identifier sprite, boolean vox) {
+        var id = equipmentLayer(sprite, vox ? VOX_UNIFORM : UNIFORM);
+        return sprites.containsKey(id) ? id : null;
+    }
+
+    Identifier gloves(Identifier sprite, boolean vox) {
+        var id = equipmentLayer(sprite, vox ? VOX_GLOVES : GLOVES);
+        return sprites.containsKey(id) ? id : null;
+    }
+
+    Identifier outerClothing(Identifier sprite, Identifier torso) {
+        var variant = switch (torso.path()) {
+            case "races/vox/torso" -> OUTER + "-vox";
+            case "races/reptilian/torso" -> OUTER + "-reptilian";
+            case "races/moth/torso" -> OUTER + "-moth";
+            case "races/vulpkanin/torso" -> OUTER + "-vulpkanin";
+            default -> OUTER;
+        };
+        var id = equipmentLayer(sprite, variant);
+        if (sprites.containsKey(id)) return id;
+        var base = equipmentLayer(sprite, OUTER);
+        return sprites.containsKey(base) ? base : null;
+    }
+
+    Identifier headwear(Identifier sprite, Identifier head) {
+        var state = HEAD;
+        for (var species : HEAD_VARIANTS) {
+            if (head.path().equals("races/" + species + "/head")) {
+                state = HEAD + "-" + species;
+                break;
+            }
+        }
+        var id = equipmentLayer(sprite, state);
+        return sprites.containsKey(id) ? id : null;
+    }
+
+    Identifier onFeet(Identifier sprite) {
+        var id = equipmentLayer(sprite, FEET);
         return sprites.containsKey(id) ? id : null;
     }
 
@@ -213,6 +301,44 @@ public final class SpriteRegistry {
                     if (i > 0) ends[i] += ends[i - 1];
                 }
                 if (ends.length > 1 && ends[ends.length - 1] > 0) frameEnds.put(name, ends);
+            }
+        }
+
+        void queueSpeciesLayer(AssetManager assets, String state, String species, String displacementState) {
+            var variant = state + "-" + species;
+            if (directions.containsKey(variant)) {
+                queue(assets, variant);
+                return;
+            }
+            directions.put(variant, 4);
+            queued.add(variant);
+            var source = new Pixmap(Gdx.files.classpath(path + state + ".png"));
+            var map = new Pixmap(Gdx.files.classpath("assets/sprites/mobs/" + species + "/displacement.rsi/" + displacementState + ".png"));
+            try {
+                var result = new Pixmap(map.getWidth(), map.getHeight(), Pixmap.Format.RGBA8888);
+                result.setBlending(Pixmap.Blending.None);
+                int columns = source.getWidth() / width;
+                int mapColumns = map.getWidth() / width;
+                boolean single = directions.get(state) == 1;
+                for (int y = 0; y < map.getHeight(); y++) {
+                    for (int x = 0; x < map.getWidth(); x++) {
+                        int displacement = map.getPixel(x, y);
+                        int alpha = displacement & 255;
+                        if (alpha == 0) continue;
+                        int u = x % width + (displacement >>> 24) - 128;
+                        int v = y % height + (displacement >>> 16 & 255) - 128;
+                        if (u < 0 || u >= width || v < 0 || v >= height) continue;
+                        int frame = single ? 0 : y / height * mapColumns + x / width;
+                        int pixel = source.getPixel(frame % columns * width + u, frame / columns * height + v);
+                        result.drawPixel(x, y, (pixel & 0xFFFFFF00) | (pixel & 255) * alpha / 255);
+                    }
+                }
+                var params = new TextureParameter();
+                params.textureData = new PixmapTextureData(result, result.getFormat(), false, true);
+                assets.load(path + variant + ".png", Texture.class, params);
+            } finally {
+                source.dispose();
+                map.dispose();
             }
         }
 

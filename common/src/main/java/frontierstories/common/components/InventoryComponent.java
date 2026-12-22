@@ -33,7 +33,7 @@ public record InventoryComponent(int capacityGrams, List<Entity> items) implemen
     }
 
     static void remove(Entity entity, ComponentForm.Context context) {
-        if (EquipmentComponent.inHands(entity) != null || !entity.get(InventoryComponent.class).items().isEmpty()) {
+        if (EquipmentComponent.weight(entity) != 0 || !entity.get(InventoryComponent.class).items().isEmpty()) {
             throw new IllegalArgumentException("editor.inventoryNotEmpty");
         }
         entity.remove(InventoryComponent.class);

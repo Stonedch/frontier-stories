@@ -1,0 +1,9 @@
+{
+  "id": "frontierstories:items/explorer-boots",
+  "components": {
+    "transform": {"direction": "south"},
+    "item": {"name": "Explorer boots", "weightGrams": 1000},
+    "equippable": {"slot": "feet"},
+    "sprite": {"layers": ["frontierstories:sprites/clothing/shoes/boots/explorer"]}
+  }
+}

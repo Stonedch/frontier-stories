@@ -1,0 +1,9 @@
+{
+  "id": "frontierstories:items/red-bandana",
+  "components": {
+    "transform": {"direction": "south"},
+    "item": {"name": "Red bandana", "weightGrams": 1000},
+    "equippable": {"slot": "head"},
+    "sprite": {"layers": ["frontierstories:sprites/clothing/head/bandanas/red"]}
+  }
+}

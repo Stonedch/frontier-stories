@@ -5,7 +5,13 @@
       "direction": "south"
     },
     "inventory": {"capacityGrams": 8000},
-    "equipment": {},
+    "equipment": {
+      "feet": "frontierstories:items/explorer-boots",
+      "uniform": "frontierstories:items/purple-scrubs",
+      "gloves": "frontierstories:items/fingerless-gloves",
+      "head": "frontierstories:items/cburn-helmet",
+      "outerClothing": "frontierstories:items/cburn-hardsuit"
+    },
     "stats": {},
     "work": {"enabled": true},
     "wandering": {},

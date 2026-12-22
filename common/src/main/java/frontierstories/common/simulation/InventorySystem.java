@@ -53,25 +53,27 @@ public final class InventorySystem {
         var inventory = unit.get(InventoryComponent.class);
         var equipment = unit.get(EquipmentComponent.class);
         if (inventory == null || equipment == null || !entities.contains(unit)
-                || !inventory.items().contains(item) || !EquippableComponent.fits(item, EquipmentComponent.Slot.HANDS)) {
+                || !inventory.items().contains(item) || item.get(EquippableComponent.class) == null) {
             return false;
         }
+        var slot = item.get(EquippableComponent.class).slot();
         var items = new ArrayList<>(inventory.items());
         items.remove(item);
-        if (equipment.hands() != null) items.add(equipment.hands());
+        if (equipment.item(slot) != null) items.add(equipment.item(slot));
         unit.add(new InventoryComponent(inventory.capacityGrams(), items));
-        unit.add(new EquipmentComponent(item));
+        unit.add(equipment.with(slot, item));
         return true;
     }
 
-    public boolean unequip(Entity unit) {
+    public boolean unequip(Entity unit, EquipmentComponent.Slot slot) {
         var inventory = unit.get(InventoryComponent.class);
-        var item = EquipmentComponent.inHands(unit);
+        var equipment = unit.get(EquipmentComponent.class);
+        var item = equipment == null ? null : equipment.item(slot);
         if (inventory == null || item == null || !entities.contains(unit)) return false;
         var items = new ArrayList<>(inventory.items());
         items.add(item);
         unit.add(new InventoryComponent(inventory.capacityGrams(), items));
-        unit.add(new EquipmentComponent(null));
+        unit.add(equipment.with(slot, null));
         return true;
     }
 

@@ -334,7 +334,24 @@ public final class PrototypeRegistry {
                 var priorities = JSON.fromJson(data, PrioritiesComponent.class);
                 yield (x, y) -> priorities;
             }
-            case "equipment" -> (x, y) -> new EquipmentComponent(null);
+            case "equipment" -> {
+                var feet = data.has("feet") ? Identifier.parse(requiredString(data, "feet")) : null;
+                if (feet != null && !items.contains(feet)) throw new IllegalArgumentException("Unknown footwear: " + feet);
+                var uniform = data.has("uniform") ? Identifier.parse(requiredString(data, "uniform")) : null;
+                if (uniform != null && !items.contains(uniform)) throw new IllegalArgumentException("Unknown uniform: " + uniform);
+                var gloves = data.has("gloves") ? Identifier.parse(requiredString(data, "gloves")) : null;
+                if (gloves != null && !items.contains(gloves)) throw new IllegalArgumentException("Unknown gloves: " + gloves);
+                var head = data.has("head") ? Identifier.parse(requiredString(data, "head")) : null;
+                if (head != null && !items.contains(head)) throw new IllegalArgumentException("Unknown headwear: " + head);
+                var outer = data.has("outerClothing") ? Identifier.parse(requiredString(data, "outerClothing")) : null;
+                if (outer != null && !items.contains(outer)) throw new IllegalArgumentException("Unknown outer clothing: " + outer);
+                yield (x, y) -> new EquipmentComponent(null,
+                    feet == null ? null : instantiate(feet, new EntityRegistry(), x, y),
+                    uniform == null ? null : instantiate(uniform, new EntityRegistry(), x, y),
+                    gloves == null ? null : instantiate(gloves, new EntityRegistry(), x, y),
+                    head == null ? null : instantiate(head, new EntityRegistry(), x, y),
+                    outer == null ? null : instantiate(outer, new EntityRegistry(), x, y));
+            }
             case "equippable" -> {
                 var slot = EquipmentComponent.Slot.valueOf(requiredString(data, "slot").toUpperCase(Locale.ROOT));
                 yield (x, y) -> new EquippableComponent(slot);

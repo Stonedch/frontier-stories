@@ -1,0 +1,20 @@
+[
+  {
+    "id": "frontierstories:items/cburn-hardsuit",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "CBURN hardsuit", "weightGrams": 1000},
+      "equippable": {"slot": "outer_clothing"},
+      "sprite": {"layers": ["frontierstories:sprites/clothing/outer_clothing/hardsuits/cburn"]}
+    }
+  },
+  {
+    "id": "frontierstories:items/cburn-helmet",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "CBURN helmet", "weightGrams": 1000},
+      "equippable": {"slot": "head"},
+      "sprite": {"layers": ["frontierstories:sprites/clothing/head/hardsuits/cburn", "frontierstories:sprites/clothing/head/hardsuits/cburn-unshaded"]}
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "id": "frontierstories:items/purple-scrubs",
+  "components": {
+    "transform": {"direction": "south"},
+    "item": {"name": "Purple scrubs", "weightGrams": 1000},
+    "equippable": {"slot": "uniform"},
+    "sprite": {"layers": ["frontierstories:sprites/clothing/uniforms/scrubs/purple"]}
+  }
+}

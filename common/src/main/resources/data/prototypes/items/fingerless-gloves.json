@@ -1,0 +1,9 @@
+{
+  "id": "frontierstories:items/fingerless-gloves",
+  "components": {
+    "transform": {"direction": "south"},
+    "item": {"name": "Fingerless gloves", "weightGrams": 1000},
+    "equippable": {"slot": "gloves"},
+    "sprite": {"layers": ["frontierstories:sprites/clothing/hands/gloves/fingerless"]}
+  }
+}
