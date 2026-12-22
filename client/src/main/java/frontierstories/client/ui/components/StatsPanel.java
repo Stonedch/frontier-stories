@@ -29,9 +29,13 @@ public final class StatsPanel extends Table {
         var theme = stage.theme();
         info = new UnitInfoPanel(stage, selection);
         add(info).bottom();
-        ground = new StatBlock(theme, "stats.ground", StatDefinition.GROUND, this::select);
-        space = new StatBlock(theme, "stats.space", StatDefinition.SPACE, this::select);
+        ground = new StatBlock(theme, "stats.ground", StatDefinition.GROUND, selection, this::select);
+        space = new StatBlock(theme, "stats.space", StatDefinition.SPACE, selection, this::select);
         tabs.setTouchable(Touchable.enabled);
+        var needs = new NeedsPanel(theme, selection, NeedsPanel.View.ALL);
+        needs.setBackground(theme.panel);
+        needs.pad(8);
+        tabs.add(needs).growX().row();
         tabs.defaults().minWidth(286).height(32).growX().space(4);
         tabs.add(ground.summary()).row();
         tabs.add(space.summary());
@@ -68,7 +72,8 @@ public final class StatsPanel extends Table {
     private void refresh() {
         var unit = selection.primary();
         var stats = StatsComponent.of(unit);
-        ground.update(stats.groundSpeedLevel(), stats.groundSpeedXp());
-        space.update(stats.spaceSpeedLevel(), stats.spaceSpeedXp());
+        float multiplier = StatsComponent.statMultiplier(unit);
+        ground.update(stats.groundSpeedLevel(), stats.groundSpeedXp(), multiplier);
+        space.update(stats.spaceSpeedLevel(), stats.spaceSpeedXp(), multiplier);
     }
 }

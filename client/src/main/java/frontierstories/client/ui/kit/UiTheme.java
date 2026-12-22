@@ -37,6 +37,8 @@ public final class UiTheme implements Disposable {
 
     public final Label.LabelStyle label;
 
+    public final Label.LabelStyle penalty;
+
     public final Label.LabelStyle smallLabel;
 
     public final Label.LabelStyle title;
@@ -138,6 +140,7 @@ public final class UiTheme implements Disposable {
             generator.dispose();
         }
         label = new Label.LabelStyle(font, fontColor(text));
+        penalty = new Label.LabelStyle(font, fontColor(dangerColor));
         smallLabel = new Label.LabelStyle(smallFont, fontColor(text));
         clockTime = new Label.LabelStyle(clockFont, fontColor(highlight));
         title = new Label.LabelStyle(font, fontColor(muted));

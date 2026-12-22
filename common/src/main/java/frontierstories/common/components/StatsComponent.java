@@ -43,12 +43,21 @@ public record StatsComponent(int groundSpeedLevel, int spaceSpeedLevel, BigDecim
         return stats == null ? DEFAULT : stats;
     }
 
-    public float groundSpeed(MovementComponent movement) {
-        return MovementSettings.GROUND.speed(movement.groundSpeed(), groundSpeedLevel);
+    public static float statMultiplier(Entity entity) {
+        var needs = entity.get(NeedsComponent.class);
+        return needs == null ? 1 : needs.statMultiplier();
     }
 
-    public float spaceSpeed(MovementComponent movement) {
-        return MovementSettings.SPACE.speed(movement.spaceSpeed(), spaceSpeedLevel);
+    public static int effectiveLevel(int level, float statMultiplier) {
+        return Math.round(level * statMultiplier);
+    }
+
+    public float groundSpeed(MovementComponent movement, float statMultiplier) {
+        return MovementSettings.GROUND.speed(movement.groundSpeed(), effectiveLevel(groundSpeedLevel, statMultiplier));
+    }
+
+    public float spaceSpeed(MovementComponent movement, float statMultiplier) {
+        return MovementSettings.SPACE.speed(movement.spaceSpeed(), effectiveLevel(spaceSpeedLevel, statMultiplier));
     }
 
     public StatsComponent earn(double ground, double space) {

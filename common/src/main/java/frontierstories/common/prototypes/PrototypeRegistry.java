@@ -16,6 +16,7 @@ import frontierstories.common.components.DoorComponent;
 import frontierstories.common.components.LightComponent;
 import frontierstories.common.components.ShadowComponent;
 import frontierstories.common.components.ComponentForm;
+import frontierstories.common.components.NeedsComponent;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.EquipmentComponent;
 import frontierstories.common.components.EquippableComponent;
@@ -377,6 +378,10 @@ public final class PrototypeRegistry {
             case "item" -> {
                 var item = new ItemComponent(requiredString(data, "name"), grams(data, "weightGrams"));
                 yield (x, y) -> item;
+            }
+            case "needs" -> {
+                var needs = JSON.fromJson(data, NeedsComponent.class);
+                yield (x, y) -> needs;
             }
             case "stats" -> {
                 if (!data.has("groundSpeedLevel")) data.addProperty("groundSpeedLevel", StatDefinition.GROUND.initialLevel());

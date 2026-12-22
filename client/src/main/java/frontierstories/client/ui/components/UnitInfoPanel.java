@@ -135,8 +135,9 @@ public final class UnitInfoPanel extends Table {
         squad.setText(group == null ? "-" : Localization.displayName(group.name()));
         var movement = unit.get(MovementComponent.class);
         var stats = StatsComponent.of(unit);
-        float ground = movement == null ? 0 : stats.groundSpeed(movement);
-        float space = movement == null ? 0 : stats.spaceSpeed(movement);
+        float statMultiplier = StatsComponent.statMultiplier(unit);
+        float ground = movement == null ? 0 : stats.groundSpeed(movement, statMultiplier);
+        float space = movement == null ? 0 : stats.spaceSpeed(movement, statMultiplier);
         if (ground != lastGroundSpeed || space != lastSpaceSpeed) {
             groundSpeed.setText(movement == null ? "-" : Localization.format("unit.speed", ground));
             spaceSpeed.setText(movement == null ? "-" : Localization.format("unit.speed", space));

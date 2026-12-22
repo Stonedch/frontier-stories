@@ -169,6 +169,7 @@ public final class MovementSystem implements SimulationSystem {
         float vy = motion.velocityY();
         double brakingSecondsLeft = motion.brakingSecondsLeft();
         var initialStats = StatsComponent.of(entity);
+        float statMultiplier = StatsComponent.statMultiplier(entity);
         var stats = initialStats;
         var route = wander == null ? motion.route() : List.of(wander);
         boolean stopAtEnd = entity.get(MiningSystem.Task.class) != null || entity.get(Rest.class) != null;
@@ -177,8 +178,8 @@ public final class MovementSystem implements SimulationSystem {
         for (int i = 0; i < steps; i++) {
             float startX = x;
             float startY = y;
-            float groundSpeed = stats.groundSpeed(motion);
-            float spaceSpeed = stats.spaceSpeed(motion);
+            float groundSpeed = stats.groundSpeed(motion, statMultiplier);
+            float spaceSpeed = stats.spaceSpeed(motion, statMultiplier);
             // Keep the time to reach full speed independent of speed bonuses.
             float acceleration = MovementSettings.SPACE_ACCELERATION * (spaceSpeed / MovementSettings.SPACE.baseSpeed());
             boolean grounded = tiles.get(TileMap.Cell.at(x, y)) != null;

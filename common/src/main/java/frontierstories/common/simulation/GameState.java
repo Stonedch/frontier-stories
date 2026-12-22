@@ -10,6 +10,7 @@ import frontierstories.common.Identifier;
 import frontierstories.common.components.ComponentType;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.MovementComponent;
+import frontierstories.common.components.NeedsComponent;
 import frontierstories.common.components.PrioritiesComponent;
 import frontierstories.common.components.SquadComponent;
 import frontierstories.common.components.TransformComponent;
@@ -26,6 +27,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public final class GameState {
@@ -177,6 +179,10 @@ public final class GameState {
             var id = row.has("prototypeId") ? Identifier.parse(row.get("prototypeId").getAsString()) : null;
             // Saved components override defaults. Exact duplicates skip prototype expansion.
             var entity = id == null || prototypes == null ? entities.createEntity(id) : prototypes.restore(id, entities);
+            if (row.has("FatigueComponent") && !row.has("NeedsComponent")) {
+                double fatigue = row.getAsJsonObject("FatigueComponent").get("value").getAsDouble();
+                entity.add(new NeedsComponent(Map.of("fatigue", fatigue)));
+            }
             var priorities = row.getAsJsonObject(PrioritiesComponent.class.getSimpleName());
             if (priorities != null && priorities.has("workEnabled") && !row.has(WorkComponent.class.getSimpleName())) {
                 entity.add(new WorkComponent(priorities.get("workEnabled").getAsBoolean()));

@@ -1,0 +1,15 @@
+{
+  "fatigue": {
+    "gainPerHour": 20,
+    "recoveryPerHourWhileLying": 100,
+    "maximum": 100,
+    "thresholds": [
+      {"value": 15, "statPenaltyPercent": 15},
+      {"value": 25, "statPenaltyPercent": 25},
+      {"value": 40, "statPenaltyPercent": 40},
+      {"value": 50, "statPenaltyPercent": 50},
+      {"value": 75, "statPenaltyPercent": 75},
+      {"value": 100, "statPenaltyPercent": 95}
+    ]
+  }
+}

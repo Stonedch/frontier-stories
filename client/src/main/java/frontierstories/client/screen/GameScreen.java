@@ -34,6 +34,7 @@ import frontierstories.client.ui.components.CameraCoordinates;
 import frontierstories.client.ui.components.DeveloperOverlay;
 import frontierstories.client.ui.components.FpsDisplay;
 import frontierstories.client.ui.components.GameBar;
+import frontierstories.client.ui.components.NeedsPanel;
 import frontierstories.client.ui.components.SelectionOverlay;
 import frontierstories.client.ui.components.SquadBar;
 import frontierstories.client.ui.components.SquadTabs;
@@ -235,7 +236,8 @@ public abstract class GameScreen extends Screen {
         var controls = new Table();
         controls.add(new WorkToggle(stage.theme(), selection)).fillY().spaceRight(6);
         controls.add(time.panel()).fillY();
-        right.add(controls).expand().bottom().right().padBottom(6);
+        right.add(new NeedsPanel(stage.theme(), selection, NeedsPanel.View.ALERTS)).expand().bottom().right().padBottom(6).row();
+        right.add(controls).right().padBottom(6);
         hud.add(right).fillY().padRight(12).row();
         var developerWindow = session.general().developerMode() ? createDeveloper(context) : null;
         bar = new GameBar(stage, state, prototypes, selection, inventory, sprites, squadInput, order -> {

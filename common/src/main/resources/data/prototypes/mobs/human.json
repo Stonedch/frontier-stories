@@ -13,6 +13,7 @@
       "outerClothing": "frontierstories:items/cburn-hardsuit"
     },
     "stats": {},
+    "needs": {},
     "priorities": {"mineOre": "OFF"},
     "work": {"enabled": true},
     "wandering": {},
