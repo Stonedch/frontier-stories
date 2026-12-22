@@ -20,6 +20,7 @@ public record ComponentType<T extends Component>(Class<T> type, Definition<T> de
 
     public static final List<ComponentType<?>> TYPES = List.of(
         new ComponentType<>(NameComponent.class, NameComponent::define),
+        new ComponentType<>(FactionComponent.class, FactionComponent::define),
         new ComponentType<>(TransformComponent.class, TransformComponent::define),
         new ComponentType<>(GridPlacementComponent.class, GridPlacementComponent::define),
         new ComponentType<>(PlayerSpawnPointComponent.class, PlayerSpawnPointComponent::define),

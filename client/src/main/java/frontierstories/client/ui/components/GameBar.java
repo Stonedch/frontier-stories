@@ -7,7 +7,10 @@ import frontierstories.client.input.SquadSelection;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.window.FactionsWindow;
 import frontierstories.client.ui.window.PrioritiesWindow;
+import frontierstories.common.prototypes.PrototypeRegistry;
+import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.InventorySystem;
 
 import java.util.function.Consumer;
@@ -31,6 +34,8 @@ public final class GameBar extends Table {
 
     private final UiButton squadsButton;
 
+    private final FactionsWindow factions;
+
     private final PrioritiesWindow priorities;
 
     private final UiButton prioritiesButton;
@@ -41,7 +46,8 @@ public final class GameBar extends Table {
 
     private final UiButton inventoryButton;
 
-    public GameBar(UiStage stage, SquadSelection selection, InventorySystem items, SpriteRegistry sprites,
+    public GameBar(UiStage stage, GameState state, PrototypeRegistry prototypes, SquadSelection selection,
+                   InventorySystem items, SpriteRegistry sprites,
                    SquadInput input, Consumer<SquadInput.AreaOrder> selectOrder, Runnable openDeveloper, Runnable openMenu) {
         var theme = stage.theme();
         this.input = input;
@@ -66,6 +72,8 @@ public final class GameBar extends Table {
         squadsButton.setProgrammaticChangeEvents(false);
         add(squadsButton);
         add().expandX().width(0);
+        factions = new FactionsWindow(stage, state, prototypes);
+        add(new UiButton(text("factions.title"), theme.primary, factions::open));
         priorities = new PrioritiesWindow(stage, selection);
         prioritiesButton = new UiButton(text("priorities.title"), theme.primary, priorities::open);
         prioritiesButton.setDisabled(!priorities.available());
@@ -118,6 +126,7 @@ public final class GameBar extends Table {
     }
 
     public void restoreWindows(UiStage stage) {
+        if (stage.wasOpen(FactionsWindow.class)) factions.open();
         if (stage.wasOpen(PrioritiesWindow.class)) priorities.open();
     }
 

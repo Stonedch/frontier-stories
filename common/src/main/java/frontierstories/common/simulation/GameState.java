@@ -46,7 +46,9 @@ public final class GameState {
 
     private record Snapshot(String buildNumber, UUID player, double elapsed, float speed, float resumeSpeed,
                             View view, List<SquadComponent> squads, List<JsonObject> entities, List<TileMap.Tile> tiles,
-                            int generatedLimit) { }
+                            int generatedLimit, String factionName) { }
+
+    public String factionName;
 
     private int generatedLimit = WorldBounds.CELL_LIMIT;
 
@@ -106,7 +108,7 @@ public final class GameState {
     public void save(Path file, View view) throws IOException {
         var rows = captureEntities(entities);
         var snapshot = new Snapshot(BuildInfo.BUILD_NUMBER, roster.playerId(), clock.elapsedSeconds(), clock.persistentSpeed(),
-            clock.persistentResumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()), generatedLimit);
+            clock.persistentResumeSpeed(), view, roster.squads(), rows, List.copyOf(tiles.tiles()), generatedLimit, factionName);
         Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
         Path temp = Files.createTempFile(directory, "save-", ".tmp");
         try {
@@ -132,6 +134,7 @@ public final class GameState {
         var prototypes = PrototypeRegistry.load();
         restoreEntities(state.entities, snapshot.entities, prototypes);
         state.roster.restore(snapshot.squads);
+        state.factionName = snapshot.factionName;
         if (snapshot.tiles != null) {
             for (var tile : snapshot.tiles) state.tiles.put(tile.cell(), tile.id());
         }

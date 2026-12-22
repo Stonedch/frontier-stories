@@ -3,6 +3,7 @@ package frontierstories.common.simulation;
 import com.google.gson.GsonBuilder;
 import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
+import frontierstories.common.components.FactionComponent;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.PlayerSpawnPointComponent;
 import frontierstories.common.components.TransformComponent;
@@ -63,6 +64,7 @@ public record Scenario(String name, String description, boolean developerOnly, L
             if (point == null && name.equals(marker.scenario())) point = entity.get(TransformComponent.class);
         }
         var cells = point == null ? List.<Cell>of() : spawnCells(state, point);
+        var playerFaction = prototypes.faction(PrototypeRegistry.FactionPrototype.PLAYER);
         for (int i = 0; i < units.size(); i++) {
             var unit = units.get(i);
             float x = point == null ? unit.x() : cells.get(i).centerX();
@@ -70,6 +72,7 @@ public record Scenario(String name, String description, boolean developerOnly, L
             var entity = prototypes.spawn(Identifier.parse(unit.prototype()), state.entities, x, y);
             if (entity == null) throw new IllegalStateException("Cannot spawn " + unit.prototype());
             entity.add(new NameComponent(unit.name()));
+            entity.add(new FactionComponent(playerFaction.id()));
             if (!roster.recruit(entity, squad)) throw new IllegalStateException("Cannot recruit " + unit.name());
         }
         markers.forEach(state.entities::removeEntity);

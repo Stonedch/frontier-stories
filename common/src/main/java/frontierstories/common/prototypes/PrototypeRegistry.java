@@ -18,6 +18,7 @@ import frontierstories.common.components.ComponentForm;
 import frontierstories.common.components.GridPlacementComponent;
 import frontierstories.common.components.EquipmentComponent;
 import frontierstories.common.components.EquippableComponent;
+import frontierstories.common.components.FactionComponent;
 import frontierstories.common.components.InventoryComponent;
 import frontierstories.common.components.ItemComponent;
 import frontierstories.common.components.OpenOnPassageComponent;
@@ -58,6 +59,30 @@ public final class PrototypeRegistry {
 
     private final Map<Identifier, EntityPrototype> prototypes = new HashMap<>();
 
+    public record FactionPrototype(Identifier id, String name, Map<Identifier, Integer> relations) {
+        public static final Identifier PLAYER = Identifier.parse("frontierstories:player");
+
+        public FactionPrototype {
+            relations = Map.copyOf(relations);
+        }
+
+        public int relationTo(Identifier target) {
+            return relations.getOrDefault(target, 0);
+        }
+    }
+
+    private final Map<Identifier, FactionPrototype> factions = new HashMap<>();
+
+    public List<Identifier> factionIds() {
+        return factions.keySet().stream().sorted(java.util.Comparator.comparing(Identifier::toString)).toList();
+    }
+
+    public FactionPrototype faction(Identifier id) {
+        var faction = factions.get(id);
+        if (faction == null) throw new IllegalArgumentException("Unknown faction: " + id);
+        return faction;
+    }
+
     public record TilePrototype(Identifier id, String sprite, String edges) { }
 
     private final Map<Identifier, TilePrototype> tiles = new HashMap<>();
@@ -80,6 +105,9 @@ public final class PrototypeRegistry {
             var definitions = new ArrayList<Definition>();
             for (var file : index.lines().filter(file -> !file.isBlank()).toList()) {
                 registry.loadFile(file, definitions);
+            }
+            for (var faction : registry.factions.values()) {
+                for (var target : faction.relations().keySet()) registry.faction(target);
             }
             // Resolve body references only after all part slots have been indexed.
             for (var definition : definitions) registry.register(definition);
@@ -156,7 +184,29 @@ public final class PrototypeRegistry {
         try (var reader = reader(file)) {
             var data = JSON.fromJson(reader, JsonElement.class);
             if (data == null) throw new IllegalArgumentException("Empty prototype file");
-            if (file.startsWith("tiles/")) {
+            if (file.startsWith("factions/")) {
+                for (var item : data.getAsJsonArray()) {
+                    var dataItem = item.getAsJsonObject();
+                    var id = Identifier.parse(requiredString(dataItem, "id"));
+                    var relations = new HashMap<Identifier, Integer>();
+                    if (dataItem.has("relations")) {
+                        for (var entry : dataItem.getAsJsonObject("relations").entrySet()) {
+                            var target = Identifier.parse(entry.getKey());
+                            var value = entry.getValue().getAsJsonPrimitive();
+                            if (!value.isNumber()) throw new IllegalArgumentException("Expected numeric relation: " + id + " -> " + target);
+                            int score = value.getAsBigDecimal().intValueExact();
+                            if (score < -100 || score > 100) {
+                                throw new IllegalArgumentException("Relation outside [-100, 100]: " + id + " -> " + target);
+                            }
+                            relations.put(target, score);
+                        }
+                    }
+                    var definition = new FactionPrototype(id, requiredString(dataItem, "name"), relations);
+                    if (factions.putIfAbsent(id, definition) != null) {
+                        throw new IllegalArgumentException("Duplicate faction: " + id);
+                    }
+                }
+            } else if (file.startsWith("tiles/")) {
                 for (var item : data.getAsJsonArray()) {
                     var tile = item.getAsJsonObject();
                     var id = Identifier.parse(requiredString(tile, "id"));
@@ -220,6 +270,10 @@ public final class PrototypeRegistry {
     private ComponentFactory component(Identifier prototypeId, String type, JsonObject data) {
         return switch (type) {
             case "gridPlacement" -> (x, y) -> new GridPlacementComponent();
+            case "faction" -> {
+                var faction = faction(Identifier.parse(requiredString(data, "faction")));
+                yield (x, y) -> new FactionComponent(faction.id());
+            }
             case "playerSpawnPoint" -> {
                 var scenario = requiredString(data, "scenario");
                 yield (x, y) -> new PlayerSpawnPointComponent(scenario);
