@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-public record Scenario(String name, String description, boolean developerOnly, List<Unit> units) {
+public record Scenario(String name, String description, boolean developerOnly, boolean skipWorldGeneration, List<Unit> units) {
     public record Unit(String prototype, String name, float x, float y) {
         public Unit {
             Identifier.parse(prototype);

@@ -68,7 +68,7 @@ public final class GameState {
 
     public GameState(Scenario scenario, PrototypeRegistry prototypes, float zoom) {
         roster = new SquadRoster(entities, UUID.randomUUID());
-        WorldGenerator.generate(this, prototypes, 0, scenario.units());
+        if (!scenario.skipWorldGeneration()) WorldGenerator.generate(this, prototypes, 0, scenario.units());
         var point = scenario.start(prototypes, this);
         Scenario.spawnResidents(prototypes, this);
         initialView = point == null ? null : new View(point.x(), point.y(), zoom);

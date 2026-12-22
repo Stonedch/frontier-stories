@@ -1,19 +1,16 @@
 [
   {
-    "name": "Developer",
-    "developerOnly": true,
-    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    "units": [
-      { "prototype": "frontierstories:races/human", "name": "Unnamed", "x": -48, "y": 0 },
-      { "prototype": "frontierstories:races/moth", "name": "Unnamed", "x": 0, "y": -24 },
-      { "prototype": "frontierstories:races/reptilian", "name": "Unnamed", "x": 48, "y": 0 }
-    ]
-  },
-  {
     "name": "NanoTrasen's Debtor",
     "description": "Your faction owes NanoTrasen 1,000,000 credits. With only one person left on the frontier, every credit you earn must stretch between keeping yourself alive and paying down the debt.",
     "units": [
       { "prototype": "frontierstories:races/human", "name": "Unnamed", "x": 0, "y": 0 }
     ]
+  },
+  {
+    "name": "Developer",
+    "developerOnly": true,
+    "skipWorldGeneration": true,
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    "units": []
   }
 ]
