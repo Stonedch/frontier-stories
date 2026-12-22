@@ -14,7 +14,7 @@
     },
     "stats": {},
     "needs": {},
-    "priorities": {"mineOre": "OFF"},
+    "priorities": {"mineOre": "OFF", "rest": "HIGH"},
     "work": {"enabled": true},
     "wandering": {},
     "movement": {},

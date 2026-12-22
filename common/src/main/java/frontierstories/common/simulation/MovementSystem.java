@@ -27,7 +27,7 @@ public final class MovementSystem implements SimulationSystem {
         }
     }
 
-    public record Rest(Entity bed, Target target) implements Component {
+    public record Rest(Entity bed, Target target, boolean automatic) implements Component {
         public boolean lying(Entity member) {
             var motion = member.get(MovementComponent.class);
             var position = member.get(TransformComponent.class);
@@ -85,7 +85,7 @@ public final class MovementSystem implements SimulationSystem {
             if (!path.isEmpty()) {
                 member.remove(MiningSystem.Task.class);
                 if (order.bed() == null) member.remove(Rest.class);
-                else member.add(new Rest(order.bed(), order.target()));
+                else member.add(new Rest(order.bed(), order.target(), false));
                 member.add(motion.withPath(path, order.append()));
             }
         });
@@ -103,8 +103,13 @@ public final class MovementSystem implements SimulationSystem {
             if (transform == null) continue;
             var rest = entity.get(Rest.class);
             if (rest != null) {
-                if (!validBed(rest.bed(), rest.target())) entity.remove(Rest.class);
-                else if (rest.lying(entity)) continue;
+                if (!validBed(rest.bed(), rest.target())) {
+                    entity.remove(Rest.class);
+                    if (rest.automatic()) {
+                        entity.add(new MovementComponent(motion.groundSpeed(), motion.spaceSpeed()));
+                        continue;
+                    }
+                } else if (rest.lying(entity)) continue;
                 else if (motion.route().isEmpty()) entity.remove(Rest.class);
             }
             var state = entity.get(WanderState.class);

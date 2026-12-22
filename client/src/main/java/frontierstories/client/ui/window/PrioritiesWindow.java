@@ -25,7 +25,7 @@ public final class PrioritiesWindow extends ModalWindow {
     private final List<Entity> displayed = new ArrayList<>();
 
     public PrioritiesWindow(UiStage stage, SquadSelection selection) {
-        super(stage, 340, text("priorities.title"));
+        super(stage, 480, text("priorities.title"));
         this.selection = selection;
         content.top();
         content.defaults().space(8);
@@ -59,7 +59,8 @@ public final class PrioritiesWindow extends ModalWindow {
         var theme = stage.theme();
         content.clearChildren();
         content.add(new UiLabel(text("squads.unit"), theme.title, Align.left)).growX();
-        content.add(new UiLabel(text("priorities.mineOre"), theme.title, Align.left)).width(132).row();
+        content.add(new UiLabel(text("priorities.mineOre"), theme.title, Align.left)).width(132);
+        content.add(new UiLabel(text("priorities.rest"), theme.title, Align.left)).width(132).row();
         for (var unit : units) addUnit(unit);
         return true;
     }
@@ -69,10 +70,15 @@ public final class PrioritiesWindow extends ModalWindow {
         var label = new UiLabel(name == null ? "-" : Localization.displayName(name.nickname()), stage.theme().label, Align.left);
         label.setEllipsis(true);
         content.add(label).minWidth(0).prefWidth(0).growX();
-        var priorities = unit.get(PrioritiesComponent.class);
+        var priorities = PrioritiesComponent.of(unit);
         var mining = new UiSelector<>(stage.theme(), List.of(Priority.values()),
-            priorities == null ? Priority.OFF : priorities.mineOre(), level -> text("priorities." + level.name()));
-        mining.onChange(() -> unit.add(new PrioritiesComponent(mining.value())));
-        content.add(mining).width(132).height(34).row();
+            priorities.mineOre(), level -> text("priorities." + level.name()));
+        var rest = new UiSelector<>(stage.theme(), List.of(Priority.values()),
+            priorities.rest(), level -> text("priorities." + level.name()));
+        Runnable save = () -> unit.add(new PrioritiesComponent(mining.value(), rest.value()));
+        mining.onChange(save);
+        rest.onChange(save);
+        content.add(mining).width(132).height(34);
+        content.add(rest).width(132).height(34).row();
     }
 }

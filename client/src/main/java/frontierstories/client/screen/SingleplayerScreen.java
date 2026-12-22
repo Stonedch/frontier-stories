@@ -12,6 +12,7 @@ import frontierstories.common.simulation.NeedsSystem;
 import frontierstories.common.simulation.GameState;
 import frontierstories.common.simulation.MiningSystem;
 import frontierstories.common.simulation.MovementSystem;
+import frontierstories.common.simulation.RestSystem;
 
 import frontierstories.common.simulation.SimulationContext;
 import frontierstories.common.simulation.SimulationPipeline;
@@ -41,6 +42,7 @@ public class SingleplayerScreen extends GameScreen {
         simulation.addSystem(new NeedsSystem());
         simulation.addSystem(new MovementSystem(context));
         simulation.addSystem(new MiningSystem(context));
+        simulation.addSystem(new RestSystem(context.tiles()));
     }
 
     @Override
