@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "id": "frontierstories:dregs",
+    "name": "The Dregs",
+    "relations": {
+      "frontierstories:player": 0
+    }
+  }
+]
