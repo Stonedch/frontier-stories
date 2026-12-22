@@ -8,7 +8,7 @@
     "equipment": {},
     "stats": {},
     "priorities": {"mineOre": "OFF"},
-    "work": {"enabled": false},
+    "work": {"enabled": true},
     "wandering": {},
     "movement": {},
     "shadow": {"width": 14, "length": 18, "opacity": 0.48, "offsetY": 11},

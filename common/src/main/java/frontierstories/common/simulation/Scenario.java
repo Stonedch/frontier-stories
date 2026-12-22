@@ -7,6 +7,7 @@ import frontierstories.common.components.FactionComponent;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.PlayerSpawnPointComponent;
 import frontierstories.common.components.TransformComponent;
+import frontierstories.common.components.WorkComponent;
 import frontierstories.common.ecs.Entity;
 import frontierstories.common.prototypes.PrototypeRegistry;
 import frontierstories.common.simulation.TileMap.Cell;
@@ -73,6 +74,7 @@ public record Scenario(String name, String description, boolean developerOnly, L
             if (entity == null) throw new IllegalStateException("Cannot spawn " + unit.prototype());
             entity.add(new NameComponent(unit.name()));
             entity.add(new FactionComponent(playerFaction.id()));
+            entity.add(new WorkComponent(false));
             if (!roster.recruit(entity, squad)) throw new IllegalStateException("Cannot recruit " + unit.name());
         }
         markers.forEach(state.entities::removeEntity);
