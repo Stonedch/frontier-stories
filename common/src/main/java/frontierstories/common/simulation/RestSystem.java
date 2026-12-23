@@ -55,9 +55,9 @@ public final class RestSystem implements SimulationSystem {
                 continue;
             }
             if (!enabled || value < threshold || unit.get(TransformComponent.class) == null) continue;
-            var task = unit.get(MiningSystem.Task.class);
+            var task = unit.get(WorkSystem.Task.class);
             if (task == null && !motion.route().isEmpty()) continue;
-            if (task != null && (!task.automatic() || priorities.rest().compareTo(priorities.mineOre()) < 0)) continue;
+            if (task != null && (!task.automatic() || priorities.rest().compareTo(task.priority(priorities)) < 0)) continue;
             workers.add(unit);
         }
         if (workers.isEmpty()) return;
@@ -93,7 +93,7 @@ public final class RestSystem implements SimulationSystem {
                 if (local) break;
             }
             if (selected == null) continue;
-            unit.remove(MiningSystem.Task.class);
+            unit.remove(WorkSystem.Task.class);
             unit.add(new Rest(selected, route.getLast(), true));
             unit.add(unit.get(MovementComponent.class).withPath(route, false));
             beds.remove(selected);

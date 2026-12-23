@@ -21,7 +21,7 @@ public record GrowthComponent(List<Identifier> stages, float secondsPerStage, Id
     }
 
     public boolean canPlantOn(GardenBedComponent bed) {
-        return bed != null && !blacklist.contains(bed.type());
+        return bed != null && bed.crop() == null && !blacklist.contains(bed.type());
     }
 
     static Consumer<Entity> define(ComponentForm form, GrowthComponent initial) {

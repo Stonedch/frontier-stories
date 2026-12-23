@@ -25,7 +25,7 @@ public final class PrioritiesWindow extends ModalWindow {
     private final List<Entity> displayed = new ArrayList<>();
 
     public PrioritiesWindow(UiStage stage, SquadSelection selection) {
-        super(stage, 480, text("priorities.title"));
+        super(stage, 760, text("priorities.title"));
         this.selection = selection;
         content.top();
         content.defaults().space(8);
@@ -60,6 +60,8 @@ public final class PrioritiesWindow extends ModalWindow {
         content.clearChildren();
         content.add(new UiLabel(text("squads.unit"), theme.title, Align.left)).growX();
         content.add(new UiLabel(text("priorities.mineOre"), theme.title, Align.left)).width(132);
+        content.add(new UiLabel(text("priorities.planting"), theme.title, Align.left)).width(132);
+        content.add(new UiLabel(text("priorities.harvesting"), theme.title, Align.left)).width(132);
         content.add(new UiLabel(text("priorities.rest"), theme.title, Align.left)).width(132).row();
         for (var unit : units) addUnit(unit);
         return true;
@@ -75,10 +77,18 @@ public final class PrioritiesWindow extends ModalWindow {
             priorities.mineOre(), level -> text("priorities." + level.name()));
         var rest = new UiSelector<>(stage.theme(), List.of(Priority.values()),
             priorities.rest(), level -> text("priorities." + level.name()));
-        Runnable save = () -> unit.add(new PrioritiesComponent(mining.value(), rest.value()));
+        var planting = new UiSelector<>(stage.theme(), List.of(Priority.values()),
+            priorities.planting(), level -> text("priorities." + level.name()));
+        var harvesting = new UiSelector<>(stage.theme(), List.of(Priority.values()),
+            priorities.harvesting(), level -> text("priorities." + level.name()));
+        Runnable save = () -> unit.add(new PrioritiesComponent(mining.value(), rest.value(), planting.value(), harvesting.value()));
+        harvesting.onChange(save);
+        planting.onChange(save);
         mining.onChange(save);
         rest.onChange(save);
         content.add(mining).width(132).height(34);
+        content.add(planting).width(132).height(34);
+        content.add(harvesting).width(132).height(34);
         content.add(rest).width(132).height(34).row();
     }
 }

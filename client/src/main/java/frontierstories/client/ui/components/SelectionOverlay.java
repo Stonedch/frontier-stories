@@ -14,6 +14,7 @@ import frontierstories.client.localization.Localization;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.client.presentation.systems.sprites.BodySpriteSystem;
 import frontierstories.client.presentation.systems.sprites.SpriteRegistry;
+import frontierstories.common.components.GardenBedComponent;
 import frontierstories.common.components.MineableComponent;
 import frontierstories.common.components.NameComponent;
 import frontierstories.common.components.SquadComponent;
@@ -62,7 +63,8 @@ public final class SelectionOverlay extends Actor {
             var squad = entity.get(SquadComponent.class);
             if (squad != null && roster.owns(entity) && roster.squads().contains(squad)) drawName(batch, entity, parentAlpha);
             var wall = entity.get(MineableComponent.class);
-            if (wall == null || wall.orderedBy() == null) continue;
+            var garden = entity.get(GardenBedComponent.class);
+            if ((wall == null || wall.orderedBy() == null) && (garden == null || garden.orderedBy() == null)) continue;
             var position = entity.get(TransformComponent.class);
             if (position == null) continue;
             var cell = TileMap.Cell.at(position.x(), position.y());

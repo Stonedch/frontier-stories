@@ -10,7 +10,7 @@ import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.OpenOnPassageComponent;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Entity;
-import frontierstories.common.simulation.MiningSystem;
+import frontierstories.common.simulation.WorkSystem;
 import frontierstories.common.simulation.MovementSystem;
 import frontierstories.common.simulation.TileMap.Cell;
 
@@ -62,7 +62,7 @@ public final class SpriteRenderSystem extends PresentationSystem {
             var transform = entity.get(TransformComponent.class);
             if (sprite == null || transform == null) continue;
             var light = lighting.tint(transform.x(), transform.y());
-            var mining = entity.get(MiningSystem.Task.class);
+            var mining = entity.get(WorkSystem.Task.class);
             var rest = entity.get(MovementSystem.Rest.class);
             boolean lying = rest != null && rest.lying(entity);
             float offsetX = 0;

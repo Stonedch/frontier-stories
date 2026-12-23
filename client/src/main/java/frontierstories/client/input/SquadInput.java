@@ -5,13 +5,14 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
 import frontierstories.client.presentation.PresentationContext;
 import frontierstories.common.components.BedComponent;
+import frontierstories.common.components.GardenBedComponent;
 import frontierstories.common.components.MineableComponent;
 import frontierstories.common.components.MovementComponent;
 import frontierstories.common.components.MovementComponent.Target;
 import frontierstories.common.components.TransformComponent;
 import frontierstories.common.ecs.Component;
 import frontierstories.common.ecs.Entity;
-import frontierstories.common.simulation.MiningSystem;
+import frontierstories.common.simulation.WorkSystem;
 import frontierstories.common.simulation.MovementSystem.Order;
 import frontierstories.common.simulation.TileMap;
 import frontierstories.common.simulation.TileMap.Cell;
@@ -36,7 +37,7 @@ public final class SquadInput extends InputAdapter {
 
     private boolean selecting;
 
-    public enum AreaOrder { MINE, CANCEL }
+    public enum AreaOrder { MINE, PLANT, HARVEST, CANCEL }
 
     private AreaOrder areaOrder;
 
@@ -125,10 +126,11 @@ public final class SquadInput extends InputAdapter {
             if (!dragging) {
                 context.viewport().unproject(world.set(pointer));
                 var cell = Cell.at(world.x, world.y);
-                var wall = entityAt(cell, MineableComponent.class);
-                if (wall != null) {
+                var targetEntity = entityAt(cell, MineableComponent.class);
+                if (targetEntity == null) targetEntity = entityAt(cell, GardenBedComponent.class);
+                if (targetEntity != null) {
                     var members = ordered.stream().filter(this::canMove).toList();
-                    context.events().publish(new MiningSystem.Order(playerId, members, wall));
+                    context.events().publish(new WorkSystem.Order(playerId, members, targetEntity));
                     return cancel();
                 }
                 var bed = entityAt(cell, BedComponent.class);
@@ -153,13 +155,21 @@ public final class SquadInput extends InputAdapter {
         var order = new MineableComponent(areaOrder == AreaOrder.CANCEL ? null : playerId);
         for (var entity : context.entityRegistry().entities()) {
             var mineable = entity.get(MineableComponent.class);
-            if (mineable == null) continue;
+            var garden = entity.get(GardenBedComponent.class);
+            if (mineable == null && garden == null) continue;
             var position = entity.get(TransformComponent.class);
             if (position == null) continue;
             var cell = Cell.at(position.x(), position.y());
             if (cell.x() < Math.min(first.x(), last.x()) || cell.x() > Math.max(first.x(), last.x())
                     || cell.y() < Math.min(first.y(), last.y()) || cell.y() > Math.max(first.y(), last.y())) continue;
-            if (mineable.orderedBy() == null || playerId.equals(mineable.orderedBy())) entity.add(order);
+            if ((areaOrder == AreaOrder.MINE || areaOrder == AreaOrder.CANCEL) && mineable != null
+                    && (mineable.orderedBy() == null || playerId.equals(mineable.orderedBy()))) entity.add(order);
+            if (garden == null || garden.orderedBy() != null && !playerId.equals(garden.orderedBy())) continue;
+            if (areaOrder == AreaOrder.PLANT && garden.crop() == null
+                    || areaOrder == AreaOrder.HARVEST && garden.readyToHarvest()
+                    || areaOrder == AreaOrder.CANCEL && garden.orderedBy() != null) {
+                entity.add(garden.withOrder(areaOrder == AreaOrder.CANCEL ? null : playerId));
+            }
         }
     }
 

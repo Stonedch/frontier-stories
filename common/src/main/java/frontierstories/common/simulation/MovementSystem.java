@@ -83,7 +83,7 @@ public final class MovementSystem implements SimulationSystem {
             collision.refresh(context.entityRegistry().entities());
             var path = collision.path(tiles, member, start, order.target());
             if (!path.isEmpty()) {
-                member.remove(MiningSystem.Task.class);
+                member.remove(WorkSystem.Task.class);
                 if (order.bed() == null) member.remove(Rest.class);
                 else member.add(new Rest(order.bed(), order.target(), false));
                 member.add(motion.withPath(path, order.append()));
@@ -127,7 +127,7 @@ public final class MovementSystem implements SimulationSystem {
 
     private Target wanderTarget(Entity unit, TransformComponent position, MovementComponent motion,
                                 WanderState state, float delta) {
-        if (!motion.route().isEmpty() || unit.get(MiningSystem.Task.class) != null
+        if (!motion.route().isEmpty() || unit.get(WorkSystem.Task.class) != null
                 || unit.get(WanderingComponent.class) == null || !WorkComponent.isEnabled(unit)) {
             if (state != null) unit.remove(WanderState.class);
             return null;
@@ -177,7 +177,7 @@ public final class MovementSystem implements SimulationSystem {
         float statMultiplier = StatsComponent.statMultiplier(entity);
         var stats = initialStats;
         var route = wander == null ? motion.route() : List.of(wander);
-        boolean stopAtEnd = entity.get(MiningSystem.Task.class) != null || entity.get(Rest.class) != null;
+        boolean stopAtEnd = entity.get(WorkSystem.Task.class) != null || entity.get(Rest.class) != null;
         int next = 0;
         var direction = transform.direction();
         for (int i = 0; i < steps; i++) {
