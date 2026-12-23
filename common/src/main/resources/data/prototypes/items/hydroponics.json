@@ -1,0 +1,87 @@
+[
+  {
+    "id": "frontierstories:items/seeds/carrot",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Carrot Seeds", "weightGrams": 10},
+      "growth": {
+        "stages": [
+          "frontierstories:sprites/hydroponics/carrot/stage-1",
+          "frontierstories:sprites/hydroponics/carrot/stage-2",
+          "frontierstories:sprites/hydroponics/carrot/stage-3"
+        ],
+        "secondsPerStage": 60,
+        "harvestSprite": "frontierstories:sprites/hydroponics/carrot/harvest",
+        "harvestItem": "frontierstories:items/produce/carrot",
+        "harvestCount": 1,
+        "blacklist": []
+      },
+      "sprite": {"layers": ["frontierstories:sprites/hydroponics/carrot/seed"]}
+    }
+  },
+  {
+    "id": "frontierstories:items/produce/carrot",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Carrot", "weightGrams": 100},
+      "sprite": {"layers": ["frontierstories:sprites/hydroponics/carrot/produce"]}
+    }
+  },
+  {
+    "id": "frontierstories:items/seeds/corn",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Corn Seeds", "weightGrams": 10},
+      "growth": {
+        "stages": [
+          "frontierstories:sprites/hydroponics/corn/stage-1",
+          "frontierstories:sprites/hydroponics/corn/stage-2",
+          "frontierstories:sprites/hydroponics/corn/stage-3"
+        ],
+        "secondsPerStage": 60,
+        "harvestSprite": "frontierstories:sprites/hydroponics/corn/harvest",
+        "harvestItem": "frontierstories:items/produce/corn",
+        "harvestCount": 1,
+        "blacklist": []
+      },
+      "sprite": {"layers": ["frontierstories:sprites/hydroponics/corn/seed"]}
+    }
+  },
+  {
+    "id": "frontierstories:items/produce/corn",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Corn", "weightGrams": 100},
+      "sprite": {"layers": ["frontierstories:sprites/hydroponics/corn/produce"]}
+    }
+  },
+  {
+    "id": "frontierstories:items/seeds/potato",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Potato Seeds", "weightGrams": 10},
+      "growth": {
+        "stages": [
+          "frontierstories:sprites/hydroponics/potato/stage-1",
+          "frontierstories:sprites/hydroponics/potato/stage-2",
+          "frontierstories:sprites/hydroponics/potato/stage-3",
+          "frontierstories:sprites/hydroponics/potato/stage-4"
+        ],
+        "secondsPerStage": 60,
+        "harvestSprite": "frontierstories:sprites/hydroponics/potato/harvest",
+        "harvestItem": "frontierstories:items/produce/potato",
+        "harvestCount": 1,
+        "blacklist": []
+      },
+      "sprite": {"layers": ["frontierstories:sprites/hydroponics/potato/seed"]}
+    }
+  },
+  {
+    "id": "frontierstories:items/produce/potato",
+    "components": {
+      "transform": {"direction": "south"},
+      "item": {"name": "Potato", "weightGrams": 100},
+      "sprite": {"layers": ["frontierstories:sprites/hydroponics/potato/produce"]}
+    }
+  }
+]

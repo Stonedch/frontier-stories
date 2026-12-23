@@ -9,6 +9,7 @@ import frontierstories.common.Identifier;
 import frontierstories.common.components.AmbientOcclusionComponent;
 import frontierstories.common.components.BedComponent;
 import frontierstories.common.components.GardenBedComponent;
+import frontierstories.common.components.GrowthComponent;
 import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.BodyPartComponent;
@@ -313,7 +314,22 @@ public final class PrototypeRegistry {
             case "mineable" -> (x, y) -> new MineableComponent();
             case "ambientOcclusion" -> (x, y) -> new AmbientOcclusionComponent();
             case "bed" -> (x, y) -> new BedComponent();
-            case "gardenBed" -> (x, y) -> new GardenBedComponent();
+            case "growth" -> {
+                var stages = new ArrayList<Identifier>();
+                for (var stage : data.getAsJsonArray("stages")) stages.add(Identifier.parse(stage.getAsString()));
+                var item = Identifier.parse(requiredString(data, "harvestItem"));
+                if (!items.contains(item)) throw new IllegalArgumentException("Unknown item: " + item);
+                var blacklist = new ArrayList<String>();
+                for (var bedType : data.getAsJsonArray("blacklist")) blacklist.add(bedType.getAsString().strip());
+                var growth = new GrowthComponent(stages, data.get("secondsPerStage").getAsFloat(),
+                    Identifier.parse(requiredString(data, "harvestSprite")), item,
+                    data.get("harvestCount").getAsBigDecimal().intValueExact(), blacklist);
+                yield (x, y) -> growth;
+            }
+            case "gardenBed" -> {
+                var bed = JSON.fromJson(data, GardenBedComponent.class);
+                yield (x, y) -> bed;
+            }
             case "shadow" -> {
                 var shadow = JSON.fromJson(data, ShadowComponent.class);
                 yield (x, y) -> shadow;
