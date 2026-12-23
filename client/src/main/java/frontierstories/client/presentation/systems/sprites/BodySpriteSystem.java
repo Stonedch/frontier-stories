@@ -107,7 +107,8 @@ public final class BodySpriteSystem extends PresentationSystem {
             var uniform = equipment == null || equipment.uniform() == null ? null : equipment.uniform().get(SpriteComponent.class);
             var gloves = equipment == null || equipment.gloves() == null ? null : equipment.gloves().get(SpriteComponent.class);
             var headwear = equipment == null || equipment.head() == null ? null : equipment.head().get(SpriteComponent.class);
-            var outer = equipment == null || equipment.outerClothing() == null ? null : equipment.outerClothing().get(SpriteComponent.class);
+            var outer = equipment == null || equipment.outerClothing() == null
+                    ? null : equipment.outerClothing().get(SpriteComponent.class);
             var markings = entity.get(MarkingsComponent.class);
             if (previous != null && previous.base() == base && previous.body() == body
                     && previous.markings() == markings && previous.held() == held && previous.footwear() == footwear
