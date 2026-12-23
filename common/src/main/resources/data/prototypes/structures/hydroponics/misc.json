@@ -3,6 +3,7 @@
   "components": {
     "transform": {"direction": "south"},
     "gridPlacement": {},
+    "gardenBed": {},
     "sprite": {"layers": ["frontierstories:sprites/hydroponics/soil"]}
   }
 }

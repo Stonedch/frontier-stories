@@ -8,6 +8,7 @@ import com.google.gson.Strictness;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.AmbientOcclusionComponent;
 import frontierstories.common.components.BedComponent;
+import frontierstories.common.components.GardenBedComponent;
 import frontierstories.common.components.AppearanceComponent;
 import frontierstories.common.components.BodyComponent;
 import frontierstories.common.components.BodyPartComponent;
@@ -312,6 +313,7 @@ public final class PrototypeRegistry {
             case "mineable" -> (x, y) -> new MineableComponent();
             case "ambientOcclusion" -> (x, y) -> new AmbientOcclusionComponent();
             case "bed" -> (x, y) -> new BedComponent();
+            case "gardenBed" -> (x, y) -> new GardenBedComponent();
             case "shadow" -> {
                 var shadow = JSON.fromJson(data, ShadowComponent.class);
                 yield (x, y) -> shadow;
