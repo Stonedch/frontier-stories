@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializer;
+import com.google.gson.stream.JsonReader;
 import frontierstories.common.BuildInfo;
 import frontierstories.common.Identifier;
 import frontierstories.common.components.ComponentType;
@@ -126,9 +127,32 @@ public final class GameState {
         }
     }
 
+    public static String savedBuildNumber(Path file) throws IOException {
+        try (var reader = new JsonReader(Files.newBufferedReader(file))) {
+            reader.beginObject();
+            while (reader.hasNext()) {
+                if (reader.nextName().equals("buildNumber")) return reader.nextString();
+                reader.skipValue();
+            }
+            return null;
+        }
+    }
+
+    public static final class BuildMismatchException extends IOException {
+        public final String savedBuild;
+
+        private BuildMismatchException(String savedBuild) {
+            super("Save build: " + savedBuild + ", current build: " + BuildInfo.BUILD_NUMBER);
+            this.savedBuild = savedBuild;
+        }
+    }
+
     public static GameState load(Path file) throws IOException {
         var snapshot = JSON.fromJson(Files.readString(file), Snapshot.class);
-        if (snapshot.player == null || snapshot.squads.isEmpty()
+        if (snapshot != null && !BuildInfo.BUILD_NUMBER.equals(snapshot.buildNumber)) {
+            throw new BuildMismatchException(snapshot.buildNumber);
+        }
+        if (snapshot == null || snapshot.player == null || snapshot.squads.isEmpty()
                 || snapshot.view.zoom <= 0) {
             throw new IOException("Invalid or unsupported save");
         }

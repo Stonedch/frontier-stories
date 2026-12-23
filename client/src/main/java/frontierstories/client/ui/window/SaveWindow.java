@@ -1,8 +1,10 @@
 package frontierstories.client.ui.window;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.utils.Align;
 import frontierstories.client.ui.kit.UiStage;
 import frontierstories.client.ui.kit.button.UiButton;
+import frontierstories.client.ui.kit.text.UiLabel;
 import frontierstories.client.ui.kit.window.ConfirmationWindow;
 import frontierstories.client.ui.kit.window.ModalWindow;
 import frontierstories.common.simulation.GameState;
@@ -15,6 +17,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
+import static frontierstories.client.localization.Localization.format;
 import static frontierstories.client.localization.Localization.text;
 
 public final class SaveWindow extends ModalWindow {
@@ -35,9 +38,11 @@ public final class SaveWindow extends ModalWindow {
     }
 
     public record Actions(UiStage stage, Consumer<GameState> start, Writer writer) {
-        public void openLoad() { new SaveWindow(this, false).open(); }
+        public void openLoad() { openLoad(null); }
 
-        public void openSave() { new SaveWindow(this, true).open(); }
+        public void openLoad(Runnable onDelete) { new SaveWindow(this, false, onDelete).open(); }
+
+        public void openSave() { new SaveWindow(this, true, null).open(); }
 
         public void quickSave() { save(file(0)); }
 
@@ -75,7 +80,16 @@ public final class SaveWindow extends ModalWindow {
                 Gdx.app.postRunnable(() -> start.accept(state));
             } catch (IOException | RuntimeException error) {
                 Gdx.app.error("SaveWindow", "Cannot load " + path, error);
-                message("save.loadFailed");
+                String reason = error.getMessage();
+                if (error instanceof GameState.BuildMismatchException mismatch) {
+                    reason = mismatch.savedBuild == null ? text("save.missingBuild")
+                        : text("save.buildMismatch");
+                } else if (error instanceof java.nio.file.NoSuchFileException) {
+                    reason = text("save.notFound");
+                } else if (reason == null || reason.isBlank()) {
+                    reason = error.getClass().getSimpleName();
+                }
+                message("save.loadFailed", reason);
             }
         }
 
@@ -91,16 +105,31 @@ public final class SaveWindow extends ModalWindow {
         }
 
         private void message(String key) {
-            new ModalWindow(stage, 290, text(key)) {
+            message(key, null);
+        }
+
+        private void message(String key, String reason) {
+            new ModalWindow(stage, reason == null ? 290 : 400, text(key)) {
                 {
+                    if (reason != null) {
+                        var label = new UiLabel(reason, stage.theme().label, Align.center);
+                        label.setWrap(true);
+                        label.setWidth(400);
+                        content.add(label).growX().padBottom(10).row();
+                    }
                     content.add(new UiButton("OK", stage.theme().primary, this::requestClose)).growX().height(38);
                 }
             }.open();
         }
     }
 
-    private SaveWindow(Actions actions, boolean saving) {
-        super(actions.stage(), 380, text(saving ? "menu.saveGame" : "menu.loadGame"));
+    private SaveWindow(Actions actions, boolean saving, Runnable onDelete) {
+        super(actions.stage(), saving ? 380 : 573, text(saving ? "menu.saveGame" : "menu.loadGame"));
+        populate(actions, saving, onDelete);
+    }
+
+    private void populate(Actions actions, boolean saving, Runnable onDelete) {
+        content.clearChildren();
         content.defaults().growX().height(38).spaceBottom(5);
         for (int i = saving ? 1 : 0; i <= SLOTS; i++) {
             Path path = file(i);
@@ -116,10 +145,32 @@ public final class SaveWindow extends ModalWindow {
                 click = modified == 0 ? write : () -> new ConfirmationWindow(stage,
                     text("save.overwrite"), text("menu.saveGame"), write).open();
             } else if (modified != 0) {
+                String build;
+                try {
+                    build = GameState.savedBuildNumber(path);
+                } catch (IOException | RuntimeException error) {
+                    build = null;
+                }
+                date += "   " + format("menu.buildNumber", build == null ? "?" : build);
                 click = i == 0 || actions.writer() == null ? () -> actions.load(path)
                     : () -> actions.confirmLoad(path);
             }
-            content.add(new UiButton(name + "   " + date, stage.theme().primary, click)).row();
+            content.add(new UiButton(name + "   " + date, stage.theme().primary, click));
+            if (!saving && modified != 0) {
+                content.add(new UiButton("", stage.theme().close, () ->
+                    new ConfirmationWindow(stage, format("save.confirmDelete", name), text("save.delete"), () -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException error) {
+                            Gdx.app.error("SaveWindow", "Cannot delete " + path, error);
+                            actions.message("save.deleteError");
+                            return;
+                        }
+                        populate(actions, false, onDelete);
+                        if (onDelete != null) onDelete.run();
+                    }).open())).expand(0, 0).width(28).padLeft(5);
+            }
+            content.row();
         }
     }
 }
