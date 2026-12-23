@@ -13,7 +13,7 @@
         "secondsPerStage": 60,
         "harvestSprite": "frontierstories:sprites/hydroponics/carrot/harvest",
         "harvestItem": "frontierstories:items/produce/carrot",
-        "harvestCount": 1,
+        "harvestCount": 3,
         "blacklist": []
       },
       "sprite": {"layers": ["frontierstories:sprites/hydroponics/carrot/seed"]}
@@ -41,7 +41,7 @@
         "secondsPerStage": 60,
         "harvestSprite": "frontierstories:sprites/hydroponics/corn/harvest",
         "harvestItem": "frontierstories:items/produce/corn",
-        "harvestCount": 1,
+        "harvestCount": 3,
         "blacklist": []
       },
       "sprite": {"layers": ["frontierstories:sprites/hydroponics/corn/seed"]}
@@ -70,7 +70,7 @@
         "secondsPerStage": 60,
         "harvestSprite": "frontierstories:sprites/hydroponics/potato/harvest",
         "harvestItem": "frontierstories:items/produce/potato",
-        "harvestCount": 1,
+        "harvestCount": 3,
         "blacklist": []
       },
       "sprite": {"layers": ["frontierstories:sprites/hydroponics/potato/seed"]}
