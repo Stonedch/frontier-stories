@@ -45,6 +45,7 @@
   "frontierstories:sprites/banner/security": {"rsi": "assets/structures/banner.rsi", "state": "banner_security"},
   "frontierstories:sprites/banner/revolution": {"rsi": "assets/structures/banner.rsi", "state": "banner_revolution"},
   "frontierstories:sprites/banner/syndicate": {"rsi": "assets/structures/banner.rsi", "state": "banner_syndicate"},
+  "frontierstories:sprites/hydroponics/soil": {"rsi": "assets/structures/hydroponics/misc/misc.rsi", "state": "soil"},
   "frontierstories:sprites/bonfire/burning": {"rsi": "assets/structures/bonfire.rsi", "state": "burning"},
   "frontierstories:sprites/decorated-fir-tree/base": {"rsi": "assets/structures/decorated_fir_tree.rsi", "state": "base"},
   "frontierstories:sprites/decorated-fir-tree/balls": {"rsi": "assets/structures/decorated_fir_tree.rsi", "state": "balls"},

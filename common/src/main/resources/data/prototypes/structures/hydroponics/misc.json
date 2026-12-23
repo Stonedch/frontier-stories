@@ -1,0 +1,8 @@
+{
+  "id": "frontierstories:structures/hydroponics/soil",
+  "components": {
+    "transform": {"direction": "south"},
+    "gridPlacement": {},
+    "sprite": {"layers": ["frontierstories:sprites/hydroponics/soil"]}
+  }
+}
